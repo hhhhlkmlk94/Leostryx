@@ -7,7 +7,7 @@
 **简体中文汉化版 · 基于 3.2.6（构建 106）**<br>
 要求 Android 8.0 及以上 · ARM64
 
-- 发布页与下载：[简体中文版 Release](https://github.com/hhhhlkmlk94/Leostryx/releases/tag/v3.2.6-zh-cn)
+- 发布页与下载：[简体中文版 Release](https://github.com/hhhhlkmlk94/Leostryx/releases/tag/v3.2.6-zh-cn.1)
 - 本仓库为 [Leostrange/Leostryx](https://github.com/Leostrange/Leostryx) 的简体中文 Fork。
 
 ## 汉化说明
@@ -78,7 +78,7 @@ python3 rebuild.py standard
 
 Leostryx 基于 [Antigravity for Android](https://github.com/werdio325-png/antigravity-android)，由 [Leostrange](https://github.com/Leostrange) 维护上游版本；简体中文汉化版由 hhhhlkmlk94 维护。项目采用 [Apache License 2.0](LICENSE)，第三方组件遵循各自许可。
 
-[standard]: https://github.com/hhhhlkmlk94/Leostryx/releases/tag/v3.2.6-zh-cn
+[standard]: https://github.com/hhhhlkmlk94/Leostryx/releases/tag/v3.2.6-zh-cn.1
 [bypass]: https://github.com/Leostrange/Leostryx/releases/tag/v3.2.6
 [release]: https://github.com/Leostrange/Leostryx/releases/tag/v3.2.6
 [sums]: https://github.com/Leostrange/Leostryx/releases/tag/v3.2.6

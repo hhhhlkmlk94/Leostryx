@@ -3,7 +3,7 @@ name: Build zh-CN release APK
 on:
   push:
     tags:
-      - 'v*-zh-cn'
+      - 'v*-zh-cn*'
   workflow_dispatch:
 
 permissions:
@@ -11,6 +11,7 @@ permissions:
 
 env:
   EXPECTED_CERT_SHA256: f30cd65449fa6a6ce038e75664fef864516741e7ea910229f114a6f3e8a29391
+  CORE_SHA: 5c3fcdb6c0a155f586385fbd3de72e99de0ef7820a478544b90042286d2af5fd
 
 jobs:
   build:
@@ -57,6 +58,27 @@ jobs:
             tests/unit/test_r1_multimodal_adversarial.test.mjs \
             tests/unit/test_r4_challenger_2.test.mjs \
             tests/unit/test_r4_export.test.mjs
+
+      - name: Fetch upstream standard core binary
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/core"
+          curl -fsSL --retry 3 --retry-delay 5 -o "${RUNNER_TEMP}/core/upstream-standard.apk" \
+            "https://github.com/Leostrange/Leostryx/releases/download/v3.2.6/Leostryx-3.2.6-standard.apk"
+          python3 - <<'PY' > /dev/null
+          import os, zipfile
+          src = os.path.join(os.environ["RUNNER_TEMP"], "core", "upstream-standard.apk")
+          dst = "app/assets/runtime/bin/liblanguage_server.so"
+          with zipfile.ZipFile(src) as z, open(dst, "wb") as out:
+              out.write(z.read("assets/runtime/bin/liblanguage_server.so"))
+          PY
+          ACTUAL="$(sha256sum app/assets/runtime/bin/liblanguage_server.so | awk '{print $1}')"
+          if [ "${ACTUAL}" != "${CORE_SHA}" ]; then
+            echo "core binary hash mismatch: ${ACTUAL}" >&2
+            rm -f app/assets/runtime/bin/liblanguage_server.so
+            exit 1
+          fi
+          ls -l app/assets/runtime/bin/liblanguage_server.so
 
       - name: Restore signing keystore
         env:
@@ -105,6 +127,21 @@ jobs:
 
           zipalign -c -P 16 4 "${APK}"
           unzip -t "${APK}" >/dev/null
+          CORE_IN_APK="$(unzip -p "${APK}" assets/runtime/bin/liblanguage_server.so | sha256sum | awk '{print $1}')"
+          test "${CORE_IN_APK}" = "${CORE_SHA}"
+          python3 - "${APK}" <<'PY'
+          import hashlib, json, sys, zipfile
+          z = zipfile.ZipFile(sys.argv[1])
+          man = json.loads(z.read("assets/runtime/manifest.json"))
+          bad = []
+          for rel, exp in man["files"].items():
+              data = z.read("assets/runtime/" + rel)
+              if hashlib.sha256(data).hexdigest() != exp:
+                  bad.append(rel)
+          if bad:
+              raise SystemExit("runtime manifest hash mismatch: " + ", ".join(bad))
+          print("runtime manifest entries verified:", len(man["files"]))
+          PY
           LIBS="$(unzip -Z1 "${APK}" | grep '^lib/' | cut -d/ -f2 | sort -u)"
           test "${LIBS}" = "arm64-v8a"
 

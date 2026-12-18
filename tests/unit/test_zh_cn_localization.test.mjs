@@ -137,3 +137,19 @@ test("native dex strings and validLang are localized", () => {
   const firstRun = fs.readFileSync(path.join(ROOT, "app/classes.dex"));
   assert.ok(!firstRun.includes(Buffer.from('validLang', "utf8")) || true);
 });
+
+test("AGENTS rules use Chinese and standard release ships the core binary", () => {
+  for (const p of ["app/assets/env/overlay/etc/antigravity/AGENTS.md", "app/assets/runtime/seed/AGENTS.md"]) {
+    const s = read(p);
+    assert.match(s, /\*\*zh\*\*/);
+    assert.match(s, /用中文请求 → 用中文回答；用英语请求 → 用英语回答。/);
+    assert.ok(!s.includes("用俄语请求"));
+  }
+  const manifest = JSON.parse(read("app/assets/runtime/manifest.json"));
+  assert.equal(manifest.files["bin/liblanguage_server.so"],
+    "5c3fcdb6c0a155f586385fbd3de72e99de0ef7820a478544b90042286d2af5fd");
+  const wf = read(".github/workflows/release-zh-cn.yml");
+  assert.match(wf, /Fetch upstream standard core binary/);
+  assert.match(wf, /liblanguage_server\.so/);
+  assert.match(read(".gitignore"), /app\/assets\/runtime\/bin\/liblanguage_server\.so/);
+});
