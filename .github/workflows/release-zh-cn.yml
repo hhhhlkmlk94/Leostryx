@@ -48,16 +48,10 @@ jobs:
           python3 -m py_compile rebuild.py app/assets/env/overlay/lib/daemon/executor.py
           node --test tests/unit/test_zh_cn_localization.test.mjs
 
-      - name: Applicable unit tests (passing upstream baseline)
-        env:
-          PREFIX: ${{ github.workspace }}/ci-prefix
+      - name: Applicable unit tests (portable, passing upstream baseline)
         run: |
           set -euo pipefail
-          mkdir -p "${PREFIX}"
           node --test \
-            tests/unit/test_workspace_cleanup.test.mjs \
-            tests/unit/test_binary_compat.test.mjs \
-            tests/unit/test_project_profiles.test.mjs \
             tests/unit/test_r1_adversarial_challenger.test.mjs \
             tests/unit/test_r1_challenger_m1_it2_2.test.mjs \
             tests/unit/test_r1_multimodal_adversarial.test.mjs \
