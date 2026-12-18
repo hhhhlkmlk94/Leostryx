@@ -28,7 +28,7 @@ try {
   } catch (ignore) {}
 }
 
-// Helper to create a sandboxed DOM mock for testing agy_ru.js voice input integration
+// Helper to create a sandboxed DOM mock for testing agy_zh.js voice input integration
 function createSandboxedVoiceEnv(initialEditorText = "Pre-existing draft text") {
   const listeners = { document: {}, window: {} };
   const execCommandCalls = [];
@@ -184,8 +184,8 @@ function createSandboxedVoiceEnv(initialEditorText = "Pre-existing draft text") 
     }
   };
 
-  // Extract voice IIFE from agy_ru.js (lines 1180-1457)
-  const agyRuContent = fs.readFileSync(path.join(REPO_ROOT, "app/assets/web/agy_ru.js"), "utf-8");
+  // Extract voice IIFE from agy_zh.js (lines 1180-1457)
+  const agyRuContent = fs.readFileSync(path.join(REPO_ROOT, "app/assets/web/agy_zh.js"), "utf-8");
   const agyRuLines = agyRuContent.split("\n");
   const voiceSnippet = agyRuLines.slice(1179, 1457).join("\n");
 

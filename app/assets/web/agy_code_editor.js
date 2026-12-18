@@ -6,7 +6,7 @@
   if (window.__agyIdeEditor) return;
 
   function ru() {
-    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "ru" : true; } catch (_) { return true; }
+    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "zh" : true; } catch (_) { return true; }
   }
   function T(r, e) { return ru() ? r : e; }
   function esc(s) {
@@ -214,9 +214,9 @@
     if (wrapBtn) wrapBtn.setAttribute("data-active", wrapOn ? "1" : "0");
 
     if (!t) {
-      fnEl.textContent = T("Редактор кода", "Code Editor");
+      fnEl.textContent = T("代码编辑器", "Code Editor");
       dotEl.classList.remove("on");
-      fpEl.textContent = T("Выберите файл в проводнике", "Choose a file in Explorer");
+      fpEl.textContent = T("在资源管理器中选择文件", "Choose a file in Explorer");
       saveBtn.disabled = true;
       langEl.textContent = "—";
       posEl.textContent = "";
@@ -230,7 +230,7 @@
     dotEl.classList.toggle("on", !!t.dirty);
     saveBtn.disabled = !t.dirty;
     langEl.textContent = t.lang || "Text";
-    posEl.textContent = T("Стр ", "Ln ") + (t.line || 1) + T(", Кол ", ", Col ") + (t.col || 1);
+    posEl.textContent = T("页", "Ln ") + (t.line || 1) + T(", 上校", ", Col ") + (t.col || 1);
     root.querySelectorAll("[data-need-file]").forEach(function (b) { b.disabled = false; });
   }
 
@@ -258,13 +258,13 @@
     updateHeaderAndStatus();
     if (!t) {
       host.innerHTML = '<div class="agy-ide-empty">' +
-        '<div style="font-size:15px;font-weight:600;color:inherit">' + esc(T("Нет открытых файлов", "No open files")) + '</div>' +
-        '<div style="font-size:12.5px">' + esc(T("Откройте файл из рабочей области или создайте новый.", "Open a file from your workspace or create a new one.")) + '</div>' +
-        '<button type="button" class="agy-ide-save" data-act="drawer">' + SVG.folder + ' ' + esc(T("Открыть проводник", "Open Explorer")) + '</button>' +
+        '<div style="font-size:15px;font-weight:600;color:inherit">' + esc(T("没有打开文件", "No open files")) + '</div>' +
+        '<div style="font-size:12.5px">' + esc(T("从工作区打开文件或创建新文件。", "Open a file from your workspace or create a new one.")) + '</div>' +
+        '<button type="button" class="agy-ide-save" data-act="drawer">' + SVG.folder + ' ' + esc(T("打开文件资源管理器", "Open Explorer")) + '</button>' +
       '</div>';
       return;
     }
-    host.innerHTML = '<div style="padding:16px;font-size:13px;color:var(--ide-sub)">' + esc(T("Инициализация редактора…", "Initializing editor…")) + '</div>';
+    host.innerHTML = '<div style="padding:16px;font-size:13px;color:var(--ide-sub)">' + esc(T("正在初始化编辑器...", "Initializing editor…")) + '</div>';
     loadCodeMirror(function (cm) {
       if (!root || currentTab() !== t) return;
       host.innerHTML = "";
@@ -290,7 +290,7 @@
               t.line = ln;
               t.col = cl;
               var posEl = root && root.querySelector("[data-ide-pos]");
-              if (posEl) posEl.textContent = T("Стр ", "Ln ") + ln + T(", Кол ", ", Col ") + cl;
+              if (posEl) posEl.textContent = T("页", "Ln ") + ln + T(", 上校", ", Col ") + cl;
             },
             onSave: saveActive
           });
@@ -319,7 +319,7 @@
     if (!t) return;
     syncCurrentContent();
     var st = bridge("start");
-    if (!st) { toast(T("Нативный мост недоступен.", "Native bridge unavailable.")); return; }
+    if (!st) { toast(T("本机桥不可用。", "Native bridge unavailable.")); return; }
     var saveBtn = root.querySelector('[data-act="save"]');
     if (saveBtn) saveBtn.disabled = true;
     var id = st.start("filesave", t.path + "|" + utf8ToB64(t.content));
@@ -329,10 +329,10 @@
         rememberRecent(t.path);
         renderTabs();
         updateHeaderAndStatus();
-        toast(T("Сохранено: ", "Saved: ") + (t.path.split("/").pop() || t.path));
+        toast(T("已保存：", "Saved: ") + (t.path.split("/").pop() || t.path));
       } else {
         updateHeaderAndStatus();
-        toast(T("Ошибка сохранения файла.", "Failed to save file."));
+        toast(T("保存文件时出错。", "Failed to save file."));
       }
     }, 0);
   }
@@ -350,11 +350,11 @@
       }
     }
     var st = bridge("start");
-    if (!st) { toast(T("Нативный мост недоступен.", "Native bridge unavailable.")); return; }
+    if (!st) { toast(T("本机桥不可用。", "Native bridge unavailable.")); return; }
     var host = root && root.querySelector("[data-ide-host]");
-    if (host) host.innerHTML = '<div style="padding:16px;font-size:13px;color:var(--ide-sub)">' + esc(T("Загрузка файла…", "Loading file…")) + '</div>';
+    if (host) host.innerHTML = '<div style="padding:16px;font-size:13px;color:var(--ide-sub)">' + esc(T("正在加载文件...", "Loading file…")) + '</div>';
     var id = st.start("fileread", absPath);
-    if (!id || /^ERR/.test(id)) { toast(T("Не удалось открыть файл.", "Could not open file.")); return; }
+    if (!id || /^ERR/.test(id)) { toast(T("无法打开文件。", "Could not open file.")); return; }
     pollJob(id, function (res) {
       if (!root) return;
       var chunks = [], resolved = absPath, err = "";
@@ -365,13 +365,13 @@
         else if ((m = /^@@error (.+)$/.exec(l))) err = m[1].trim();
       });
       if (err || String(res.rc) !== "0") {
-        toast(err || T("Не удалось прочитать файл.", "Could not read file."));
+        toast(err || T("读取文件失败。", "Could not read file."));
         mountActiveTab();
         return;
       }
       var content = "";
       try { content = chunks.length ? b64ToUtf8(chunks.join("")) : ""; } catch (e) {
-        toast(T("Ошибка декодирования файла.", "File decode error."));
+        toast(T("文件解码错误。", "File decode error."));
         mountActiveTab();
         return;
       }
@@ -415,7 +415,7 @@
     if (!q) {
       var rec = getRecent();
       if (rec.length) {
-        h += '<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ide-sub);padding:4px 6px">' + esc(T("Недавние", "Recent")) + '</div>';
+        h += '<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ide-sub);padding:4px 6px">' + esc(T("最近的", "Recent")) + '</div>';
         rec.slice(0, 4).forEach(function (rp) {
           var nm = rp.split("/").pop() || rp;
           h += '<button type="button" class="agy-ide-ditem" data-dfile="' + esc(rp) + '"><span style="opacity:.7">🕒</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nm) + '</span></button>';
@@ -424,7 +424,7 @@
       }
     }
     if (!shown.length) {
-      h += '<div style="padding:12px;font-size:12px;color:var(--ide-sub)">' + esc(T("Нет файлов.", "No files.")) + '</div>';
+      h += '<div style="padding:12px;font-size:12px;color:var(--ide-sub)">' + esc(T("没有文件。", "No files.")) + '</div>';
     } else {
       shown.forEach(function (it) {
         var full = (drawerCurDir.endsWith("/") ? drawerCurDir : drawerCurDir + "/") + it.name;
@@ -442,8 +442,8 @@
     if (!root) return;
     var st = bridge("start");
     var listEl = root.querySelector("[data-ide-dlist]");
-    if (!st) { listEl.innerHTML = '<div style="padding:12px;font-size:12px;color:#f87171">' + esc(T("Мост недоступен.", "Bridge unavailable.")) + '</div>'; return; }
-    listEl.innerHTML = '<div style="padding:12px;font-size:12px;color:var(--ide-sub)">' + esc(T("Загрузка…", "Loading…")) + '</div>';
+    if (!st) { listEl.innerHTML = '<div style="padding:12px;font-size:12px;color:#f87171">' + esc(T("这座桥无法通行。", "Bridge unavailable.")) + '</div>'; return; }
+    listEl.innerHTML = '<div style="padding:12px;font-size:12px;color:var(--ide-sub)">' + esc(T("加载中…", "Loading…")) + '</div>';
     var id = st.start("filelist", dir || "");
     pollJob(id, function (res) {
       if (!root) return;
@@ -469,7 +469,7 @@
     syncCurrentContent();
     var hasDirty = tabs.some(function (t) { return t.dirty; });
     if (hasDirty) {
-      if (!confirm(T("Есть несохранённые изменения. Выйти из редактора без сохранения?", "You have unsaved changes. Exit without saving?"))) {
+      if (!confirm(T("有未保存的更改。退出编辑器而不保存？", "You have unsaved changes. Exit without saving?"))) {
         return true;
       }
     }
@@ -486,13 +486,13 @@
     root.setAttribute("data-agy-no-translate", "");
     root.innerHTML =
       '<header class="agy-ide-hdr">' +
-        '<button type="button" class="agy-ide-ibtn" data-act="exit" title="' + esc(T("Выйти из редактора", "Exit editor")) + '">' + SVG.back + '</button>' +
-        '<button type="button" class="agy-ide-ibtn" data-act="drawer" title="' + esc(T("Файлы рабочей области", "Workspace files")) + '">' + SVG.folder + '</button>' +
+        '<button type="button" class="agy-ide-ibtn" data-act="exit" title="' + esc(T("退出编辑器", "Exit editor")) + '">' + SVG.back + '</button>' +
+        '<button type="button" class="agy-ide-ibtn" data-act="drawer" title="' + esc(T("工作区文件", "Workspace files")) + '">' + SVG.folder + '</button>' +
         '<div class="agy-ide-titlebox">' +
           '<div class="agy-ide-fname"><span class="agy-ide-dot" data-ide-dot></span><span data-ide-fname></span></div>' +
           '<div class="agy-ide-fpath" data-ide-fpath></div>' +
         '</div>' +
-        '<button type="button" class="agy-ide-save" data-act="save" disabled>' + SVG.save + '<span>' + esc(T("Сохранить", "Save")) + '</span></button>' +
+        '<button type="button" class="agy-ide-save" data-act="save" disabled>' + SVG.save + '<span>' + esc(T("节省", "Save")) + '</span></button>' +
       '</header>' +
       '<div class="agy-ide-tabs" data-ide-tabs style="display:none"></div>' +
       '<main class="agy-ide-main">' +
@@ -500,27 +500,27 @@
         '<div class="agy-ide-drawer-bg" data-ide-drawer-bg></div>' +
         '<aside class="agy-ide-drawer" data-ide-drawer>' +
           '<div class="agy-ide-dhdr">' +
-            '<strong style="flex:1;font-size:13.5px">' + esc(T("Файлы", "Files")) + '</strong>' +
-            '<button type="button" class="agy-ide-ibtn" style="width:30px;height:30px" data-act="up" title="' + esc(T("Наверх", "Up")) + '" disabled>' + SVG.up + '</button>' +
-            '<button type="button" class="agy-ide-ibtn" style="width:30px;height:30px" data-act="newfile" title="' + esc(T("Новый файл", "New file")) + '">' + SVG.plus + '</button>' +
-            '<button type="button" class="agy-ide-ibtn" style="width:30px;height:30px" data-act="drawer-close" title="' + esc(T("Закрыть", "Close")) + '">' + SVG.close + '</button>' +
+            '<strong style="flex:1;font-size:13.5px">' + esc(T("文件", "Files")) + '</strong>' +
+            '<button type="button" class="agy-ide-ibtn" style="width:30px;height:30px" data-act="up" title="' + esc(T("顶部", "Up")) + '" disabled>' + SVG.up + '</button>' +
+            '<button type="button" class="agy-ide-ibtn" style="width:30px;height:30px" data-act="newfile" title="' + esc(T("新文件", "New file")) + '">' + SVG.plus + '</button>' +
+            '<button type="button" class="agy-ide-ibtn" style="width:30px;height:30px" data-act="drawer-close" title="' + esc(T("关闭", "Close")) + '">' + SVG.close + '</button>' +
           '</div>' +
           '<div class="agy-ide-dpath" data-ide-dpath></div>' +
           '<div style="padding:6px 8px;border-bottom:1px solid var(--ide-border)">' +
-            '<input type="text" data-ide-dfilter placeholder="' + esc(T("Поиск файла…", "Filter files…")) + '" style="width:100%;box-sizing:border-box;padding:6px 9px;border-radius:8px;border:1px solid var(--ide-border);background:var(--ide-tab);color:inherit;font-size:12px;outline:none">' +
+            '<input type="text" data-ide-dfilter placeholder="' + esc(T("正在搜索文件...", "Filter files…")) + '" style="width:100%;box-sizing:border-box;padding:6px 9px;border-radius:8px;border:1px solid var(--ide-border);background:var(--ide-tab);color:inherit;font-size:12px;outline:none">' +
           '</div>' +
           '<div class="agy-ide-dlist" data-ide-dlist></div>' +
         '</aside>' +
       '</main>' +
       '<footer class="agy-ide-bar">' +
         '<div class="agy-ide-tools">' +
-          '<button type="button" class="agy-ide-tbtn" data-act="undo" data-need-file title="' + esc(T("Отменить", "Undo")) + '">' + SVG.undo + '</button>' +
-          '<button type="button" class="agy-ide-tbtn" data-act="redo" data-need-file title="' + esc(T("Повторить", "Redo")) + '">' + SVG.redo + '</button>' +
-          '<button type="button" class="agy-ide-tbtn" data-act="search" data-need-file title="' + esc(T("Поиск и замена", "Find & replace")) + '">' + SVG.search + '</button>' +
-          '<button type="button" class="agy-ide-tbtn" data-act="goto" data-need-file title="' + esc(T("Перейти к строке", "Go to line")) + '">:N</button>' +
-          '<button type="button" class="agy-ide-tbtn" data-act="wrap" data-need-file title="' + esc(T("Перенос строк", "Word wrap")) + '">' + SVG.wrap + '</button>' +
-          '<button type="button" class="agy-ide-tbtn" data-act="font-dec" data-need-file title="' + esc(T("Уменьшить шрифт", "Smaller font")) + '">A−</button>' +
-          '<button type="button" class="agy-ide-tbtn" data-act="font-inc" data-need-file title="' + esc(T("Увеличить шрифт", "Larger font")) + '">A+</button>' +
+          '<button type="button" class="agy-ide-tbtn" data-act="undo" data-need-file title="' + esc(T("取消", "Undo")) + '">' + SVG.undo + '</button>' +
+          '<button type="button" class="agy-ide-tbtn" data-act="redo" data-need-file title="' + esc(T("重试", "Redo")) + '">' + SVG.redo + '</button>' +
+          '<button type="button" class="agy-ide-tbtn" data-act="search" data-need-file title="' + esc(T("搜索和替换", "Find & replace")) + '">' + SVG.search + '</button>' +
+          '<button type="button" class="agy-ide-tbtn" data-act="goto" data-need-file title="' + esc(T("前往线路", "Go to line")) + '">:N</button>' +
+          '<button type="button" class="agy-ide-tbtn" data-act="wrap" data-need-file title="' + esc(T("换行", "Word wrap")) + '">' + SVG.wrap + '</button>' +
+          '<button type="button" class="agy-ide-tbtn" data-act="font-dec" data-need-file title="' + esc(T("减小字体", "Smaller font")) + '">A−</button>' +
+          '<button type="button" class="agy-ide-tbtn" data-act="font-inc" data-need-file title="' + esc(T("增加字体", "Larger font")) + '">A+</button>' +
         '</div>' +
         '<div class="agy-ide-stat">' +
           '<span data-ide-pos></span>' +
@@ -540,7 +540,7 @@
         e.stopPropagation();
         var idx = parseInt(closeTabBtn.getAttribute("data-tab-close"), 10);
         if (isNaN(idx) || !tabs[idx]) return;
-        if (tabs[idx].dirty && !confirm(T("Закрыть вкладку без сохранения?", "Close tab without saving?"))) return;
+        if (tabs[idx].dirty && !confirm(T("关闭选项卡而不保存？", "Close tab without saving?"))) return;
         tabs.splice(idx, 1);
         if (activeIdx >= tabs.length) activeIdx = tabs.length - 1;
         mountActiveTab();
@@ -584,7 +584,7 @@
       }
       else if (act === "newfile") {
         var base = drawerCurDir || "/storage/emulated/0/Leostryx Projects";
-        var nm = prompt(T("Имя нового файла в " + base + ":", "New filename in " + base + ":"), "script.py");
+        var nm = prompt(T("新文件名位于" + base + ":", "New filename in " + base + ":"), "script.py");
         if (!nm || !nm.trim()) return;
         var cleanNm = nm.trim().replace(/^\/+/, "");
         var fullPath = (base.endsWith("/") ? base : base + "/") + cleanNm;
@@ -600,7 +600,7 @@
       else if (act === "search") { if (cmApi) cmApi.openSearch(); }
       else if (act === "goto") {
         var cur = currentTab();
-        var ans = prompt(T("Перейти к строке:", "Go to line:"), String((cur && cur.line) || 1));
+        var ans = prompt(T("转到行：", "Go to line:"), String((cur && cur.line) || 1));
         var n = parseInt(ans, 10);
         if (!isNaN(n) && n >= 1 && cmApi) cmApi.gotoLine(n, 1, false);
       }
@@ -616,7 +616,7 @@
         try { localStorage.setItem("agyIdeFont", String(fontSize)); } catch (_) {}
         if (cmApi) cmApi.setFontSize(fontSize);
         else if (fallbackTa) fallbackTa.style.fontSize = fontSize + "px";
-        toast(T("Шрифт: ", "Font: ") + fontSize + "px");
+        toast(T("字体：", "Font: ") + fontSize + "px");
       }
     });
 

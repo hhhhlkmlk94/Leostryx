@@ -123,7 +123,7 @@
           } else if (job.stage === "approval") {
             tool(session, when, "logs", "logs", true);
             message(session, when, "assistant",
-              job.ru ? "Посмотрел структуру проекта и журнал в демо-среде. Можно продолжить проверкой тестов."
+              job.ru ? "我查看了demo环境中的项目结构和日志。您可以继续检查测试。"
                      : "I reviewed the project structure and logs in the demo. The next step is running tests.");
             job.stage = "wait";
             job.due += 90000;
@@ -143,7 +143,7 @@
             job.due += 400;
           } else {
             const chunks = job.ru
-              ? ["Демо-проверка завершилась.\n\n", "В примере прошли **3 теста**.\n\n", "Ход работы сохранён в истории этой сессии."]
+              ? ["演示测试完成。\n\n", "在示例中，**通过了 3 个测试**。\n\n", "工作进度保存在本次会话的历史记录中。"]
               : ["The demo check finished.\n\n", "**3 example tests** passed.\n\n", "Progress is saved in this session history."];
             const response = {turnId: job.id, messageId: job.id + ":result", role: "assistant"};
             if (job.part < chunks.length) {

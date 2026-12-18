@@ -3,17 +3,17 @@
 
   const storageKey = "leostryx.remoteControl.profiles.v1";
   const profileLimit = 20;
-  const ru = () => (window.__agyI18n?.getLanguage?.() || navigator.language).toLowerCase().startsWith("ru");
+  const ru = () => !String(window.__agyI18n?.getLanguage?.() || navigator.language || "").toLowerCase().startsWith("en");
   const t = (russian, english) => ru() ? russian : english;
   let activeMount;
 
   const strings = {
-    unset: () => t("Сервер не выбран", "No server selected"),
-    newServer: () => t("Добавить сервер", "Add server"),
-    choose: () => t("Выбрать сервер", "Choose server"),
-    disconnected: () => t("Не подключён", "Disconnected"),
-    offline: () => t("Подключение к серверу пока недоступно в этой сборке.", "Server connections are unavailable in this build."),
-    selectAfter: () => t("Доступно после подключения", "Available after connecting")
+    unset: () => t("未选择服务器", "No server selected"),
+    newServer: () => t("添加服务器", "Add server"),
+    choose: () => t("选择服务器", "Choose server"),
+    disconnected: () => t("未连接", "Disconnected"),
+    offline: () => t("在此版本中尚无法连接到服务器。", "Server connections are unavailable in this build."),
+    selectAfter: () => t("连接后可用", "Available after connecting")
   };
 
   function node(tag, text, className) {
@@ -40,7 +40,7 @@
 
   function profileFrom(raw) {
     const name = (raw.name || "").trim();
-    if (!name || name.length > 60) throw new Error(t("Укажи название сервера.", "Enter a server name."));
+    if (!name || name.length > 60) throw new Error(t("输入服务器名称。", "Enter a server name."));
     if (raw.transport === "t3") {
       const input = (raw.endpoint || "").trim();
       try {
@@ -49,23 +49,23 @@
             input.includes("?") || input.includes("#") || /[\s\\]/.test(input) || url.pathname !== "/") throw new Error();
         return {name, transport: "t3", endpoint: url.origin};
       } catch {
-        throw new Error(t("Укажи HTTPS-адрес сервера без пути, ссылки сопряжения и данных входа.", "Enter the server HTTPS address without a path, pairing link or sign-in details."));
+        throw new Error(t("指定 HTTPS 服务器地址，不带路径、配对链接和登录信息。", "Enter the server HTTPS address without a path, pairing link or sign-in details."));
       }
     }
     const port = Number(raw.port);
     const user = (raw.user || "").trim();
     if (!/^[a-zA-Z0-9_.-]{1,64}$/.test(user) || user.startsWith("-")) {
-      throw new Error(t("Укажи имя пользователя SSH.", "Enter the SSH username."));
+      throw new Error(t("提供您的 SSH 用户名。", "Enter the SSH username."));
     }
     if (!/^\d{1,5}$/.test(String(raw.port)) || !Number.isInteger(port) || port < 1 || port > 65535) {
-      throw new Error(t("Порт SSH должен быть от 1 до 65535.", "SSH port must be between 1 and 65535."));
+      throw new Error(t("SSH 端口必须介于 1 和 65535 之间。", "SSH port must be between 1 and 65535."));
     }
     try {
       const host = (raw.host || "").trim();
       if (host.length > 253) throw new Error();
       return {name, transport: "ssh", host: sshHost(host), port, user};
     } catch {
-      throw new Error(t("Укажи домен или IP-адрес сервера без пути.", "Enter the server hostname or IP address without a path."));
+      throw new Error(t("指定服务器的域或 IP 地址，不带路径。", "Enter the server hostname or IP address without a path."));
     }
   }
 
@@ -95,7 +95,7 @@
     let state;
     try { state = load(); }
     catch {
-      root.append(node("p", t("Не удалось открыть сохранённые профили.", "Saved profiles could not be opened."), "agy-rc-error"));
+      root.append(node("p", t("无法打开保存的配置文件。", "Saved profiles could not be opened."), "agy-rc-error"));
       return;
     }
 
@@ -154,15 +154,15 @@
 
     function demoError(problem) {
       const messages = {
-        DEMO_STORAGE_LIMIT: t("Память демочата заполнена.", "The demo chat storage is full."),
-        DEMO_SESSION_LIMIT: t("Достигнут лимит демосессий.", "Demo session limit reached."),
-        DEMO_TURN_LIMIT: t("В этой демосессии заполнена история. Открой новую сессию.", "This demo session is full. Start a new session."),
-        SESSION_BUSY: t("Агент уже выполняет задачу.", "The agent is already working."),
-        APPROVAL_EXPIRED: t("Подтверждение больше недоступно.", "This approval is no longer available."),
-        HISTORY_GAP: t("Не удалось восстановить историю демосессии.", "The demo session could not be restored.")
+        DEMO_STORAGE_LIMIT: t("演示聊天内存已满。", "The demo chat storage is full."),
+        DEMO_SESSION_LIMIT: t("已达到演示会话限制。", "Demo session limit reached."),
+        DEMO_TURN_LIMIT: t("这个演示充满了历史。打开一个新会话。", "This demo session is full. Start a new session."),
+        SESSION_BUSY: t("智能体已经在执行任务。", "The agent is already working."),
+        APPROVAL_EXPIRED: t("确认不再可用。", "This approval is no longer available."),
+        HISTORY_GAP: t("无法恢复演示会话的历史记录。", "The demo session could not be restored.")
       };
       return Object.hasOwn(messages, problem.message) ? messages[problem.message]
-        : t("Не удалось сохранить изменения демосессии.", "Demo session changes could not be saved.");
+        : t("无法保存演示会话更改。", "Demo session changes could not be saved.");
     }
 
     function enterDemo() {
@@ -237,21 +237,21 @@
       const draftKey = demo.session || `new:${demo.project}:${demo.agent}`;
       const provider = service.agents.find(agent => agent.id === demo.agent);
       const labels = {
-        inspect: t("Анализ проекта", "Project analysis"),
-        logs: t("Чтение журнала", "Reading logs"),
-        tests: t("Запуск тестов", "Running tests")
+        inspect: t("项目分析", "Project analysis"),
+        logs: t("读一本杂志", "Reading logs"),
+        tests: t("运行测试", "Running tests")
       };
       const header = node("header", undefined, "agy-rc-header");
-      header.append(heading(t("Удалённое управление", "Remote Control")), button(t("Выход из демо", "Exit demo"), () => {
+      header.append(heading(t("遥控", "Remote Control")), button(t("退出演示", "Exit demo"), () => {
         demo.open = false;
         open("chat");
       }));
       const session = node("section", undefined, "agy-rc-card agy-rc-session");
       const server = node("div", undefined, "agy-rc-server");
       const identity = node("div", undefined, "agy-rc-server-name");
-      identity.append(node("strong", t("Демосервер", "Demo server")),
-        node("small", t("Локальный пример · без VPS", "Local demo · no VPS")));
-      const badge = node("span", demo.connected ? t("Демо", "Demo") : strings.disconnected(), "agy-rc-status");
+      identity.append(node("strong", t("演示服务器", "Demo server")),
+        node("small", t("本地示例 · 无 VPS", "Local demo · no VPS")));
+      const badge = node("span", demo.connected ? t("演示", "Demo") : strings.disconnected(), "agy-rc-status");
       server.append(identity, badge);
       const fields = node("div", undefined, "agy-rc-fields");
       function picker(label, options, selected, onChange) {
@@ -270,27 +270,27 @@
         fields.append(wrapper);
         return control;
       }
-      picker(t("Проект", "Project"), service.projects, demo.project, project => demoChoice(project, demo.agent, null));
-      picker(t("Агент", "Agent"), service.agents.map(agent => ({id: agent.id, name: agent.name + " · " + agent.model})),
+      picker(t("项目", "Project"), service.projects, demo.project, project => demoChoice(project, demo.agent, null));
+      picker(t("智能体", "Agent"), service.agents.map(agent => ({id: agent.id, name: agent.name + " · " + agent.model})),
         demo.agent, agent => demoChoice(demo.project, agent, null));
       function sessions() {
-        return [{id: "", name: t("Новая сессия", "New session")}, ...service.list(demo.project, demo.agent)
-          .map(item => ({id: item.id, name: item.title || t("Сессия без названия", "Untitled session")}))];
+        return [{id: "", name: t("新会话", "New session")}, ...service.list(demo.project, demo.agent)
+          .map(item => ({id: item.id, name: item.title || t("没有标题的会话", "Untitled session")}))];
       }
-      picker(t("Сессия", "Session"), sessions(), demo.session,
+      picker(t("会议", "Session"), sessions(), demo.session,
         id => demoChoice(demo.project, demo.agent, id || null));
       session.append(server, fields);
 
       const info = node("div", undefined, "agy-rc-demo-info");
       info.append(node("span", demo.connected
-        ? t("Действия и ответы в демо имитируются.", "Actions and replies are simulated.")
-        : t("Связь прервана. Вернись в демо, чтобы получить пропущенные события.", "Disconnected. Reconnect to replay missed events.")),
-        button(demo.connected ? t("Имитировать обрыв", "Simulate disconnect") : t("Переподключиться", "Reconnect"), () => {
+        ? t("演示中的操作和响应是模拟的。", "Actions and replies are simulated.")
+        : t("连接已中断。返回演示以获取丢失的事件。", "Disconnected. Reconnect to replay missed events.")),
+        button(demo.connected ? t("模拟休息", "Simulate disconnect") : t("重新连接", "Reconnect"), () => {
           demo.connected = !demo.connected;
           render();
         }));
       const conversation = node("section", undefined, "agy-rc-demo-conversation");
-      conversation.setAttribute("aria-label", t("История сообщений", "Message history"));
+      conversation.setAttribute("aria-label", t("消息记录", "Message history"));
       const status = node("p", undefined, "agy-rc-muted agy-rc-demo-status");
       status.setAttribute("role","status");
       const error = errorBox();
@@ -298,13 +298,13 @@
       const input = node("textarea");
       input.rows = 2;
       input.maxLength = 10000;
-      input.placeholder = t("Сообщение агенту…", "Message the agent…");
+      input.placeholder = t("给智能体留言...", "Message the agent…");
       input.setAttribute("aria-label", input.placeholder);
       input.value = demo.drafts.get(draftKey) || "";
-      const send = node("button", t("Отправить", "Send"), "agy-rc-button agy-rc-primary");
+      const send = node("button", t("发送", "Send"), "agy-rc-button agy-rc-primary");
       send.type = "submit";
       send.disabled = true;
-      const stop = button(t("Остановить", "Stop"), () => run(() => service.stop(demo.session, demo.view.active.id)));
+      const stop = button(t("停止", "Stop"), () => run(() => service.stop(demo.session, demo.view.active.id)));
       stop.hidden = true;
       composer.append(input, send, stop);
 
@@ -314,23 +314,23 @@
         stop.hidden = !active;
         stop.disabled = !demo.connected;
         input.readOnly = !demo.connected;
-        const terminal = {completed: t("Задача завершена · демо", "Task completed · demo"),
-          interrupted: t("Задача остановлена · демо", "Task stopped · demo"), failed: t("Задача завершилась ошибкой · демо", "Task failed · demo")};
-        const nextStatus = !demo.connected ? t("Демосеанс отключён", "Demo connection offline") : active
-          ? (active.status === "waiting_for_approval" ? t("Ожидает подтверждения", "Waiting for approval") :
-             t("Агент работает · демо", "Agent working · demo")) + " · " + clock(Date.now() - active.startedAt)
-          : terminal[demo.view?.last?.status] || t("Демо готово", "Demo ready");
+        const terminal = {completed: t("任务完成演示", "Task completed · demo"),
+          interrupted: t("任务停止·演示", "Task stopped · demo"), failed: t("任务失败并出现错误演示", "Task failed · demo")};
+        const nextStatus = !demo.connected ? t("演示会话已禁用", "Demo connection offline") : active
+          ? (active.status === "waiting_for_approval" ? t("等待确认", "Waiting for approval") :
+             t("智能体运行演示", "Agent working · demo")) + " · " + clock(Date.now() - active.startedAt)
+          : terminal[demo.view?.last?.status] || t("演示准备就绪", "Demo ready");
         if (status.textContent !== nextStatus) status.textContent = nextStatus;
       }
 
       function availableText(entry) {
-        if (entry.status === "completed") return t("Готово", "Completed");
-        if (entry.status === "running") return t("В работе", "Running");
-        if (entry.status === "approved") return t("Разрешено", "Approved");
-        if (entry.status === "denied") return t("Отклонено", "Denied");
-        if (entry.status === "expired") return t("Запрос истёк", "Request expired");
-        if (entry.status === "failed") return t("Ошибка", "Failed");
-        return t("Остановлено", "Stopped");
+        if (entry.status === "completed") return t("完成", "Completed");
+        if (entry.status === "running") return t("进行中", "Running");
+        if (entry.status === "approved") return t("允许", "Approved");
+        if (entry.status === "denied") return t("被拒绝", "Denied");
+        if (entry.status === "expired") return t("请求已过期", "Request expired");
+        if (entry.status === "failed") return t("错误", "Failed");
+        return t("已停止", "Stopped");
       }
 
       const rendered = new Map();
@@ -351,7 +351,7 @@
             else safeMessage(value.text, body);
           };
         } else if (entry.kind === "tool") {
-          const name = node("strong", labels[entry.label] || entry.label || t("Инструмент", "Tool"));
+          const name = node("strong", labels[entry.label] || entry.label || t("工具", "Tool"));
           const result = node("small");
           article.append(name, result);
           update = value => {
@@ -359,11 +359,11 @@
             article.dataset.status = value.status;
           };
         } else {
-          article.append(node("strong", t("Подтверждение действия", "Action approval")),
-            node("p", t("Разрешить имитацию команды ", "Allow the simulated command ") + "npm test?"));
+          article.append(node("strong", t("动作确认", "Action approval")),
+            node("p", t("允许命令模仿", "Allow the simulated command ") + "npm test?"));
           const actions = node("div", undefined, "agy-rc-actions");
-          const deny = button(t("Отклонить", "Deny"), () => run(() => service.respond(demo.session, entry.id, false)));
-          const approve = button(t("Разрешить", "Allow"), () => run(() => service.respond(demo.session, entry.id, true)), "agy-rc-primary");
+          const deny = button(t("拒绝", "Deny"), () => run(() => service.respond(demo.session, entry.id, false)));
+          const approve = button(t("允许", "Allow"), () => run(() => service.respond(demo.session, entry.id, true)), "agy-rc-primary");
           actions.append(deny, approve);
           const result = node("small");
           article.append(actions, result);
@@ -371,7 +371,7 @@
             actions.hidden = value.status !== "pending";
             approve.disabled = deny.disabled = !demo.connected;
             result.textContent = value.status === "pending" && value.deadline
-              ? t("Действует до ", "Expires at ") + new Date(value.deadline).toLocaleTimeString()
+              ? t("有效期至", "Expires at ") + new Date(value.deadline).toLocaleTimeString()
               : availableText(value);
           };
         }
@@ -380,7 +380,7 @@
         return update;
       }
 
-      const empty = node("p", t("Напиши сообщение, чтобы увидеть ход работы агента.", "Send a message to see how the agent works."), "agy-rc-demo-empty");
+      const empty = node("p", t("写一条消息来查看智能体的工作进度。", "Send a message to see how the agent works."), "agy-rc-demo-empty");
       conversation.append(empty);
       function timeline() {
         const bottom = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 60;
@@ -442,17 +442,17 @@
     function chat() {
       if (demo.open) { demoChat(); return; }
       const navigation = node("section", undefined, "agy-rc-card agy-rc-remote-navigation");
-      navigation.append(heading(t("Удалённое управление", "Remote Control")),
-        node("p", t("Серверы SSH и подключённые VPS.", "SSH servers and connected VPS."), "agy-rc-muted"));
-      navigation.append(button(t("Открыть настройки серверов", "Open server settings"), () => window.__agyOpenSsh?.("ssh")));
+      navigation.append(heading(t("遥控", "Remote Control")),
+        node("p", t("SSH 服务器和连接的 VPS。", "SSH servers and connected VPS."), "agy-rc-muted"));
+      navigation.append(button(t("打开服务器设置", "Open server settings"), () => window.__agyOpenSsh?.("ssh")));
       root.append(navigation);
     }
 
     function servers() {
       const header = node("header", undefined, "agy-rc-header");
-      const back = button(t("К чату", "Back to chat"), goBack);
+      const back = button(t("去聊天", "Back to chat"), goBack);
       const identity = node("div", undefined, "agy-rc-identity");
-      identity.append(heading(t("Серверы", "Servers")));
+      identity.append(heading(t("服务器", "Servers")));
       header.append(identity, back);
       const list = node("ul", undefined, "agy-rc-list");
       const error = errorBox();
@@ -462,12 +462,12 @@
         details.append(node("strong", profile.name), node("small", subtitle(profile)));
         const buttons = node("div", undefined, "agy-rc-actions");
         const chosen = state.selected === profile.id;
-        const select = button(chosen ? t("Текущий", "Selected") : t("Выбрать", "Select"), () => {
+        const select = button(chosen ? t("当前的", "Selected") : t("选择", "Select"), () => {
           try { save({...state, selected: profile.id}); open("chat"); }
-          catch { showError(error, t("Не удалось сохранить выбор.", "Could not save selection.")); }
+          catch { showError(error, t("无法保存选择。", "Could not save selection.")); }
         }, chosen ? "" : "agy-rc-primary");
         select.disabled = chosen;
-        buttons.append(select, button(t("Изменить", "Edit"), () => { active = profile; open("form"); }));
+        buttons.append(select, button(t("更改", "Edit"), () => { active = profile; open("form"); }));
         row.append(details, buttons);
         list.append(row);
       }
@@ -479,10 +479,10 @@
 
     function form() {
       const header = node("header", undefined, "agy-rc-header");
-      header.append(heading(active ? t("Настройки сервера", "Server settings") : strings.newServer()));
+      header.append(heading(active ? t("服务器设置", "Server settings") : strings.newServer()));
       const panel = node("form", undefined, "agy-rc-card agy-rc-form");
       const error = errorBox();
-      const typeLabel = node("label", t("Тип подключения", "Connection type"), "agy-rc-label");
+      const typeLabel = node("label", t("连接类型", "Connection type"), "agy-rc-label");
       const transport = node("select");
       for (const [id, name] of [["ssh", "SSH"], ["t3", "T3 Code (HTTPS)"]]) {
         const option = node("option", name);
@@ -508,31 +508,31 @@
         return {wrap, input};
       }
 
-      const name = field("name", t("Название", "Name"), t("Мой VPS", "My VPS"), 60, active?.name);
+      const name = field("name", t("姓名", "Name"), t("我的虚拟专用服务器", "My VPS"), 60, active?.name);
       const ssh = node("div", undefined, "agy-rc-form-fields");
-      const host = field("host", t("Адрес сервера", "Server address"), "vps.example.org", 253, active?.host);
-      const port = field("port", t("Порт SSH", "SSH port"), "22", 5, active?.port || 22);
-      const user = field("user", t("Пользователь SSH", "SSH username"), "leostryx", 64, active?.user);
+      const host = field("host", t("服务器地址", "Server address"), "vps.example.org", 253, active?.host);
+      const port = field("port", t("SSH端口", "SSH port"), "22", 5, active?.port || 22);
+      const user = field("user", t("SSH用户", "SSH username"), "leostryx", 64, active?.user);
       ssh.append(host.wrap, port.wrap, user.wrap);
 
-      const endpoint = field("endpoint", t("Адрес сервера T3 Code", "T3 Code server address"), "https://t3.example.org", 512, active?.endpoint);
+      const endpoint = field("endpoint", t("T3代码服务器地址", "T3 Code server address"), "https://t3.example.org", 512, active?.endpoint);
       const hint = node("p", undefined, "agy-rc-muted");
       function showTransport() {
         const t3 = transport.value === "t3";
         ssh.hidden = t3;
         endpoint.wrap.hidden = !t3;
         hint.textContent = t3
-          ? t("Укажи адрес своего сервера T3 Code. Сопряжение появится при подключении.", "Enter your T3 Code server address. Pairing will be available with server connections.")
-          : t("Профиль сохраняет адрес и пользователя. Ключ SSH и проверка хоста будут доступны при подключении.", "The profile saves the address and username. SSH keys and host verification will be available with server connections.");
+          ? t("输入您的 T3 代码服务器的地址。连接后会出现配对。", "Enter your T3 Code server address. Pairing will be available with server connections.")
+          : t("配置文件存储地址和用户。 SSH 密钥和主机验证将在连接后可用。", "The profile saves the address and username. SSH keys and host verification will be available with server connections.");
         error.hidden = true;
       }
       transport.addEventListener("change", showTransport);
       showTransport();
 
       const actions = node("div", undefined, "agy-rc-actions");
-      if (active) actions.append(button(t("Удалить профиль", "Remove profile"), () => open("delete"), "agy-rc-danger"));
-      actions.append(button(t("Отмена", "Cancel"), () => open(state.profiles.length ? "servers" : "chat")));
-      const submit = node("button", t("Сохранить", "Save"), "agy-rc-button agy-rc-primary");
+      if (active) actions.append(button(t("删除个人资料", "Remove profile"), () => open("delete"), "agy-rc-danger"));
+      actions.append(button(t("取消", "Cancel"), () => open(state.profiles.length ? "servers" : "chat")));
+      const submit = node("button", t("节省", "Save"), "agy-rc-button agy-rc-primary");
       submit.type = "submit";
       actions.append(submit);
       panel.addEventListener("submit", event => {
@@ -549,7 +549,7 @@
           const profiles = active ? state.profiles.map(item => item.id === id ? {...profile, id} : item)
             : [...state.profiles, {...profile, id}];
           save({profiles, selected: id});
-        } catch { showError(error, t("Не удалось сохранить профиль.", "Could not save the profile.")); return; }
+        } catch { showError(error, t("保存个人资料失败。", "Could not save the profile.")); return; }
         open("chat");
       });
       panel.append(name.wrap, typeLabel, ssh, endpoint.wrap, hint, error, actions);
@@ -560,15 +560,15 @@
       const panel = node("section", undefined, "agy-rc-card agy-rc-form");
       const error = errorBox();
       const actions = node("div", undefined, "agy-rc-actions");
-      actions.append(button(t("Отмена", "Cancel"), () => open("form")),
-        button(t("Удалить", "Remove"), () => {
+      actions.append(button(t("取消", "Cancel"), () => open("form")),
+        button(t("删除", "Remove"), () => {
           const profiles = state.profiles.filter(item => item.id !== active.id);
           try { save({profiles, selected: state.selected === active.id ? profiles[0]?.id || "" : state.selected}); }
-          catch { showError(error, t("Не удалось удалить профиль.", "Could not remove the profile.")); return; }
+          catch { showError(error, t("删除个人资料失败。", "Could not remove the profile.")); return; }
           active = null;
           open(profiles.length ? "servers" : "chat");
         }, "agy-rc-danger"));
-      panel.append(heading(t("Удалить профиль?", "Remove the profile?")), node("p", active.name), error, actions);
+      panel.append(heading(t("删除个人资料？", "Remove the profile?")), node("p", active.name), error, actions);
       root.append(panel);
     }
 
@@ -589,5 +589,5 @@
 
   window.__agyRemoteControlMount = mount;
   window.__agyRemoteControlBack = () => activeMount?.root.isConnected && activeMount.goBack();
-  window.__agyRemoteControlTitle = () => t("Удалённое управление", "Remote Control");
+  window.__agyRemoteControlTitle = () => t("遥控", "Remote Control");
 })();

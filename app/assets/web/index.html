@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <!-- Экран перезапуска ядра: грузим первым и показываем немедленно,
-         не дожидаясь DOMContentLoaded (его откладывает defer-бандл). -->
+    <!-- 内核重启屏幕：首先加载并立即显示，
+         无需等待 DOMContentLoaded （它被 defer 包延迟）。 -->
     <script src="./generated/boot/theme-bootstrap.js?v=650b327a"></script>
     <script src="./agy_loading.js?v=0e2c4276"></script>
     <title>Jetski Web</title>
@@ -18,14 +18,14 @@
     <link rel="icon" type="image/png" href="./antigravity-icon.png" />
     <link rel="stylesheet" href="./jetbox.css?v=761a46eb" />
     <link rel="stylesheet" href="./compiled_tailwind.css?v=0c3f7919" />
-    <link rel="stylesheet" href="./agy_ru.css?v=e6e174f3" />
+    <link rel="stylesheet" href="./agy_zh.css?v=e6e174f3" />
 
-    <!-- Возврат в текущий чат после перезапуска ядра.
-         Переключение ядра останавливает core, а UI грузится с него же — WebView
-         перезагружается на корневой URL. Роутер (TanStack) читает location один
-         раз при старте, поэтому путь нужно вернуть ДО загрузки бандла: позже
-         replaceState на маршрут уже не влияет и пользователя выкидывает в проекты.
-         agy_providers.js кладёт путь в __agyNavRestore перед restartCore(). -->
+    <!-- 重启内核后返回当前聊天。
+         切换核心会停止核心，并从中加载 UI - WebView
+         重新加载到根 URL。路由器 (TanStack) 读取位置一
+         启动时多次，因此必须在下载捆绑包之前返回路径：稍后
+         ReplaceState 不再影响路由并将用户放入项目中。
+         agy_providers.js 在 restartCore() 之前将路径放入 __agyNavRestore 中。 -->
     <script>
       (function () {
         try {
@@ -36,17 +36,17 @@
             localStorage.removeItem("__agyNavRestore");
             return;
           }
-          // Запись НЕ удаляем: если первая загрузка после рестарта ядра сорвётся
-          // (ядро отдаст HTML вместо скрипта), повторная загрузка должна снова
-          // вернуть путь. Удаляет agy_ru.js, когда маршрут реально отрисован.
+          // 我们不删除该条目：如果内核重新启动后第一次启动失败
+          // （内核将给出 HTML 而不是脚本），应该再次重新加载
+          // 返回路径。当实际渲染路线时删除 agy_zh.js。
           var cur = location.pathname + location.search + location.hash;
           if (d.path === cur) return;
-          // Пока не подменили URL: относительные пути страницы (./generated/main.js
-          // и остальные) должны резолвиться от корня ядра. Без <base> после
-          // replaceState на глубокий маршрут (/c/<uuid>/section/…) браузер ищет
-          // скрипты по /c/generated/…, ядро отдаёт на неизвестный путь index.html
-          // с кодом 200, и КАЖДЫЙ скрипт падает с "Unexpected token '<'" —
-          // получается пустой (чёрный) экран после переключения ядра.
+          // 尚未更改 URL：相对页面路径 (./ generated/main.js
+          // 和其余的）必须从内核的根解析。之后没有<base>
+          // 将State替换为浏览器正在寻找的深层路由（/c/<uuid>/section/…）
+          // /c/ generated/… 中的脚本，内核将它们发送到未知路径index.html
+          // 代码为 200，每个脚本都会崩溃并显示“意外标记 '<'” —
+          // 切换内核后出现空白（黑色）屏幕。
           try {
             if (!document.querySelector("base")) {
               var baseEl = document.createElement("base");
@@ -348,7 +348,7 @@
   window.__agyComposerPopovers = { request,place,watch,cancel };
 })();
     </script>
-    <script defer src="./agy_ru.js?v=04f37992"></script>
+    <script defer src="./agy_zh.js?v=04f37992"></script>
     <script defer src="./agy_i18n.js?v=ebf9861b"></script>
     <script defer src="./agy_compactor.js?v=633e8cd4"></script>
     <script defer src="./agy_shield.js?v=bf6634ca"></script>

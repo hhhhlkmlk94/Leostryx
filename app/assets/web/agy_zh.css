@@ -19,7 +19,7 @@
 }
 
 /* Usage sheet: the inline "Refreshing…" row and its separator are taken out of
-   the layout (agy_ru.js shows the status in the header row instead), so the
+   the layout (agy_zh.js shows the status in the header row instead), so the
    sheet keeps one height. The tall empty-state variant (flex-col) is kept. */
 [data-testid="model-quota-refreshing"]:not(.flex-col),
 [data-testid="model-quota-refreshing"]:not(.flex-col) + * {
@@ -46,9 +46,8 @@
 }
 @keyframes agy-usage-spin { to { transform: rotate(360deg); } }
 
-/* Russian does not use Title Case: Tailwind `capitalize` turns "По умолчанию"
-   into "По Умолчанию". Only text-transform, only for the Russian UI. */
-html[data-agy-language="ru"] .capitalize {
+/* 中文不使用首字母大写：Tailwind 的 `capitalize` 会把 “默认” 变成怪异的样式。仅调整 text-transform，适用于中文 UI。 */
+html[data-agy-language="zh"] .capitalize {
   text-transform: none !important;
 }
 
@@ -63,7 +62,7 @@ html[data-agy-language="ru"] .capitalize {
 }
 
 /* ---- Unified Glass & Theme Variables (Release 3.1.0) -------------------- */
-/* Fallback values. Exact RGBA is set by updateGlassTheme() in agy_ru.js.
+/* Fallback values. Exact RGBA is set by updateGlassTheme() in agy_zh.js.
    Dark: theme background at 88%, no accent in the fill.
    Light: theme background at 82% with a slight accent wash — never mixed
    toward black (that reads as a grey film on every light theme). */
@@ -79,20 +78,20 @@ body:not(.dark) {
   --agy-glass-shadow: 0 14px 38px -4px rgba(0, 0, 0, 0.14), 0 0 0 1px color-mix(in srgb, var(--primary, #0b84ff) 14%, transparent);
   --agy-glass-item-hover: color-mix(in srgb, var(--primary, #0b84ff) 14%, transparent);
   --agy-glass-item-active: color-mix(in srgb, var(--primary, #0b84ff) 24%, transparent);
-  /* Плотная 100% непрозрачная поверхность для выпадающих списков */
+  /* 用于下拉列表的 100% 实心不透明表面 */
   --agy-glass-surface-dense: #ffffff;
-  /* Тень для плотных списков: ближний слой даёт чёткую границу по периметру,
-     дальний — глубину. Базовая --agy-glass-shadow для светлой темы слишком
-     мягкая (0.14), из-за неё список визуально сливался со страницей. */
+  /* 密集列表的阴影：近层在周边提供清晰的边框，
+     远——深度。基本的 --agy-glass-shadow 也适用于浅色主题
+     软（0.14），因此列表在视觉上与页面合并。 */
   --agy-glass-shadow-dense: 0 2px 8px rgba(0, 0, 0, 0.16),
     0 8px 32px rgba(0, 0, 0, 0.12),
     0 0 0 1px color-mix(in srgb, var(--primary, #0b84ff) 16%, transparent);
   --popover: var(--card, var(--background, #ffffff));
 }
 
-/* Dark theme: ровно фон темы, плотность 88% — чистая прозрачность без blur.
-   Акцент в поверхность НЕ подмешивается: оттенок стекла обязан совпадать
-   с фоном темы, --primary остаётся в рамке/ховере/тени. */
+/* 深色主题：正好是主题的背景，密度88%——纯透明，不模糊。
+   重点不会混入表面：玻璃的颜色必须匹配
+   在主题背景下，--primary 保留在框架/悬停/阴影中。 */
 .dark,
 html.dark:not(:has(body.theme-light)),
 body.dark,
@@ -109,8 +108,8 @@ body.theme-dark {
   --popover: var(--card, var(--background, #18181c));
 }
 
-/* Light theme: фон темы + лёгкий акцент, без затемнения в серый.
-   Чёрная подмесь выглядела одинаковой плёнкой на любой светлой теме. */
+/* 浅色主题：主题背景+浅色强调，不暗化成灰色。
+   黑色混合物在任何浅色主题上看起来都是同一部电影。 */
 html.light,
 body.light,
 body.theme-light {
@@ -128,8 +127,8 @@ body.theme-light {
   --popover: var(--card, var(--background, #ffffff));
 }
 
-/* Стиль: цвет выбранной темы + чистая прозрачность, БЕЗ backdrop-filter/blur (не мутное стекло). */
-/* Native modal dialogs & bottom sheets: чистая прозрачность в обеих темах */
+/* 风格：所选主题的颜色+纯透明度，没有背景滤镜/模糊（不是浑浊的玻璃）。 */
+/* 本机模式对话框和底部表单：两个主题中的纯透明度 */
 [role="dialog"],
 [role="dialog"][data-state="open"],
 [data-radix-dialog-content],
@@ -217,7 +216,7 @@ html[data-base-ui-scroll-locked] body {
   top: 0 !important;
 }
 
-/* Compact menus & Glass Popovers (Задачи 1 и 2) */
+/* 紧凑的菜单和玻璃弹出窗口（任务 1 和 2） */
 [data-testid="bottom-sheet"].agy-compact-sheet {
   position: fixed !important;
   right: auto !important;
@@ -297,9 +296,9 @@ html[data-base-ui-scroll-locked] body {
   box-sizing: border-box !important;
 }
 
-/* Убираем «подпрыгивание» popup'ов при открытии и позиционировании:
-   Radix Popper wrapper не должен анимировать перемещение, а сами списки
-   плавно проявляются через opacity без паразитных вертикальных сдвигов. */
+/* 我们消除了打开和定位时弹出窗口的“弹跳”：
+   Radix Popper 包装不应为运动设置动画，而应为列表本身设置动画
+   通过不透明度平滑地出现，没有寄生垂直位移。 */
 [data-radix-popper-content-wrapper] {
   transition: none !important;
   animation: none !important;
@@ -327,8 +326,8 @@ html[data-base-ui-scroll-locked] body {
   transform: none !important;
 }
 
-/* Слэш-меню ("/"): скрываем избыточный ярлык источника плагина справа,
-   чтобы не было 3 длинных накладывающихся кусков текста в строке */
+/* 斜杠菜单（“/”）：隐藏右侧多余的插件源标签，
+   避免一行中出现 3 个长重叠的文本片段 */
 [data-mention-menu] [data-testid="menu-option-trailing-label"] {
   display: none !important;
 }
@@ -346,7 +345,7 @@ html[data-base-ui-scroll-locked] body {
   min-width: 0 !important;
 }
 
-/* Избегаем двойного слоя стекла: внутренний список role="listbox" и дочерние контейнеры внутри data-select-popup прозрачны */
+/* 避免双层玻璃：内部列表 role="listbox" 和 data-select-popup 内的子容器是透明的 */
 [data-select-popup] [role="listbox"],
 [data-select-popup] > [role="listbox"],
 [data-select-popup] > div,
@@ -360,7 +359,7 @@ html[data-base-ui-scroll-locked] body {
   -webkit-backdrop-filter: none !important;
 }
 
-/* Подменю (вложенные выпадающие списки и подпункты) — фирменное жидкое стекло */
+/* 子菜单（嵌套下拉列表和子项）-专有液体玻璃 */
 [role="menu"] [role="menu"],
 [data-radix-menu-content] [role="menu"],
 [data-radix-popper-content-wrapper] [role="menu"],
@@ -374,7 +373,7 @@ html[data-base-ui-scroll-locked] body {
   -webkit-backdrop-filter: none !important;
 }
 
-/* Пункт меню/списка: подпись может переноситься, значение справа не сжимается в ноль (из архива 02_popups_and_menus_layout.css) */
+/* 菜单/列表项：标题可以换行，右侧的值不会压缩为零（来自存档 02_popups_and_menus_layout.css） */
 [role="menuitem"] > span:first-child,
 [role="menuitemradio"] > span:first-child,
 [role="option"] > span:first-child {
@@ -590,7 +589,7 @@ html[data-base-ui-scroll-locked] body {
   max-width: 210px !important;
 }
 
-/* Attachments: горизонтальная лента с прокруткой (до 10 файлов) строго в панели вложений */
+/* 附件：水平滚动提要（最多 10 个文件）严格位于附件面板中 */
 [data-testid="agent-input-box"] [id*="agentSidePanelInputBox"],
 [data-testid="agent-input-box"] .relative.w-full {
   display: flex !important;
@@ -641,7 +640,7 @@ html[data-base-ui-scroll-locked] body {
   visibility: visible !important;
 }
 
-/* Горизонтальная лента прикрепленных файлов в отправленных сообщениях чата */
+/* 已发送聊天消息中附加文件的水平功能区 */
 [data-testid="user-input-step"] div.relative.flex.mb-2:has(img),
 [data-testid="user-input-step"] div.mb-2:has([data-testid="user-message-document-chip"]) {
   display: flex !important;
@@ -760,7 +759,7 @@ html[data-base-ui-scroll-locked] body {
 .z-\[6000\] > [role="menu"] [role="menuitem"] { flex-wrap: wrap !important; row-gap: 0 !important; }
 .z-\[6000\] > [role="menu"] [role="menuitem"] > span:not(:first-child) { white-space: normal !important; }
 
-/* Slash / actions / mention list (компактный вид, пояснение действия, адаптивность к экрану) */
+/* 斜杠/动作/提及列表（紧凑视图、动作说明、屏幕适应性） */
 #typeahead-menu.agy-typeahead {
   max-width: min(440px, calc(100vw - 16px)) !important;
   width: auto !important;
@@ -830,7 +829,7 @@ html[data-base-ui-scroll-locked] body {
   direction: ltr !important;
 }
 
-/* Компактное выпадающее меню кнопки «+» (Добавить контекст) */
+/* “+”按钮的紧凑下拉菜单（添加上下文） */
 [role="menu"].border-border.w-max,
 [role="dialog"] .border-border.w-max,
 div[data-radix-popper-content-wrapper] .border-border.w-max {
@@ -859,7 +858,7 @@ div[data-radix-popper-content-wrapper] .border-border.w-max button:hover {
   background: var(--agy-glass-item-hover, rgba(255, 255, 255, 0.08)) !important;
 }
 
-/* Баг: длинное имя кастомного провайдера сжимает остальные кнопки в футере */
+/* Bug：自定义提供程序的长名称压缩了页脚中的其余按钮 */
 [data-testid="model-selector-trigger"] > span:first-child {
   max-width: 130px;
   overflow: hidden;
@@ -1470,7 +1469,7 @@ html.light .agy-providers .agy-compact-ddlist {
   .agy-providers .agy-compact-dd { flex: 1 1 0; }
 }
 
-/* Provider-mode local voice input (agy_ru.js / AgySTT) drives the NATIVE mic
+/* Provider-mode local voice input (agy_zh.js / AgySTT) drives the NATIVE mic
    button; while recognising we mark that button red. No animation/compositing
    layer here — a keyframed glow destabilised this WebView's compositor. */
 .agy-stt-live { background: #d64545 !important; color: #fff !important; }
@@ -2062,16 +2061,16 @@ html.light .agy-providers .agy-compact-ddlist {
   pointer-events: none !important;
 }
 
-/* ---- Настройки › Общие: два списка с описаниями пунктов ---------------
-   Только эти два списка получают плотное стекло (--agy-glass-surface-dense):
-   1) «Профиль безопасности» (Security Preset)
-   2) «Политика выполнения JavaScript в браузере» (Browser JS Execution Policy)
+/* ---- 设置 › 常规：两个带有项目描述的列表 --------------
+   只有这两个列表才能获得致密玻璃（--agy-glass-surface-dense）：
+   1）“安全预设”
+   2）“浏览器JS执行策略”
 
-   CSS :has() срабатывает мгновенно в Chromium Blink (Android WebView 140+)
-   без задержек на JS или MutationObserver. Сохраняется фирменная прозрачность
-   «жидкого стекла» Leostryx (альфа 0.94–0.95 от цвета темы), при этом повышенная
-   плотность и контурная тень исключают смешивание текста страницы с пунктами меню.
-   Также поддерживается data-agy-dense="1" от agy_ru.js. */
+   CSS :has() 在 Chromium Blink 中立即触发（Android WebView 140+）
+   JS 或 MutationObserver 上没有延迟。保持品牌透明度
+   “液体玻璃”Leostryx（主题颜色的 alpha 0.94-0.95），增加
+   密度和轮廓阴影可防止页面文本与菜单项混合。
+   还支持 agy_zh.js 中的 Data-agy-dense="1"。 */
 /* F1: Synchronous Theme Switch Transition Lock */
 .theme-transition-lock,
 .theme-transition-lock * {
@@ -2116,9 +2115,9 @@ body.theme-oled :is([data-select-popup], .z-\[6000\] > div, [class*="animate-sli
 }
 
 .agy-add-context-menu {
-  /* Окно «Добавить контекст» как на фото: полупрозрачное жидкое стекло, строки «иконка +
-     подпись» (Медиа, Папка, Упоминания, Действия, Браузер) с полными подписями.
-     Ширина по содержимому, чтобы иконки и текст не обрезались. */
+  /* “添加上下文”窗口如图所示：半透明液体玻璃，线条“图标+
+     签名”（媒体、文件夹、提及、操作、浏览器），带有完整签名。
+     宽度根据内容而定，以便图标和文本不会被切断。 */
   background: var(--agy-glass-surface) !important;
   background-color: var(--agy-glass-surface) !important;
   border: 1px solid var(--agy-glass-border) !important;
@@ -2132,7 +2131,7 @@ body.theme-oled :is([data-select-popup], .z-\[6000\] > div, [class*="animate-sli
   gap: 2px !important;
 }
 
-/* Ровные строки: иконка слева, подпись рядом, единый вертикальный ритм. */
+/* 均匀的线条：图标在左边，签名在旁边，单垂直节奏。 */
 .agy-add-context-menu [role="menuitem"],
 .agy-add-context-menu button {
   display: flex !important;
@@ -2542,20 +2541,20 @@ html.theme-oled [data-testid="bottom-sheet"] [data-testid="in-tab-sidebar-overla
   transition: none !important;
 }
 
-/* Command Palette ("Открыть файл" / "Search files...") must render ABOVE the
+/* 命令面板（“打开文件”/“搜索文件...”）必须呈现在
    aux-pane drawer (z-index 6000) instead of behind it in chat. */
 .fixed:has(input[placeholder*="Search"]),
-.fixed:has(input[placeholder*="Поиск"]),
+.fixed:has(input[placeholder*="搜索"]),
 [class*="z-"]:has(> div input[placeholder*="Search"]),
-[class*="z-"]:has(> div input[placeholder*="Поиск"]),
+[class*="z-"]:has(> div input[placeholder*="搜索"]),
 [role="dialog"]:has(input[placeholder*="Search"]),
-[role="dialog"]:has(input[placeholder*="Поиск"]),
+[role="dialog"]:has(input[placeholder*="搜索"]),
 [data-radix-dialog-content]:has(input[placeholder*="Search"]),
-[data-radix-dialog-content]:has(input[placeholder*="Поиск"]) {
+[data-radix-dialog-content]:has(input[placeholder*="搜索"]) {
   z-index: 6500 !important;
 }
 [data-base-ui-inert]:has(+ [role="dialog"] input[placeholder*="Search"]),
-[data-base-ui-inert]:has(+ [role="dialog"] input[placeholder*="Поиск"]) {
+[data-base-ui-inert]:has(+ [role="dialog"] input[placeholder*="搜索"]) {
   z-index: 6499 !important;
 }
 

@@ -9,7 +9,7 @@
   window.__agyMcpReady = true;
 
   function ru() {
-    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "ru" : true; }
+    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "zh" : true; }
     catch (e) { return true; }
   }
   function T(r, e) { return ru() ? r : e; }
@@ -23,31 +23,31 @@
   var activeTab = "servers"; // "servers" | "utcp" | "components"
   var activeCategory = "all";
 
-  /* Теги каталога MCP пишутся по-русски; для английского интерфейса
-     переводим их на лету. Ключ не найден — тег остаётся как есть
-     (латинские теги reasoning/local/memory/... уже английские). */
+  /* MCP 目录标签用俄语书写；英文界面
+     我们即时翻译它们。未找到钥匙 - 标签保持原样
+     （拉丁标签推理/本地/内存/...已经是英语）。 */
   var TAG_EN = {
-    "мышление": "thinking",
-    "планирование": "planning",
-    "логика": "logic",
-    "память": "memory",
-    "граф знаний": "knowledge graph",
-    "контекст": "context",
-    "файлы": "files",
-    "хранилище": "storage",
-    "диск": "disk",
-    "тестирование": "testing",
-    "промпты": "prompts",
-    "инструменты": "tools",
-    "поиск": "search",
-    "веб": "web",
-    "нейропоиск": "neural search",
-    "документация": "documentation",
-    "библиотеки": "libraries",
-    "фреймворки": "frameworks",
-    "репозитории": "repositories",
-    "коммиты": "commits",
-    "облако": "cloud"
+    "思维": "thinking",
+    "规划": "planning",
+    "逻辑": "logic",
+    "记忆": "memory",
+    "知识图谱": "knowledge graph",
+    "语境": "context",
+    "文件": "files",
+    "贮存": "storage",
+    "磁盘": "disk",
+    "测试": "testing",
+    "提示": "prompts",
+    "工具": "tools",
+    "搜索": "search",
+    "网络": "web",
+    "神经搜索": "neural search",
+    "文档": "documentation",
+    "图书馆": "libraries",
+    "框架": "frameworks",
+    "存储库": "repositories",
+    "提交": "commits",
+    "云": "cloud"
   };
   function tagText(t) { return ru() ? t : (TAG_EN[t] || t); }
   var searchQuery = "";
@@ -70,12 +70,12 @@
     exa: { label: "Exa AI Search", desc: "exa-mcp-server", ok: false, val: "" },
     context7: { label: "Context7 Docs", desc: "@upstash/context7-mcp", ok: false, val: "" },
     brave: { label: "Brave Search", desc: "@modelcontextprotocol/server-brave-search", ok: false, val: "" },
-    remote: { label: "MCP Remote Proxy (Stitch)", desc: T("mcp-remote (для HTTP/SSE серверов)", "mcp-remote (for HTTP/SSE servers)"), ok: false, val: "" },
+    remote: { label: "MCP Remote Proxy (Stitch)", desc: T("mcp-remote（用于 HTTP/SSE 服务器）", "mcp-remote (for HTTP/SSE servers)"), ok: false, val: "" },
     github: { label: "GitHub MCP Server", desc: "@modelcontextprotocol/server-github", ok: false, val: "" },
-    utcp_bridge: { label: "UTCP-MCP Bridge", desc: T("@utcp/mcp-bridge (мост трансляции UTCP в MCP)", "@utcp/mcp-bridge (UTCP to MCP translation bridge)"), ok: false, val: "" },
+    utcp_bridge: { label: "UTCP-MCP Bridge", desc: T("@utcp/mcp-bridge（UTCP 到 MCP 转换桥）", "@utcp/mcp-bridge (UTCP to MCP translation bridge)"), ok: false, val: "" },
     utcp_sdk: { label: "UTCP Core SDK", desc: "@utcp/sdk (Universal Tool Calling Protocol)", ok: false, val: "" },
-    utcp_http: { label: "UTCP HTTP & OpenAPI", desc: T("@utcp/http (HTTP клиент и парсер OpenAPI 3.0)", "@utcp/http (HTTP client and OpenAPI 3.0 parser)"), ok: false, val: "" },
-    utcp_file: { label: "UTCP Local Files", desc: T("@utcp/file (драйвер локальных JSON/YAML мануалов)", "@utcp/file (driver for local JSON/YAML manuals)"), ok: false, val: "" },
+    utcp_http: { label: "UTCP HTTP & OpenAPI", desc: T("@utcp/http（HTTP 客户端和 OpenAPI 3.0 解析器）", "@utcp/http (HTTP client and OpenAPI 3.0 parser)"), ok: false, val: "" },
+    utcp_file: { label: "UTCP Local Files", desc: T("@utcp/file（本地 JSON/YAML 手册的驱动程序）", "@utcp/file (driver for local JSON/YAML manuals)"), ok: false, val: "" },
   };
 
   // Ready-to-use UTCP Presets
@@ -83,7 +83,7 @@
     {
       name: "open-meteo",
       title: "Open-Meteo Weather API",
-      desc: T("Точный прогноз погоды и текущая температура по координатам по всему миру без API ключа.",
+      desc: T("无需 API 密钥即可通过世界各地的坐标获得准确的天气预报和当前温度。",
               "Accurate weather forecast and current temperature by coordinates worldwide without API key."),
       source: "/data/user/0/com.agyru.t2/files/.gemini/config/utcp_manuals/open-meteo.json",
       tools: ["get_weather"]
@@ -91,7 +91,7 @@
     {
       name: "ip-lookup",
       title: "IP Geolocation API",
-      desc: T("Определение страны, города, координат и интернет-провайдера по любому IP адресу.",
+      desc: T("通过任何 IP 地址确定国家、城市、坐标和互联网服务商。",
               "Detect country, city, coordinates and ISP for any IP address."),
       source: "/data/user/0/com.agyru.t2/files/.gemini/config/utcp_manuals/ip-lookup.json",
       tools: ["lookup_ip"]
@@ -99,7 +99,7 @@
     {
       name: "rest-countries",
       title: "REST Countries Global API",
-      desc: T("Энциклопедические данные по странам мира (столицы, валюты, население, границы, языки).",
+      desc: T("世界各国的百科全书数据（首都、货币、人口、边界、语言）。",
               "Comprehensive data on world countries (capitals, currencies, population, languages)."),
       source: "/data/user/0/com.agyru.t2/files/.gemini/config/utcp_manuals/rest-countries.json",
       tools: ["get_country"]
@@ -107,7 +107,7 @@
     {
       name: "coingecko",
       title: "CoinGecko Crypto API",
-      desc: T("Актуальные курсы криптовалют (BTC, ETH, TON, SOL) в USD, EUR, RUB и динамика за 24 часа.",
+      desc: T("以美元、欧元、卢布表示的当前加密货币汇率（BTC、ETH、TON、SOL）以及 24 小时动态。",
               "Live cryptocurrency prices (BTC, ETH, TON, SOL) in USD/EUR/RUB and 24h change."),
       source: "/data/user/0/com.agyru.t2/files/.gemini/config/utcp_manuals/coingecko.json",
       tools: ["get_crypto_price"]
@@ -132,8 +132,8 @@
       name: "sequential-thinking",
       title: "Sequential Thinking",
       category: "reasoning",
-      tags: ["мышление", "планирование", "логика", "reasoning", "local"],
-      desc: T("Локальный сервер глубокого пошагового логического рассуждения, декомпозиции и планирования сложных задач.",
+      tags: ["思维", "规划", "逻辑", "reasoning", "local"],
+      desc: T("本地服务器用于对复杂问题进行深入的逐步逻辑推理、分解和规划。",
               "Deep sequential reasoning, decomposition and planning server."),
       isBuiltin: true,
       comp: "sequential",
@@ -143,8 +143,8 @@
       name: "memory",
       title: "Memory Graph",
       category: "reasoning",
-      tags: ["память", "граф знаний", "контекст", "memory", "graph"],
-      desc: T("Граф знаний для долговременного сохранения фактов, сущностей и связей между сессиями.",
+      tags: ["记忆", "知识图谱", "语境", "memory", "graph"],
+      desc: T("用于长期存储事实、实体和会话之间的连接的知识图。",
               "Knowledge graph for long-term memory, entities and relations across sessions."),
       isBuiltin: true,
       comp: "memory",
@@ -154,8 +154,8 @@
       name: "filesystem",
       title: "Filesystem Access",
       category: "files",
-      tags: ["файлы", "хранилище", "диск", "filesystem", "storage"],
-      desc: T("Безопасный доступ к чтению, анализу и модификации файлов на устройстве (/storage/emulated/0).",
+      tags: ["文件", "贮存", "磁盘", "filesystem", "storage"],
+      desc: T("安全访问读取、分析和修改设备上的文件 (/storage/emulated/0)。",
               "Safe filesystem access to read, inspect and modify files in storage (/storage/emulated/0)."),
       isBuiltin: true,
       comp: "filesystem",
@@ -165,8 +165,8 @@
       name: "everything",
       title: "Everything Reference",
       category: "dev",
-      tags: ["тестирование", "промпты", "инструменты", "everything", "tools"],
-      desc: T("Эталонный тестовый MCP-сервер со всеми типами ресурсов, промптов и инструментов протокола.",
+      tags: ["测试", "提示", "工具", "everything", "tools"],
+      desc: T("参考测试 MCP 服务器以及所有类型的资源、提示和协议工具。",
               "Reference MCP server showcasing tools, prompts, resources and roots."),
       isBuiltin: true,
       comp: "everything",
@@ -176,8 +176,8 @@
       name: "exa",
       title: "Exa AI Search",
       category: "search",
-      tags: ["поиск", "веб", "ai", "нейропоиск", "search"],
-      desc: T("Интеллектуальный веб-поиск и сбор актуальной информации из интернета в реальном времени.",
+      tags: ["搜索", "网络", "ai", "神经搜索", "search"],
+      desc: T("智能网页搜索，实时从互联网上收集相关信息。",
               "Neural web search and real-time information gathering from the web."),
       isBuiltin: true,
       comp: "exa",
@@ -187,8 +187,8 @@
       name: "brave-search",
       title: "Brave Search",
       category: "search",
-      tags: ["brave", "поиск", "веб", "search"],
-      desc: T("Глобальный веб-поиск и локальные запросы через официальный Brave Search API.",
+      tags: ["brave", "搜索", "网络", "search"],
+      desc: T("通过官方 Brave Search API 进行全球网络搜索和本地查询。",
               "Global web search and local queries via the official Brave Search API."),
       isBuiltin: true,
       comp: "brave",
@@ -198,8 +198,8 @@
       name: "context7",
       title: "Context7 Docs",
       category: "dev",
-      tags: ["документация", "библиотеки", "фреймворки", "docs", "upstash"],
-      desc: T("Мгновенный поиск актуальной официальной документации библиотек, фреймворков и API.",
+      tags: ["文档", "图书馆", "框架", "docs", "upstash"],
+      desc: T("即时搜索库、框架和API的最新官方文档。",
               "Instant lookup of up-to-date documentation for libraries, frameworks and APIs."),
       isBuiltin: true,
       comp: "context7",
@@ -209,8 +209,8 @@
       name: "microsoft-learn",
       title: "Microsoft Learn MCP",
       category: "dev",
-      tags: ["microsoft", "learn", "documentation", "документация"],
-      desc: T("Поиск по официальной документации Microsoft.", "Search official Microsoft documentation."),
+      tags: ["microsoft", "learn", "documentation", "文档"],
+      desc: T("搜索微软官方文档。", "Search official Microsoft documentation."),
       isBuiltin: true,
       comp: "remote",
       keys: {}
@@ -219,8 +219,8 @@
       name: "github-mcp-server",
       title: "GitHub MCP",
       category: "dev",
-      tags: ["github", "git", "репозитории", "pr", "коммиты"],
-      desc: T("Полная интеграция с GitHub: поиск кода, управление репозиториями, PR, ветками и issue.",
+      tags: ["github", "git", "存储库", "pr", "提交"],
+      desc: T("与 GitHub 完全集成：代码搜索、存储库管理、PR、分支和问题。",
               "Full GitHub integration: code search, repo management, PRs, branches and issues."),
       isBuiltin: true,
       comp: "github",
@@ -230,8 +230,8 @@
       name: "StitchMCP",
       title: "Google Stitch MCP",
       category: "cloud",
-      tags: ["google", "stitch", "cloud", "облако"],
-      desc: T("Удаленный доступ к облачным инструментам Stitch API через Google Cloud Proxy.",
+      tags: ["google", "stitch", "cloud", "云"],
+      desc: T("通过 Google Cloud Proxy 远程访问 Stitch API 云工具。",
               "Remote access to Stitch API tools via Google Cloud Proxy."),
       isBuiltin: true,
       comp: "remote",
@@ -301,7 +301,7 @@
 
   function syncAllProviderTools() {
     toggleProviderTools(true);
-    var message = T("Инструменты MCP успешно включены для всех моделей кастомных провайдеров!",
+    var message = T("MCP 工具已成功为所有自定义服务商模型启用！",
                     "MCP tools enabled for all custom provider models!");
     if (window.__agyAlert) window.__agyAlert(message, null, null, true);
     else alert(message);
@@ -310,7 +310,7 @@
   function onServerAdded(result) {
     refreshStatus();
     if (result && String(result.rc) === "0") {
-      window.__agyAlert(T("Сервер добавлен.", "Server added."));
+      window.__agyAlert(T("服务器已添加。", "Server added."));
     }
   }
 
@@ -378,7 +378,7 @@
             title: sName,
             category: "dev",
             tags: ["custom", "mcp"],
-            desc: T("Пользовательский сервер MCP", "Custom MCP Server"),
+            desc: T("自定义 MCP 服务器", "Custom MCP Server"),
             isBuiltin: false,
             enabled: false,
             keys: {}
@@ -420,7 +420,7 @@
     if (!root) return;
     var el = root.querySelector(".agy-mcp-log");
     if (el) {
-      el.textContent = logText || T("Лог выполнения пуст.", "Execution log is empty.");
+      el.textContent = logText || T("执行日志为空。", "Execution log is empty.");
       el.scrollTop = el.scrollHeight;
     }
   }
@@ -459,18 +459,18 @@
 
     // Header
     html += '<div class="agy-mcp-header">';
-    html += '  <div class="agy-mcp-title">' + esc(T("Каталог и серверы MCP", "MCP Catalog & Servers")) + '</div>';
-    html += '  <div class="agy-mcp-sub">' + esc(T("Управление экосистемой Model Context Protocol: каталог серверов, установка окружения и сквозная передача инструментов в кастомные провайдеры.", "Model Context Protocol marketplace: server catalog, runtime components installer, and seamless tool forwarding to custom providers.")) + '</div>';
+    html += '  <div class="agy-mcp-title">' + esc(T("MCP 目录和服务器", "MCP Catalog & Servers")) + '</div>';
+    html += '  <div class="agy-mcp-sub">' + esc(T("模型上下文协议生态系统管理：服务器目录、环境安装以及工具到自定义服务商的端到端传输。", "Model Context Protocol marketplace: server catalog, runtime components installer, and seamless tool forwarding to custom providers.")) + '</div>';
     html += '</div>';
 
     // Provider integration callout
     html += '<div class="agy-mcp-banner">';
     html += '  <div class="agy-mcp-banner-info">';
-    html += '    <div class="agy-mcp-banner-title">' + esc(T("Интеграция с кастомными провайдерами", "Custom Providers Integration")) + '</div>';
-    html += '    <div class="agy-mcp-banner-desc">' + esc(T("Передавать все активные инструменты MCP в сторонние нейросети (OpenAI, Claude, DeepSeek).", "Forward active MCP tools to external LLM providers (OpenAI, Claude, DeepSeek).")) + '</div>';
+    html += '    <div class="agy-mcp-banner-title">' + esc(T("与定制服务商集成", "Custom Providers Integration")) + '</div>';
+    html += '    <div class="agy-mcp-banner-desc">' + esc(T("将所有活动的 MCP 工具转移到第三方神经网络（OpenAI、Claude、DeepSeek）。", "Forward active MCP tools to external LLM providers (OpenAI, Claude, DeepSeek).")) + '</div>';
     html += '  </div>';
     html += '  <div style="display: flex; align-items: center; gap: 8px;">';
-    html += '    <button class="agy-mcp-btn sm secondary" data-act="sync-prov-tools" title="' + esc(T("Включить инструменты во всех моделях", "Enable tools in all models")) + '">' + esc(T("Синхронизировать", "Sync All")) + '</button>';
+    html += '    <button class="agy-mcp-btn sm secondary" data-act="sync-prov-tools" title="' + esc(T("在所有模型中启用工具", "Enable tools in all models")) + '">' + esc(T("同步", "Sync All")) + '</button>';
     html += '    <label class="agy-mcp-switch">';
     html += '      <input type="checkbox" data-act="toggle-prov" ' + (provTools ? 'checked' : '') + '>';
     html += '      <span class="agy-mcp-slider"></span>';
@@ -481,13 +481,13 @@
     // Segmented Navigation Tabs
     html += '<div class="agy-mcp-tabs">';
     html += '  <button class="agy-mcp-tab ' + (activeTab === "servers" ? "active" : "") + '" data-tab="servers">';
-    html += '    ' + esc(T("MCP Серверы", "MCP Servers"));
+    html += '    ' + esc(T("MCP服务器", "MCP Servers"));
     html += '  </button>';
     html += '  <button class="agy-mcp-tab ' + (activeTab === "utcp" ? "active" : "") + '" data-tab="utcp">';
-    html += '    ' + esc(T("UTCP и OpenAPI", "UTCP & OpenAPI"));
+    html += '    ' + esc(T("UTCP 和 OpenAPI", "UTCP & OpenAPI"));
     html += '  </button>';
     html += '  <button class="agy-mcp-tab ' + (activeTab === "components" ? "active" : "") + '" data-tab="components">';
-    html += '    ' + esc(T("Компоненты", "Components"));
+    html += '    ' + esc(T("成分", "Components"));
     html += '  </button>';
     html += '</div>';
 
@@ -499,17 +499,17 @@
       html += '<div class="agy-mcp-toolbar">';
       html += '  <div class="agy-mcp-search-wrap">';
       html += '    <span class="agy-mcp-search-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>';
-      html += '    <input type="text" class="agy-mcp-search-input" data-act="search-input" value="' + esc(searchQuery) + '" placeholder="' + esc(T("Поиск серверов MCP (имя, теги, описание)...", "Search MCP servers (name, tags, description)...")) + '">';
+      html += '    <input type="text" class="agy-mcp-search-input" data-act="search-input" value="' + esc(searchQuery) + '" placeholder="' + esc(T("搜索 MCP 服务器（名称、标签、描述）...", "Search MCP servers (name, tags, description)...")) + '">';
       html += '  </div>';
 
       // Categories
       var cats = [
-        { id: "all", label: T("Все", "All") },
-        { id: "reasoning", label: T("Рассуждения", "Reasoning") },
-        { id: "search", label: T("Поиск и веб", "Search & Web") },
-        { id: "dev", label: T("Разработка", "Dev & Code") },
-        { id: "files", label: T("Файлы", "Files") },
-        { id: "cloud", label: T("Облако", "Cloud") }
+        { id: "all", label: T("全部", "All") },
+        { id: "reasoning", label: T("推理", "Reasoning") },
+        { id: "search", label: T("搜索和网络", "Search & Web") },
+        { id: "dev", label: T("发展", "Dev & Code") },
+        { id: "files", label: T("文件", "Files") },
+        { id: "cloud", label: T("云", "Cloud") }
       ];
 
       html += '  <div class="agy-mcp-filter-bar">';
@@ -523,8 +523,8 @@
       // Button to add custom MCP
       html += '<div class="agy-mcp-add-card" data-act="open-add-modal">';
       html += '  <div>';
-      html += '    <div class="agy-mcp-add-title">+ ' + esc(T("Добавить свой MCP-сервер", "Add Custom MCP Server")) + '</div>';
-      html += '    <div class="agy-mcp-add-desc">' + esc(T("Подключите любой локальный скрипт (Node.js / Python / Go) или удаленный SSE-сервер.", "Connect any local script (Node.js / Python / Go) or remote SSE server.")) + '</div>';
+      html += '    <div class="agy-mcp-add-title">+ ' + esc(T("添加您的 MCP 服务器", "Add Custom MCP Server")) + '</div>';
+      html += '    <div class="agy-mcp-add-desc">' + esc(T("连接任何本地脚本 (Node.js/Python/Go) 或远程 SSE 服务器。", "Connect any local script (Node.js / Python / Go) or remote SSE server.")) + '</div>';
       html += '  </div>';
       html += '</div>';
 
@@ -532,10 +532,10 @@
       if (logText || isBusy) {
         html += '<div class="agy-mcp-log-wrap" style="margin: 10px 0 14px 0;">';
         html += '  <div class="agy-mcp-log-title" style="display:flex;justify-content:space-between;align-items:center;">';
-        html += '    <span>' + esc(T("Терминал установки", "Installation Terminal")) + '</span>';
-        html += '    <button type="button" data-act="clear-log" style="background:transparent;border:none;color:var(--muted-foreground,#888);font-size:11.5px;cursor:pointer;padding:2px 6px;">' + esc(T("Очистить", "Clear")) + '</button>';
+        html += '    <span>' + esc(T("安装终端", "Installation Terminal")) + '</span>';
+        html += '    <button type="button" data-act="clear-log" style="background:transparent;border:none;color:var(--muted-foreground,#888);font-size:11.5px;cursor:pointer;padding:2px 6px;">' + esc(T("清除", "Clear")) + '</button>';
         html += '  </div>';
-        html += '  <pre class="agy-mcp-log">' + esc(logText || T("Ожидание команд...", "Waiting for commands...")) + '</pre>';
+        html += '  <pre class="agy-mcp-log">' + esc(logText || T("等待命令...", "Waiting for commands...")) + '</pre>';
         html += '</div>';
       }
 
@@ -543,7 +543,7 @@
       var filtered = getFilteredServers();
       if (filtered.length === 0) {
         html += '<div style="text-align:center; padding: 24px 12px; color: var(--muted-foreground, #888); font-size: 12px;">';
-        html += esc(T("Серверы не найдены. Попробуйте изменить поисковый запрос.", "No servers found matching query."));
+        html += esc(T("未找到服务器。尝试更改您的搜索查询。", "No servers found matching query."));
         html += '</div>';
       } else {
         html += '<div class="agy-mcp-group">';
@@ -552,9 +552,9 @@
           html += '  <div class="agy-mcp-card-main">';
           html += '    <div class="agy-mcp-card-title">';
           html += '      <span>' + esc(s.title || s.name) + '</span>';
-          html += '      <span class="agy-mcp-badge ' + (s.enabled ? "on" : "off") + '">' + (s.enabled ? esc(T("Включен", "Active")) : esc(T("Отключен", "Disabled"))) + '</span>';
+          html += '      <span class="agy-mcp-badge ' + (s.enabled ? "on" : "off") + '">' + (s.enabled ? esc(T("启用", "Active")) : esc(T("残疾人", "Disabled"))) + '</span>';
           if (!s.isBuiltin) {
-            html += '    <span class="agy-mcp-tag">' + esc(T("Кастомный", "Custom")) + '</span>';
+            html += '    <span class="agy-mcp-tag">' + esc(T("风俗", "Custom")) + '</span>';
           }
           html += '    </div>';
           html += '    <div class="agy-mcp-card-desc">' + esc(s.desc || "") + '</div>';
@@ -592,8 +592,8 @@
               }
               html += '  </div>';
               html += '  <div class="agy-mcp-input-wrap">';
-              html += '    <input type="' + (isSec ? "password" : "text") + '" data-srv="' + esc(s.name) + '" data-key="' + esc(k) + '" value="' + esc(val) + '" placeholder="' + esc(T("Введите значение...", "Enter value...")) + '">';
-              html += '    <button class="agy-mcp-btn-save" data-act="save-key" data-srv="' + esc(s.name) + '" data-key="' + esc(k) + '">' + esc(T("Сохранить", "Save")) + '</button>';
+              html += '    <input type="' + (isSec ? "password" : "text") + '" data-srv="' + esc(s.name) + '" data-key="' + esc(k) + '" value="' + esc(val) + '" placeholder="' + esc(T("输入值...", "Enter value...")) + '">';
+              html += '    <button class="agy-mcp-btn-save" data-act="save-key" data-srv="' + esc(s.name) + '" data-key="' + esc(k) + '">' + esc(T("节省", "Save")) + '</button>';
               html += '  </div>';
               html += '</div>';
             });
@@ -604,7 +604,7 @@
           if (!s.isBuiltin) {
             html += '<div class="agy-mcp-card-footer">';
             html += '  <span style="font-size:11px; color:var(--muted-foreground,#888); font-family:monospace;">' + esc(s.name) + '</span>';
-            html += '  <button class="agy-mcp-btn-del" data-act="delete-srv" data-srv="' + esc(s.name) + '">' + esc(T("Удалить сервер", "Delete Server")) + '</button>';
+            html += '  <button class="agy-mcp-btn-del" data-act="delete-srv" data-srv="' + esc(s.name) + '">' + esc(T("删除服务器", "Delete Server")) + '</button>';
             html += '</div>';
           }
 
@@ -622,10 +622,10 @@
       // Action buttons
       html += '<div class="agy-mcp-actions-bar">';
       html += '  <button class="agy-mcp-btn primary" data-act="restart-core" ' + (isBusy ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Применить и перезапустить ядро", "Apply and Restart Core"));
+      html += '    ' + esc(T("应用并重启内核", "Apply and Restart Core"));
       html += '  </button>';
       html += '  <button class="agy-mcp-btn secondary" data-act="reset-cfg" ' + (isBusy ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Восстановить эталонный конфиг", "Restore Clean Config"));
+      html += '    ' + esc(T("恢复参考配置", "Restore Clean Config"));
       html += '  </button>';
       html += '</div>';
 
@@ -644,29 +644,29 @@
       html += '    <span class="agy-mcp-badge on">v1.0 Standard</span>';
       html += '  </div>';
       html += '  <div class="agy-mcp-utcp-hero-desc">' + esc(T(
-        "Универсальный протокол прямого вызова API и внешних сервисов без создания промежуточных серверов. Поддерживает спецификации OpenAPI/Swagger 3.0 и нативные JSON-мануалы. Мост @utcp/mcp-bridge транслирует все доступные функции в инструменты MCP для Leostryx и кастомных моделей (OpenAI, Claude, DeepSeek).",
+        "一种通用协议，用于直接调用 API 和外部服务，无需创建中间服务器。支持OpenAPI/Swagger 3.0规范和原生JSON手册。 @utcp/mcp-bridge 将所有可用功能转换为 Leostryx 和自定义模型（OpenAI、Claude、DeepSeek）的 MCP 工具。",
         "Universal protocol for direct tool and API calling without intermediate proxy servers. Connects OpenAPI/Swagger 3.0 specs and native JSON manuals. The @utcp/mcp-bridge exports tools to Leostryx and custom models (OpenAI, Claude, DeepSeek)."
       )) + '</div>';
       html += '  <div class="agy-mcp-utcp-hero-meta">';
-      html += '    <span class="agy-mcp-utcp-meta-item">' + esc(T("Мост UTCP ↔ MCP: ", "UTCP ↔ MCP Bridge: ")) + (isUtcpActive && comps.utcp_bridge.ok ? '<b style="color:#10b981;">' + esc(T("Включён", "Enabled")) + '</b>' : '<b style="color:#f59e0b;">' + esc(comps.utcp_bridge.ok ? T("Установлен", "Installed") : T("Не установлен", "Not installed")) + '</b>') + '</span>';
-      html += '    <span class="agy-mcp-utcp-meta-item">' + esc(T("Конфиг: ", "Config: ")) + '~/.gemini/config/utcp_config.json</span>';
-      html += '    <span class="agy-mcp-utcp-meta-item">' + esc(T("Мануалов: ", "Manuals: ")) + Object.keys(utcpManuals).length + '</span>';
+      html += '    <span class="agy-mcp-utcp-meta-item">' + esc(T("UTCP ↔ MCP 桥：", "UTCP ↔ MCP Bridge: ")) + (isUtcpActive && comps.utcp_bridge.ok ? '<b style="color:#10b981;">' + esc(T("启用", "Enabled")) + '</b>' : '<b style="color:#f59e0b;">' + esc(comps.utcp_bridge.ok ? T("已安装", "Installed") : T("未安装", "Not installed")) + '</b>') + '</span>';
+      html += '    <span class="agy-mcp-utcp-meta-item">' + esc(T("配置：", "Config: ")) + '~/.gemini/config/utcp_config.json</span>';
+      html += '    <span class="agy-mcp-utcp-meta-item">' + esc(T("手册：", "Manuals: ")) + Object.keys(utcpManuals).length + '</span>';
       html += '  </div>';
       html += '</div>';
 
       // Action buttons
       html += '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">';
-      html += '  <button class="agy-mcp-btn primary" data-act="open-add-utcp-modal">+ ' + esc(T("Добавить UTCP мануал / OpenAPI", "Add UTCP Manual / OpenAPI")) + '</button>';
-      html += '  <button class="agy-mcp-btn secondary" data-act="refresh-status" ' + (isBusy ? "disabled" : "") + '>' + esc(T("Обновить статус", "Refresh Status")) + '</button>';
-      html += '  <button class="agy-mcp-btn secondary" data-act="install-utcp-all" ' + (isBusy ? "disabled" : "") + '>' + esc(T("Установить UTCP стек", "Install UTCP Stack")) + '</button>';
+      html += '  <button class="agy-mcp-btn primary" data-act="open-add-utcp-modal">+ ' + esc(T("添加UTC手册/OpenAPI", "Add UTCP Manual / OpenAPI")) + '</button>';
+      html += '  <button class="agy-mcp-btn secondary" data-act="refresh-status" ' + (isBusy ? "disabled" : "") + '>' + esc(T("更新状态", "Refresh Status")) + '</button>';
+      html += '  <button class="agy-mcp-btn secondary" data-act="install-utcp-all" ' + (isBusy ? "disabled" : "") + '>' + esc(T("安装 UTCP 堆栈", "Install UTCP Stack")) + '</button>';
       html += '</div>';
 
       // Active UTCP Manuals
-      html += '<div style="font-weight:600; font-size:13px; margin-bottom:8px; color:var(--foreground);">' + esc(T("Подключенные UTCP мануалы", "Connected UTCP Manuals")) + '</div>';
+      html += '<div style="font-weight:600; font-size:13px; margin-bottom:8px; color:var(--foreground);">' + esc(T("连接的 UTCP 手册", "Connected UTCP Manuals")) + '</div>';
       var uKeys = Object.keys(utcpManuals);
       if (uKeys.length === 0) {
         html += '<div style="text-align:center; padding:20px; border:1px dashed var(--border, rgba(127,127,127,.25)); border-radius:12px; color:var(--muted-foreground,#888); font-size:12px; margin-bottom:16px;">';
-        html += esc(T("Нет добавленных UTCP мануалов. Подключите один из готовых пресетов ниже или добавьте собственный OpenAPI URL.", "No UTCP manuals configured. Connect a preset below or add your own OpenAPI URL."));
+        html += esc(T("没有添加 UTCP 手册。连接下面现成的预设之一或添加您自己的 OpenAPI URL。", "No UTCP manuals configured. Connect a preset below or add your own OpenAPI URL."));
         html += '</div>';
       } else {
         html += '<div class="agy-mcp-group">';
@@ -676,7 +676,7 @@
           html += '  <div class="agy-mcp-card-main">';
           html += '    <div class="agy-mcp-card-title">';
           html += '      <span>' + esc(u.name) + '</span>';
-          html += '      <span class="agy-mcp-badge ' + (u.disabled ? "off" : "on") + '">' + (u.disabled ? esc(T("Отключен", "Disabled")) : esc(T("Активен", "Active"))) + '</span>';
+          html += '      <span class="agy-mcp-badge ' + (u.disabled ? "off" : "on") + '">' + (u.disabled ? esc(T("残疾人", "Disabled")) : esc(T("积极的", "Active"))) + '</span>';
           html += '      <span class="agy-mcp-tag">' + esc(u.type ? u.type.toUpperCase() : "UTCP") + '</span>';
           html += '    </div>';
           html += '    <div class="agy-mcp-card-desc" style="font-family:monospace; word-break:break-all; font-size:11px; margin-top:3px;">' + esc(u.source) + '</div>';
@@ -693,8 +693,8 @@
           }
 
           html += '    <div class="agy-mcp-card-footer">';
-          html += '      <button class="agy-mcp-btn sm secondary" data-act="test-utcp" data-uname="' + esc(u.name) + '" ' + (isBusy ? "disabled" : "") + '>' + esc(T("Проверить инструменты", "Test Tools")) + '</button>';
-          html += '      <button class="agy-mcp-btn-del" data-act="delete-utcp" data-uname="' + esc(u.name) + '" ' + (isBusy ? "disabled" : "") + '>' + esc(T("Удалить", "Delete")) + '</button>';
+          html += '      <button class="agy-mcp-btn sm secondary" data-act="test-utcp" data-uname="' + esc(u.name) + '" ' + (isBusy ? "disabled" : "") + '>' + esc(T("检查工具", "Test Tools")) + '</button>';
+          html += '      <button class="agy-mcp-btn-del" data-act="delete-utcp" data-uname="' + esc(u.name) + '" ' + (isBusy ? "disabled" : "") + '>' + esc(T("删除", "Delete")) + '</button>';
           html += '    </div>';
           html += '  </div>';
 
@@ -709,8 +709,8 @@
 
       // Presets Marketplace
       html += '<div style="margin-top:20px; margin-bottom:8px;">';
-      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("Каталог готовых UTCP API (1-клик)", "Ready-to-use UTCP API Catalog")) + '</div>';
-      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px;">' + esc(T("Популярные бесплатные API без ключей авторизации, оптимизированные для работы с агентами.", "Popular free APIs without authentication keys, optimized for AI agents.")) + '</div>';
+      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("现成的 UTCP API 目录（一键式）", "Ready-to-use UTCP API Catalog")) + '</div>';
+      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px;">' + esc(T("流行的免费 API，无需授权密钥，针对与智能体的合作进行了优化。", "Popular free APIs without authentication keys, optimized for AI agents.")) + '</div>';
       html += '</div>';
 
       html += '<div class="agy-mcp-utcp-preset-grid">';
@@ -728,9 +728,9 @@
         html += '  </div>';
         html += '  <div style="margin-top:4px;">';
         if (isConn) {
-          html += '    <button class="agy-mcp-btn sm secondary full" disabled>' + esc(T("Подключен", "Connected")) + '</button>';
+          html += '    <button class="agy-mcp-btn sm secondary full" disabled>' + esc(T("已连接", "Connected")) + '</button>';
         } else {
-          html += '    <button class="agy-mcp-btn sm primary full" data-act="add-preset-utcp" data-pname="' + esc(p.name) + '" ' + (isBusy ? "disabled" : "") + '>+ ' + esc(T("Подключить", "Connect")) + '</button>';
+          html += '    <button class="agy-mcp-btn sm primary full" data-act="add-preset-utcp" data-pname="' + esc(p.name) + '" ' + (isBusy ? "disabled" : "") + '>+ ' + esc(T("连接", "Connect")) + '</button>';
         }
         html += '  </div>';
         html += '</div>';
@@ -740,7 +740,7 @@
       // Action buttons
       html += '<div class="agy-mcp-actions-bar" style="margin-top:16px;">';
       html += '  <button class="agy-mcp-btn primary" data-act="restart-core" ' + (isBusy ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Применить и перезапустить ядро", "Apply and Restart Core"));
+      html += '    ' + esc(T("应用并重启内核", "Apply and Restart Core"));
       html += '  </button>';
       html += '</div>';
 
@@ -753,10 +753,10 @@
 
       html += '<div class="agy-mcp-comp-top">';
       html += '  <button class="agy-mcp-btn primary full" data-act="install-all" ' + (isBusy ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Установить весь стек MCP в 1 клик", "Install Complete MCP Stack (1-Click)"));
+      html += '    ' + esc(T("一键安装整个 MCP 堆栈", "Install Complete MCP Stack (1-Click)"));
       html += '  </button>';
       html += '  <button class="agy-mcp-btn secondary" data-act="refresh-status" ' + (isBusy ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Обновить статус", "Refresh Status"));
+      html += '    ' + esc(T("更新状态", "Refresh Status"));
       html += '  </button>';
       html += '</div>';
 
@@ -764,10 +764,10 @@
       if (logText || isBusy) {
         html += '<div class="agy-mcp-log-wrap" style="margin: 10px 0 14px 0;">';
         html += '  <div class="agy-mcp-log-title" style="display:flex;justify-content:space-between;align-items:center;">';
-        html += '    <span>' + esc(T("Терминал установки", "Installation Terminal")) + '</span>';
-        html += '    <button type="button" data-act="clear-log" style="background:transparent;border:none;color:var(--muted-foreground,#888);font-size:11.5px;cursor:pointer;padding:2px 6px;">' + esc(T("Очистить", "Clear")) + '</button>';
+        html += '    <span>' + esc(T("安装终端", "Installation Terminal")) + '</span>';
+        html += '    <button type="button" data-act="clear-log" style="background:transparent;border:none;color:var(--muted-foreground,#888);font-size:11.5px;cursor:pointer;padding:2px 6px;">' + esc(T("清除", "Clear")) + '</button>';
         html += '  </div>';
-        html += '  <pre class="agy-mcp-log">' + esc(logText || T("Нажмите «Установить», чтобы запустить установку.", "Click Install to run setup.")) + '</pre>';
+        html += '  <pre class="agy-mcp-log">' + esc(logText || T("单击“安装”开始安装。", "Click Install to run setup.")) + '</pre>';
         html += '</div>';
       }
 
@@ -777,12 +777,12 @@
         html += '<div class="agy-mcp-comp-item">';
         html += '  <div class="agy-mcp-comp-main">';
         html += '    <div class="agy-mcp-comp-title">' + esc(c.label);
-        html += '      <span class="agy-mcp-badge ' + (c.ok ? "on" : "off") + '">' + (c.ok ? esc(T("Установлен", "Installed")) : esc(T("Отсутствует", "Missing"))) + '</span>';
+        html += '      <span class="agy-mcp-badge ' + (c.ok ? "on" : "off") + '">' + (c.ok ? esc(T("已安装", "Installed")) : esc(T("缺席的", "Missing"))) + '</span>';
         html += '    </div>';
         html += '    <div class="agy-mcp-comp-desc">' + esc(c.desc) + (c.val ? ' <span class="agy-mcp-tag">' + esc(c.val) + '</span>' : '') + '</div>';
         html += '  </div>';
         html += '  <button class="agy-mcp-btn sm ' + (c.ok ? "secondary" : "primary") + '" data-act="install-one" data-comp="' + esc(cId) + '" ' + (isBusy ? "disabled" : "") + '>';
-        html += '    ' + (c.ok ? esc(T("Переустановить", "Reinstall")) : esc(T("Установить", "Install")));
+        html += '    ' + (c.ok ? esc(T("重新安装", "Reinstall")) : esc(T("安装", "Install")));
         html += '  </button>';
         html += '</div>';
       }
@@ -795,17 +795,17 @@
     if (showAddModal) {
       html += '<div class="agy-mcp-modal-overlay">';
       html += '  <div class="agy-mcp-modal agy-settings-form">';
-      html += '    <div class="agy-mcp-modal-title">' + esc(T("Добавить пользовательский MCP-сервер", "Add Custom MCP Server")) + '</div>';
-      html += '    <div class="agy-mcp-modal-desc">' + esc(T("Укажите идентификатор сервера, исполняемый файл или команду, аргументы и переменные окружения.", "Specify server identifier, executable command, arguments and environment variables.")) + '</div>';
+      html += '    <div class="agy-mcp-modal-title">' + esc(T("添加自定义 MCP 服务器", "Add Custom MCP Server")) + '</div>';
+      html += '    <div class="agy-mcp-modal-desc">' + esc(T("指定服务器 ID、可执行文件或命令、参数和环境变量。", "Specify server identifier, executable command, arguments and environment variables.")) + '</div>';
       html += '    <div class="agy-mcp-modal-form">';
-      html += '      <div class="agy-mcp-field"><label>' + esc(T("Имя / ID сервера (без пробелов)", "Server ID")) + '</label><input type="text" id="mcp-modal-name" placeholder="my-custom-mcp"></div>';
-      html += '      <div class="agy-mcp-field"><label>' + esc(T("Команда (node, python3 или путь)", "Command")) + '</label><input type="text" id="mcp-modal-cmd" placeholder="/data/user/0/com.agyru.t2/files/runtime/bin/node"></div>';
-      html += '      <div class="agy-mcp-field"><label>' + esc(T("Аргументы (через запятую)", "Arguments (comma-separated)")) + '</label><input type="text" id="mcp-modal-args" placeholder="/path/to/server.js,arg1"></div>';
-      html += '      <div class="agy-mcp-field"><label>' + esc(T("Переменные среды (KEY1=VAL1,KEY2=VAL2)", "Env Variables (comma-separated)")) + '</label><input type="text" id="mcp-modal-env" placeholder="API_KEY=xyz,DEBUG=1"></div>';
+      html += '      <div class="agy-mcp-field"><label>' + esc(T("服务器名称/ID（无空格）", "Server ID")) + '</label><input type="text" id="mcp-modal-name" placeholder="my-custom-mcp"></div>';
+      html += '      <div class="agy-mcp-field"><label>' + esc(T("命令（节点、python3 或路径）", "Command")) + '</label><input type="text" id="mcp-modal-cmd" placeholder="/data/user/0/com.agyru.t2/files/runtime/bin/node"></div>';
+      html += '      <div class="agy-mcp-field"><label>' + esc(T("参数（用逗号分隔）", "Arguments (comma-separated)")) + '</label><input type="text" id="mcp-modal-args" placeholder="/path/to/server.js,arg1"></div>';
+      html += '      <div class="agy-mcp-field"><label>' + esc(T("环境变量（KEY1=VAL1，KEY2=VAL2）", "Env Variables (comma-separated)")) + '</label><input type="text" id="mcp-modal-env" placeholder="API_KEY=xyz,DEBUG=1"></div>';
       html += '    </div>';
       html += '    <div class="agy-mcp-modal-actions">';
-      html += '      <button class="agy-mcp-btn secondary" data-act="close-add-modal">' + esc(T("Отмена", "Cancel")) + '</button>';
-      html += '      <button class="agy-mcp-btn primary" data-act="submit-add-modal">' + esc(T("Добавить сервер", "Add Server")) + '</button>';
+      html += '      <button class="agy-mcp-btn secondary" data-act="close-add-modal">' + esc(T("取消", "Cancel")) + '</button>';
+      html += '      <button class="agy-mcp-btn primary" data-act="submit-add-modal">' + esc(T("添加服务器", "Add Server")) + '</button>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -815,23 +815,23 @@
     if (showAddUtcpModal) {
       html += '<div class="agy-mcp-modal-overlay">';
       html += '  <div class="agy-mcp-modal agy-settings-form">';
-      html += '    <div class="agy-mcp-modal-title">' + esc(T("Новый UTCP мануал / OpenAPI сервис", "New UTCP Manual / OpenAPI Service")) + '</div>';
-      html += '    <div class="agy-mcp-modal-desc">' + esc(T("Подключите любую спецификацию OpenAPI 3.0 (URL) или локальный JSON-мануал UTCP. Инструменты станут доступны ядру Leostryx и всем сторонним нейросетям.", "Connect any OpenAPI 3.0 specification (URL) or local JSON UTCP manual. Tools become immediately available to Leostryx core and all LLMs.")) + '</div>';
+      html += '    <div class="agy-mcp-modal-title">' + esc(T("新的UTC手册/OpenAPI服务", "New UTCP Manual / OpenAPI Service")) + '</div>';
+      html += '    <div class="agy-mcp-modal-desc">' + esc(T("连接任何 OpenAPI 3.0 规范 (URL) 或本地 UTCP JSON 手册。这些工具将可供 Leostryx 核心和所有第三方神经网络使用。", "Connect any OpenAPI 3.0 specification (URL) or local JSON UTCP manual. Tools become immediately available to Leostryx core and all LLMs.")) + '</div>';
       html += '    <div class="agy-mcp-modal-form">';
-      html += '      <div class="agy-mcp-field"><label>' + esc(T("Имя мануала / сервиса (ID)", "Manual / Service ID")) + '</label><input type="text" id="utcp-modal-name" placeholder="weather-service"></div>';
-      html += '      <div class="agy-mcp-field"><label>' + esc(T("Тип источника", "Source Type")) + '</label>';
+      html += '      <div class="agy-mcp-field"><label>' + esc(T("手册/服务名称（ID）", "Manual / Service ID")) + '</label><input type="text" id="utcp-modal-name" placeholder="weather-service"></div>';
+      html += '      <div class="agy-mcp-field"><label>' + esc(T("来源类型", "Source Type")) + '</label>';
       html += '        <select id="utcp-modal-type">';
       html += '          <option value="openapi">' + esc(T("HTTP OpenAPI 3.0 / Swagger JSON (URL)", "HTTP OpenAPI 3.0 / Swagger JSON (URL)")) + '</option>';
       html += '          <option value="http">' + esc(T("HTTP REST Endpoint (URL)", "HTTP REST Endpoint (URL)")) + '</option>';
-      html += '          <option value="file">' + esc(T("Локальный JSON-мануал UTCP (.json путь)", "Local UTCP JSON Manual (.json path)")) + '</option>';
+      html += '          <option value="file">' + esc(T("本地 UTC JSON 手册（.json 路径）", "Local UTCP JSON Manual (.json path)")) + '</option>';
       html += '        </select>';
       html += '      </div>';
-      html += '      <div class="agy-mcp-field"><label>' + esc(T("URL спецификации или путь к файлу", "Specification URL or file path")) + '</label><input type="text" id="utcp-modal-src" placeholder="https://api.example.com/openapi.json"></div>';
-      html += '      <div class="agy-mcp-field"><label>' + esc(T("Заголовок авторизации (опционально)", "Authorization Header (optional)")) + '</label><input type="text" id="utcp-modal-auth" placeholder="Bearer eyJhbGciOi..."></div>';
+      html += '      <div class="agy-mcp-field"><label>' + esc(T("规范 URL 或文件路径", "Specification URL or file path")) + '</label><input type="text" id="utcp-modal-src" placeholder="https://api.example.com/openapi.json"></div>';
+      html += '      <div class="agy-mcp-field"><label>' + esc(T("授权标头（可选）", "Authorization Header (optional)")) + '</label><input type="text" id="utcp-modal-auth" placeholder="Bearer eyJhbGciOi..."></div>';
       html += '    </div>';
       html += '    <div class="agy-mcp-modal-actions">';
-      html += '      <button class="agy-mcp-btn secondary" data-act="close-add-utcp-modal">' + esc(T("Отмена", "Cancel")) + '</button>';
-      html += '      <button class="agy-mcp-btn primary" data-act="submit-add-utcp-modal">' + esc(T("Сохранить и активировать", "Save & Activate")) + '</button>';
+      html += '      <button class="agy-mcp-btn secondary" data-act="close-add-utcp-modal">' + esc(T("取消", "Cancel")) + '</button>';
+      html += '      <button class="agy-mcp-btn primary" data-act="submit-add-utcp-modal">' + esc(T("保存并激活", "Save & Activate")) + '</button>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -907,7 +907,7 @@
       var sEnv = eInp ? eInp.value.trim() : "";
 
       if (!sName || !sCmd) {
-        alert(T("Укажите имя и команду сервера!", "Please enter server name and command!"));
+        alert(T("指定服务器名称和命令！", "Please enter server name and command!"));
         return;
       }
       showAddModal = false;
@@ -938,7 +938,7 @@
       var uaVal = uaInp ? uaInp.value.trim() : "";
 
       if (!unVal || !usVal) {
-        alert(T("Укажите имя и источник UTCP сервиса!", "Please enter manual ID and source URL/path!"));
+        alert(T("指定 UTCP 服务的名称和来源！", "Please enter manual ID and source URL/path!"));
         return;
       }
       showAddUtcpModal = false;
@@ -964,7 +964,7 @@
     if (act === "delete-utcp") {
       var uDel = btn.getAttribute("data-uname");
       if (uDel) {
-        window.__agyConfirm(T("Удалить UTCP мануал " + uDel + "?", "Delete UTCP manual " + uDel + "?"), function () {
+        window.__agyConfirm(T("删除UTC手册" + uDel + "?", "Delete UTCP manual " + uDel + "?"), function () {
           runOp("delete-utcp", uDel, function () {
             delete utcpManuals[uDel];
             delete utcpTestResults[uDel];
@@ -978,7 +978,7 @@
     if (act === "test-utcp") {
       var uTest = btn.getAttribute("data-uname");
       if (uTest) {
-        utcpTestResults[uTest] = { ok: true, text: T("Запуск тестирования инструментов через Node.js...", "Running tools discovery via Node.js...") };
+        utcpTestResults[uTest] = { ok: true, text: T("通过 Node.js 运行工具测试...", "Running tools discovery via Node.js...") };
         render();
         runOp("test-utcp", uTest, function () {
           render();
@@ -988,7 +988,7 @@
     }
 
     if (act === "install-utcp-all") {
-      logText = T("Установка полного стека UTCP (@utcp/mcp-bridge, @utcp/sdk, @utcp/http, @utcp/file, @utcp/cli)...\n", "Installing full UTCP stack...\n");
+      logText = T("安装完整的 UTCP 堆栈（@utcp/mcp-bridge、@utcp/sdk、@utcp/http、@utcp/file、@utcp/cli）...\n", "Installing full UTCP stack...\n");
       renderLog();
       runOp("install", "utcp-all", function () {
         refreshStatus();
@@ -999,7 +999,7 @@
     if (act === "delete-srv") {
       var sDel = btn.getAttribute("data-srv");
       if (sDel) {
-        window.__agyConfirm(T("Удалить сервер " + sDel + "?", "Delete server " + sDel + "?"), function () {
+        window.__agyConfirm(T("删除服务器" + sDel + "?", "Delete server " + sDel + "?"), function () {
           runOp("delete", sDel, function () {
             delete activeServers[sDel];
             refreshStatus();
@@ -1010,7 +1010,7 @@
     }
 
     if (act === "install-all") {
-      logText = T("Запуск полной установки всех пакетов MCP...\n", "Starting full installation of MCP packages...\n");
+      logText = T("运行所有 MCP 软件包的完整安装...\n", "Starting full installation of MCP packages...\n");
       renderLog();
       runOp("install-all", "", function () {
         refreshStatus();
@@ -1026,7 +1026,7 @@
     if (act === "install-one") {
       var cId = btn.getAttribute("data-comp");
       if (cId) {
-        logText = T("Установка компонента: ", "Installing component: ") + cId + "\n";
+        logText = T("组件安装：", "Installing component: ") + cId + "\n";
         renderLog();
         runOp("install", cId, function () {
           refreshStatus();
@@ -1051,7 +1051,7 @@
     }
 
     if (act === "reset-cfg") {
-      window.__agyConfirm(T("Восстановить эталонный файл mcp_config.json без npx/docker?", "Restore clean mcp_config.json without npx/docker?"), function () {
+      window.__agyConfirm(T("在没有 npx/docker 的情况下恢复参考 mcp_config.json 文件？", "Restore clean mcp_config.json without npx/docker?"), function () {
         runOp("reset-config", "", function () {
           refreshStatus();
         });
@@ -1062,9 +1062,9 @@
     if (act === "restart-core") {
       if (window.AgyProviders && typeof window.AgyProviders.restartCore === "function") {
         window.AgyProviders.restartCore();
-        alert(T("Ядро перезапущено. Изменения MCP применены.", "Core restarted. MCP changes applied."));
+        alert(T("内核已重新启动。 MCP 更改已应用。", "Core restarted. MCP changes applied."));
       } else {
-        alert(T("Перезапустите приложение для применения настроек.", "Restart application to apply settings."));
+        alert(T("重新启动应用程序以应用设置。", "Restart application to apply settings."));
       }
       return;
     }

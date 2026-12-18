@@ -1,4 +1,4 @@
-/* Leostryx — Settings › Appearance › Кастомизация (Leostryx branding).
+/* Leostryx — 设置 › 外观 › 自定义（Leostryx 品牌）。
  * Renders into the Appearance screen (main.js `eLb` calls
  * window.__agyBrandMount(el)). Two controls:
  *   1. Logo pack picker — 4 packs (Owl, Lynx, LSX, Angular X), default 02_lynx.
@@ -14,7 +14,7 @@
   var STORE_KEY = "agyBrandConfig";
 
   function ru() {
-    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "ru" : true; }
+    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "zh" : true; }
     catch (e) { return true; }
   }
   function T(r, e) { return ru() ? r : e; }
@@ -30,33 +30,33 @@
 
   /* ------------------------------------------------------------- catalog */
   var PACKS = [
-    { id: "01_owl",       ru: "Сова",     en: "Owl" },
-    { id: "02_lynx",      ru: "Рысь",     en: "Lynx" },
-    { id: "03_lsx",       ru: "Волк",     en: "Wolf" },
-    { id: "04_angular_x", ru: "Медведь",  en: "Bear" }
+    { id: "01_owl",       ru: "猫头鹰",     en: "Owl" },
+    { id: "02_lynx",      ru: "山猫",     en: "Lynx" },
+    { id: "03_lsx",       ru: "狼",     en: "Wolf" },
+    { id: "04_angular_x", ru: "熊",  en: "Bear" }
   ];
   var DEFAULT_PACK = "02_lynx";
 
   var COLORS = [
-    { hex: "#0b84ff", ru: "Синий",      en: "Blue" },
-    { hex: "#3b82f6", ru: "Индиго",     en: "Indigo" },
-    { hex: "#8b5cf6", ru: "Фиолетовый", en: "Violet" },
-    { hex: "#ec4899", ru: "Розовый",    en: "Pink" },
-    { hex: "#ef4444", ru: "Красный",    en: "Red" },
-    { hex: "#f97316", ru: "Оранжевый",  en: "Orange" },
-    { hex: "#f59e0b", ru: "Янтарный",   en: "Amber" },
-    { hex: "#10b981", ru: "Изумрудный", en: "Emerald" },
-    { hex: "#14b8a6", ru: "Бирюзовый",  en: "Teal" },
-    { hex: "#64748b", ru: "Серый",      en: "Slate" },
-    { hex: "#0ea5e9", ru: "Небесный",   en: "Sky" },
-    { hex: "#a3e635", ru: "Лаймовый",   en: "Lime" }
+    { hex: "#0b84ff", ru: "蓝色的",      en: "Blue" },
+    { hex: "#3b82f6", ru: "靛青",     en: "Indigo" },
+    { hex: "#8b5cf6", ru: "紫色", en: "Violet" },
+    { hex: "#ec4899", ru: "粉色的",    en: "Pink" },
+    { hex: "#ef4444", ru: "红色",    en: "Red" },
+    { hex: "#f97316", ru: "橙子",  en: "Orange" },
+    { hex: "#f59e0b", ru: "琥珀色",   en: "Amber" },
+    { hex: "#10b981", ru: "翠", en: "Emerald" },
+    { hex: "#14b8a6", ru: "青色",  en: "Teal" },
+    { hex: "#64748b", ru: "石板",      en: "Slate" },
+    { hex: "#0ea5e9", ru: "天空",   en: "Sky" },
+    { hex: "#a3e635", ru: "酸橙",   en: "Lime" }
   ];
   var DEFAULT_COLOR = "#0b84ff";
 
   var FONTS = [
     {
       id: "system",
-      ru: "Системный (По умолчанию)",
+      ru: "系统（默认）",
       en: "System (Default)",
       desc: "Roboto / MiSans / UI",
       den: "Roboto / MiSans / UI",
@@ -68,7 +68,7 @@
       id: "inter",
       ru: "Inter",
       en: "Inter",
-      desc: "Современный UI-гротеск",
+      desc: "现代 UI 无衬线字体",
       den: "Modern UI grotesque",
       family: "'Inter', system-ui, -apple-system, sans-serif",
       license: "SIL OFL 1.1",
@@ -78,7 +78,7 @@
       id: "jetbrains_mono",
       ru: "JetBrains Mono",
       en: "JetBrains Mono",
-      desc: "Шрифт разработчиков",
+      desc: "开发者字体",
       den: "Developer font",
       family: "'JetBrains Mono', ui-monospace, monospace",
       license: "SIL OFL 1.1",
@@ -88,7 +88,7 @@
       id: "fira_code",
       ru: "Fira Code",
       en: "Fira Code",
-      desc: "Моноширинный с лигатурами",
+      desc: "带连字的等宽字体",
       den: "Monospaced with ligatures",
       family: "'Fira Code', ui-monospace, monospace",
       license: "SIL OFL 1.1",
@@ -98,7 +98,7 @@
       id: "roboto",
       ru: "Roboto",
       en: "Roboto",
-      desc: "Классический Android",
+      desc: "经典 Android",
       den: "Classic Android",
       family: "'Roboto', 'RobotoFlex', sans-serif",
       license: "Apache 2.0",
@@ -108,7 +108,7 @@
       id: "geist",
       ru: "Geist",
       en: "Geist",
-      desc: "Чистый технический",
+      desc: "纯技术性",
       den: "Clean technical",
       family: "'Geist', sans-serif",
       license: "SIL OFL 1.1",
@@ -118,7 +118,7 @@
       id: "montserrat",
       ru: "Montserrat",
       en: "Montserrat",
-      desc: "Геометрический гротеск",
+      desc: "几何怪诞",
       den: "Geometric grotesque",
       family: "'Montserrat', sans-serif",
       license: "SIL OFL 1.1",
@@ -128,7 +128,7 @@
       id: "ubuntu",
       ru: "Ubuntu",
       en: "Ubuntu",
-      desc: "Гуманистический гротеск",
+      desc: "人文怪诞",
       den: "Humanist grotesque",
       family: "'Ubuntu', sans-serif",
       license: "Ubuntu Font Licence",
@@ -138,7 +138,7 @@
       id: "pt_root_ui",
       ru: "PT Root UI",
       en: "PT Root UI",
-      desc: "Создан для кириллицы",
+      desc: "为西里尔字母设计",
       den: "Designed for Cyrillic",
       family: "'PT Root UI', 'PT Sans', sans-serif",
       license: "SIL OFL 1.1",
@@ -297,9 +297,9 @@
   function contrastText(hex) { return luminance(hex) > 0.45 ? "#111111" : "#ffffff"; }
 
   function applyColor(hex) {
-    /* Акцент бренда красит ТОЛЬКО лого/иконки/сплэшскрин (при включённой
-       опции recolorLogo). Глобальные токены темы (--primary/--accent и пр.)
-       не трогаем, чтобы не перекрашивать кнопки, поля и прочий UI. */
+    /* 品牌强调色仅标志/图标/启动画面（启用时
+       重新着色徽标选项）。全局主题标记（--primary/--accent等）
+       我们不碰它，以免重新绘制按钮、字段和其他 UI。 */
     var root = document.documentElement;
     if (!root || !root.style) return;
 
@@ -393,14 +393,14 @@
     /* ── header ── */
     var header = document.createElement("div");
     header.style.cssText = "font-size:18px;font-weight:600;color:var(--foreground,#eee);margin-bottom:12px";
-    header.textContent = T("Кастомизация", "Customization");
+    header.textContent = T("定制化", "Customization");
     el.appendChild(header);
 
     /* ── Card 1: logo pack ── */
     var c1 = makeCard();
-    c1.appendChild(makeTitle(T("Логотип", "Logo")));
+    c1.appendChild(makeTitle(T("标识", "Logo")));
     c1.appendChild(makeNote(T(
-      "Сова, рысь, волк или медведь. Сразу меняет логотип в шапке, на экране входа, сплэш-скрине и иконку приложения на рабочем столе.",
+      "猫头鹰、山猫、狼或熊。立即更新标题徽标、登录屏幕、启动屏幕和主屏幕应用程序图标。",
       "Owl, lynx, wolf or bear. Immediately updates the header logo, login screen, splash screen and home-screen app icon."
     )));
 
@@ -464,9 +464,9 @@
           var s = document.getElementById("agy-brand-status");
           if (!s) return;
           s.textContent = ok
-            ? T("Логотип и иконка рабочего стола обновлены.",
+            ? T("徽标和桌面图标已更新。",
                 "Logo and home-screen icon updated.")
-            : T("Логотип обновлён.",
+            : T("徽标已更新。",
                 "Logo updated.");
           s.style.color = "#10b981";
         });
@@ -478,9 +478,9 @@
 
     /* ── Card 2: accent colour ── */
     var c2 = makeCard();
-    c2.appendChild(makeTitle(T("Цвет логотипа и иконки", "Logo and icon colour")));
+    c2.appendChild(makeTitle(T("标志和图标颜色", "Logo and icon colour")));
     c2.appendChild(makeNote(T(
-      "Акцентный цвет: окрашивает только логотип, значки и сплэшскрин приложения. Цвета интерфейса не меняет.",
+      "强调色：仅对应用程序的徽标、图标和启动屏幕进行着色。界面颜色不变。",
       "Accent colour: tints only the app logo, icons and splash screen. Does not affect interface colours."
     )));
 
@@ -493,11 +493,11 @@
     toggleInfo.style.cssText = "display:flex;flex-direction:column;gap:2px";
     var toggleTitle = document.createElement("div");
     toggleTitle.style.cssText = "font-size:13.5px;font-weight:600;color:var(--foreground,#eee)";
-    toggleTitle.textContent = T("Перекрашивать логотипы и значки", "Recolor logos and icons");
+    toggleTitle.textContent = T("重新着色徽标和图标", "Recolor logos and icons");
     var toggleDesc = document.createElement("div");
     toggleDesc.style.cssText = "font-size:11.5px;color:#999;line-height:1.35";
     toggleDesc.textContent = T(
-      "Если включено — логотипы, значки и иконка на рабочем столе окрашиваются в выбранный цвет акцента. Если выключено — сохраняют оригинальные авторские цвета.",
+      "如果启用，徽标、图标和桌面图标将以选定的强调色着色。如果关闭，将保留原作者的颜色。",
       "When on — logos, icons and the home-screen icon are tinted with the selected accent colour. When off — they retain original designer colours."
     );
     toggleInfo.appendChild(toggleTitle);
@@ -562,7 +562,7 @@
         render(el);
         var s = document.getElementById("agy-brand-status");
         if (s) {
-          s.textContent = T("Акцентный цвет применён: ", "Accent colour applied: ") + c.hex.toUpperCase();
+          s.textContent = T("应用强调色：", "Accent colour applied: ") + c.hex.toUpperCase();
           s.style.color = "#10b981";
         }
       };
@@ -586,9 +586,9 @@
 
     /* ── Card 3: fonts ── */
     var c3 = makeCard();
-    c3.appendChild(makeTitle(T("Шрифт интерфейса", "Interface font")));
+    c3.appendChild(makeTitle(T("界面字体", "Interface font")));
     c3.appendChild(makeNote(T(
-      "Шрифты, одинаково подходящие для английского и русского языка (полная поддержка кириллицы и латиницы), свободные от авторских прав (SIL OFL / Apache 2.0 / Ubuntu).",
+      "字体同样适用于英语和俄语（完全支持西里尔字母和拉丁语），无版权（SIL OFL / Apache 2.0 / Ubuntu）。",
       "Fonts equally suited for English and Russian (full Latin and Cyrillic coverage), completely copyright-free (SIL OFL / Apache 2.0 / Ubuntu)."
     )));
 
@@ -608,7 +608,7 @@
 
     var previewLabel = document.createElement("span");
     previewLabel.style.cssText = "font-size:10.5px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted-foreground,#888)";
-    previewLabel.textContent = T("Предпросмотр", "Live preview");
+    previewLabel.textContent = T("预览", "Live preview");
     previewHead.appendChild(previewLabel);
 
     var previewBadge = document.createElement("span");
@@ -622,9 +622,9 @@
     previewText.id = "agy-font-preview-text";
     previewText.style.cssText = "font-size:13.5px;line-height:1.45;color:var(--foreground,#eee);font-family:" + currentFont.family;
     previewText.innerHTML =
-      "<strong>Leostryx AI</strong> — " + T("умный агент для Android.", "a smart agent for Android.") + "<br>" +
+      "<strong>Leostryx AI</strong> — " + T("Android 智能智能体。", "a smart agent for Android.") + "<br>" +
       "The quick brown fox jumps over the lazy dog.<br>" +
-      "<span style='font-size:11.5px;opacity:0.8'>0123456789 • АБВГДЕёжзийклмноп • ABCDEF • { ok: true }</span>";
+      "<span style='font-size:11.5px;opacity:0.8'>0123456789 • ABVGDEezhzijklmnop • ABCDEF • { 好的：正确 }</span>";
     previewCol.appendChild(previewText);
 
     fontContainer.appendChild(previewCol);
@@ -731,7 +731,7 @@
 
         var s = document.getElementById("agy-brand-status");
         if (s) {
-          s.textContent = T("Шрифт применён: ", "Font applied: ") + T(f.ru, f.en) + " (" + f.license + ")";
+          s.textContent = T("应用的字体：", "Font applied: ") + T(f.ru, f.en) + " (" + f.license + ")";
           s.style.color = "#10b981";
         }
       };
@@ -821,13 +821,13 @@
 
     // 1. Font Brightness
     typoWrap.appendChild(makeControlRow(
-      T("Яркость текста", "Font brightness"),
+      T("文字亮度", "Font brightness"),
       cfg.brightness || 100,
       [
-        { val: 70, lbl: T("70% Ночь", "70% Night") },
-        { val: 85, lbl: T("85% Мягкий", "85% Soft") },
-        { val: 100, lbl: T("100% Стандарт", "100% Std") },
-        { val: 115, lbl: T("115% Яркий", "115% Bright") }
+        { val: 70, lbl: T("70% 夜间", "70% Night") },
+        { val: 85, lbl: T("85% 软", "85% Soft") },
+        { val: 100, lbl: T("100%标准", "100% Std") },
+        { val: 115, lbl: T("115% 亮度", "115% Bright") }
       ],
       function (v) {
         cfg.brightness = v;
@@ -839,13 +839,13 @@
 
     // 2. Font Size
     typoWrap.appendChild(makeControlRow(
-      T("Размер шрифта", "Font size"),
+      T("字体大小", "Font size"),
       cfg.size || 100,
       [
-        { val: 85, lbl: T("85% Мелкий", "85% Small") },
-        { val: 100, lbl: T("100% Обычный", "100% Norm") },
-        { val: 115, lbl: T("115% Крупный", "115% Large") },
-        { val: 120, lbl: T("120% Большой", "120% XL") }
+        { val: 85, lbl: T("85% 小", "85% Small") },
+        { val: 100, lbl: T("100% 常规", "100% Norm") },
+        { val: 115, lbl: T("115% 大号", "115% Large") },
+        { val: 120, lbl: T("120% 大号", "120% XL") }
       ],
       function (v) {
         cfg.size = v;
@@ -857,12 +857,12 @@
 
     // 3. Font Weight
     typoWrap.appendChild(makeControlRow(
-      T("Начертание (вес)", "Font weight"),
+      T("款式（重量）", "Font weight"),
       cfg.weight || 400,
       [
-        { val: 400, lbl: T("Обычный", "Regular") },
-        { val: 500, lbl: T("Средний", "Medium") },
-        { val: 600, lbl: T("Жирный", "Bold") }
+        { val: 400, lbl: T("普通的", "Regular") },
+        { val: 500, lbl: T("平均的", "Medium") },
+        { val: 600, lbl: T("胖子", "Bold") }
       ],
       function (v) {
         cfg.weight = v;
@@ -874,12 +874,12 @@
 
     // 4. Line Height
     typoWrap.appendChild(makeControlRow(
-      T("Высота строки", "Line height"),
+      T("线高", "Line height"),
       cfg.lineHeight || 1.5,
       [
-        { val: 1.3, lbl: "1.3 " + T("Плотный", "Tight") },
-        { val: 1.5, lbl: "1.5 " + T("Обычный", "Normal") },
-        { val: 1.7, lbl: "1.7 " + T("Просторный", "Loose") }
+        { val: 1.3, lbl: "1.3 " + T("稠密", "Tight") },
+        { val: 1.5, lbl: "1.5 " + T("普通的", "Normal") },
+        { val: 1.7, lbl: "1.7 " + T("宽敞", "Loose") }
       ],
       function (v) {
         cfg.lineHeight = v;
@@ -891,7 +891,7 @@
 
     // 5. Code Ligatures
     typoWrap.appendChild(makeToggleRow(
-      T("Лигатуры в блоках кода (=>, !=, ===)", "Code ligatures (=>, !=, ===)"),
+      T("代码块中的连字（=>、!=、===）", "Code ligatures (=>, !=, ===)"),
       cfg.ligatures !== false,
       function (v) {
         cfg.ligatures = v;
@@ -903,7 +903,7 @@
 
     // 6. Font Smoothing
     typoWrap.appendChild(makeToggleRow(
-      T("Сглаживание и чёткость (Antialiasing)", "Font smoothing (Antialiasing)"),
+      T("抗锯齿", "Font smoothing (Antialiasing)"),
       cfg.smoothing !== false,
       function (v) {
         cfg.smoothing = v;
@@ -922,7 +922,7 @@
     st.id = "agy-brand-status";
     st.style.cssText = "font-size:12.5px;line-height:1.5;color:#999;min-height:18px;padding:0 2px";
     st.textContent = T(
-      "Логотип: " + packName(cfg.pack) + " · Цвет: " + cfg.color.toUpperCase() + " · Шрифт: " + fontName(cfg.font),
+      "徽标：" + packName(cfg.pack) + "· 颜色：" + cfg.color.toUpperCase() + "· 字体：" + fontName(cfg.font),
       "Logo: " + packNameEn(cfg.pack) + " · Colour: " + cfg.color.toUpperCase() + " · Font: " + fontNameEn(cfg.font)
     );
     el.appendChild(st);

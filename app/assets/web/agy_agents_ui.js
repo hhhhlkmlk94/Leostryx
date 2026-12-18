@@ -1,20 +1,20 @@
-/* Leostryx — единое хранилище и быстрый редактор глобальных инструкций AGENTS.md.
+/* Leostryx 是一个用于全局指令 AGENTS.md 的单一存储库和快速编辑器。
  *
- * Решает сразу три задачи:
- * 1. Чанковое чтение (12 КБ) и чанковая атомарная запись (24 КБ) ~/.gemini/config/AGENTS.md
- *    через AgyTools — обходит лимиты AgyTools.read() (24 КБ tail) и AgyTools.start() (64 КБ arg),
- *    честно проверяет rc === "0", защищает файл от 0-байтного сброса OnboardingSeeder'ом
- *    и синхронизирует изменения между всеми экранами независимо от ядра (Gemini / кастомные).
- * 2. Загрузка инструкций из документа (.md, .txt, .docx и др. текстовых файлов).
- * 3. Быстрый полноэкранный редактор AGENTS.md по кнопке в Артефактах (слева от CodeMirror),
- *    полностью синхронизированный с разделом «Настройки пользователя → Инструкции (AGENTS.md)».
+ * 一次解决三个问题：
+ * 1. 分块读取（12 KB）与分块原子写入（24 KB），
+ *    通过 AgyTools - 绕过 AgyTools.read() (24 KB tail) 和 AgyTools.start() (64 KB arg) 的限制，
+ *    诚实地检查 rc === "0"，保护文件免受 OnboardingSeeder 的 0 字节重置
+ *    并同步所有屏幕之间的更改，无论内核如何（Gemini /自定义）。
+ * 2. 从文档（.md、.txt、.docx 和其他文本文件）加载说明。
+ * 3. 使用 Artifacts 中的按钮（CodeMirror 左侧）快速全屏编辑器 AGENTS.md，
+ *    与“用户设置 → 说明 (AGENTS.md)”部分完全同步。
  */
 (function () {
   "use strict";
   if (window.__agyAgentsStore && window.__agyAgentsEditor) return;
 
   function isRu() {
-    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "ru" : /^ru\b/i.test(navigator.language || ""); }
+    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "zh" : !/^en\b/i.test(navigator.language || ""); }
     catch (_) { return true; }
   }
   function T(ru, en) { return isRu() ? ru : en; }
@@ -230,7 +230,7 @@
       var name = file.name || "document";
       var size = file.size || 0;
       if (size > 2 * 1024 * 1024) {
-        onResult(T("Файл слишком большой для инструкций (> 2 МБ).", "File is too large for instructions (> 2 MB)."), null);
+        onResult(T("文件对于指令来说太大 (> 2 MB)。", "File is too large for instructions (> 2 MB)."), null);
         return;
       }
 
@@ -240,12 +240,12 @@
         var arg = bytesToB64(utf8Encode(proj)) + "|" + bytesToB64(utf8Encode(name)) + "|" + String(size);
         runCustJob("read-docx", arg, function (err) {
           if (err) {
-            onResult(T("Не удалось прочитать .docx: ", "Failed to read .docx: ") + err, null);
+            onResult(T("无法读取.docx：", "Failed to read .docx: ") + err, null);
             return;
           }
           readChunked("read-docx-chunk", function (err2, text) {
             if (err2) {
-              onResult(T("Ошибка чтения текста .docx: ", "Failed to extract .docx text: ") + err2, null);
+              onResult(T("读取文本 .docx 时出错：", "Failed to extract .docx text: ") + err2, null);
               return;
             }
             onResult(null, { name: name, size: size, text: text });
@@ -261,7 +261,7 @@
           var checkLen = Math.min(buf.length, 4096);
           for (var i = 0; i < checkLen; i++) {
             if (buf[i] === 0) {
-              onResult(T("Выбран бинарный файл. Поддерживаются текстовые файлы (.md, .txt) и .docx.", "Binary file selected. Supported formats: .md, .txt and .docx."), null);
+              onResult(T("选定的二进制文件。支持文本文件（.md、.txt）和.docx。", "Binary file selected. Supported formats: .md, .txt and .docx."), null);
               return;
             }
           }
@@ -272,7 +272,7 @@
         }
       };
       reader.onerror = function () {
-        onResult(T("Не удалось прочитать файл.", "Failed to read file."), null);
+        onResult(T("读取文件失败。", "Failed to read file."), null);
       };
       reader.readAsArrayBuffer(file);
     });
@@ -343,18 +343,18 @@
   function presetText(kind) {
     if (kind === "concise") {
       return T(
-        "\n\n## Правило краткости\n- Отвечай предельно лаконично, структурированно и сразу по существу вопроса.\n- Не повторяй формулировку вопроса и избегай шаблонных вводных фраз.\n",
+        "\n\n## 简洁规则\n- 回答极其简洁、结构化且直击问题要点。\n- 不要重复问题的措辞并避免模板介绍性短语。\n",
         "\n\n## Brevity rule\n- Answer as concisely as possible, well structured and straight to the point.\n- Do not restate the question and avoid boilerplate lead-in phrases.\n"
       );
     }
     if (kind === "strict") {
       return T(
-        "\n\n## Строгая разработка\n- Всегда используй строгую типизацию, проверку ошибок и пиши готовый к продакшну код.\n- Сохраняй целостность документации и существующих комментариев.\n",
+        "\n\n## 强大的开发\n - 始终使用强类型、错误检查并编写可用于生产的代码。\n - 维护文档和现有注释的完整性。\n",
         "\n\n## Strict engineering\n- Always use strict typing, error handling and ship production-ready code.\n- Preserve documentation integrity and all existing comments.\n"
       );
     }
     return T(
-      "\n\n## Язык общения\n- Всегда общайся, объясняй и комментируй код на русском языке, кроме стандартных системных идентификаторов.\n",
+      "\n\n## 沟通语言\n - 始终用俄语沟通、解释和评论代码，标准系统标识符除外。\n",
       "\n\n## Communication language\n- Always communicate, explain and comment code in English, except for standard system identifiers.\n"
     );
   }
@@ -375,7 +375,7 @@
     var saveBtn = modalEl.querySelector('[data-ag-act="save"]');
     var val = ta ? ta.value : "";
     var lines = val ? val.split("\n").length : 0;
-    if (st) st.textContent = T("Символов: " + val.length + " | Строк: " + lines, "Chars: " + val.length + " | Lines: " + lines);
+    if (st) st.textContent = T("人物：" + val.length + "|线：" + lines, "Chars: " + val.length + " | Lines: " + lines);
     if (dot) dot.classList.toggle("on", dirty);
     if (saveBtn) saveBtn.disabled = busy;
     var buttons = modalEl.querySelectorAll("button[data-ag-act]");
@@ -397,11 +397,11 @@
     bar.classList.add("open");
     bar.innerHTML =
       '<span style="flex:1;min-width:140px;">' +
-        esc(T("Документ «" + pendingDoc.name + "» (" + formatBytes(pendingDoc.size) + "):", "Document \"" + pendingDoc.name + "\" (" + formatBytes(pendingDoc.size) + "):")) +
+        esc(T("文档「" + pendingDoc.name + "» (" + formatBytes(pendingDoc.size) + "):", "Document \"" + pendingDoc.name + "\" (" + formatBytes(pendingDoc.size) + "):")) +
       '</span>' +
-      '<button type="button" class="agy-ag-btn primary" data-ag-act="imp-replace">' + esc(T("Заменить", "Replace")) + '</button>' +
-      '<button type="button" class="agy-ag-btn" data-ag-act="imp-append">' + esc(T("В конец", "Append")) + '</button>' +
-      '<button type="button" class="agy-ag-btn" data-ag-act="imp-cancel">' + esc(T("Отмена", "Cancel")) + '</button>';
+      '<button type="button" class="agy-ag-btn primary" data-ag-act="imp-replace">' + esc(T("代替", "Replace")) + '</button>' +
+      '<button type="button" class="agy-ag-btn" data-ag-act="imp-append">' + esc(T("到最后", "Append")) + '</button>' +
+      '<button type="button" class="agy-ag-btn" data-ag-act="imp-cancel">' + esc(T("取消", "Cancel")) + '</button>';
   }
 
   function closeEditor() {
@@ -432,37 +432,37 @@
         '<div class="agy-ag-titlebox">' +
           '<div class="agy-ag-title">' +
             '<span class="agy-ag-dot" data-ag-dot></span>' +
-            '<span>' + esc(T("Инструкции (AGENTS.md)", "Instructions (AGENTS.md)")) + '</span>' +
+            '<span>' + esc(T("说明（AGENTS.md）", "Instructions (AGENTS.md)")) + '</span>' +
           '</div>' +
           '<div class="agy-ag-sub">~/.gemini/config/AGENTS.md</div>' +
         '</div>' +
-        '<button type="button" class="agy-ag-btn primary" data-ag-act="save">' + esc(T("Сохранить", "Save")) + '</button>' +
-        '<button type="button" class="agy-ag-btn icon" data-ag-act="close" aria-label="' + esc(T("Закрыть", "Close")) + '">✕</button>' +
+        '<button type="button" class="agy-ag-btn primary" data-ag-act="save">' + esc(T("节省", "Save")) + '</button>' +
+        '<button type="button" class="agy-ag-btn icon" data-ag-act="close" aria-label="' + esc(T("关闭", "Close")) + '">✕</button>' +
       '</div>' +
       '<div class="agy-ag-presets">' +
-        '<button type="button" class="agy-ag-pill" data-ag-preset="concise">+ ' + esc(T("Краткие ответы", "Concise")) + '</button>' +
-        '<button type="button" class="agy-ag-pill" data-ag-preset="strict">+ ' + esc(T("Строгий код", "Strict code")) + '</button>' +
-        '<button type="button" class="agy-ag-pill" data-ag-preset="russian">+ ' + esc(T("Русский язык", "Language rule")) + '</button>' +
+        '<button type="button" class="agy-ag-pill" data-ag-preset="concise">+ ' + esc(T("简要回答", "Concise")) + '</button>' +
+        '<button type="button" class="agy-ag-pill" data-ag-preset="strict">+ ' + esc(T("严格的代码", "Strict code")) + '</button>' +
+        '<button type="button" class="agy-ag-pill" data-ag-preset="russian">+ ' + esc(T("俄语", "Language rule")) + '</button>' +
       '</div>' +
       '<div class="agy-ag-import-bar" data-ag-import-bar></div>' +
       '<div class="agy-ag-body">' +
-        '<textarea class="agy-ag-ta" data-ag-ta spellcheck="false" placeholder="' + esc(T("Загрузка AGENTS.md…", "Loading AGENTS.md…")) + '"></textarea>' +
+        '<textarea class="agy-ag-ta" data-ag-ta spellcheck="false" placeholder="' + esc(T("正在加载智能体.md...", "Loading AGENTS.md…")) + '"></textarea>' +
         '<div class="agy-ag-meta">' +
           '<span data-ag-stats></span>' +
-          '<span>' + esc(T("Общие для Gemini и своих моделей", "Shared by Gemini & custom models")) + '</span>' +
+          '<span>' + esc(T("Gemini 及其模型的共同点", "Shared by Gemini & custom models")) + '</span>' +
         '</div>' +
       '</div>' +
       '<div class="agy-ag-foot">' +
-        '<button type="button" class="agy-ag-btn" data-ag-act="import">' + esc(T("Загрузить документ", "Load document")) + '</button>' +
-        '<button type="button" class="agy-ag-btn" data-ag-act="reload">' + esc(T("Обновить", "Reload")) + '</button>' +
-        '<button type="button" class="agy-ag-btn" data-ag-act="reset">' + esc(T("Сбросить", "Reset")) + '</button>' +
+        '<button type="button" class="agy-ag-btn" data-ag-act="import">' + esc(T("上传文件", "Load document")) + '</button>' +
+        '<button type="button" class="agy-ag-btn" data-ag-act="reload">' + esc(T("更新", "Reload")) + '</button>' +
+        '<button type="button" class="agy-ag-btn" data-ag-act="reset">' + esc(T("重置", "Reset")) + '</button>' +
         '<span class="agy-ag-status" data-ag-status></span>' +
       '</div>';
 
     var ta = el.querySelector("[data-ag-ta]");
     ta.addEventListener("input", function () {
       dirty = true;
-      setStatus(T("Есть несохранённые изменения", "Unsaved changes"), false);
+      setStatus(T("有未保存的更改", "Unsaved changes"), false);
       updateStats();
     });
 
@@ -471,7 +471,7 @@
       if (presetBtn && !busy) {
         ta.value = (ta.value || "") + presetText(presetBtn.getAttribute("data-ag-preset"));
         dirty = true;
-        setStatus(T("Правило добавлено — нажмите «Сохранить»", "Rule appended — tap Save"), false);
+        setStatus(T("添加规则 - 单击“保存”", "Rule appended — tap Save"), false);
         updateStats();
         return;
       }
@@ -482,7 +482,7 @@
 
       if (act === "close") {
         if (dirty && typeof window.__agyConfirm === "function") {
-          window.__agyConfirm(T("Закрыть без сохранения изменений в AGENTS.md?", "Close without saving AGENTS.md changes?"), function () {
+          window.__agyConfirm(T("关闭而不保存 AGENTS.md 中的更改？", "Close without saving AGENTS.md changes?"), function () {
             closeEditor();
           });
         } else {
@@ -493,15 +493,15 @@
 
       if (act === "save") {
         busy = true;
-        setStatus(T("Сохранение…", "Saving…"), false);
+        setStatus(T("保存…", "Saving…"), false);
         updateStats();
         saveInstructions(ta.value, function (err) {
           busy = false;
           if (err) {
-            setStatus(T("Ошибка сохранения: ", "Save failed: ") + err, true);
+            setStatus(T("保存错误：", "Save failed: ") + err, true);
           } else {
             dirty = false;
-            setStatus(T("Сохранено в AGENTS.md", "Saved to AGENTS.md"), false);
+            setStatus(T("保存在 AGENTS.md 中", "Saved to AGENTS.md"), false);
           }
           updateStats();
         });
@@ -510,16 +510,16 @@
 
       if (act === "reload") {
         busy = true;
-        setStatus(T("Чтение с диска…", "Reloading…"), false);
+        setStatus(T("从磁盘读取...", "Reloading…"), false);
         updateStats();
         loadInstructions(function (err, text) {
           busy = false;
           if (err) {
-            setStatus(T("Ошибка чтения: ", "Read failed: ") + err, true);
+            setStatus(T("读取错误：", "Read failed: ") + err, true);
           } else {
             ta.value = text;
             dirty = false;
-            setStatus(T("Обновлено из файла", "Reloaded from disk"), false);
+            setStatus(T("从文件更新", "Reloaded from disk"), false);
           }
           updateStats();
         });
@@ -529,23 +529,23 @@
       if (act === "reset") {
         var doReset = function () {
           busy = true;
-          setStatus(T("Восстановление…", "Restoring…"), false);
+          setStatus(T("恢复…", "Restoring…"), false);
           updateStats();
           resetInstructions(function (err, text) {
             busy = false;
             if (err) {
-              setStatus(T("Ошибка сброса: ", "Reset failed: ") + err, true);
+              setStatus(T("重置错误：", "Reset failed: ") + err, true);
             } else {
               ta.value = text;
               dirty = false;
-              setStatus(T("Восстановлены стандартные правила", "Default rules restored"), false);
+              setStatus(T("恢复标准规则", "Default rules restored"), false);
             }
             updateStats();
           });
         };
         if (typeof window.__agyConfirm === "function") {
-          window.__agyConfirm(T("Восстановить AGENTS.md к стандартным правилам Android Antigravity?", "Restore AGENTS.md to default Android rules?"), doReset);
-        } else if (confirm(T("Восстановить AGENTS.md к стандартным правилам?", "Restore AGENTS.md to defaults?"))) {
+          window.__agyConfirm(T("将 AGENTS.md 恢复为标准 Android Antigravity规则？", "Restore AGENTS.md to default Android rules?"), doReset);
+        } else if (confirm(T("将 AGENTS.md 恢复为标准规则？", "Restore AGENTS.md to defaults?"))) {
           doReset();
         }
         return;
@@ -561,7 +561,7 @@
           if (!ta.value || !ta.value.trim()) {
             ta.value = doc.text;
             dirty = true;
-            setStatus(T("Загружен документ «" + doc.name + "» — нажмите «Сохранить»", "Loaded \"" + doc.name + "\" — tap Save"), false);
+            setStatus(T("文档已上传“" + doc.name + "” - 单击“保存”", "Loaded \"" + doc.name + "\" — tap Save"), false);
             updateStats();
           } else {
             pendingDoc = doc;
@@ -577,7 +577,7 @@
         pendingDoc = null;
         dirty = true;
         renderImportBar();
-        setStatus(T("Заменено из «" + repName + "» — нажмите «Сохранить»", "Replaced from \"" + repName + "\" — tap Save"), false);
+        setStatus(T("替换自「" + repName + "” - 单击“保存”", "Replaced from \"" + repName + "\" — tap Save"), false);
         updateStats();
         return;
       }
@@ -589,7 +589,7 @@
         pendingDoc = null;
         dirty = true;
         renderImportBar();
-        setStatus(T("Добавлено из «" + appName + "» — нажмите «Сохранить»", "Appended from \"" + appName + "\" — tap Save"), false);
+        setStatus(T("添加自「" + appName + "” - 单击“保存”", "Appended from \"" + appName + "\" — tap Save"), false);
         updateStats();
         return;
       }
@@ -604,18 +604,18 @@
     document.body.appendChild(el);
     modalEl = el;
     updateStats();
-    setStatus(T("Загрузка…", "Loading…"), false);
+    setStatus(T("加载中…", "Loading…"), false);
 
     loadInstructions(function (err, text) {
       if (!modalEl) return;
       busy = false;
       if (err) {
         if (hasLoaded) ta.value = cachedText;
-        setStatus(T("Ошибка чтения: ", "Read failed: ") + err, true);
+        setStatus(T("读取错误：", "Read failed: ") + err, true);
       } else {
         ta.value = text;
         dirty = false;
-        setStatus(T("Загружено", "Loaded"), false);
+        setStatus(T("已上传", "Loaded"), false);
       }
       updateStats();
     });

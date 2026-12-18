@@ -1,16 +1,16 @@
-/* Leostryx — экран перезапуска ядра (вместо тостов).
+/* Leostryx - 内核重启屏幕（而不是 toast）。
  *
- * Показывается на время переключения провайдеров: тап → экран → остановка и
- * запуск ядра → (WebView перезагружается) → экран возвращается на новой
- * странице, пока не отрисуется чат.
+ * 切换服务商时显示：点击 → 屏幕 → 停止并
+ * 内核启动→（WebView重新启动）→屏幕返回新屏幕
+ * 页面，直到呈现聊天。
  *
- * Стилистика берётся из темы приложения, а не из фиксированной палитры:
- * приложение держит токены на documentElement (--background, --foreground,
- * --primary, --card, --border, --muted-foreground, --font-family) и меняет их
- * при смене светлой/тёмной/кастомной темы. Поэтому фон экрана равен
- * var(--background) — ровно как у нативного сплэша (SplashLoadingHtml тоже
- * рисуется цветами темы), из-за чего переход между ним и экраном не даёт
- * «чёрной вспышки».
+ * 样式取自应用程序主题，而不是取自固定调色板：
+ * 应用程序在 documentElement 上持有令牌（--background、--foreground、
+ * --primary、--card、--border、--muted-foreground、--font-family）并更改它们
+ * 更改浅色/深色/自定义主题时。因此屏幕背景是
+ * var(--background) - 与本机启动画面完全相同（SplashLoadingHtml 也是如此）
+ * 以主题颜色绘制），这就是为什么它和屏幕之间不允许过渡
+ * “黑色闪光”
  *
  * API:
  *   window.__agyLoading.show({ target: "Google Gemini", mode: "switch" })
@@ -24,7 +24,7 @@
   var T = function (ru, en) {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru" ? ru : en;
+        return window.__agyI18n.getLanguage() === "zh" ? ru : en;
       }
     } catch (e) {}
     return ru;
@@ -41,17 +41,17 @@
     "--agy-accent-fg:var(--primary-foreground,#ffffff);",
     "--agy-muted:var(--muted,#151b2d);",
     "--agy-muted-fg:var(--text-secondary,var(--muted-foreground,#94a3b8));",
-    /* Фон обязан быть непрозрачным: тема может отдавать --background/--card
-     * с альфой (стеклянные темы), и тогда сквозь экран загрузки просвечивал
-     * уже отрисованный чат — обрезанным прямоугольным тайлом в районе
-     * логотипа («артефакт части чата вместо логотипа»). Альфу срезает
-     * opaqueColor() в applyTheme(), здесь — страховка на случай, если
-     * токены подъехали позже показа. */
+    /* 背景必须是不透明的：主题可以给--background/--card
+     * 带有alpha（玻璃主题），然后它通过加载屏幕显示
+     * 已经绘制的聊天 - 在该区域有一个裁剪的矩形图块
+     * 徽标（“聊天的一部分而不是徽标的工件”）。阿尔法切断
+     * applyTheme() 中的 opaqueColor() ，这里是保险以防万一
+     * 令牌晚于显示到达。 */
     "background-color:#0b0e17;background-color:var(--agy-bg);",
     "font-family:var(--font-family,'JetBrains Mono','SFMono-Regular',ui-monospace,Menlo,Consolas,monospace);",
     "color:var(--agy-fg);opacity:0;transition:opacity .2s ease;overflow:hidden;isolation:isolate;contain:paint}",
     ".agy-load.in{opacity:1}.agy-load.out{opacity:0}",
-    /* сканлайны: тот же оттенок, что и акцент темы, но почти прозрачный */
+    /* 扫描线：与主题强调相同的阴影，但几乎透明 */
     ".agy-load__scan{position:absolute;inset:-10% 0;pointer-events:none;opacity:.1;",
     "background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--agy-accent) 45%,transparent) 0 1px,transparent 1px 4px);",
     "animation:agyScan 6s linear infinite}",
@@ -85,12 +85,12 @@
     ".agy-load__ring-o--2{width:182px;height:182px}",
     ".agy-load__sweep{position:absolute;inset:-24% -30%;pointer-events:none;opacity:0;",
     "background:linear-gradient(100deg,transparent 42%,color-mix(in srgb,var(--agy-accent) 28%,transparent) 50%,transparent 58%)}",
-    /* hexagon fallback, пока логотип не загрузился */
+    /* 六边形回退，直到徽标加载 */
     ".agy-load__hex{fill:none;stroke:color-mix(in srgb,var(--agy-accent) 78%,transparent);stroke-width:12;",
     "transform-origin:60px 60px;animation:agyPulse 2.4s ease-in-out infinite}",
     ".agy-load__hex2{fill:none;stroke:color-mix(in srgb,var(--agy-accent) 45%,transparent);stroke-width:8}",
     "@keyframes agyPulse{0%,100%{opacity:.5;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}",
-    /* ---- варианты анимации логотипа ---- */
+    /* ---- 标志动画选项 ---- */
     "[data-variant='pulse'] .agy-load__logo{animation:agyLogoPulse 2.4s ease-in-out infinite}",
     "@keyframes agyLogoPulse{0%,100%{transform:scale(.97);opacity:.9}50%{transform:scale(1.03);opacity:1}}",
     "[data-variant='pulse'] .agy-load__halo{animation:agyHalo 2.4s ease-in-out infinite}",
@@ -151,63 +151,63 @@
   ].join("");
 
   var TIPS = [
-    T("Свои провайдеры: любые модели через OpenAI-, Claude- или Gemini-совместимые API — в «Настройки › Провайдеры».",
+    T("自有服务商：通过 OpenAI、Claude 或 Gemini 兼容 API 的任何模型 - 在“设置 › 服务商”中。",
       "Custom providers: any model via OpenAI-, Claude- or Gemini-compatible APIs — in Settings › Providers."),
-    T("Уровень рассуждений (Reasoning) для кастомных моделей настраивается прямо в селекторе моделей.",
+    T("自定义模型的推理级别直接在模型选择器中配置。",
       "The reasoning level for custom models is set right in the model selector."),
-    T("Смена ядра не теряет черновик и вложения — они возвращаются в поле ввода.",
+    T("切换核心不会丢失草稿和附件——它们会回到输入框。",
       "Switching the core keeps your draft and attachments — they come back in the composer."),
-    T("Модели с окном 1M+ токенов могут разобрать всю кодовую базу проекта за один запрос.",
+    T("具有 1M+ 令牌窗口的模型可以在单个请求中解析整个项目代码库。",
       "Models with a 1M+ token window can read your whole project codebase in one request."),
-    T("Команда «/plan» переводит агента в режим планирования: сначала план, потом правки.",
+    T("“/plan”命令将智能体置于计划模式：首先计划，然后编辑。",
       "The “/plan” command switches the agent to planning mode: a plan first, then edits."),
-    T("«@» в поле ввода прикрепляет конкретный файл, папку или конфиг к запросу.",
+    T("输入字段中的“@”将特定文件、文件夹或配置附加到请求。",
       "“@” in the composer attaches a specific file, folder or config to the request."),
-    T("«/» вызывает слэш-команды: терминал, поиск, браузер или режим планирования.",
+    T("“/”调用斜杠命令：终端、搜索、浏览器或计划模式。",
       "“/” opens slash commands: terminal, search, browser or planning mode."),
-    T("Пути к файлам в ответах кликабельны — тап открывает папку или запускает установку APK.",
+    T("响应中文件的路径是可单击的 - 点击打开文件夹或开始 APK 安装。",
       "File paths in answers are clickable — a tap opens the folder or starts an APK install."),
-    T("Голосовой ввод понимает названия языков программирования и технические термины.",
+    T("语音输入可以理解编程语言名称和技术术语。",
       "Voice input understands programming language names and technical terms."),
-    T("Экспорт диалога: в меню трёх точек сессия сохраняется вместе с кодом в Markdown.",
+    T("导出对话：在三点菜单中，会话与 Markdown 中的代码一起保存。",
       "Export: from the three-dot menu the whole session is saved with code as Markdown."),
-    T("Кнопка робота вызывает субагентов — тестировщика, ревьюера, документатора и отладчика.",
+    T("机器人按钮调用子智能体 - 测试员、审阅员、文档员和调试员。",
       "The robot button invokes subagents — tester, reviewer, docs writer and debugger."),
-    T("Субагенты работают в изолированных фоновых потоках и не засоряют основной чат.",
+    T("子智能体在隔离的后台线程中工作，不会阻塞主聊天。",
       "Subagents work in isolated background streams and keep the main chat clean."),
-    T("Щит в поле ввода настраивает доступ к сети, песочницу и ограничения опасных команд.",
+    T("输入字段中的屏蔽配置网络访问、沙箱和危险命令的限制。",
       "The shield in the composer configures network access, sandbox and dangerous-command limits."),
-    T("Генерация и фоновые скрипты продолжают работать, даже если заблокировать экран.",
+    T("即使屏幕锁定，生成脚本和后台脚本也会继续运行。",
       "Generation and background scripts keep running even when the screen is locked."),
-    T("Демон agy-daemon следит за длительными задачами и экономит заряд в простое.",
+    T("agy-daemon 监视长时间运行的任务并在空闲时节省电量。",
       "The agy-daemon watches long-running tasks and saves battery while idle."),
-    T("С Shizuku агент сам собирает logcat, ставит APK и проверяет разрешения — без ПК.",
+    T("使用 Shizuku，智能体本身会收集 logcat、安装 APK 并检查权限 - 无需 PC。",
       "With Shizuku the agent collects logcat, installs APKs and checks permissions — no PC needed."),
-    T("В терминале доступен pkg: ставьте python, git, nodejs прямо в песочнице Android.",
+    T("Pkg 在终端中可用：直接在 Android 沙箱中安装 python、git、nodejs。",
       "The terminal has pkg: install python, git, nodejs right inside the Android sandbox."),
-    T("Логотип (Рысь, Сова, Волк, Медведь) и акцентный цвет выбираются в «Настройки › Внешний вид».",
+    T("徽标（山猫、猫头鹰、狼、熊）和强调色在“设置 › 外观”中选择。",
       "Logo (Lynx, Owl, Wolf, Bear) and accent colour are chosen in Settings › Appearance."),
-    T("Самовосстановление вернёт вас в последний проект, если сессия упадёт.",
+    T("如果会话崩溃，自我修复功能将使您返回到上一个项目。",
       "Self-recovery brings you back to the last project if a session crashes."),
-    T("Долгий тап по кодовому блоку копирует его целиком или отправляет в буфер.",
+    T("长按代码块会完全复制它或将其发送到缓冲区。",
       "Long-press a code block to copy it whole or send it to the clipboard.")
   ];
 
-  /* ---- Логотип из пакета брендинга -------------------------------------
-   * В assets/web/brand лежат четыре набора (01_owl, 02_lynx, 03_lsx,
-   * 04_angular_x), у каждого есть mono-версия — один цвет, поэтому лого
-   * красится токенами темы (currentColor / --primary) и подхватывает любой
-   * выбранный акцент. Активный набор берём из brand/config.json.
-   * Пока лого не загрузился, показываем глиф-заглушку, чтобы экран не мигал
-   * пустотой. */
-  /* Контуры паков вынесены в ./brand/loading_<pack>.json (чтобы не парсить
-   * 308 КБ SVG синхронно в <head>). Активный пак кэшируется в localStorage
-   * ("agyBrandSvgCache"), поэтому со второго запуска логотип рисуется в первом
-   * кадре синхронно, без сети и без мигания. */
-  /* v2: кэш v1 мог хранить битые контуры (вложенный <ns0:svg> у совы/рыси,
-   * а при перезагрузке на глубоком маршруте — вообще HTML SPA вместо SVG,
-   * см. loadBrand), и логотип на экране загрузки не рисовался. Старый ключ
-   * просто перестаём читать. */
+  /* ---- 品牌包装中的标志------------------------------------------------
+   * asset/web/brand 中有四组（01_owl、02_lynx、03_lsx、
+   * 04_angular_x），每个都有一个单色版本 - 一种颜色，所以徽标
+   * 用主题标记（currentColor / --primary）绘制并拾取任何
+   * 选择的口音。我们从brand/config.json 中获取活动集。
+   * 在徽标加载之前，显示占位符标志符号，以便屏幕不会闪烁
+   * 空虚。 */
+  /* 包的轮廓放在 ./brand/loading_<pack>.json 中（以免解析
+   * 308 KB SVG 同步在 <head>)。活动包缓存在 localStorage 中
+   * （“agyBrandSvgCache”），因此从第二次启动开始，徽标将绘制在第一次启动中
+   * 同步帧，无需网络，不闪烁。 */
+  /* v2：v1 缓存可以存储破碎的轮廓（嵌套在 owl/lynx 中的 <ns0:svg>，
+   * 当在深层路线上重新加载时 - 通常是 HTML SPA 而不是 SVG，
+   * 请参阅 loadBrand），并且徽标未绘制在加载屏幕上。旧钥匙
+   * 我们只是停止阅读。 */
   var BRAND_SVG_CACHE_KEY = "agyBrandSvgCacheV2";
   function validLogoInner(v) {
     return typeof v === "string" && v.indexOf("<path") !== -1 &&
@@ -268,9 +268,9 @@
 
   function normalizeSvg(text) {
     if (!text) return "";
-    /* Ядро на неизвестный путь отдаёт index.html с кодом 200. Если такой
-     * HTML принять за SVG, в логотип попадёт разметка страницы. Настоящий
-     * mono-SVG начинается с <?xml или <svg и содержит <path. */
+    /* 内核将代码为 200 的 index.html 发送到未知路径。如果
+     * HTML 将被误认为 SVG，并且页面标记将包含在徽标中。真实的
+     * mono-SVG 以 <?xml 或 <svg 开头，并包含 <path。 */
     var head = text.replace(/^\s+/, "");
     if (!/^(<\?xml|<([\w-]+:)?svg[\s>])/i.test(head) || !/<([\w-]+:)?path[\s>]/.test(text)) return "";
     var body = text.replace(/<\?xml[\s\S]*?\?>/i, "");
@@ -285,13 +285,13 @@
     if (BRAND.ready || BRAND.tried) { if (done) done(); return; }
     BRAND.tried = true;
     var finish = function () { BRAND.ready = !!BRAND.inner; if (done) done(); };
-    // Сначала выбор пользователя (пак + акцент из «Настройки › Бренд»),
-    // и только если его нет — серверный brand/config.json.
+    // 首先，用户选择（来自“设置>品牌”的包+重音），
+    // 并且仅当它不存在时 - 服务器品牌/config.json。
     var local = readBrandConfig();
     if (local && local.pack) BRAND.pack = String(local.pack);
     if (local && local.color) BRAND.color = String(local.color);
     BRAND.recolorLogo = (local && local.recolorLogo !== undefined) ? (local.recolorLogo !== false) : true;
-    // Сначала локальный кэш активного пака (0 мс, без сети).
+    // 首先，活动包的本地缓存（0 毫秒，无网络）。
     var cached = readCachedBrandSvg(BRAND.pack);
     if (cached && (cached.inner || cached.colorInner)) {
       BRAND.inner = validLogoInner(cached.inner) ? cached.inner : "";
@@ -368,11 +368,11 @@
       '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + content + '</svg>';
   }
 
-  /* ---- Варианты анимации ------------------------------------------------
-   * Логотип один (активный пак), а «загрузочных экранов» много: каждый
-   * рестарт ядра берёт следующий вариант по кругу, поэтому анимация не
-   * приедается. Все варианты живут на токенах темы, так что светлая, тёмная
-   * и кастомная темы с любым акцентом выглядят согласованно. */
+  /* ---- 动画选项------------------------------------------------
+   * 只有一个徽标（活动包），但有许多“加载屏幕”：每个
+   * 重新启动内核会循环执行下一个选项，因此动画不会
+   * 变得无聊。所有选项都存在于主题标记上，所以浅色、深色
+   * 任何口音的自定义主题看起来都是一致的。 */
   var VARIANTS = ["pulse", "orbit", "rise", "scan", "rings", "glow"];
   var LAST_VARIANT_KEY = "__agyLoaderLastVariant";
   function nextVariant() {
@@ -392,16 +392,16 @@
   }
 
   var STEPS_SWITCH = [
-    T("Остановка ядра", "Stopping the core"),
-    T("Чтение конфигурации", "Reading configuration"),
-    T("Запуск службы", "Starting the service"),
-    T("Подключение к ядру", "Connecting to the core"),
-    T("Подготовка чата", "Preparing the chat")
+    T("停止内核", "Stopping the core"),
+    T("读取配置", "Reading configuration"),
+    T("启动服务", "Starting the service"),
+    T("连接到内核", "Connecting to the core"),
+    T("聊天准备", "Preparing the chat")
   ];
   var STEPS_RETURN = [
-    T("Возврат в чат", "Restoring the chat"),
-    T("Подключение к ядру", "Connecting to the core"),
-    T("Готовлю поле ввода", "Preparing the composer")
+    T("返回聊天", "Restoring the chat"),
+    T("连接到内核", "Connecting to the core"),
+    T("准备输入字段", "Preparing the composer")
   ];
 
   var THEME_KEY = "__agyLoadTheme";
@@ -415,14 +415,14 @@
     try {
       var cs = getComputedStyle(document.documentElement);
       var get = function (n) { return (cs.getPropertyValue(n) || "").toString().trim(); };
-      // Сначала настоящие токены приложения, потом запасные имена и фолбэки.
+      // 首先是真正的应用程序令牌，然后是后备名称和后备。
       out.bg = get("--background") || get("--bg-main") || "#101010";
       out.fg = get("--foreground") || get("--text-primary") || "#cccccc";
       out.card = get("--card") || get("--bg-card") || "#191919";
       out.border = get("--card-border") || get("--border") || "#222222";
       out.muted = get("--muted") || "#151515";
       out.mutedFg = get("--muted-foreground") || get("--text-secondary") || "#6e6e6e";
-      // Акцент: выбор пользователя (бренд) важнее сохранённого ранее (только при recolorLogo).
+      // 强调：用户的选择（品牌）比之前保存的更重要（仅带有recolorLogo）。
       var prim = get("--primary") || get("--accent") || "";
       if (BRAND && BRAND.color && BRAND.recolorLogo) out.accent = BRAND.color;
       else {
@@ -434,12 +434,12 @@
     return out;
   }
 
-  // Жёстко фиксируем цвета в момент показа: иначе после перезагрузки WebView
-  // экран стартует на фолбэках, а когда подъедут токены темы — карточка и фон
-  // скачком меняют контраст (визуально «прыжок» яркости).
-  /* Стеклянные темы отдают фон/карточку с альфой (rgba(...,.75),
-   * #RRGGBBAA). Для полноэкранного экрана загрузки альфа недопустима:
-   * сквозь него просвечивает чат под ним. Срезаем альфу, цвет сохраняем. */
+  // 我们在显示时严格固定颜色：否则在重新加载 WebView 后
+  // 屏幕从后备开始，当主题标记到达时 - 卡片和背景
+  // 对比度突然变化（视觉上亮度“跳跃”）。
+  /* 玻璃主题使用 alpha 渲染背景/卡片 (rgba(...,.75),
+   * #RRGGBBAA）。对于全屏加载屏幕，不允许使用 alpha：
+   * 下面的聊天内容显示出来。我们剪掉 Alpha 并保存颜色。 */
   function opaqueColor(v) {
     if (!v || typeof v !== "string") return v;
     var m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+[\d.%]+)?\s*\)$/i.exec(v.trim());
@@ -513,12 +513,12 @@
         '<div class="agy-load__bar"><div class="agy-load__fill"></div></div>' +
         '<div class="agy-load__row"><span class="agy-load__pct">0%</span>' +
         '<span class="agy-load__target"></span></div>' +
-        '<div class="agy-load__tip"><b>' + T("Совет", "Tip") + '</b><span></span></div>' +
-        '<div class="agy-load__foot"><span>' + T("Перезапуск ядра", "Core restart") + '</span>' +
+        '<div class="agy-load__tip"><b>' + T("建议", "Tip") + '</b><span></span></div>' +
+        '<div class="agy-load__foot"><span>' + T("重新启动内核", "Core restart") + '</span>' +
         '<span class="agy-load__version"></span></div>' +
       '</div>';
     var version = installedVersion();
-    if (version) box.querySelector(".agy-load__version").textContent = T("Версия", "Version") + " " + version;
+    if (version) box.querySelector(".agy-load__version").textContent = T("版本", "Version") + " " + version;
     return box;
   }
 
@@ -564,8 +564,8 @@
     } catch (e) { return 0; }
   }
 
-  // Следующий совет по глобальному указателю: внутри цикла порядок перемешан,
-  // поэтому советы не повторяются, пока не пройдут все, и не идут подряд.
+  // 关于全局指针的下一个提示：在循环内部顺序是混合的，
+  // 因此，直到每个人都通过后，才会重复建议，并且他们不会连续进行。
   function takeTip() {
     var order = tipOrder();
     var p = tipPointer();
@@ -596,9 +596,9 @@
     clearInterval(timers.steps);
     timers.steps = setInterval(function () {
       if (index >= steps.length - 1) {
-        // Последний шаг печатаем один раз и останавливаемся: раньше строка
-        // перепечатывалась по кругу, и если главный поток в этот момент занят
-        // гидратацией React, печать замирала на первой букве («Г»).
+        // 我们打印最后一步并停止：在该行之前
+        // 被转载了一圈，如果此时主线程正忙
+        // React 水合后，打印冻结在第一个字母（“G”）上。
         clearInterval(timers.steps);
         setStatusNow(steps[steps.length - 1]);
         return;
@@ -608,11 +608,11 @@
     }, 1400);
   }
 
-  /* Дописываем поля в флаг рестарта, только если он ещё жив (есть ts).
-   * Раньше тик прогресса read-modify-write'ом воскрешал запись {pct:98}
-   * без ts уже после того, как startup_ready удалил флаг по готовности UI:
-   * следующая загрузка считала её мусором, restartCtx был null, и пустой
-   * экран оставался навсегда без перезагрузки и без экрана ошибки. */
+  /* 仅当重启标志仍然存在时（有 ts），我们才将字段添加到重启标志中。
+   * 此前，读取-修改-写入进度标记复活了记录 {pct:98}
+   * 在startup_ready删除UI就绪标志后没有ts：
+   * 下次启动时认为它是垃圾，restartCtx 为 null，并且为空
+   * 屏幕永远保持不变，无需重新启动，也没有错误屏幕。 */
   function updateRestartFlag(mutate) {
     try {
       var raw = localStorage.getItem("__agyCoreRestart");
@@ -655,10 +655,10 @@
     void el.offsetWidth;
     el.classList.add("in");
 
-    // Каждый перезапуск — следующий вариант анимации (pulse → orbit → rise →
-    // scan → rings → glow), логотип берётся из активного пакета брендинга.
-    // После перезагрузки WebView берём ТОТ ЖЕ вариант, что был до неё, иначе
-    // оформление скачком меняется посреди перезапуска.
+    // 每次重新启动都是下一个动画选项（脉冲→轨道→上升→
+    // 扫描 → 环 → 发光），徽标取自活动品牌包。
+    // 重新启动WebView后，采用与之前相同的选项，否则
+    // 设计在重启过程中突然改变。
     var variant = opts.variant;
     if (!variant) {
       variant = opts.mode === "return" ? lastVariant() : nextVariant();
@@ -667,8 +667,8 @@
       }
     }
     try { el.setAttribute("data-variant", variant); } catch (e) {}
-    // Первая фаза снимает цвета с живой темы и запоминает их, вторая — берёт
-    // ровно те же значения, поэтому между фазами нет скачка контраста.
+    // 第一阶段从生活主题中去除颜色并记住它们，第二阶段采取
+    // 完全相同的值，因此相位之间没有对比度跳跃。
     applyTheme(opts.mode === "return" ? (readTheme() || captureTheme()) : captureTheme());
     applyAccent();
     if (!BRAND.ready) {
@@ -680,18 +680,18 @@
       });
     }
 
-    // Тема могла смениться, пока шёл рестарт: --font-family и цвета читаются
-    // из documentElement в момент показа, пересчитывать ничего не нужно.
+    // 重新启动期间主题可能已更改：--font-family 并且颜色可读
+    // 从显示时的 documentElement 开始，不需要重新计算任何内容。
     if (targetEl) {
       targetEl.textContent = target
-        ? (T("Переключаю на ", "Switching to ") + target)
-        : (opts.label || T("Восстанавливаю сессию", "Restoring the session"));
+        ? (T("我切换到", "Switching to ") + target)
+        : (opts.label || T("恢复会话", "Restoring the session"));
     }
     cycleSteps(opts.mode === "return" ? STEPS_RETURN : STEPS_SWITCH, opts.mode === "return");
-    // Две фазы одного рестарта, полоса идёт строго монотонно только вперёд:
-    // до перезагрузки — до 60% (никакого ложного финиша на 100%),
-    // после перезагрузки — подхватываем сохранённый процент (от 60%) и плавно ведём до 98%,
-    // а до 100% доводит hide()/complete(), когда UI реально отрисован.
+    // 一次重新启动的两个阶段，该条严格单调地仅向前进行：
+    // 重新启动之前 - 高达 60%（100% 时没有错误完成），
+    // 重新启动后，我们拾取保存的百分比（从 60%）并平滑地将其增加到 98%，
+    // 当 UI 实际渲染时， hide()/complete() 会使其达到 100%。
     if (opts.mode === "return") {
       var saved = 60;
       try {
@@ -702,8 +702,8 @@
     } else {
       startProgress(0, 60);
     }
-    // Совет: при возврате после перезагрузки показываем тот же, что был до неё
-    // (чтобы он не менялся посреди рестарта), иначе берём следующий по кругу.
+    // 提示：重启后返回时，显示与之前相同的内容
+    // （这样它在重启过程中就不会改变），否则我们就采取循环中的下一个。
     var firstTip = null;
     if (opts.mode === "return" && typeof opts.tip === "number" && TIPS[opts.tip]) {
       firstTip = { idx: opts.tip, text: TIPS[opts.tip] };
@@ -720,13 +720,13 @@
     timers.guard = setTimeout(hide, opts.guardMs || 25000);
   }
 
-  // Довести полосу до 100% и вызвать callback (используется перед reload)
+  // 将进度条调至 100% 并调用回调（在重新加载之前使用）
   function complete(cb) {
     clearInterval(timers.tick);
     if (fillEl) fillEl.style.width = "100%";
     if (pctEl) pctEl.textContent = "100%";
-    // не оставляем обрывок слова («Г») от печатной машинки
-    setStatusNow(T("Готово", "Done"));
+    // 不要留下打字机上的单词（“G”）的一部分
+    setStatusNow(T("完成", "Done"));
     setTimeout(function () { if (cb) cb(); }, 420);
   }
 
@@ -739,10 +739,10 @@
     clearTimeout(timers.guard);
     if (fillEl) fillEl.style.width = "100%";
     if (pctEl) pctEl.textContent = "100%";
-    setStatusNow(T("Готово", "Done"));
+    setStatusNow(T("完成", "Done"));
     var node = el;
     el = null;
-    // даём полосе доехать до конца, и только потом растворяем экран
+    // 让条带到达末端，然后才溶解屏幕
     setTimeout(function () {
       node.classList.remove("in");
       node.classList.add("out");
@@ -766,9 +766,9 @@
     }
     show({ mode: "return", target: d.label || "", variant: d.variant || null, tip: (typeof d.tip === "number" ? d.tip : null), guardMs: 95000 });
 
-    // Уходим только когда приложение реально отрисовало UI (startup_ready.js
-    // шлёт 'agy-ui-ready'), плюс небольшая пауза и два кадра — иначе между
-    // снятием экрана и первой отрисовкой чата мелькает пустой фон.
+    // 仅当应用程序实际呈现 UI 时我们才离开（startup_ready.js
+    // 发送“agy-ui-ready”），加上短暂的停顿和两帧 - 否则在
+    // 移除屏幕并首次绘制聊天内容后，空白背景会闪烁。
     var finished = false;
     function finish(delay) {
       if (finished) return;
@@ -788,15 +788,15 @@
       document.addEventListener("agy-ui-ready", function () { finish(380); }, { once: true });
     }
 
-    /* В режиме пользовательских моделей ядро греется дольше (шлюз +
-     * discovery), и бутовые RPC React могут идти заметно дольше прежних
-     * 15 с. Раньше по истечении дедлайна экран уходил безусловно
-     * (finish(0) -> hide() форсит «100% Готово») и оставлял пустой тёмный
-     * экран, а startup_ready перезагружал страницу по кругу, не давая
-     * буту завершиться. Теперь экран держится до реальной готовности UI
-     * до 90 с; если UI так и не поднялся — одна-две перезагрузки на
-     * сохранённый маршрут чата с обновлённым флагом (экран покажется
-     * снова), и только потом уходим, отдавая сцену экрану ошибки
+    /* 在自定义模式下，核心需要更长的时间来加热（网关+
+     * discovery），并且启动 RPC React 可能需要比以前明显更长的时间
+     * 15秒。此前，截止时间过后，屏幕无条件消失
+     * （finish(0) -> hide() 强制“100% 完成”）并留下空白的黑暗
+     * 屏幕上，startup_ready 重新加载了页面一圈，不允许
+     * 将会结束。现在屏幕会保持打开状态，直到 UI 真正准备好为止
+     * 长达 90 秒；如果 UI 仍未升起，则每次重新启动一到两次
+     * 已保存带有更新标志的聊天路线（屏幕将出现
+     * 再次），然后我们离开，将场景交给错误屏幕
      * startup_ready. */
     var deadline = Date.now() + 90000;
     var poll = setInterval(function () {
@@ -838,10 +838,10 @@
   };
 
   try {
-    // Скрипт стоит в самом начале <head>, поэтому запускаемся немедленно:
-    // ждать DOMContentLoaded нельзя — его откладывает огромный defer-бандл
-    // main.js, и экран появлялся на несколько секунд позже, оставляя пустой
-    // (чёрный) промежуток после перезагрузки WebView.
+    // 该脚本位于最开始<head>，因此我们立即启动它：
+    // 你等不及 DOMContentLoaded - 它被巨大的 defer-bundle 延迟了
+    // main.js 和屏幕晚了几秒钟出现，留下空白
+    // WebView 重新加载后（黑色）间隙。
     maybeRestore();
     document.addEventListener("DOMContentLoaded", function () {
       try {

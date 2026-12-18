@@ -188,7 +188,7 @@ test("Clean workspace UI scans on open and requires confirmation before cleaning
   };
   ctx.window = ctx;
   ctx.window.AgyTools = bridge;
-  ctx.window.__agyI18n = { getLanguage: () => "ru" };
+  ctx.window.__agyI18n = { getLanguage: () => "zh" };
 
   vm.runInNewContext(source, ctx);
   ctx.window.__agyToolsMount(host);
@@ -223,7 +223,7 @@ test("Clean workspace UI scans on open and requires confirmation before cleaning
   fireClick(cleanModal, "cleanws-run");
   assert.equal(confirmCalls, 2);
   assert.equal(started.some((s) => s.op === "cleanws" && s.arg === "run"), true);
-  assert.match(cleanModal._diagScroll.innerHTML, /Освобождено: 15\.0 MB/);
+  assert.match(cleanModal._diagScroll.innerHTML, /已释放：15\.0 MB/);
 });
 
 test("op_apkresolve locates APK by short filename inside workspace hint", () => {

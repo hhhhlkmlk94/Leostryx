@@ -2,7 +2,7 @@
   "use strict";
 
   const storageKey = "leostryx.ssh.v1";
-  const t = (ru, en) => (window.__agyI18n?.getLanguage?.() || navigator.language).toLowerCase().startsWith("ru") ? ru : en;
+  const t = (ru, en) => !String(window.__agyI18n?.getLanguage?.() || navigator.language || "").toLowerCase().startsWith("en") ? ru : en;
   const id = () => window.__agyRemoteSession.identifier();
   const el = (tag, text, cls) => {
     const element = document.createElement(tag);
@@ -122,18 +122,18 @@
 
   function explain(error) {
     switch (error.message) {
-      case "SSH_AUTH_FAILED": return t("SSH не принял данные входа. Проверь профиль и ключ или новый код InstaBox.", "SSH rejected authentication. Check your profile and key or renew the InstaBox code.");
-      case "HOST_KEY_REJECTED": return t("Отпечаток SSH-сервера не совпал.", "The SSH host fingerprint did not match.");
-      case "SSH_UNAVAILABLE": case "SSH_TIMEOUT": return t("Сервер SSH не ответил. Проверь адрес и доступность VPS.", "SSH did not respond. Check the address and VPS availability.");
-      case "NO_CHANNEL": return t("Модуль SSH недоступен в этой сборке Android.", "The Android SSH module is unavailable.");
-      case "CODEX_UNAVAILABLE": return t("На VPS не найден CLI выбранного агента.", "The selected agent CLI was not found on the VPS.");
-      case "NO_PROFILE": return t("Сначала добавь SSH-сервер.", "Add an SSH server first.");
-      case "INVALID_CONNECTION": return t("Проверь адрес, порт, имя и отпечаток SHA256 сервера.", "Check the address, port, username and SHA256 fingerprint.");
-      case "ACCOUNT_REQUIRED": return t("Сначала подключи аккаунт выбранного агента через браузер.", "Sign in to the selected agent first.");
-      case "CATALOG_UNAVAILABLE": return t("Агент не вернул каталог. Проверь CLI на VPS. Для каталога Claude нужен Claude Agent SDK.", "The agent did not return a catalog. Check the CLI on the VPS. Claude model discovery requires the Claude Agent SDK.");
-      case "MODEL_REQUIRED": return t("Выбери модель из каталога аккаунта.", "Select a model from the account catalog.");
-      case "PROVIDER_MISSING": return t("Эта модель больше не доступна в «Провайдерах».", "This model is no longer available in Providers.");
-      default: return t("Запрос не выполнен. Проверь SSH и настройки агента на VPS.", "The request failed. Check SSH and agent settings on the VPS.");
+      case "SSH_AUTH_FAILED": return t("SSH 不接受登录信息。检查您的个人资料和密钥或新的 InstaBox 代码。", "SSH rejected authentication. Check your profile and key or renew the InstaBox code.");
+      case "HOST_KEY_REJECTED": return t("SSH 服务器指纹不匹配。", "The SSH host fingerprint did not match.");
+      case "SSH_UNAVAILABLE": case "SSH_TIMEOUT": return t("SSH 服务器没有响应。检查 VPS 的地址和可用性。", "SSH did not respond. Check the address and VPS availability.");
+      case "NO_CHANNEL": return t("SSH 模块在此 Android 版本中不可用。", "The Android SSH module is unavailable.");
+      case "CODEX_UNAVAILABLE": return t("在 VPS 上找不到所选智能体的 CLI。", "The selected agent CLI was not found on the VPS.");
+      case "NO_PROFILE": return t("请先添加 SSH 服务器。", "Add an SSH server first.");
+      case "INVALID_CONNECTION": return t("检查服务器的地址、端口、名称和SHA256指纹。", "Check the address, port, username and SHA256 fingerprint.");
+      case "ACCOUNT_REQUIRED": return t("请先通过浏览器登录所选智能体的账号。", "Sign in to the selected agent first.");
+      case "CATALOG_UNAVAILABLE": return t("智能体没有归还目录。检查 VPS 上的 CLI。 Claude 目录需要 Claude Agent SDK。", "The agent did not return a catalog. Check the CLI on the VPS. Claude model discovery requires the Claude Agent SDK.");
+      case "MODEL_REQUIRED": return t("从您的帐户目录中选择一个模型。", "Select a model from the account catalog.");
+      case "PROVIDER_MISSING": return t("此模型在服务商中不再可用。", "This model is no longer available in Providers.");
+      default: return t("请求未完成。检查 VPS 上的 SSH 和代理设置。", "The request failed. Check SSH and agent settings on the VPS.");
     }
   }
 
@@ -211,27 +211,27 @@
   function localMessage(code) {
     if (typeof code === "string" && code.startsWith("LOCAL_HTTP_")) {
       const status = code.slice("LOCAL_HTTP_".length);
-      return t("OpenAI вернул ошибку HTTP " + status + ". Проверь VPN/регион и попробуй снова.", "OpenAI returned HTTP " + status + ". Check VPN/region and try again.");
+      return t("OpenAI 返回 HTTP 错误" + status + "。检查您的 VPN/区域，然后重试。", "OpenAI returned HTTP " + status + ". Check VPN/region and try again.");
     }
     switch (code) {
-      case "LOCAL_AUTH_DENIED": return t("Вход отменён или доступ отклонён.", "Sign-in was cancelled or access was declined.");
-      case "LOCAL_PLAN_SCOPE_REQUIRED": return t("Аккаунт не выдал доступ к подписке ChatGPT (нужна активная подписка Plus/Pro и подтверждение в браузере).", "This account did not grant ChatGPT plan access (requires an active Plus/Pro subscription and consent in browser).");
-      case "LOCAL_AUTH_TIMEOUT": return t("Время входа истекло. Запусти его снова.", "Sign-in timed out. Start again.");
-      case "LOCAL_CATALOG_FAILED": return t("Вход выполнен, но каталог моделей не загрузился. Нажми «Обновить модели» в строке «Добавленные модели».", "Signed in, but the model catalog failed to load. Tap Refresh models in the Added models row.");
-      case "LOCAL_AUTH_REQUIRED": return t("Сессия истекла — войди в ChatGPT заново.", "Session expired — sign in to ChatGPT again.");
-      case "LOCAL_AUTH_CODE_REJECTED": return t("OpenAI отклонил код авторизации. Войди в ChatGPT заново.", "OpenAI rejected the authorization code. Sign in to ChatGPT again.");
-      case "LOCAL_BROWSER_UNAVAILABLE": return t("Не удалось открыть браузер на устройстве. Установи или выбери браузер по умолчанию.", "Could not open a browser on this device. Install or set a default browser.");
-      case "LOCAL_NETWORK_ERROR": return t("Ошибка сети при обмене токена с OpenAI. Проверь интернет/VPN и попробуй снова.", "Network error exchanging token with OpenAI. Check internet/VPN and try again.");
-      case "LOCAL_AUTH_INVALID": return t("Ответ авторизации OpenAI не прошёл проверку. Попробуй войти снова.", "OpenAI authorization response failed validation. Please try signing in again.");
-      case "LOCAL_STORAGE_FAILED": return t("Не удалось сохранить токен в защищённом хранилище устройства.", "Failed to save token in secure device storage.");
-      case "NO_CHANNEL": return t("Нативный канал авторизации недоступен в этой сборке.", "Native sign-in channel is unavailable in this build.");
-      default: return t("Не удалось завершить вход (" + (code || "ошибка") + "). Проверь сообщение в браузере.", "Could not complete sign-in (" + (code || "error") + "). Check the browser message.");
+      case "LOCAL_AUTH_DENIED": return t("登录已取消或访问被拒绝。", "Sign-in was cancelled or access was declined.");
+      case "LOCAL_PLAN_SCOPE_REQUIRED": return t("该帐户未提供对 ChatGPT 订阅的访问权限（需要有效的 Plus/Pro 订阅并在浏览器中进行确认）。", "This account did not grant ChatGPT plan access (requires an active Plus/Pro subscription and consent in browser).");
+      case "LOCAL_AUTH_TIMEOUT": return t("登录时间已过。再次运行它。", "Sign-in timed out. Start again.");
+      case "LOCAL_CATALOG_FAILED": return t("您已登录，但模型目录尚未加载。单击“添加模型”行中的“更新模型”。", "Signed in, but the model catalog failed to load. Tap Refresh models in the Added models row.");
+      case "LOCAL_AUTH_REQUIRED": return t("会话已过期 - 再次登录 ChatGPT。", "Session expired — sign in to ChatGPT again.");
+      case "LOCAL_AUTH_CODE_REJECTED": return t("OpenAI 拒绝了授权码。再次登录 ChatGPT。", "OpenAI rejected the authorization code. Sign in to ChatGPT again.");
+      case "LOCAL_BROWSER_UNAVAILABLE": return t("设备上的浏览器无法打开。安装或选择您的默认浏览器。", "Could not open a browser on this device. Install or set a default browser.");
+      case "LOCAL_NETWORK_ERROR": return t("与 OpenAI 交换令牌时出现网络错误。检查您的互联网/VPN，然后重试。", "Network error exchanging token with OpenAI. Check internet/VPN and try again.");
+      case "LOCAL_AUTH_INVALID": return t("OpenAI 授权响应验证失败。尝试再次登录。", "OpenAI authorization response failed validation. Please try signing in again.");
+      case "LOCAL_STORAGE_FAILED": return t("无法将令牌保存到设备的安全存储中。", "Failed to save token in secure device storage.");
+      case "NO_CHANNEL": return t("本机授权通道在此版本中不可用。", "Native sign-in channel is unavailable in this build.");
+      default: return t("无法完成登录（" + (code || "错误") + "）。检查浏览器中的消息。", "Could not complete sign-in (" + (code || "error") + "). Check the browser message.");
     }
   }
 
   function renderAccountTabs(body, selected, change) {
     const nav = el("nav", "", "agy-ssh-tabs agy-ssh-account-tabs");
-    nav.setAttribute("aria-label", t("Сервисы", "Services"));
+    nav.setAttribute("aria-label", t("服务", "Services"));
     for (const [key, name] of accountTabs) {
       const tab = button(name, () => change(key));
       tab.setAttribute("aria-pressed", String(key === selected));
@@ -242,17 +242,17 @@
 
   function renderLocal(body) {
     const selectorRow = el("div", "", "agy-browser-selector");
-    const service = select(selectorRow, t("Сервис", "Service"), accountTabs, localAgent);
+    const service = select(selectorRow, t("服务", "Service"), accountTabs, localAgent);
     service.onchange = () => { localAgent = service.value; render(); };
     body.append(selectorRow);
     if (localAgent !== "codex") {
       const claude = localAgent === "claude";
       body.append(el("p", claude
-        ? t("Вход в Claude для обычного чата через браузер пока не поддерживается. Доступно подключение по API.",
+        ? t("尚不支持通过浏览器登录 Claude 进行常规聊天。可用 API 连接。",
             "Claude browser sign-in for ordinary chat is not yet supported. An API connection is available.")
-        : t("Вход в Grok для обычного чата через браузер пока не поддерживается.", "Grok browser sign-in for ordinary chat is not yet supported."), "agy-rc-muted"));
+        : t("尚不支持通过浏览器登录 Grok 进行常规聊天。", "Grok browser sign-in for ordinary chat is not yet supported."), "agy-rc-muted"));
       const actions = el("div", "", "agy-rc-actions");
-      if (claude && window.__agyAddProviderType) actions.append(button(t("Подключить по API", "Connect via API"), () => {
+      if (claude && window.__agyAddProviderType) actions.append(button(t("通过API连接", "Connect via API"), () => {
         close();
         window.__agyAddProviderType("anthropic");
       }));
@@ -281,7 +281,7 @@
       if (localAccount.state === "waiting") localTimer = setTimeout(syncLocalAccount, 1000);
       if (body.isConnected) render();
     }
-    selectorRow.append(button(account.state === "waiting" ? t("Отмена", "Cancel") : account.account ? t("Отключить", "Disconnect") : t("Войти", "Sign in"),
+    selectorRow.append(button(account.state === "waiting" ? t("取消", "Cancel") : account.account ? t("禁用", "Disconnect") : t("登录", "Sign in"),
       () => operate(account.state === "waiting" ? "local.cancel" : account.account ? "local.logout" : "local.start")));
   }
 
@@ -290,7 +290,7 @@
       const base = localMessage(localAccount.reason);
       report(localAccount.detail ? base + " · " + localAccount.detail : base);
     }
-    else if (localAccount.state === "waiting") report(t("Заверши вход в браузере и вернись в приложение.", "Complete sign-in in the browser and return to the app."));
+    else if (localAccount.state === "waiting") report(t("退出浏览器并返回应用程序。", "Complete sign-in in the browser and return to the app."));
 
   }
 
@@ -366,7 +366,7 @@
     const requestId = id();
     catalogRequests.set(key, requestId);
     if (clearPrevious) saveCatalog(profile, selectedAgent, null);
-    report(t("Загружаю модели аккаунта…", "Loading account models…"));
+    report(t("正在加载帐户模型...", "Loading account models…"));
     const view = tab;
     const allowUpdate = () => (modal?.open || homeHost?.isConnected) && tab === view && current()?.id === profile.id;
     try {
@@ -381,8 +381,8 @@
       if (allowUpdate()) {
         render();
         report(models.length
-          ? t("Каталог обновлён. Выбранные модели доступны в SSH-чате.", "Catalog refreshed. Selected models are available in SSH chat.")
-          : t("Этот аккаунт пока не вернул модели.", "This account did not return any models."));
+          ? t("目录已更新。选定的模型可在 SSH 聊天中使用。", "Catalog refreshed. Selected models are available in SSH chat.")
+          : t("该帐户尚未返回模型。", "This account did not return any models."));
       }
     } catch (error) {
       if (catalogRequests.get(key) !== requestId) return;
@@ -396,8 +396,8 @@
   function modelCatalogPanel(body, profile, selectedAgent) {
     const catalog = catalogFor(profile, selectedAgent);
     const panel = el("section", "", "agy-rc-form");
-    panel.append(el("strong", t("Модели аккаунта", "Account models")),
-      button(t("Обновить список моделей", "Refresh model list"), () => syncCatalog(profile, selectedAgent)));
+    panel.append(el("strong", t("账户模型", "Account models")),
+      button(t("更新模型列表", "Refresh model list"), () => syncCatalog(profile, selectedAgent)));
     for (const model of catalog.models) {
       const label = el("label", "", "agy-ssh-consent");
       const enabled = el("input");
@@ -431,14 +431,14 @@
     const panel = modal.firstElementChild;
     panel.classList.toggle("agy-browser-page", tab === "local");
     const header = el("header", "", "agy-rc-header");
-    const title = el("h1", tab === "local" ? t("Вход через браузер", "Browser sign-in") : tab === "chat" ? t("SSH-чаты", "SSH chats") : t("Удалённое управление", "Remote control"), "agy-rc-title");
+    const title = el("h1", tab === "local" ? t("通过浏览器登录", "Browser sign-in") : tab === "chat" ? t("SSH 聊天", "SSH chats") : t("遥控", "Remote control"), "agy-rc-title");
     title.id = "agy-ssh-title";
-    const back = button(t("Назад", "Back"), close);
+    const back = button(t("后退", "Back"), close);
     back.classList.add("agy-page-back");
     header.append(back, title);
     const tabs = el("nav", "", "agy-ssh-tabs");
-    tabs.setAttribute("aria-label", t("Подключения", "Connections"));
-    const entries = tab === "local" ? [] : [["ssh", t("Серверы SSH", "SSH servers")], ["browser", t("Аккаунты VPS", "VPS accounts")]];
+    tabs.setAttribute("aria-label", t("连接", "Connections"));
+    const entries = tab === "local" ? [] : [["ssh", t("SSH 服务器", "SSH servers")], ["browser", t("虚拟专用服务器账户", "VPS accounts")]];
     for (const [key, label] of entries) {
       const item = button(label, () => changeTab(key));
       item.setAttribute("aria-pressed", String(tab === key));
@@ -459,12 +459,12 @@
     const form = el("form", "", "agy-rc-form");
     const reply = el("p", "", "agy-rc-message-body");
     const status = el("p", "", "agy-rc-muted");
-    const input = field(form, t("Сообщение агенту", "Message to agent"), "controller-prompt", "", "textarea");
+    const input = field(form, t("给智能体的消息", "Message to agent"), "controller-prompt", "", "textarea");
     input.maxLength = 10000;
-    const send = el("button", t("Отправить", "Send"), "agy-rc-button agy-rc-primary");
+    const send = el("button", t("发送", "Send"), "agy-rc-button agy-rc-primary");
     send.type = "submit";
     let operation, submitting = false, runningTurn, stopRequested = false;
-    const stop = button(t("Остановить", "Stop"), async () => {
+    const stop = button(t("停止", "Stop"), async () => {
       if (!runningTurn || stopRequested) return;
       stopRequested = true;
       stop.disabled = true;
@@ -492,10 +492,10 @@
         stop.hidden = !runningTurn;
         if (!runningTurn) stopRequested = false;
         stop.disabled = stopRequested;
-        status.textContent = ({running: stopRequested ? t("Останавливаю задачу…", "Stopping the turn…") :
-          t("Агент работает…", "Agent is working…"),
-          failed:t("Задача завершилась ошибкой.","The turn failed."),
-          interrupted:t("Задача прервана.","The turn was interrupted.")})[turn?.status] || "";
+        status.textContent = ({running: stopRequested ? t("我要停止任务了...", "Stopping the turn…") :
+          t("智能体正在工作...", "Agent is working…"),
+          failed:t("任务失败了。","The turn failed."),
+          interrupted:t("任务被打断了。","The turn was interrupted.")})[turn?.status] || "";
         if (send.disabled) setTimeout(refresh, 2800);
       } catch (error) {
         if (!form.isConnected || submitting) return;
@@ -533,7 +533,7 @@
     const channel = () => sshData(profile);
     const conversation = el("div");
     let cursor = "", busy = false, openSequence = 0;
-    const more = button(t("Ещё сессии", "More sessions"), () => list(false));
+    const more = button(t("更多会议", "More sessions"), () => list(false));
     more.hidden = true;
     function addSession(session) {
       const item = el("li");
@@ -543,7 +543,7 @@
           const row = await request("sessions.get", {...channel(), sessionId: session.id});
           if (!panel.isConnected || sequence !== openSequence) return;
           conversation.replaceChildren();
-          status.textContent = t("Открыта запись сессии ", "Session record opened ") + row.id;
+          status.textContent = t("会议录音已开放", "Session record opened ") + row.id;
           if (row.canSend) sessionConversation(conversation, profile, row);
         } catch (error) { if (panel.isConnected) status.textContent = explain(error); }
       }));
@@ -560,13 +560,13 @@
         page.sessions.forEach(addSession);
         cursor = typeof page.nextCursor === "string" ? page.nextCursor : "";
         more.hidden = !cursor;
-        status.textContent = entries.firstChild ? "" : t("Сессий пока нет.", "No sessions yet.");
+        status.textContent = entries.firstChild ? "" : t("还没有会议。", "No sessions yet.");
       } catch (error) { if (panel.isConnected) status.textContent = explain(error); }
       finally { busy = false; }
     }
-    panel.append(button(t("Обновить сессии", "Refresh sessions"), () => list(true)));
+    panel.append(button(t("刷新会话", "Refresh sessions"), () => list(true)));
     for (const agent of agents) {
-      panel.append(button(t("Новая сессия ", "New session ") + agent, async () => {
+      panel.append(button(t("新会话", "New session ") + agent, async () => {
         if (busy) return;
         busy = true;
         const key = JSON.stringify([profile.id, project.id, agent]);
@@ -603,7 +603,7 @@
 
   function renderSsh(body) {
     const profile = current();
-    const chooser = select(body, t("Сервер", "Server"), [["", t("Добавить сервер", "Add server")],
+    const chooser = select(body, t("服务器", "Server"), [["", t("添加服务器", "Add server")],
       ...state.profiles.map(profile => [profile.id, profile.name])], profile?.id || "");
     chooser.onchange = () => {
       if (!chooser.value) { selectedEdit = ""; render(); return; }
@@ -615,31 +615,31 @@
     const form = el("form", "", "agy-rc-form");
     body.append(form);
     const edit = selectedEdit === "" ? null : profile;
-    const name = field(form, t("Название", "Name"), "name", edit?.name);
-    const host = field(form, t("Адрес SSH", "SSH host"), "host", edit?.host);
-    const portField = field(form, t("Порт SSH", "SSH port"), "port", edit?.port || "22");
+    const name = field(form, t("姓名", "Name"), "name", edit?.name);
+    const host = field(form, t("SSH地址", "SSH host"), "host", edit?.host);
+    const portField = field(form, t("SSH端口", "SSH port"), "port", edit?.port || "22");
     portField.inputMode = "numeric";
-    const user = field(form, t("Пользователь SSH", "SSH username"), "user", edit?.user || "user");
-    const fingerprint = field(form, t("Отпечаток ключа сервера (SHA256)", "Server host-key fingerprint (SHA256)"), "fingerprint", edit?.fingerprint);
+    const user = field(form, t("SSH用户", "SSH username"), "user", edit?.user || "user");
+    const fingerprint = field(form, t("服务器密钥指纹 (SHA256)", "Server host-key fingerprint (SHA256)"), "fingerprint", edit?.fingerprint);
     fingerprint.placeholder = "SHA256:…";
-    const workspace = field(form, t("Папка проекта на VPS", "Project directory on the VPS"), "workspace", edit?.workspace);
+    const workspace = field(form, t("VPS 上的项目文件夹", "Project directory on the VPS"), "workspace", edit?.workspace);
     workspace.placeholder = "/data/workspace";
-    const secret = field(form, t("Пароль SSH или пароль ключа", "SSH password or key passphrase"), "password", "", "password");
-    const identity = field(form, t("Приватный ключ SSH", "SSH private key"), "identity", "", "textarea");
+    const secret = field(form, t("SSH 密码或密钥密码", "SSH password or key passphrase"), "password", "", "password");
+    const identity = field(form, t("SSH 私钥", "SSH private key"), "identity", "", "textarea");
     identity.classList.add("agy-ssh-key");
-    const instabox = field(form, t("Команда подключения к SSH-серверу", "SSH server connection command"), "instabox", "", "password");
+    const instabox = field(form, t("连接 SSH 服务器的命令", "SSH server connection command"), "instabox", "", "password");
     instabox.placeholder = "ssh ibssh_…@…";
-    const note = el("p", t("Данные входа SSH действуют в открытом приложении. Профиль сохраняет адрес, папку и отпечаток сервера.",
+    const note = el("p", t("SSH登录信息对打开的应用程序有效。配置文件存储地址、文件夹和服务器指纹。",
       "SSH credentials last for the current app session. The profile saves the host, directory and fingerprint."), "agy-rc-muted");
     form.append(note);
-    const save = el("button", t("Сохранить и проверить SSH", "Save and check SSH"), "agy-rc-button agy-rc-primary");
+    const save = el("button", t("保存并检查SSH", "Save and check SSH"), "agy-rc-button agy-rc-primary");
     save.type = "submit";
     form.append(save);
     if (edit) {
       const results = el("div", "", "agy-rc-form");
       const list = el("ul");
       let cursor = 0;
-      const load = button(t("Загрузить проекты контроллера", "Load controller projects"), async () => {
+      const load = button(t("下载控制器项目", "Load controller projects"), async () => {
         load.disabled = true;
         try {
           const page = await request("projects", {...sshData(edit), cursor});
@@ -654,24 +654,24 @@
               project.availableAgents.filter(id => id === "codex" || id === "claude") : [];
             const item = el("li", project.name + (agents.length ? " · " + agents.join(", ") : ""));
             if (agents.length && typeof project.id === "string") {
-              item.append(button(t("Сессии", "Sessions"), event => {
+              item.append(button(t("会议", "Sessions"), event => {
                 event.currentTarget.remove();
                 projectSessions(item, edit, project, agents);
               }));
             }
             list.append(item);
           }
-          if (!list.firstChild) list.append(el("li", t("Нет доступных проектов.", "No available projects.")));
+          if (!list.firstChild) list.append(el("li", t("没有可用的项目。", "No available projects.")));
           if (next == null) {
-            load.textContent = t("Обновить проекты контроллера", "Refresh controller projects");
+            load.textContent = t("更新控制器项目", "Refresh controller projects");
             cursor = 0;
           } else {
-            load.textContent = t("Ещё проекты", "More projects");
+            load.textContent = t("更多项目", "More projects");
             cursor = next;
           }
           report("");
         } catch (error) {
-          if (form.isConnected) report(t("Не удалось получить проекты контроллера. ", "Could not load controller projects. ") + explain(error));
+          if (form.isConnected) report(t("无法获取控制器项目。", "Could not load controller projects. ") + explain(error));
         } finally {
           if (form.isConnected) load.disabled = false;
         }
@@ -697,7 +697,7 @@
         user: loginName, fingerprint: fingerprint.value.trim(), workspace: workspace.value.trim(), gateway: !!parsed || !!edit?.gateway};
       const changedTarget = edit && ["host", "port", "user", "fingerprint", "workspace", "gateway"].some(key => edit[key] !== next[key]);
       if (changedTarget && state.threads.some(thread => thread.profile === edit.id)) {
-        report(t("У профиля есть чаты. Для другой машины или папки добавь новый профиль.", "This profile has chats. Add a new profile for a different server or project."));
+        report(t("个人资料有聊天记录。对于另一台计算机或文件夹，添加新的配置文件。", "This profile has chats. Add a new profile for a different server or project."));
         return;
       }
       const replacement = secret.value || identity.value || parsed;
@@ -706,14 +706,14 @@
       try {
         const profiles = edit ? state.profiles.map(item => item.id === next.id ? next : item) : [...state.profiles, next];
         store({...state, profiles, selected: next.id});
-      } catch { report(t("Не удалось сохранить профиль.", "Could not save the profile.")); return; }
+      } catch { report(t("保存个人资料失败。", "Could not save the profile.")); return; }
       selectedEdit = undefined;
       secret.value = identity.value = instabox.value = "";
       busy = true; save.disabled = true;
-      report(t("Подключаюсь по SSH…", "Connecting over SSH…"));
+      report(t("通过 SSH 连接...", "Connecting over SSH…"));
       try {
         await request("check", {...sshData(next), agent});
-        if (tab === "ssh") { render(); report(t("SSH подключён. Агент найден.", "SSH connected. Agent CLI is available.")); }
+        if (tab === "ssh") { render(); report(t("SSH 已连接。智能体找到了。", "SSH connected. Agent CLI is available.")); }
       } catch (error) {
         if (tab === "ssh") { render(); report(explain(error)); }
       } finally { busy = false; save.disabled = false; }
@@ -728,16 +728,16 @@
   }
 
   function renderLogin(body) {
-    const heading = el("strong", t("Добавленные серверы VPS", "Saved VPS servers"));
+    const heading = el("strong", t("添加了VPS服务器", "Saved VPS servers"));
     body.append(heading);
-    if (!state.profiles.length) body.append(el("p", t("Нет добавленных серверов.", "No servers added."), "agy-rc-muted"));
+    if (!state.profiles.length) body.append(el("p", t("没有添加服务器。", "No servers added."), "agy-rc-muted"));
     for (const profile of state.profiles) {
       const row = el("div", "", "agy-vps-profile");
       const info = el("div", "", "agy-vps-info");
       info.append(el("strong", profile.name), el("span", (profile.user || "") + "@" + (profile.host || ""), "agy-rc-muted"));
-      const edit = button(t("Изменить", "Edit"), () => { store({...state, selected: profile.id}); selectedEdit = undefined; changeTab("ssh"); });
-      const remove = button(t("Удалить", "Remove"), () => {
-        if (!window.confirm(t("Удалить этот сервер? SSH-чаты сохранятся.", "Remove this server? SSH chats will be preserved."))) return;
+      const edit = button(t("更改", "Edit"), () => { store({...state, selected: profile.id}); selectedEdit = undefined; changeTab("ssh"); });
+      const remove = button(t("删除", "Remove"), () => {
+        if (!window.confirm(t("我应该删除这个服务器吗？ SSH 聊天记录将被保存。", "Remove this server? SSH chats will be preserved."))) return;
         const profiles = state.profiles.filter(item => item.id !== profile.id);
         const catalogs = Object.fromEntries(Object.entries(state.catalogs || {}).filter(([key]) => !key.startsWith(profile.id + ":")));
         store({...state, profiles, catalogs,
@@ -752,18 +752,18 @@
     return;
 
     const profile = current();
-    if (!profile) { body.append(button(t("Добавить SSH-сервер", "Add SSH server"), () => changeTab("ssh"))); return; }
-    const server = select(body, t("SSH-сервер", "SSH server"),
+    if (!profile) { body.append(button(t("添加 SSH 服务器", "Add SSH server"), () => changeTab("ssh"))); return; }
+    const server = select(body, t("SSH服务器", "SSH server"),
       state.profiles.map(item => [item.id, item.name]), profile.id);
     server.onchange = () => { cancelLogin(); store({...state, selected: server.value}); activeThread = undefined; render(); };
     const area = el("div", "", "agy-rc-form");
     body.append(area);
     if (!login) {
       modelCatalogPanel(body, profile, vpsAgent);
-      area.append(button(t("Начать вход", "Start sign-in"), async () => {
+      area.append(button(t("开始登录", "Start sign-in"), async () => {
         const session = {id: id(), agent: vpsAgent};
         login = session;
-        report(t("Запускаю вход на VPS…", "Starting sign-in on the VPS…"));
+        report(t("我正在启动 VPS 登录...", "Starting sign-in on the VPS…"));
         try {
           await request("login.start", {...sshData(profile), login: session.id, agent: session.agent});
           if (login !== session) { request("login.cancel", {login: session.id}).catch(() => {}); return; }
@@ -773,27 +773,27 @@
       return;
     }
     const flow = login;
-    const link = el("a", t("Открыть вход в браузере", "Open sign-in in browser"), "agy-rc-button");
+    const link = el("a", t("在浏览器中打开登录", "Open sign-in in browser"), "agy-rc-button");
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     const code = el("code");
-    const codeInput = field(area, t("Код из браузера для Claude", "Claude code from browser"), "code", "", "password");
-    const submit = button(t("Подтвердить код", "Submit code"), async () => {
+    const codeInput = field(area, t("克劳德的浏览器代码", "Claude code from browser"), "code", "", "password");
+    const submit = button(t("验证码", "Submit code"), async () => {
       try {
         await request("login.submit", {login: flow.id, code: codeInput.value.trim()});
         codeInput.value = "";
-        report(t("Проверяю вход…", "Checking sign-in…"));
+        report(t("我正在检查入口...", "Checking sign-in…"));
       } catch (error) { report(explain(error)); }
     });
-    const github = button(t("Продолжить через GitHub.com", "Continue with GitHub.com"), async () => {
+    const github = button(t("通过 GitHub.com 继续", "Continue with GitHub.com"), async () => {
       github.disabled = true;
       try { await request("login.github", {login: flow.id}); }
       catch (error) { github.disabled = false; report(explain(error)); }
     });
     codeInput.parentElement.hidden = submit.hidden = github.hidden = true;
     link.hidden = true;
-    area.append(link, code, submit, github, button(t("Отмена", "Cancel"), () => { cancelLogin(); render(); }));
-    report(t("Ожидаю ссылку от агента…", "Waiting for the agent’s sign-in link…"));
+    area.append(link, code, submit, github, button(t("取消", "Cancel"), () => { cancelLogin(); render(); }));
+    report(t("我正在等待智能体的链接...", "Waiting for the agent’s sign-in link…"));
     async function poll() {
       if (login !== flow || !modal?.open || tab !== "browser") return;
       try {
@@ -804,7 +804,7 @@
           if (result.state === "ready") {
             await syncCatalog(profile, flow.agent, true);
           } else {
-            report(t("Вход не завершился. Запусти его заново или проверь настройки учётной записи.", "Sign-in did not complete. Restart it or check the account settings."));
+            report(t("登录失败。再次启动它或检查您的帐户设置。", "Sign-in did not complete. Restart it or check the account settings."));
           }
           return;
         }
@@ -813,7 +813,7 @@
           link.href = result.url; link.hidden = false;
           code.textContent = result.code || "";
           codeInput.parentElement.hidden = submit.hidden = !result.needsCode;
-          report(t("Заверши вход в браузере.", "Complete sign-in in the browser."));
+          report(t("登录您的浏览器。", "Complete sign-in in the browser."));
         }
       } catch (error) { if (login === flow) report(explain(error)); }
       if (login === flow && link.isConnected) timer = setTimeout(poll, 1500);
@@ -823,41 +823,41 @@
 
   function renderChat(body) {
     const profile = current();
-    if (!profile) { body.append(el("p", t("Нет подключённого сервера. Добавьте сервер в настройках удалённого управления.", "No server configured. Add one in Remote Control settings."), "agy-rc-muted")); return; }
-    const picker = select(body, t("Сервер и проект", "Server and project"),
+    if (!profile) { body.append(el("p", t("没有连接的服务器。在远程控制设置中添加服务器。", "No server configured. Add one in Remote Control settings."), "agy-rc-muted")); return; }
+    const picker = select(body, t("服务器和项目", "Server and project"),
       state.profiles.map(profile => [profile.id, profile.name + " · " + profile.workspace]), profile.id);
     picker.onchange = () => { store({...state, selected: picker.value}); activeThread = undefined; render(); };
     const threads = state.threads.filter(thread => thread.profile === profile.id);
     const thread = threads.find(item => item.id === activeThread);
-    const chats = select(body, t("SSH-чат", "SSH chat"), [["", t("Новый чат", "New chat")],
+    const chats = select(body, t("SSH 聊天", "SSH chat"), [["", t("新聊天", "New chat")],
       ...threads.map(item => [item.id, item.title])], thread?.id || "");
     chats.onchange = () => { activeThread = chats.value; render(); };
-    const agentPicker = select(body, t("Агент", "Agent"), agents, thread?.agent || agent);
+    const agentPicker = select(body, t("智能体", "Agent"), agents, thread?.agent || agent);
     agentPicker.disabled = !!thread;
     agentPicker.onchange = () => { agent = agentPicker.value; chosenProvider = ""; render(); };
     const selectedAgent = thread?.agent || agent;
     const savedProviders = providers(selectedAgent);
     const catalog = catalogFor(profile, selectedAgent);
     const modelOptions = catalog.models.filter(model => !catalog.disabled.includes(model.id))
-      .map(model => [accountPrefix + model.id, model.name + " · " + t("аккаунт", "account")]);
+      .map(model => [accountPrefix + model.id, model.name + " · " + t("帐户", "account")]);
     const currentModel = thread?.provider || "";
     if (currentModel.startsWith(accountPrefix) && !modelOptions.some(([id]) => id === currentModel)) {
-      modelOptions.push([currentModel, currentModel.slice(accountPrefix.length) + " · " + t("аккаунт", "account")]);
+      modelOptions.push([currentModel, currentModel.slice(accountPrefix.length) + " · " + t("帐户", "account")]);
     }
-    const options = [["", selectedAgent === "opencode" ? t("Выбрать модель", "Choose a model")
-      : t("Настройки агента на VPS", "Agent defaults on VPS")], ...modelOptions, ...savedProviders.map(item => [item.id, item.label])];
-    const model = select(body, t("Модель", "Model"), options, thread ? currentModel : chosenProvider);
+    const options = [["", selectedAgent === "opencode" ? t("选择模型", "Choose a model")
+      : t("VPS 上的代理设置", "Agent defaults on VPS")], ...modelOptions, ...savedProviders.map(item => [item.id, item.label])];
+    const model = select(body, t("模型", "Model"), options, thread ? currentModel : chosenProvider);
     model.disabled = !!thread;
     model.onchange = () => { chosenProvider = model.value; };
-    if (!thread) body.append(button(t("Обновить список моделей", "Refresh model list"),
+    if (!thread) body.append(button(t("更新模型列表", "Refresh model list"),
       () => syncCatalog(profile, selectedAgent)));
     const consent = el("label", "", "agy-ssh-consent");
     const authorize = el("input");
     authorize.type = "checkbox";
-    consent.append(authorize, document.createTextNode(t("Передать ключ выбранного провайдера агенту на этом VPS на время задачи.",
+    consent.append(authorize, document.createTextNode(t("在任务期间，将所选服务商的密钥传输到此 VPS 上的智能体。",
       "Pass the selected provider key to the agent on this VPS for this task.")));
     const log = el("section", "", "agy-ssh-log");
-    log.setAttribute("aria-label", t("История SSH-чата", "SSH chat history"));
+    log.setAttribute("aria-label", t("SSH 聊天记录", "SSH chat history"));
     function timeline(current) {
       const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
       log.replaceChildren();
@@ -873,12 +873,12 @@
     const form = el("form", "", "agy-rc-form");
     body.append(form);
     const draftKey = thread?.id || "new:" + profile.id;
-    const prompt = field(form, t("Сообщение агенту", "Message agent"), "prompt", drafts.get(draftKey), "textarea");
+    const prompt = field(form, t("给智能体的消息", "Message agent"), "prompt", drafts.get(draftKey), "textarea");
     prompt.maxLength = 10000;
     prompt.oninput = () => drafts.set(draftKey, prompt.value);
-    const send = el("button", t("Отправить", "Send"), "agy-rc-button agy-rc-primary");
+    const send = el("button", t("发送", "Send"), "agy-rc-button agy-rc-primary");
     send.type = "submit";
-    const stop = button(t("Остановить", "Stop"), async () => {
+    const stop = button(t("停止", "Stop"), async () => {
       const current = state.threads.find(item => item.id === thread?.id);
       const turn = current?.turns.at(-1);
       if (!turn?.running || stop.disabled) return;
@@ -887,11 +887,11 @@
         const result = await request("stop", {...sshData(profile), agent: current.agent, job: turn.id});
         if (!form.isConnected) return;
         if (result.output.trim() === "requested") {
-          report(t("Запрос на остановку передан.", "Stop requested."));
+          report(t("停止请求已提交。", "Stop requested."));
           return;
         }
         if (result.output.trim() === "unsupported") {
-          report(t("Эта задача запущена в старой сборке и не поддерживает остановку.", "This task was started by an older build and does not support stopping."));
+          report(t("此任务正在旧版本上运行，不支持停止。", "This task was started by an older build and does not support stopping."));
         }
       } catch (error) {
         if (form.isConnected) report(explain(error));
@@ -914,7 +914,7 @@
       if (!turn?.running) { send.disabled = false; return; }
       send.disabled = true;
       if (profile.gateway && !credentials.get(profile.id)?.gatewayUser) {
-        report(t("Для восстановления соединения введи команду InstaBox во вкладке SSH.", "Enter the InstaBox command under SSH to reconnect."));
+        report(t("要恢复连接，请在 SSH 选项卡中输入 InstaBox 命令。", "Enter the InstaBox command under SSH to reconnect."));
         return;
       }
       try {
@@ -939,15 +939,15 @@
         if (threadId) current.remoteId = threadId;
         if (remoteState !== "running") {
           turn.running = false;
-          turn.note = remoteState === "exit stopped" ? t("Задача остановлена.", "Task stopped.") :
-            remoteState === "exit 0" ? "" : t("Агент завершился с ошибкой или задача не была принята на VPS.",
+          turn.note = remoteState === "exit stopped" ? t("任务已经停止了。", "Task stopped.") :
+            remoteState === "exit 0" ? "" : t("智能体失败或 VPS 上未接受任务。",
             "The agent returned an error or the VPS did not accept the task.");
         }
         store({...state});
         timeline(current);
         send.disabled = turn.running;
         stop.hidden = !turn.running;
-        report(turn.running ? t("Агент работает на VPS.", "Agent is running on the VPS.") : "");
+        report(turn.running ? t("该智能体在 VPS 上运行。", "Agent is running on the VPS.") : "");
         if (!turn.running) return;
       } catch (error) {
         report(explain(error));
@@ -965,10 +965,10 @@
       if (providerId && !accountModel && !provider) { report(explain(new Error("PROVIDER_MISSING"))); return; }
       if (selectedAgent === "opencode" && !accountModel && !provider) { report(explain(new Error("MODEL_REQUIRED"))); return; }
       if (provider && !authorize.checked) {
-        report(t("Подтверди передачу ключа этому серверу.", "Confirm sending the provider key to this server.")); return;
+        report(t("确认将密钥传输到该服务器。", "Confirm sending the provider key to this server.")); return;
       }
       if (profile.gateway && !credentials.get(profile.id)?.gatewayUser) {
-        report(t("Введи команду InstaBox во вкладке SSH.", "Enter the InstaBox connection command under SSH."));
+        report(t("在 SSH 选项卡中输入 InstaBox 命令。", "Enter the InstaBox connection command under SSH."));
         return;
       }
       const text = prompt.value.trim();
@@ -977,12 +977,12 @@
       const updated = {...current, turns: [...current.turns, turn]};
       try {
         store({...state, threads: thread ? state.threads.map(item => item.id === thread.id ? updated : item) : [...state.threads, updated]});
-      } catch { report(t("Не удалось сохранить SSH-чат.", "Could not save the SSH chat.")); return; }
+      } catch { report(t("无法保存 SSH 聊天记录。", "Could not save the SSH chat.")); return; }
       activeThread = current.id;
       drafts.delete(draftKey);
       prompt.value = "";
       busy = true; send.disabled = true;
-      report(t("Отправляю задачу на VPS…", "Sending the task to the VPS…"));
+      report(t("正在向 VPS 发送任务...", "Sending the task to the VPS…"));
       try {
         await request("start", {...sshData(profile), agent: current.agent, job: turn.id, thread: current.remoteId || "",
           prompt: text, ...(accountModel && {model: accountModel}), ...(provider && {provider: {endpoint: provider.endpoint, model: provider.model, key: provider.key, type: provider.type}})});
@@ -1016,12 +1016,12 @@
     homeHost.replaceChildren();
     const container = el("section", "", "agy-rc agy-ssh-home");
     const list = el("section", "", "agy-ssh-home-list");
-    const title = el("strong", t("Чаты по SSH", "SSH chats"));
-    const add = button(t("Новый чат", "New chat"), () => { activeThread = undefined; render(); });
+    const title = el("strong", t("通过 SSH 聊天", "SSH chats"));
+    const add = button(t("新聊天", "New chat"), () => { activeThread = undefined; render(); });
     list.append(title, add);
     const profile = current();
     for (const thread of state.threads.filter(item => item.profile === profile?.id)) {
-      const item = button(thread.title || t("Чат", "Chat"), () => { activeThread = thread.id; render(); });
+      const item = button(thread.title || t("聊天", "Chat"), () => { activeThread = thread.id; render(); });
       item.setAttribute("aria-pressed", String(thread.id === activeThread));
       list.append(item);
     }

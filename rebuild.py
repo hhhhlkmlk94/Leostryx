@@ -141,38 +141,25 @@ def sign(unsigned):
     if out.exists():
         out.unlink()
 
-    # Prefer standalone apksigner binary; fall back to bundled uber-apk-signer.jar
+    keystore = Path(os.environ.get("AGY_KEYSTORE") or KEYSTORE)
+    alias = os.environ.get("AGY_KEY_ALIAS", "antigravity")
+    if not keystore.is_file():
+        raise SystemExit("signing keystore not found: %s (set AGY_KEYSTORE)" % keystore)
+    env = dict(os.environ)
+    # Passwords are read from environment variables by apksigner (env:VAR),
+    # never from command line arguments or the repository.
+    env.setdefault("AGY_KEYSTORE_PASS", "android")
+    env.setdefault("AGY_KEY_PASS", env["AGY_KEYSTORE_PASS"])
     apksigner_bin = shutil.which("apksigner")
-    uber_jar = ROOT / "tools/uber-apk-signer.jar"
-    java_bin = which_exe("java")
-
-    if apksigner_bin:
-        subprocess.check_call([
-            apksigner_bin, "sign",
-            "--ks", str(KEYSTORE), "--ks-key-alias", "antigravity",
-            "--ks-pass", "pass:android", "--key-pass", "pass:android",
-            "--out", str(out), str(unsigned),
-        ])
-        subprocess.check_call([apksigner_bin, "verify", str(out)])
-    elif uber_jar.exists():
-        subprocess.check_call([
-            java_bin, "-jar", str(uber_jar),
-            "--apks", str(unsigned),
-            "--ks", str(KEYSTORE), "--ksAlias", "antigravity",
-            "--ksPass", "android", "--ksKeyPass", "android",
-            "--out", str(signed_dir),
-            "--skipZipAlign",
-        ])
-        # uber-apk-signer outputs <base>-aligned-signed.apk or <base>-signed.apk
-        base_name = unsigned.stem.replace("-unsigned", "")
-        candidates = list(signed_dir.glob(base_name + "*signed*.apk"))
-        if candidates:
-            candidates[0].replace(out)
-    else:
-        raise SystemExit(
-            "Neither apksigner nor tools/uber-apk-signer.jar found. "
-            "Install OpenJDK: pkg install openjdk-17"
-        )
+    if not apksigner_bin:
+        raise SystemExit("apksigner not found; install Android build-tools")
+    subprocess.check_call([
+        apksigner_bin, "sign",
+        "--ks", str(keystore), "--ks-key-alias", alias,
+        "--ks-pass", "env:AGY_KEYSTORE_PASS", "--key-pass", "env:AGY_KEY_PASS",
+        "--out", str(out), str(unsigned),
+    ], env=env)
+    subprocess.check_call([apksigner_bin, "verify", "--verbose", "--print-certs", str(out)], env=env)
     print("signed", out)
 
 

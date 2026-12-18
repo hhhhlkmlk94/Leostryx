@@ -95,7 +95,7 @@
       var packId = (props && props.pack) || brand.pack || "02_lynx";
       /* props.color === true (LeostryxBrowserIcon) means "use the brand colour",
          NOT "force recolor" — otherwise the in-app logo stays tinted when the
-         "Перекрашивать логотипы и значки" toggle is off while the launcher icon
+         当启动器图标时，“重新着色徽标和图标”开关处于关闭状态
          correctly reverts to original colours. Only an explicit colour STRING
          (or forceRecolor) forces recoloring. */
       var explicitColor = typeof (props && props.color) === "string" ? props.color : null;

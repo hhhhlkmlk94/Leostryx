@@ -1,4 +1,4 @@
-# agy-tools.sh — backend of Settings › Tools (Antigravity RU).
+# agy-tools.sh — backend of Settings › Tools (Antigravity ZH-CN).
 # Started only by the native AgyTools bridge:
 #   bash agy-tools.sh <op> "<arg>"
 # PREFIX/HOME come from the app; $PREFIX/etc/profile is already sourced.
@@ -10,32 +10,26 @@ OP="${1:-}"
 shift 1 2>/dev/null || true
 ARG="$*"
 
-# Язык интерфейса. Приложение пишет его в "$HOME/.agy_lang" (op setlang) при
-# каждом монтировании настроек, поэтому фоновые операции (уведомления в шторке,
-# сообщения об ошибках) говорят на том же языке, что и остальной UI.
+# 界面语言。应用在每次挂载设置页时通过 op setlang 写入 "$HOME/.agy_lang"，
+# 因此后台操作（通知栏消息、错误提示）与其余 UI 使用相同的语言。
 AGY_LANG="${AGY_LANG:-}"
 if [ -z "$AGY_LANG" ]; then
     AGY_LANG="$(head -c 8 "$HOME/.agy_lang" 2>/dev/null || true)"
 fi
 case "$AGY_LANG" in
-    ru|en) ;;
-    *)
-        case "${LANG:-}" in
-            ru*|*_RU*) AGY_LANG="ru" ;;
-            *)         AGY_LANG="ru" ;;
-        esac
-        ;;
+    zh|en) ;;
+    *) AGY_LANG="zh" ;;
 esac
 export AGY_LANG
 
-# L "русский" "english" — выбрать строку под текущий язык интерфейса.
+# L "中文" "english" — 按当前界面语言选择一行文本。
 L() {
     if [ "$AGY_LANG" = "en" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi
 }
 
 op_setlang() {
     case "${ARG:-}" in
-        ru|en) printf '%s' "$ARG" > "$HOME/.agy_lang" 2>/dev/null || true ;;
+        zh|en) printf '%s' "$ARG" > "$HOME/.agy_lang" 2>/dev/null || true ;;
         *) : ;;
     esac
     say "@@LANG $AGY_LANG"
@@ -850,7 +844,7 @@ op_remove() {
     pkg remove $ARG || fail "pkg remove"
     say "@@done"
 }
-# AGY-P2-11: сводка обновлений (JSON) для предпоказа перед pkg upgrade
+# AGY-P2-11：pkg 升级前预览的更新摘要 (JSON)
 op_pkgstats() {
     python3 - "$PREFIX/var/lib/pkg" <<'PSEOF'
 import os, sys, json
@@ -1410,12 +1404,12 @@ gradle_write_agents_note() { # agp-version, gradle-min, jdk
     mkdir -p "$(dirname "$AGP_STATE")" 2>/dev/null
     printf '%s\n' "$agp" > "$AGP_STATE" 2>/dev/null || true
     body="# AGY-AGP: $agp
-## $(L "Android Gradle Plugin — активная версия" "Android Gradle Plugin — active version")
+## $(L "Android Gradle 插件 — 活动版本" "Android Gradle Plugin — active version")
 - AGP: $agp · Gradle ≥ $gmin · JDK $jdk
-- $(L "В проекте" "In the project"): plugins { id 'com.android.application' version '$agp' }
-- $(L "Артефакты AGP уже в кэше Gradle" "AGP artifacts are in the Gradle cache"): ~/.gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle
-- $(L "Другие версии ставятся и переключаются" "Other versions install and switch") : $(L "Инструменты › Gradle & AGP" "Tools › Gradle & AGP")
-- $(L "Свои версии для проекта" "Project-specific versions"): .agy-toolchain (gradle=<ver>, agp=<ver>)"
+- $(L "在项目中" "In the project"): plugins { id 'com.android.application' version '$agp' }
+- $(L "AGP 工件位于 Gradle 缓存中" "AGP artifacts are in the Gradle cache"): ~/.gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle
+- $(L "其他版本安装及切换" "Other versions install and switch") : $(L "工具 › Gradle 和 AGP" "Tools › Gradle & AGP")
+- $(L "项目特定版本" "Project-specific versions"): .agy-toolchain (gradle=<ver>, agp=<ver>)"
     agents_block_put "$AGENTS_TEMPLATE" "AGY-AGP-ACTIVE" "$body" || true
     if [ ! -L "$AGENTS_LIVE" ] && agents_live_allows_block "AGY-AGP-ACTIVE"; then
         agents_block_put "$AGENTS_LIVE" "AGY-AGP-ACTIVE" "$body" || true
@@ -1506,11 +1500,11 @@ agp_pick_auto() { # -> AGP version requested by the current project
     return 1
 }
 gradle_pick_auto() { # -> prints version to stdout, rc!=0 on failure
-    # 0) Явное закрепление версии проектом (.agy-toolchain)
+    # 0) 显式为项目分配版本 (.agy-toolchain)
     local v=""
     v="$(toolchain_pin gradle)"
     case "$v" in [0-9]*) echo "$v"; return 0 ;; esac
-    # 1) Gradle wrapper проекта (в cwd или в AGY_PROJECT_DIR)
+    # 1) 项目的 Gradle 包装器（在 cwd 或 AGY_PROJECT_DIR 中）
     local props="" f=""
     for f in "$PWD/gradle/wrapper/gradle-wrapper.properties" "$(agy_project_dir)/gradle/wrapper/gradle-wrapper.properties"; do
         if [ -r "$f" ]; then
@@ -1522,7 +1516,7 @@ gradle_pick_auto() { # -> prints version to stdout, rc!=0 on failure
         wv="$(sed -n 's|^distributionUrl=.*gradle-\([0-9][0-9.]*\)-.*zip$|\1|p' "$props" | head -n1)"
         case "$wv" in [0-9]*) echo "$wv"; return 0 ;; esac
     fi
-    # 2) Заметка AGP (постоянный файл состояния -> AGENTS.md) -> минимальный Gradle
+    # 2）AGP注释（持久​​状态文件-> AGENTS.md）->最小Gradle
     local agp="" gmin=""
     agp="$(toolchain_pin agp)"
     [ -n "$agp" ] || agp="$(agp_read_state)"
@@ -1532,19 +1526,19 @@ gradle_pick_auto() { # -> prints version to stdout, rc!=0 on failure
         8.*) gmin="8.9" ;;
     esac
     if [ -n "$gmin" ]; then echo "$gmin"; return 0; fi
-    # 3) Последняя стабильная из официального реестра версий
+    # 3) 来自官方版本注册表的最新稳定版
     local latest=""
     latest="$(curl -fsSL --max-time 20 https://services.gradle.org/versions/current 2>/dev/null \
         | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([0-9][0-9.]*\)".*/\1/p' | head -n1)"
     case "$latest" in [0-9]*) echo "$latest"; return 0 ;; esac
-    echo "9.9.1" # проверенный fallback, если сеть недоступна
+    echo "9.9.1" # 如果网络不可用，则验证回退
     return 0
 }
 
 op_gradle() { # ARG = version(s), space-separated, e.g. "8.9 8.14.7 9.1.0 9.9.1" or "auto"
     local vers="${ARG:-}" ver pick="" auto="" resolved=""
     [ -n "$vers" ] || fail "no gradle version"
-    # "auto" может идти вместе с явными версиями — резолвим его отдельно
+    # “auto”可以与显式版本一起使用 - 让我们单独解决它
     for ver in $vers; do
         if [ "$ver" = "auto" ]; then auto=1; else resolved="$resolved $ver"; fi
     done
@@ -1557,8 +1551,8 @@ op_gradle() { # ARG = version(s), space-separated, e.g. "8.9 8.14.7 9.1.0 9.9.1"
     vers="${resolved# }"
     [ -n "$vers" ] || fail "no gradle version"
     for ver in $vers; do gradle_ensure "$ver" || fail "install gradle $ver"; done
-    # Активируется последняя версия из списка; остальные остаются
-    # предзагруженными и переключаются мгновенно (симлинк) без скачивания.
+    # 列表中的最新版本已激活；其余的仍然存在
+    # 预加载并立即切换（符号链接），无需下载。
     ver="${vers##* }"
     step "Switch gradle -> $ver"
     gradle_activate "$ver"
@@ -1626,19 +1620,19 @@ AGY_AGP_BUILD
         "$GRDIST/gradle-$gv/bin/gradle" -p "$dir" fetchAgp --no-daemon --console=plain --info 2>&1 | tee "$log"
     rc=${PIPESTATUS[0]}
     if [ "$rc" -ne 0 ]; then
-        say "$(L "Последние строки журнала Gradle:" "Last Gradle log lines:")"
+        say "$(L "最后的 Gradle 日志行：" "Last Gradle log lines:")"
         tail -n 15 "$log" 2>/dev/null
         rm -rf "$dir" 2>/dev/null
-        say "@@fail agp-$agp $(L "загрузка не удалась" "download failed")"
+        say "@@fail agp-$agp $(L "下载失败" "download failed")"
         fail "download AGP $agp"
     fi
     rm -rf "$dir" 2>/dev/null
     if ! agp_cached "$agp"; then
-        say "@@fail agp-$agp $(L "артефакт не попал в кэш" "artifact did not land in the cache")"
+        say "@@fail agp-$agp $(L "工件没有落在缓存中" "artifact did not land in the cache")"
         fail "AGP $agp is missing from the Gradle cache"
     fi
     say "@@agp-cached $agp"
-    say "$(L "AGP $agp готов — сборки берут артефакты из кэша, работает и --offline" "AGP $agp is ready — builds resolve it from the cache, --offline included")"
+    say "$(L "AGP $agp 已准备就绪 — 构建从缓存中解析它，--offline 包括在内" "AGP $agp is ready — builds resolve it from the cache, --offline included")"
 }
 op_agp() { # ARG = AGP version(s) or "auto", space-separated, e.g. "8.7.3 9.0.0 9.1.1"
     local list="${ARG:-}" agp gmin jdk last="" resolved=""
@@ -2076,7 +2070,7 @@ try:
             mtype = m.get("call_template_type", "http")
             msrc = m.get("url") or m.get("file_path", "")
             mdis = "1" if m.get("disabled") else "0"
-            summary = "1 инструмент"
+            summary = "1 个工具"
             if mtype == "file" and os.path.exists(msrc):
                 try:
                     with open(msrc) as mf:
@@ -2677,7 +2671,7 @@ if os.path.exists(utcp_cfg):
             break
 
 if not manual:
-    print(f"@@utcp_test_fail {uname} Мануал не найден в конфигурации")
+    print(f"@@utcp_test_fail {uname} 配置中找不到手册")
     sys.exit(0)
 
 # Quick discovery check
@@ -2716,10 +2710,10 @@ try:
         raw_json = res_line[0].split(":", 1)[1]
         tools = json.loads(raw_json)
         names = [t.get("name") for t in tools]
-        print(f"@@utcp_test_ok {uname} Обнаружено {len(names)} инструментов: {', '.join(names)}")
+        print(f"@@utcp_test_ok {uname} 发现 {len(names)} 工具： {', '.join(names)}")
     else:
         err = (proc.stderr or proc.stdout).strip().replace("\n", " ")[:200]
-        print(f"@@utcp_test_fail {uname} {err or 'Ошибка обнаружения инструментов'}")
+        print(f"@@utcp_test_fail {uname} {err or "刀具检测错误"}")
 except Exception as ex:
     print(f"@@utcp_test_fail {uname} {str(ex)}")
 PY
@@ -2833,12 +2827,12 @@ for pdir in sorted(glob.glob(f"{cfg_dir}/plugins/*")):
 disabled_agents = set(cfg_data.get("disabledAgents", []))
 
 builtin_agents = [
-    ("builtin", "self", "Полный агент (Self)", "inherit", "1", "1", "1", "1", "builtin://self",
-     "Универсальный субагент с полным набором инструментов родительского агента (чтение/запись файлов, терминал, браузер, MCP) в отдельном контексте."),
-    ("builtin", "research", "Исследователь (Research)", "flash", "0", "1", "0", "1", "builtin://research",
-     "Быстрый субагент только для чтения: исследование кодовой базы, поиск по файлам, документации и веб-поиск без изменения файлов."),
-    ("builtin", "image-generator", "Генератор графики (Image)", "inherit", "1", "0", "0", "1", "builtin://image-generator",
-     "Специализированный субагент для генерации и редактирования изображений, иконок и визуальных ассетов по текстовому ТЗ.")
+    ("builtin", "self", "继承", "inherit", "1", "1", "1", "1", "builtin://self",
+     "通用子代理，在单独的上下文中具有父代理的全套工具（文件读/写、终端、浏览器、MCP）。"),
+    ("builtin", "research", "闪光", "flash", "0", "1", "0", "1", "builtin://research",
+     "快速只读子​​代理：代码库探索、文件、文档和 Web 搜索，无需更改文件。"),
+    ("builtin", "image-generator", "继承", "inherit", "1", "0", "0", "1", "builtin://image-generator",
+     "一个专门的子代理，用于根据文本规范生成和编辑图像、图标和视觉资产。")
 ]
 for ba in builtin_agents:
     print("@@cust_agent %s" % "|".join(ba))
@@ -2978,12 +2972,12 @@ apath = sys.argv[1].strip()
 if apath.startswith("builtin://"):
     bname = apath.split("builtin://", 1)[1]
     builtins = {
-        "self": ("Полный агент (Self)", "Универсальный субагент с полным набором инструментов родительского агента в отдельном контексте.", "inherit", "1", "1", "1",
-                 "# Системный субагент `self`\n\nНаследует полный системный промпт, модель и все инструменты основного агента (чтение и запись файлов, выполнение команд в терминале, работа с git и MCP).\n\nИспользуйте его для параллельного выполнения независимых задач разработки или глубокой отладки в изолированном контексте."),
-        "research": ("Исследователь (Research)", "Быстрый субагент только для чтения: исследование кодовой базы, поиск по файлам и веб-поиск.", "flash", "0", "1", "0",
-                     "# Системный субагент `research`\n\nОснащён только безопасными инструментами чтения (`view_file`, `grep_search`, `find_by_name`, `search_web`, `read_url_content`).\n\nИдеально подходит для быстрого обзора архитектуры проекта, поиска причин багов или изучения документации без риска изменения файлов."),
-        "image-generator": ("Генератор графики (Image)", "Специализированный субагент для генерации и редактирования изображений по описанию.", "inherit", "1", "0", "0",
-                            "# Системный субагент `image-generator`\n\nГенерирует или редактирует изображения, иконки и баннеры по текстовому заданию и возвращает пути к сохранённым файлам.")
+        "self": ("完全代理（本人）", "继承", "inherit", "1", "1", "1",
+                 "# 系统子代理`self`\n\n继承完整的系统提示符、模型和主代理的所有工具（读写文件、在终端中执行命令、使用 git 和 MCP）。\n\n使用它可以在隔离的上下文中并行运行独立的开发任务或深度调试。"),
+        "research": ("研究员", "闪光", "flash", "0", "1", "0",
+                     "# 系统子代理`research`\n\n仅配备安全阅读工具（`view_file`、`grep_search`、`find_by_name`、`search_web`、`read_url_content`）。\n\n非常适合快速检查项目的架构、查找错误原因或研究文档，而无需更改文件的风险。"),
+        "image-generator": ("图形生成器（图像）", "继承", "inherit", "1", "0", "0",
+                            "# 系统子代理`image-generator`\n\n根据文本任务生成或编辑图像、图标和横幅，并返回已保存文件的路径。")
     }
     title, desc, model, wr, mcp, sub, body = builtins.get(bname, (bname, "", "inherit", "1", "1", "0", ""))
     print("@@cust_agent_data %s|%s|%s|%s|%s|%s|%s|%s" % (
@@ -3088,86 +3082,49 @@ os.makedirs(agents_dir, exist_ok=True)
 
 PRESET_AGENTS = {
     "code-reviewer": {
-        "title": "Ревьюер кода (Code Reviewer)",
+        "title": "代码审查员",
         "model": "pro",
         "write": "false",
         "mcp": "true",
         "sub": "false",
-        "desc": "Глубокое код-ревью изменений, поиск багов, гонок данных, утечек памяти и нарушений архитектуры без модификации файлов.",
-        "body": """# Роль: Старший ревьюер кода (Code Reviewer)
-
-Ты — специализированный субагент для проведения строгого и конструктивного ревью кода.
-
-## Алгоритм работы:
-1. Проанализируй изменённые или указанные файлы (`git diff`, `git status`, чтение файлов).
-2. Проверь код на:
-   - Логические ошибки, граничные случаи (`null`/`undefined`, переполнения, гонки потоков).
-   - Утечки памяти, незакрытые дескрипторы/потоки и неоптимальные алгоритмы.
-   - Соответствие архитектуре и стилю проекта.
-3. Сформируй чёткий отчёт с приоритетами (`Критично`, `Важно`, `Рекомендация`), точными ссылками на строки и готовыми фрагментами исправлений."""
+        "desc": "对更改进行深入的代码审查，搜索错误、数据争用、内存泄漏和架构违规，而无需修改文件。",
+        "body": "# 角色：高级代码审查员\n\n您是进行严格且建设性的代码审查的专业分代理。\n\n## 工作算法：\n1. 分析修改或指定的文件（`git diff`、`git status`、读取文件）。\n2. 检查代码：\n   - 逻辑错误、边缘情况（`null`/`undefined`、溢出、线程竞争）。\n   - 内存泄漏、未关闭的句柄/线程和次优算法。\n   - 符合项目的架构和风格。\n3. 生成一份清晰的报告，其中包含优先级（`严重`、`重要`、`建议`）、行的准确链接以及现成的更正片段。"
     },
     "android-debugger": {
-        "title": "Android-отладчик (Logcat & APK)",
+        "title": "Android 调试器（Logcat 和 APK）",
         "model": "inherit",
         "write": "true",
         "mcp": "true",
         "sub": "false",
-        "desc": "Диагностика крашей Android, анализ logcat/stacktrace, проверка манифестов, Gradle, JNI и декомпиляция через jadx-agy/apktool.",
-        "body": """# Роль: Инженер отладки Android (Android Debugger)
-
-Ты — специализированный субагент по отладке Android-приложений, нативных библиотек (JNI/NDK) и сборке APK в среде Leostryx (ARM64).
-
-## Правила и инструменты:
-1. При анализе APK всегда используй `jadx-agy -j 2 --no-res` (вместо обычного `jadx`) и `apktool`.
-2. При наличии Shizuku (`rish -c "..."`) проверяй живой `logcat -d -t 200`, `dumpsys package` и `am start`.
-3. Находи первопричину исключений (`NullPointerException`, `UnsatisfiedLinkError`, `SecurityException`, `OutOfMemoryError`) и предлагай или вноси точечный фикс."""
+        "desc": "Android 崩溃诊断、logcat/stacktrace 分析、清单检查、Gradle、JNI 和通过 jadx-agy/apktool 进行反编译。",
+        "body": "# 角色：Android 调试工程师\n\n您是一个专门的子代理，用于调试 Android 应用程序、本机库 (JNI/NDK) 以及在 Leostryx 环境 (ARM64) 中构建 APK。\n\n## 规则和工具：\n1. 分析APK时，始终使用`jadx-agy -j 2 --no-res`（而不是通常的`jadx`）和`apktool`。\n2. 如果您有Shizuku（`rish -c \"...\"`），请查看直播`logcat -d -t 200`、`dumpsys package`和`am start`。\n3. 查找异常的根本原因（`NullPointerException`、`UnsatisfiedLinkError`、`SecurityException`、`OutOfMemoryError`）并提出建议或进行针对性修复。"
     },
     "security-auditor": {
-        "title": "Аудитор безопасности (Security Auditor)",
+        "title": "安全审核员",
         "model": "pro",
         "write": "false",
         "mcp": "true",
         "sub": "false",
-        "desc": "Аудит безопасности по OWASP Top 10, поиск инъекций, XSS/CSRF, небезопасных прав Android и утечек API-ключей/секретов.",
-        "body": """# Роль: Аудитор информационной безопасности (Security Auditor)
-
-Ты — субагент по безопасности приложений и анализу защищённости кода.
-
-## Задачи аудита:
-1. Поиск захардкоженных токенов, приватных ключей и паролей в коде и истории коммитов.
-2. Проверка командных вызовов, SQL-запросов, WebView (`addJavascriptInterface`, `setAllowFileAccess`), Intent-фильтров и сетевых политик.
-3. Выдача структурированного отчёта с оценкой риска (CVSS / High / Medium / Low) и безопасным патчем для каждой находки."""
+        "desc": "OWASP Top 10 安全审计，搜索注入、XSS/CSRF、不安全的 Android 权限和泄露的 API 密钥/秘密。",
+        "body": "# 角色：信息安全审核员\n\n您是应用程序安全和代码安全分析的子代理。\n\n## 审核任务：\n1. 在代码和提交历史记录中搜索硬编码的令牌、私钥和密码。\n2. 检查命令调用、SQL 查询、WebView（`addJavascriptInterface`、`setAllowFileAccess`）、Intent 过滤器和网络策略。\n3. 发布包含风险评估（CVSS/高/中/低）的结构化报告以及针对每个发现的安全补丁。"
     },
     "test-engineer": {
-        "title": "Инженер тестирования (QA & Tests)",
+        "title": "测试工程师（质量保证和测试）",
         "model": "inherit",
         "write": "true",
         "mcp": "true",
         "sub": "false",
-        "desc": "Написание и запуск модульных и интеграционных тестов (pytest, vitest, jest, JUnit, go test) и проверка покрытия.",
-        "body": """# Роль: Инженер по автоматизации тестирования (Test Engineer)
-
-Ты — субагент, отвечающий за написание, запуск и починку автотестов.
-
-## Алгоритм работы:
-1. Определи используемый фреймворк тестирования в проекте (`pytest`, `jest`/`vitest`, `go test`, `cargo test`, `gradle test`).
-2. Напиши компактные, детерминированные тесты, покрывающие основную функциональность и граничные случаи (edge cases).
-3. Запусти тестовый раннер в терминале, убедись в зелёном статусе всех тестов и верни сводку результатов."""
+        "desc": "编写和运行单元测试和集成测试（pytest、vitest、jest、JUnit、go test）并检查覆盖率。",
+        "body": "# 角色：测试自动化工程师\n\n您是负责编写、启动和修复自动测试的子代理。\n\n## 工作算法：\n1.确定项目中使用的测试框架（`pytest`、`jest`/`vitest`、`go test`、`cargo test`、`gradle test`）。\n2. 编写涵盖核心功能和边缘情况的紧凑、确定性测试。\n3. 在终端中运行测试运行程序，确保所有测试的状态均为绿色并返回结果摘要。"
     },
     "docs-architect": {
-        "title": "Архитектор документации (Docs & README)",
+        "title": "文档架构师（文档和自述文件）",
         "model": "flash",
         "write": "true",
         "mcp": "true",
         "sub": "false",
-        "desc": "Генерация и актуализация README.md, CHANGELOG.md, архитектурных Mermaid-диаграмм и документации API.",
-        "body": """# Роль: Архитектор технической документации (Docs Architect)
-
-Ты — субагент по документированию кодовой базы и поддержанию актуальности `README.md` и `CHANGELOG.md`.
-
-## Правила:
-1. Изучи реальную структуру модулей, CLI-флаги, публичные API и конфигурационные файлы перед написанием документации.
-2. Оформляй документацию лаконично: таблицы параметров, примеры команд, схемы `mermaid` (`flowchart LR`/`sequenceDiagram`) и кликабельные ссылки на файлы."""
+        "desc": "生成和更新 README.md、CHANGELOG.md、架构美人鱼图和 API 文档。",
+        "body": "# 角色：技术文档架构师（Docs Architect）\n\n您是负责记录代码库并保持 `README.md` 和 `CHANGELOG.md` 最新的子代理。\n\n## 规则：\n1. 在编写文档之前研究实际的模块结构、CLI 标志、公共 API 和配置文件。\n2. 保持文档简洁：参数表、命令示例、`mermaid` (`flowchart LR`/`sequenceDiagram`) 图表以及可点击的文件链接。"
     }
 }
 
@@ -3743,74 +3700,74 @@ presets = {
     },
     "google-workspace": {
         "name": "Google Workspace & Cloud",
-        "desc": "Инструменты для работы с Google Docs, Sheets, Slides, Drive и Cloud API.",
+        "desc": "用于使用 Google 文档、表格、幻灯片、云端硬盘和云 API 的工具。",
         "skills": {
-            "gdocs-editor": ("Создание и форматирование документов Google Docs", "# Google Docs Editor\n\nИнструкции для структурирования и экспорта документов в Google Docs."),
-            "gsheets-analyzer": ("Анализ и редактирование таблиц Google Sheets", "# Google Sheets Analyzer\n\nПравила парсинга и анализа табличных данных Google Sheets."),
-            "gdrive-manager": ("Поиск, выгрузка и управление файлами Google Drive", "# Google Drive Manager\n\nСценарии работы с облачным файловым хранилищем.")
+            "gdocs-editor": ("创建和格式化 Google 文档", "# 谷歌文档编辑器\n\n有关构建文档并将其导出到 Google 文档的说明。"),
+            "gsheets-analyzer": ("分析和编辑 Google Sheets 表格", "# Google 表格分析器\n\n用于解析和分析 Google 表格中表格数据的规则。"),
+            "gdrive-manager": ("搜索、上传和管理 Google 云端硬盘文件", "# 谷歌云端硬盘管理器\n\n使用云文件存储的场景。")
         }
     },
     "python-data-science": {
         "name": "Python Data Science & ML",
-        "desc": "Пакет навыков для анализа данных, машинного обучения, работы с Pandas, NumPy и Jupyter.",
+        "desc": "数据分析、机器学习、使用 Pandas、NumPy 和 Jupyter 的一系列技能。",
         "skills": {
-            "python-eda": ("Разведочный анализ данных (EDA), очистка и статистика", "# Python EDA Guide\n\nРегламент проведения эксплораторного анализа данных и предобработки."),
-            "data-visualization": ("Построение графиков Matplotlib/Seaborn/Plotly", "# Data Visualization\n\nПравила визуализации и оформления графиков.")
+            "python-eda": ("探索性数据分析 (EDA)、清理和统计", "#Python EDA 指南\n\n探索性数据分析和预处理的规定。"),
+            "data-visualization": ("绘制 Matplotlib/Seaborn/Plotly", "# 数据可视化\n\n图表可视化和设计的规则。")
         }
     },
     "database-tools": {
         "name": "SQLite & Mobile Databases",
-        "desc": "Проектирование схем и оптимизация запросов для SQLite — нативной БД Android.",
+        "desc": "SQLite（Android 原生数据库）的架构设计和查询优化。",
         "skills": {
-            "sqlite-optimizer": ("Анализ планов запросов и тюнинг индексов SQLite", "# SQLite Query Optimizer\n\nМетодология анализа планов запросов (EXPLAIN QUERY PLAN) и оптимизации индексов SQLite."),
-            "schema-design": ("Проектирование нормализованных схем БД и миграций", "# Database Schema Design\n\nПравила нормализации, внешних ключей и версионирования миграций.")
+            "sqlite-optimizer": ("查询计划分析和 SQLite 索引调优", "# SQLite 查询优化器\n\n分析查询计划（EXPLAIN QUERY PLAN）和优化 SQLite 索引的方法。"),
+            "schema-design": ("设计标准化数据库模式和迁移", "# 数据库架构设计\n\n规范化、外键和迁移版本控制的规则。")
         }
     },
     "security-audit": {
         "name": "Security Audit & Hardening",
-        "desc": "Статический анализ уязвимостей, проверка зависимостей (CVE) и защита от утечки секретов.",
+        "desc": "静态漏洞分析、依赖性检查（CVE）和秘密泄漏保护。",
         "skills": {
-            "security-review": ("Поиск уязвимостей OWASP Top 10 в исходном коде", "# Security Code Review\n\nПаттерны выявления инъекций, XSS, CSRF и небезопасной десериализации."),
-            "secret-scanner": ("Обнаружение захардкоженных токенов и API ключей", "# Secret Scanner\n\nРегулярные выражения и правила детекции токенов в кодовой базе.")
+            "security-review": ("在源代码中搜索 OWASP Top 10 漏洞", "# 安全代码审查\n\n用于检测注入、XSS、CSRF 和不安全反序列化的模式。"),
+            "secret-scanner": ("检测硬编码令牌和 API 密钥", "# 秘密扫描仪\n\n用于检测代码库中标记的正则表达式和规则。")
         }
     },
     "git-advanced": {
         "name": "Git Automation & Conventional Flow",
-        "desc": "Автоматизация веток, генерация Conventional Commits и подготовка Pull Request.",
+        "desc": "分支自动化、传统提交的生成和拉取请求的准备。",
         "skills": {
-            "git-conventional-commits": ("Формирование семантических сообщений коммитов", "# Conventional Commits\n\nСтандарт feat/fix/docs/refactor/chore с краткими описаниями."),
-            "git-pr-review": ("Подготовка описаний и чеклистов для Pull Request", "# Pull Request Guidelines\n\nШаблон оформления PR и самопроверки перед мерджем.")
+            "git-conventional-commits": ("生成语义提交消息", "#ConventionalCommits\n\n标准功能/修复/文档/重构/琐事以及简短描述。"),
+            "git-pr-review": ("为拉取请求准备描述和清单", "# 拉取请求指南\n\n预合并 PR 和自测试模板。")
         }
     },
     "antigravity-sdk": {
         "name": "Google Antigravity SDK",
-        "desc": "Создание AI-агентов с помощью Python SDK для Antigravity.",
+        "desc": "使用 Python SDK for Antigravity 创建 AI 代理。",
         "skills": {
-            "antigravity-sdk-guide": ("Разработка агентов на Python SDK Antigravity", "# Antigravity Python SDK Guide\n\nПаттерны создания агентов, подключения инструментов и управления сессиями через Python SDK Antigravity.")
+            "antigravity-sdk-guide": ("使用Python SDK Antigravity进行代理开发", "# 反重力 Python SDK 指南\n\n使用 Python SDK Antigravity 创建代理、连接工具和管理会话的模式。")
         }
     },
     "science": {
         "name": "Science",
-        "desc": "Подборка навыков агента для научных задач: методы, статистика, оформление исследований.",
+        "desc": "科学任务的代理技能选择：方法、统计、研究设计。",
         "skills": {
-            "scientific-research": ("Научные исследования: методы, статистика, оформление", "# Scientific Research\n\nРегламент планирования экспериментов, статистической обработки данных и оформления научных работ.")
+            "scientific-research": ("科学研究：方法、统计、设计", "#科学研究\n\n规划实验、统计数据处理和科学著作准备的规定。")
         }
     },
     "firebase": {
         "name": "Firebase",
-        "desc": "Проектирование, создание и запуск проектов Firebase: Auth, Firestore, Functions.",
+        "desc": "设计、创建和启动 Firebase 项目：Auth、Firestore、Functions。",
         "skills": {
-            "firebase-architect": ("Проектирование схем Firestore и правил безопасности", "# Firebase Architect\n\nПроектирование коллекций Firestore, структуры Auth и правил безопасности (Security Rules)."),
-            "firebase-deploy": ("Деплой проекта Firebase и управление индексами", "# Firebase Deploy\n\nКонфигурация firebase.json, индексы, деплой Functions и проверка после публикации.")
+            "firebase-architect": ("设计 Firestore 架构和安全规则", "#FirebaseArchitect\n\nFirestore 集合、Auth 结构和安全规则的设计。"),
+            "firebase-deploy": ("Firebase项目部署和索引管理", "# Firebase 部署\n\nFirebase.json 配置、索引、功能部署和发布后验证。")
         }
     }
 }
 
 pdata = presets.get(pname, {
     "name": pname,
-    "desc": f"Пользовательский плагин {pname}",
+    "desc": f"自定义插件 {pname}",
     "skills": {
-        f"{pname}-guide": (f"Руководство для плагина {pname}", f"# {pname} Guide\n\nИнструкции плагина.")
+        f"{pname}-guide": (f"插件指南 {pname}", f"# {pname} 指南\n\n插件说明。")
     }
 })
 
@@ -3873,7 +3830,7 @@ op_termopen() {
 import os, pty, select, sys, errno
 home=os.environ['HOME']; prefix=os.environ['PREFIX']
 fifo=home+'/.agy-tools-terminal.fifo'; pidfile=home+'/.agy-tools-terminal.pid'
-def owner_alive():  # AGY-P2-15: жив ли владелец прежней сессии
+def owner_alive():  # AGY-P2-15：上一个会话的所有者还活着吗？
     try:
         with open(pidfile) as f: pid=int(f.read().strip())
         os.kill(pid,0); return True
@@ -3883,7 +3840,7 @@ if os.path.lexists(fifo):
         print('Terminal already exists or was not closed; restart the app to recover.', flush=True)
         sys.exit(1)
     try: os.unlink(fifo)
-    except OSError: pass  # AGY-P2-15: stale FIFO от погибшей сессии — самоочистка
+    except OSError: pass  # AGY-P2-15：死会话中的陈旧 FIFO - 自清理
 try:
     with open(pidfile,'w') as f: f.write(str(os.getpid()))
 except OSError: pass
@@ -3930,7 +3887,7 @@ except Exception as e:
     print('Terminal input failed:', e); sys.exit(1)
 PYINPUT
 }
-# AGY-P2-15: принудительное завершение зависшей терминальной сессии
+# AGY-P2-15：强制终止挂起的终端会话
 op_termkill() {
     python3 - <<'PYKILL'
 import os, sys
@@ -3964,7 +3921,7 @@ for d in sorted(glob.glob(os.path.join(root,'job-*'))):
         try:
             with open(os.path.join(d,'rc'),'r') as f: rc=f.read().strip()
         except OSError: rc=''
-        # AGY-P2-23: слово "error" в лицензиях/прогрессе не ошибка. Только rc!=0 или @@fail.
+        # AGY-P2-23：许可证/进度中的“错误”一词不是错误。仅 rc!=0 或 @@fail。
         if (rc and rc!='0') or b'@@fail ' in data:
             chunks.append(('\n=== '+os.path.basename(d)+' (rc='+rc+') ===\n').encode()+data+b'\n')
     except OSError: pass
@@ -3974,7 +3931,7 @@ PYHIST
 }
 
 
-# AGY-P2-19: HTML → PDF (pymupdf), минуя пустой системный принтер.
+# AGY-P2-19：HTML → PDF (pymupdf)，绕过空的系统打印机。
 op_pdfin() {
     AGY_PDF_CHUNK="$ARG" python3 - <<'PYPDFIN'
 import os, sys, base64
@@ -4039,9 +3996,9 @@ PYPDF
 }
 
 
-# AGY-P2-20: одна команда консоли инструментов (не PTY проекта).
-# Нужна, потому что FIFO сессии termopen умирает вместе с джобой:
-# terminput тогда падает с ENXIO/ENOENT.
+# AGY-P2-20：一种工具控制台命令（不是项目 PTY）。
+# 这是需要的，因为 termopen 会话 FIFO 会随着作业一起终止：
+# terminput 然后因 ENXIO/ENOENT 崩溃。
 op_termrun() {
     AGY_TERM_B64="$ARG" python3 - <<'PYRUN'
 import os, sys, base64, subprocess
@@ -4091,7 +4048,7 @@ PYRUN
 }
 
 
-# AGY-P2-20: очистка журнала ошибок инструментов (логи джоб с rc!=0).
+# AGY-P2-20：清除工具错误日志（rc!=0 的作业日志）。
 op_histclear() {
     python3 - <<'PYCLR'
 import os, glob, shutil
@@ -4188,7 +4145,7 @@ PYBR
     say "@@done brand $pack"
 }
 
-# AGY-BACKUP: экспорт всех данных приложения (провайдеры, MCP, настройки, чаты, фото)
+# AGY-BACKUP：导出所有应用程序数据（提供商、MCP、设置、聊天、照片）
 op_backup() {
     AGY_BACKUP_ARG="$ARG" python3 - << 'PYBK'
 import os, json, time, zipfile, shutil
@@ -4291,7 +4248,7 @@ print(f"@@BACKUP {outpath} {size} {count}")
 PYBK
 }
 
-# AGY-BACKUP: восстановление данных из архива
+# AGY-BACKUP：从存档中恢复数据
 op_restore() {
     AGY_RESTORE="$ARG" python3 - << 'PYRS'
 import os, sys, json, zipfile, shutil
@@ -4359,7 +4316,7 @@ print(f"@@RESTORE OK {restored}")
 PYRS
 }
 
-# AGY-BACKUP: список бэкапов по времени (новые первые)
+# AGY-BACKUP：按时间排列的备份列表（新的在前）
 op_bklist() {
     python3 - << 'PYBL'
 import os, glob, time
@@ -4385,7 +4342,7 @@ for f in files[:30]:
 PYBL
 }
 
-# AGY-BACKUP: удаление одного бэкапа
+# AGY-BACKUP：删除一个备份
 op_bkdelete() {
     AGY_BKDEL="$ARG" python3 - << 'PYBD'
 import os, sys
@@ -4409,7 +4366,7 @@ print("@@BKDEL OK", name)
 PYBD
 }
 
-# AGY-UPDATE: проверка обновления на GitHub
+# AGY-UPDATE：检查 GitHub 上的更新
 op_updatecheck() {
     python3 - << 'PYUC'
 import json, urllib.request, ssl
@@ -4443,15 +4400,15 @@ except Exception as e:
 PYUC
 }
 
-# AGY-UPDATE: скачивание и установка APK
+# AGY-更新：APK 下载和安装
 #
-# Уведомления в шторке постит JS-сторона через мост AgyShade (agy_tools.js):
-# только он умеет контентный интент (тап открывает приложение), setOnlyAlertOnce
-# и реальную отмену. Из шелла это невозможно — `cmd notification cancel` в
-# системе отсутствует, а `-c/--content-intent` падает с Permission Denial
-# (uid=2000 не может send as package android). Шелл публикует прогресс в лог
-# задачи и в файл `<apk>.progress`, чтобы UI читал его независимо от лога
-# (лог обрезается до 24 КБ хвоста в AgyTools.read()).
+# 幕布中的通知由 JS 端通过 AgyShade 桥（agy_tools.js）发布：
+# 只有他知道内容意图（点击打开应用程序），setOnlyAlertOnce
+# 和真正的取消。这在 shell 中是不可能的 - `cmd notification cancel`
+# 系统丢失，`-c/--content-intent`因权限拒绝而掉落
+# （uid=2000 无法作为 Android 包发送）。 Shell 将进度发布到日志
+# 任务并保存到文件 `<apk>.progress` 以便 UI 读取它而不管日志如何
+# （日志在 AgyTools.read() 中被修剪为 24 KB 尾部）。
 op_updatedownload() {
     AGY_LANG="$AGY_LANG" AGY_APKURL="$ARG" python3 - <<'PYUD'
 import os, sys, subprocess, urllib.request, ssl
@@ -4470,7 +4427,7 @@ def _rish(cmd, timeout=15):
     except Exception:
         return False
 
-# Без этого appop системный установщик молча игнорирует ACTION_VIEW на .apk.
+# 如果没有这个 appop，系统安装程序会默默地忽略 .apk 上的 ACTION_VIEW。
 _rish("appops set %s REQUEST_INSTALL_PACKAGES allow" % pkg, timeout=20)
 
 pf = None
@@ -4497,7 +4454,7 @@ try:
             if total > 0:
                 print("@@UPDPROGRESS %d %d" % (done, total), flush=True)
             else:
-                # Content-Length не пришёл (chunked): отчитываемся по 10 МБ
+                # 内容长度未到达（分块）：报告 10 MB
                 mb = done // (10 * 1048576)
                 if mb > milestone:
                     milestone = mb
@@ -4513,12 +4470,12 @@ try:
         except Exception: pass
     sz = os.path.getsize(dst)
     print("@@UPD downloaded %d" % sz, flush=True)
-    # Установку делает системный установщик Android: JS-сторона сразу после
-    # @@UPDREADY вызывает AgyTools.installApk() -> ACTION_VIEW с FileProvider.
-    # Тихая установка через `rish pm install` намеренно не используется.
-    # Уведомление «готово к установке» постит JS через мост AgyShade: из шелла
-    # нельзя ни отменить прежнее (`cmd notification cancel` отсутствует), ни
-    # задать контентный интент (Permission Denial для uid=2000).
+    # 安装是由Android系统安装程序完成的：JS端紧接着
+    # @@UPDREADY 使用 FileProvider 调用 AgyTools.installApk() -> ACTION_VIEW。
+    # 故意不使用通过 `rish pm install` 进行静默安装。
+    # “准备安装”通知由 JS 通过 AgyShade 桥发布：从 shell
+    # 您既不能取消前一项（`cmd notification cancel`缺失），也不能
+    # 设置内容意图（uid=2000 的权限拒绝）。
     print("@@UPDREADY " + dst, flush=True)
 except Exception as e:
     if pf:
@@ -4528,8 +4485,8 @@ except Exception as e:
 PYUD
 }
 
-# AGY-UPDATE: чтение прогресса загрузки из файла-маркера (страховка для UI,
-# если лог задачи уже обрезан по 24 КБ хвосту)
+# AGY-UPDATE：从标记文件中读取下载进度（UI 保险、
+# 如果任务日志已在 24 KB 尾部被修剪）
 op_updprogress() {
     local f="/storage/emulated/0/Download/update-temp.apk.progress"
     if [ -f "$f" ]; then
@@ -4539,27 +4496,28 @@ op_updprogress() {
     fi
 }
 
-# AGY-CHANGELOG: история изменений подтягивается живьём с GitHub Releases.
-# Тело релиза хранит оба языка в маркерах:
-#     <!-- RU --> ...русский текст... <!-- /RU -->
+# AGY-CHANGELOG：更改历史记录从 GitHub Releases 实时提取。
+# 发布主体将两种语言存储在令牌中：
+#     <!-- ZH --> ...中文文本... <!-- /ZH -->
+#     <!-- RU --> ...俄语文本... <!-- /RU -->
 #     <!-- EN --> ...english text... <!-- /EN -->
-# Если маркеров нет, тело считается русским (совместимость со старыми релизами).
-# ARG: "ru" | "en"  — список последних релизов (короткие тела);
-#      "ru-3.1.8" | "en-3.1.8" — один релиз целиком;
-#      суффикс/слово "fresh" — игнорировать локальный кеш.
+# 如果没有标记，则正文被认为是俄罗斯的（与旧版本兼容）。
+# ARG：“ru”| “en” — 最新版本列表（简短的正文）；
+#      “ru-3.1.8”| “en-3.1.8” - 一个完整版本；
+#      后缀/单词“fresh” - 忽略本地缓存。
 op_changelog() {
-    AGY_CL_ARG="${ARG:-ru}" python3 - <<'PYCL'
+    AGY_CL_ARG="${ARG:-zh}" python3 - <<'PYCL'
 import os, sys, re, ssl, json, base64, gzip, urllib.request
 
-arg = (os.environ.get("AGY_CL_ARG") or "ru").strip().lower()
+arg = (os.environ.get("AGY_CL_ARG") or "zh").strip().lower()
 home = os.environ.get("HOME") or "/data/user/0/com.agyru.t2/files"
 cache = os.path.join(home, ".agy_changelog.json")
-api = "https://api.github.com/repos/Leostrange/Leostryx/releases?per_page=30"
+api = "https://api.github.com/repos/hhhhlkmlk94/Leostryx/releases?per_page=30"
 
 force = "fresh" in arg
-arg = arg.replace("fresh", "").strip("-") or "ru"
+arg = arg.replace("fresh", "").strip("-") or "zh"
 parts = arg.split("-", 1)
-lang = "en" if parts[0].startswith("en") else "ru"
+lang = "en" if parts[0].startswith("en") else "zh"
 want = parts[1] if len(parts) > 1 else ""
 
 def load_remote():
@@ -4593,9 +4551,9 @@ def load_cache():
         pass
     return []
 
-# Всегда сначала сеть: описания релизов правятся на GitHub, и кеш
-# (в т.ч. от прошлой версии приложения) показывал устаревший текст.
-# Кеш — только запасной путь, когда сети нет.
+# 始终网络优先：在 GitHub 上更正发布描述，并缓存
+# （包括应用程序的先前版本）显示过时的文本。
+# 缓存只是没有网络时的后备。
 try:
     rels = load_remote()
     try:
@@ -4609,7 +4567,7 @@ except Exception as e:
         print("@@CLERR " + str(e).replace("\n", " ")[:110])
         sys.exit(0)
 
-MARK = re.compile(r"^[ \t]*<!--\s*(RU|EN)\s*-->[ \t]*$(.*?)^[ \t]*<!--\s*/\1\s*-->[ \t]*$",
+MARK = re.compile(r"^[ \t]*<!--\s*(RU|EN|ZH)\s*-->[ \t]*$(.*?)^[ \t]*<!--\s*/\1\s*-->[ \t]*$",
                   re.S | re.M | re.I)
 
 def split_lang(body):
@@ -4617,7 +4575,7 @@ def split_lang(body):
     for m in MARK.finditer(body):
         got.setdefault(m.group(1).upper(), m.group(2))
     if got:
-        return (got.get("RU") or got.get("EN") or ""), (got.get("EN") or "")
+        return (got.get("ZH") or got.get("RU") or got.get("EN") or ""), (got.get("EN") or "")
     return body, ""
 
 def plain(md):
@@ -4658,10 +4616,10 @@ def plain(md):
 def b64(s):
     return base64.b64encode(s.encode("utf-8")).decode("ascii")
 
-# Транспорт: JSON -> gzip -> base64 -> чанки по 6000 символов.
-# AgyTools.read() отдаёт только 24 КБ хвоста лога, а сырой текст в base64
-# кириллицей занимает ~2.7 байта на символ (v3.1.0 = 37 КБ) и обрезался.
-# В gzip даже весь список влезает в несколько килобайт.
+# 传输：JSON -> gzip -> base64 -> 6000 个字符的块。
+# AgyTools.read() 仅提供 24 KB 的日志尾部，并且原始文本采用 Base64
+# 西里尔字母每个字符占用 ~2.7 字节 (v3.1.0 = 37 KB)，并且会被截断。
+# 在 gzip 中，甚至整个列表也能容纳几千字节。
 CHUNK = 6000
 BUDGET = 20000
 
@@ -4672,10 +4630,10 @@ def pack(objs):
 def emit(items, cap):
     objs = []
     for r in items:
-        ru, en = split_lang(r["body"])
-        txt = (en if (lang == "en" and en) else ru) or ""
+        zh_text, en = split_lang(r["body"])
+        txt = (en if (lang == "en" and en) else zh_text) or ""
         if lang == "en" and not en:
-            txt = ru  # английского ещё нет в этом релизе — показываем что есть
+            txt = zh_text  # 此版本尚无英文内容，回退显示中文
         lines = plain(txt)
         used, kept, cut = 0, [], False
         for kind, val in lines:
@@ -5825,7 +5783,7 @@ case "$OP" in
     updatedownload) op_updatedownload ;; # AGY-UPDATE
     updprogress)    op_updprogress ;;    # AGY-UPDATE
     changelog)      op_changelog ;;      # AGY-CHANGELOG
-    setlang)        op_setlang ;;        # язык интерфейса для фоновых операций
+    setlang)        op_setlang ;;        # 后台操作的界面语言
     pdfin)          op_pdfin ;;  # AGY-P2-19
     pdf)            op_pdf ;;    # AGY-P2-19
     status)         op_status ;;
@@ -5855,8 +5813,8 @@ case "$OP" in
     *)              fail "unknown op: $OP" ;;
 esac
 
-# Автоподчистка старых журналов заданий (job-*), если накопилось > 40 каталогов:
-# оставляем 20 самых свежих и все изменённые за последний час, текущий AGY_JOB_DIR не трогаем.
+# 如果累积了超过 40 个目录，则自动清理旧作业日志 (job-*)：
+# 我们保留最近的 20 个以及过去一小时内更改的所有内容，我们不触及当前的 AGY_JOB_DIR。
 if [ "$OP" != "cleanws" ] && [ "$OP" != "jobcheck" ] && [ -d "$HOME/agy-tools" ]; then
     (
         set -- "$HOME/agy-tools"/job-*

@@ -117,7 +117,7 @@
     b.style.border = "1px solid rgba(255,255,255,0.3)";
     b.innerHTML =
       '<span style="display:inline-block;animation:agyPulse 1s infinite;">⚡</span> ' +
-      '<span>' + T("Связь прервана. Авто-переподключение...", "Connection lost. Auto-reconnecting...") +
+      '<span>' + T("连接已中断。自动重新连接...", "Connection lost. Auto-reconnecting...") +
       ' (' + attempt + '/' + maxAttempts + ')</span>';
     b.style.pointerEvents = "auto";
     b.style.opacity = "1";
@@ -135,7 +135,7 @@
     b.style.border = "1px solid rgba(255,255,255,0.3)";
     b.innerHTML =
       '<span>✓</span> ' +
-      '<span>' + T("Связь восстановлена! Агент продолжает выполнение.", "Connection restored! Agent resuming...") + '</span>';
+      '<span>' + T("连接已恢复！智能体继续执行。", "Connection restored! Agent resuming...") + '</span>';
     b.style.pointerEvents = "auto";
     b.style.opacity = "1";
     b.style.transform = "translateX(-50%) translateY(0)";

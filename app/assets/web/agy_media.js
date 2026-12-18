@@ -1,13 +1,13 @@
-/* Leostryx — медиа-вложения: бейджи для видео в поле ввода и в истории сообщений чата.
+/* Leostryx - 媒体附件：输入字段和聊天消息历史记录中的视频徽章。
  *
- * В Android WebView canvas-миниатюра для локального видео не генерируется
- * («Failed to load video»), поэтому чип вложения остаётся без превью. В
- * бандле для категории video нет ни цвета, ни иконки — в истории сообщений чата
- * <img> с data:video/... или локальным URL падает с ошибкой декодирования,
- * отображая битую картинку и текст «User uploaded media».
- * Здесь гарантированно отображаем красивый бейдж с иконкой видеокамеры
- * и форматом (MP4, MOV и т.д.) как в строке ввода, так и в пузырях сообщений чата,
- * скрывая битый <img> через CSS и DOM-декоратор.
+ * Android WebView 中未生成本地视频的画布缩略图
+ * （“无法加载视频”），因此附件芯片仍然无法预览。在
+ * 视频类别的捆绑包既没有颜色也没有图标 - 在聊天消息的历史记录中
+ * <img> 数据：video/... 或本地 URL 因解码错误而崩溃，
+ * 显示损坏的图像和文本“用户上传的媒体”。
+ * 在这里我们保证展示一个带有摄像机图标的漂亮徽章
+ * 以及输入行和聊天消息气泡中的格式（MP4、MOV 等），
+ * 通过 CSS 和 DOM 装饰器隐藏损坏的 <img>。
  */
 (function () {
   "use strict";
@@ -16,7 +16,7 @@
   }
 
   var CSS = [
-    '/* Скрытие битых картинок видео-вложений в поле ввода и в сообщениях чата */',
+    '/* 在输入字段和聊天消息中隐藏视频附件的损坏图像 */',
     '[data-testid="input-attachment"] img[alt*="video" i],',
     '[data-testid="input-attachment"] img[alt*="Video" i],',
     '[data-testid="input-attachment-open"][aria-label*="video" i] img,',
@@ -198,20 +198,20 @@
   ].join(", ");
 
   function decorate() {
-    // 1. Поле ввода (вложения перед отправкой)
+    // 1. 输入字段（发送前的附件）
     var chips = document.querySelectorAll(SEL_CHIP);
     for (var i = 0; i < chips.length; i++) {
       try { decorateChip(chips[i]); } catch (e) {}
     }
 
-    // 2. Кнопки медиа-вложений в истории чата (только вне поля ввода)
+    // 2.聊天记录中的媒体附件按钮（仅在输入字段之外）
     var btns = document.querySelectorAll(SEL_BTNS);
     for (var j = 0; j < btns.length; j++) {
       if (btns[j].closest(SEL_CHIP)) continue;
       try { decorateButton(btns[j]); } catch (e) {}
     }
 
-    // 3. Картинки медиа (поиск родительской кнопки для data:video/ или альтов вне поля ввода)
+    // 3.媒体图片（在输入字段之外搜索数据的父按钮：视频/或alts）
     var mediaImgs = document.querySelectorAll('img[alt^="User uploaded media"], img[src^="data:video/"], img[src*="video/"]');
     for (var k = 0; k < mediaImgs.length; k++) {
       try {
@@ -245,7 +245,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) schedule(); });
   schedule();
 
-  /* ---- Интерактивный Lightbox для изображений (pinch-zoom, double-tap, pan) ---- */
+  /* ---- 交互式图像灯箱（捏合缩放、双击、平移）---- */
   var lbEl = null;
   var lbBlobUrl = "";
   function closeLightbox() {
@@ -276,8 +276,8 @@
         for (var depth = 0; fiber && depth < 14; depth++, fiber = fiber.return) {
           var props = fiber.memoizedProps;
           if (!props || typeof props !== "object") continue;
-          // Обёртка kP в main.js передаёт src: () => zB(media, resolveUri, thumb),
-          // которая возвращает полноразмерный оригинал вместо 320px thumbnail.
+          // main.js 中的 kP 包装器传递 src: () => zB(media,resolveUri,thumb),
+          // 它返回全尺寸的原始图像，而不是 320 像素的缩略图。
           if (typeof props.src === "function" && ("originalFilePath" in props || "disabled" in props)) {
             try {
               var full = props.src();
@@ -286,7 +286,7 @@
               }
             } catch (_) {}
           }
-          // Запасной путь: прямой доступ к media/mediaItem.payload.value (Uint8Array)
+          // 后备：直接访问 media/mediaItem.payload.value (Uint8Array)
           var m = props.media || props.mediaItem;
           if (m && typeof m === "object" && m.payload && m.payload.case === "inlineData" &&
               m.payload.value && m.payload.value.length > 0 && /^image\//i.test(String(m.mimeType || ""))) {
@@ -522,8 +522,8 @@
     var t = ev.target;
     if (!t || !t.closest) return;
     if (t.closest(".agy-fun-chat, #agy-img-lightbox, #agy-loading, .agy-load, .agy-providers, [data-testid^='settings-'], .agy-path-sheet")) return;
-    // В поле ввода разрешаем превью прикреплённой картинки ([data-testid="input-attachment-open"]),
-    // но не трогаем кнопку удаления (×) и остальные кнопки композера.
+    // 在输入字段中，启用附加图像的预览（[data-testid="input-attachment-open"]），
+    // 但不要触摸删除按钮（×）和其他作曲家按钮。
     var inComposer = t.closest("[data-testid='agent-input-box']");
     var imgEl = null;
     if (inComposer) {

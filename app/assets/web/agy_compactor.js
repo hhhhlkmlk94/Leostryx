@@ -35,9 +35,9 @@
   "use strict";
 
   // ---- Constants ----
-  var SUMMARY_HEADER = "[Автоматическое резюме предыдущего контекста]:";
-  var SUMMARY_ACK = "Контекст предыдущих этапов задачи принят. Продолжаю выполнение текущей задачи.";
-  var SUMMARY_ACK_RU = "Контекст предыдущих этапов задачи принят. Продолжаю выполнение текущей задачи.";
+  var SUMMARY_HEADER = "[先前上下文的自动摘要]：";
+  var SUMMARY_ACK = "任务前一阶段的上下文已被接受。我继续当前的任务。";
+  var SUMMARY_ACK_RU = "任务前一阶段的上下文已被接受。我继续当前的任务。";
   var DEFAULT_THRESHOLD = 16;
   var DEFAULT_KEEP_RECENT = 8;
   var EMERGENCY_KEEP_RECENT = 4;

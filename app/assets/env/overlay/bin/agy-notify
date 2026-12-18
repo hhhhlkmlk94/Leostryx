@@ -7,9 +7,9 @@ PREFIX="${PREFIX:-$(cd -- "$SCRIPT_DIR/.." 2>/dev/null && pwd)}"
 RISH_BIN="$PREFIX/bin/rish"
 HOME="${HOME:-$(cd -- "$PREFIX/.." 2>/dev/null && pwd)}"
 
-# Язык интерфейса. Приложение пишет его в "$HOME/.agy_lang" (op setlang),
-# поэтому уведомления в шторке говорят на том же языке, что и остальной UI.
-# Приоритет: --lang/-L > $AGY_LANG > ~/.agy_lang > $LANG > ru.
+# 界面语言。应用程序将其写入“$HOME/.agy_lang”（op setlang），
+# 因此通知栏消息与其余 UI 使用相同的语言。
+# 优先级：--lang/-L > $AGY_LANG > ~/.agy_lang > $LANG > zh。
 agy_detect_lang() {
     local v="${1:-}"
     [ -n "$v" ] || v="${AGY_LANG:-}"
@@ -17,31 +17,30 @@ agy_detect_lang() {
     [ -n "$v" ] || v="${LANG:-}"
     case "$v" in
         en*) printf '%s' "en" ;;
-        ru*) printf '%s' "ru" ;;
-        *)   printf '%s' "ru" ;;
+        *)   printf '%s' "zh" ;;
     esac
 }
 
-# L "русский" "english" — строка под текущий язык уведомлений.
+# L "Russian" "english" - 当前通知语言的字符串。
 L() {
     if [ "$AGY_LANG" = "en" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi
 }
 
 usage() {
-    L 'Использование: agy-notify [post|cancel|list] [options]
-Команды:
-  post    -t <заголовок> [-s <подзаголовок>] [-m <сообщение>] [--tag <метка>]
-  cancel  <метка>       Убрать уведомление с этой меткой
-  list                  Показать активные уведомления
-Общие опции:
-  -L, --lang <ru|en>    Язык уведомления (по умолчанию из ~/.agy_lang)' \
+    L '用法: agy-notify [post|cancel|list] [选项]
+命令:
+  post    -t <标题> [-s <副标题>] [-m <消息>] [--tag <标签>]
+  cancel  <标签>        移除带有该标签的通知
+  list                  列出活动通知
+通用选项:
+  -L, --lang <zh|en>    通知语言（默认取自 ~/.agy_lang）' \
 'Usage: agy-notify [post|cancel|list] [options]
 Commands:
   post    -t <title> [-s <subtitle>] [-m <message>] [--tag <tag>]
   cancel  <tag>         Remove the notification with this tag
   list    Show active notifications
 Common options:
-  -L, --lang <ru|en>    Notification language (default from ~/.agy_lang)'
+  -L, --lang <zh|en>    Notification language (default from ~/.agy_lang)'
 }
 
 CMD="${1:-post}"
@@ -68,7 +67,7 @@ export AGY_LANG
 
 if [ "$CMD" = "cancel" ]; then
     if [ "$#" -ne 1 ] || [ -z "$1" ]; then
-        echo "agy-notify: $(L 'cancel требует ровно одну метку' 'cancel requires exactly one tag')" >&2
+        echo "agy-notify: $(L 'cancel 需要且仅需要一个标签' 'cancel requires exactly one tag')" >&2
         usage >&2
         exit 2
     fi
@@ -76,9 +75,9 @@ if [ "$CMD" = "cancel" ]; then
     set --
 fi
 
-# $1 — имя опции, для сообщения об ошибке.
+# $1 — 错误报告的选项名称。
 missing_value() {
-    echo "agy-notify: $(L "не указано значение для $1" "missing value for $1")" >&2
+    echo "agy-notify: $(L "$1 缺失值" "missing value for $1")" >&2
     exit 2
 }
 
@@ -157,7 +156,7 @@ if [ "$CMD" = "post" ]; then
     fi
 
     cmd notification post -S bigtext -t "$TITLE" "$TAG" "$BODY_TEXT" 2>/dev/null && exit 0 || true
-    echo "[agy-notify] $(L 'уведомление поставлено в очередь' 'notification queued'): $TITLE - $MESSAGE"
+    echo "[agy-notify] $(L '通知已排队' 'notification queued'): $TITLE - $MESSAGE"
 
 elif [ "$CMD" = "cancel" ]; then
     if [ -x "$RISH_BIN" ]; then
@@ -168,7 +167,7 @@ elif [ "$CMD" = "list" ]; then
     if [ -x "$RISH_BIN" ]; then
         "$RISH_BIN" -c "dumpsys notification --noredact" 2>/dev/null | grep -E "pkg=|android.title=|android.text=" | head -n 40
     else
-        echo "[agy-notify] $(L 'rish недоступен, шторка уведомлений недоступна' 'rish unavailable to inspect system notification tray')"
+        echo "[agy-notify] $(L '无法检查系统通知托盘' 'rish unavailable to inspect system notification tray')"
     fi
 
 else

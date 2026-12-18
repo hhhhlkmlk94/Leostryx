@@ -15,7 +15,7 @@
   var THEME_KEY = "agyTermThemeV1";
 
   function isRu() {
-    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "ru" : true; } catch (_) { return true; }
+    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "zh" : true; } catch (_) { return true; }
   }
   function T(ru, en) { return isRu() ? ru : en; }
   function esc(s) {
@@ -26,14 +26,14 @@
 
   /* -------------------------------------------------------- themes catalog */
   var THEMES = [
-    { id: "default",   ru: "Тема приложения", en: "App theme",     bg: "",        fg: "",        cur: "",        acc: "",        glow: false, scan: false, mono: false },
-    { id: "matrix",    ru: "Матрица",         en: "Matrix",        bg: "#040b05", fg: "#00ff41", cur: "#39ff14", acc: "#00cc33", glow: false, scan: false, mono: false },
-    { id: "amber",     ru: "Янтарный CRT",    en: "Amber CRT",     bg: "#0d0802", fg: "#ffb000", cur: "#ffd24c", acc: "#e08e00", glow: false, scan: false, mono: false },
-    { id: "cyberpunk", ru: "Киберпанк",       en: "Cyberpunk",     bg: "#0b0718", fg: "#00f5d4", cur: "#ff2a85", acc: "#ff2a85", glow: false, scan: false, mono: false },
+    { id: "default",   ru: "应用主题", en: "App theme",     bg: "",        fg: "",        cur: "",        acc: "",        glow: false, scan: false, mono: false },
+    { id: "matrix",    ru: "矩阵",         en: "Matrix",        bg: "#040b05", fg: "#00ff41", cur: "#39ff14", acc: "#00cc33", glow: false, scan: false, mono: false },
+    { id: "amber",     ru: "琥珀色显像管",    en: "Amber CRT",     bg: "#0d0802", fg: "#ffb000", cur: "#ffd24c", acc: "#e08e00", glow: false, scan: false, mono: false },
+    { id: "cyberpunk", ru: "赛博朋克",       en: "Cyberpunk",     bg: "#0b0718", fg: "#00f5d4", cur: "#ff2a85", acc: "#ff2a85", glow: false, scan: false, mono: false },
     { id: "dracula",   ru: "Dracula",         en: "Dracula",       bg: "#282a36", fg: "#f8f8f2", cur: "#bd93f9", acc: "#bd93f9", glow: false, scan: false, mono: false },
     { id: "nord",      ru: "Nord",            en: "Nord",          bg: "#2e3440", fg: "#d8dee9", cur: "#88c0d0", acc: "#88c0d0", glow: false, scan: false, mono: false },
     { id: "gruvbox",   ru: "Gruvbox",         en: "Gruvbox",       bg: "#1d2021", fg: "#ebdbb2", cur: "#fe8019", acc: "#fe8019", glow: false, scan: false, mono: false },
-    { id: "paper",     ru: "Светлая (под тему)", en: "Light (adaptive)", bg: "#f6f5ef", fg: "#1e2028", cur: "#0b63ce", acc: "#0b63ce", glow: false, scan: false, mono: false, adaptiveLight: true }
+    { id: "paper",     ru: "光（自适应）", en: "Light (adaptive)", bg: "#f6f5ef", fg: "#1e2028", cur: "#0b63ce", acc: "#0b63ce", glow: false, scan: false, mono: false, adaptiveLight: true }
   ];
 
   var DEFAULT_CFG = {
@@ -351,76 +351,76 @@
   /* ------------------------------------------------------ commands catalog */
   var COMMAND_GROUPS = [
     {
-      ru: "Терминал и редакторы", en: "Terminal & editors",
+      ru: "终端和编辑器", en: "Terminal & editors",
       items: [
-        { cmd: "micro ", ru: "Редактор micro (Ctrl+S сохр., Ctrl+Q выход)", en: "micro editor (Ctrl+S save, Ctrl+Q quit)" },
-        { cmd: "nvim ", ru: "Neovim (i вставка, Esc :wq сохр., :q! выход)", en: "Neovim (i insert, Esc :wq save, :q! quit)" },
-        { cmd: "tmux new -s dev", ru: "Новая сессия tmux (Ctrl+B d свернуть)", en: "New tmux session (Ctrl+B d detach)" },
-        { cmd: "tmux attach -t dev", ru: "Вернуться в сессию tmux dev", en: "Attach to tmux session dev" },
-        { cmd: "tmux ls", ru: "Список активных сессий tmux", en: "List active tmux sessions" },
-        { cmd: "eza -la --git", ru: "Список файлов с цветами и git-статусом", en: "List files with colors and git status" },
-        { cmd: "eza --tree -L 2", ru: "Дерево каталога (глубина 2)", en: "Directory tree (depth 2)" },
-        { cmd: "bat -n ", ru: "Просмотр файла с подсветкой и номерами строк", en: "View file with syntax highlight & line numbers" },
-        { cmd: "fzf", ru: "Интерактивный нечёткий поиск файлов", en: "Interactive fuzzy file finder" }
+        { cmd: "micro ", ru: "微型编辑器（Ctrl+S 保存，Ctrl+Q 退出）", en: "micro editor (Ctrl+S save, Ctrl+Q quit)" },
+        { cmd: "nvim ", ru: "Neovim（我插入，Esc :wq 保存，:q!退出）", en: "Neovim (i insert, Esc :wq save, :q! quit)" },
+        { cmd: "tmux new -s dev", ru: "新的 tmux 会话（Ctrl+B d 分离）", en: "New tmux session (Ctrl+B d detach)" },
+        { cmd: "tmux attach -t dev", ru: "附加到 tmux 会话开发", en: "Attach to tmux session dev" },
+        { cmd: "tmux ls", ru: "列出活动的 tmux 会话", en: "List active tmux sessions" },
+        { cmd: "eza -la --git", ru: "列出带有颜色和 git 状态的文件", en: "List files with colors and git status" },
+        { cmd: "eza --tree -L 2", ru: "目录树（深度 2）", en: "Directory tree (depth 2)" },
+        { cmd: "bat -n ", ru: "使用语法突出显示和行号查看文件", en: "View file with syntax highlight & line numbers" },
+        { cmd: "fzf", ru: "交互式模糊文件查找器", en: "Interactive fuzzy file finder" }
       ]
     },
     {
-      ru: "Реверс-инжиниринг", en: "Reverse engineering",
+      ru: "逆向工程", en: "Reverse engineering",
       items: [
-        { cmd: "r2 -A ", ru: "Radare2: открыть бинарник с автоанализом", en: "Radare2: open binary with auto-analysis" },
-        { cmd: "rabin2 -I ", ru: "Информация о бинарнике (ELF/DEX/PE)", en: "Binary info (ELF/DEX/PE)" },
-        { cmd: "rabin2 -z ", ru: "Строки в секции данных бинарника", en: "Strings in binary data section" },
-        { cmd: "rasm2 -a arm -b 64 'nop'", ru: "Ассемблировать инструкцию ARM64", en: "Assemble ARM64 instruction" },
-        { cmd: "cstool arm64 1f2003d5", ru: "Capstone: дизассемблировать байты ARM64", en: "Capstone: disassemble ARM64 bytes" },
-        { cmd: "binwalk ", ru: "Поиск встроенных файлов и сигнатур", en: "Scan for embedded files & signatures" },
-        { cmd: "d2j-dex2jar ", ru: "Конвертировать DEX/APK в JAR", en: "Convert DEX/APK to JAR" },
-        { cmd: "apktool d ", ru: "Разобрать APK (ресурсы и smali)", en: "Decode APK (resources & smali)" },
-        { cmd: "jadx-agy -j 2 --no-res -d out ", ru: "Декомпилировать APK/DEX в Java (безопасный режим)", en: "Decompile APK/DEX to Java (safe mode)" },
-        { cmd: "ropper --file ", ru: "Поиск ROP-гаджетов через Ropper", en: "Search ROP gadgets with Ropper" },
-        { cmd: "ROPgadget --binary ", ru: "Поиск ROP-гаджетов через ROPgadget", en: "Search ROP gadgets with ROPgadget" },
-        { cmd: "pwn checksec ", ru: "Проверить защиты ELF (NX/PIE/RELRO/Canary)", en: "Check ELF mitigations (NX/PIE/RELRO/Canary)" }
+        { cmd: "r2 -A ", ru: "Radare2：具有自动分析功能的开放二进制文件", en: "Radare2: open binary with auto-analysis" },
+        { cmd: "rabin2 -I ", ru: "二进制信息（ELF/DEX/PE）", en: "Binary info (ELF/DEX/PE)" },
+        { cmd: "rabin2 -z ", ru: "二进制数据部分中的字符串", en: "Strings in binary data section" },
+        { cmd: "rasm2 -a arm -b 64 'nop'", ru: "汇编ARM64指令", en: "Assemble ARM64 instruction" },
+        { cmd: "cstool arm64 1f2003d5", ru: "Capstone：反汇编 ARM64 字节", en: "Capstone: disassemble ARM64 bytes" },
+        { cmd: "binwalk ", ru: "扫描嵌入文件和签名", en: "Scan for embedded files & signatures" },
+        { cmd: "d2j-dex2jar ", ru: "将 DEX/APK 转换为 JAR", en: "Convert DEX/APK to JAR" },
+        { cmd: "apktool d ", ru: "解码APK（资源和smali）", en: "Decode APK (resources & smali)" },
+        { cmd: "jadx-agy -j 2 --no-res -d out ", ru: "将APK/DEX反编译为Java（安全模式）", en: "Decompile APK/DEX to Java (safe mode)" },
+        { cmd: "ropper --file ", ru: "使用 Ropper 搜索 ROP 小工具", en: "Search ROP gadgets with Ropper" },
+        { cmd: "ROPgadget --binary ", ru: "使用 ROPgadget 搜索 ROP 小工具", en: "Search ROP gadgets with ROPgadget" },
+        { cmd: "pwn checksec ", ru: "检查 ELF 缓解措施（NX/PIE/RELRO/Canary）", en: "Check ELF mitigations (NX/PIE/RELRO/Canary)" }
       ]
     },
     {
-      ru: "Данные и форматы", en: "Data & formats",
+      ru: "数据和格式", en: "Data & formats",
       items: [
-        { cmd: "sqlite3 ", ru: "Открыть базу данных SQLite", en: "Open SQLite database" },
-        { cmd: "litecli ", ru: "SQLite с автодополнением и подсветкой", en: "SQLite CLI with autocompletion" },
-        { cmd: "jq '.' ", ru: "Отформатировать и подсветить JSON", en: "Pretty-print JSON" },
-        { cmd: "yq '.' ", ru: "Обработка YAML/JSON/XML", en: "Process YAML/JSON/XML" },
-        { cmd: "dasel -i json ", ru: "Запрос к JSON/YAML/TOML через dasel", en: "Query JSON/YAML/TOML with dasel" },
-        { cmd: "duckdb", ru: "Запустить аналитическую SQL-консоль DuckDB", en: "Launch DuckDB SQL console" }
+        { cmd: "sqlite3 ", ru: "打开 SQLite 数据库", en: "Open SQLite database" },
+        { cmd: "litecli ", ru: "具有自动完成功能的 SQLite CLI", en: "SQLite CLI with autocompletion" },
+        { cmd: "jq '.' ", ru: "漂亮打印的 JSON", en: "Pretty-print JSON" },
+        { cmd: "yq '.' ", ru: "处理 YAML/JSON/XML", en: "Process YAML/JSON/XML" },
+        { cmd: "dasel -i json ", ru: "使用 dasel 查询 JSON/YAML/TOML", en: "Query JSON/YAML/TOML with dasel" },
+        { cmd: "duckdb", ru: "启动 DuckDB SQL 控制台", en: "Launch DuckDB SQL console" }
       ]
     },
     {
-      ru: "Качество кода и Git", en: "Code quality & Git",
+      ru: "代码质量和 Git", en: "Code quality & Git",
       items: [
-        { cmd: "lazygit", ru: "Интерактивный TUI-клиент Git", en: "Interactive Git TUI" },
-        { cmd: "git diff | delta", ru: "Красивый цветной git diff через delta", en: "Colorized git diff via delta" },
-        { cmd: "ruff check .", ru: "Проверить Python-код линтером Ruff", en: "Lint Python code with Ruff" },
-        { cmd: "shellcheck ", ru: "Проверить shell-скрипт на ошибки", en: "Lint shell script" },
-        { cmd: "shfmt -d ", ru: "Показать diff форматирования shell-скрипта", en: "Show shell script formatting diff" },
-        { cmd: "gitleaks detect --no-git -s .", ru: "Поиск утечек токенов и ключей в папке", en: "Scan directory for leaked secrets" },
-        { cmd: "rg ", ru: "Быстрый поиск текста по файлам (ripgrep)", en: "Fast text search across files (ripgrep)" },
-        { cmd: "fd ", ru: "Быстрый поиск файлов по имени", en: "Fast file finder by name" }
+        { cmd: "lazygit", ru: "交互式 Git TUI", en: "Interactive Git TUI" },
+        { cmd: "git diff | delta", ru: "通过 delta 着色 git diff", en: "Colorized git diff via delta" },
+        { cmd: "ruff check .", ru: "使用 Ruff 检查 Python 代码", en: "Lint Python code with Ruff" },
+        { cmd: "shellcheck ", ru: "Lint shell 脚本", en: "Lint shell script" },
+        { cmd: "shfmt -d ", ru: "显示 shell 脚本格式差异", en: "Show shell script formatting diff" },
+        { cmd: "gitleaks detect --no-git -s .", ru: "扫描目录以查找泄露的秘密", en: "Scan directory for leaked secrets" },
+        { cmd: "rg ", ru: "跨文件快速文本搜索 (ripgrep)", en: "Fast text search across files (ripgrep)" },
+        { cmd: "fd ", ru: "按名称快速文件查找器", en: "Fast file finder by name" }
       ]
     },
     {
-      ru: "Сеть и удалёнка", en: "Network & remote",
+      ru: "网络及远程", en: "Network & remote",
       items: [
-        { cmd: "mosh user@host", ru: "Устойчивое подключение к серверу (mosh)", en: "Roamable SSH session (mosh)" },
-        { cmd: "autossh -M 0 -N -L 8080:127.0.0.1:8080 user@host", ru: "Автовосстанавливаемый SSH-туннель", en: "Auto-reconnecting SSH tunnel" },
-        { cmd: "rclone config", ru: "Настроить облачное хранилище / S3", en: "Configure cloud storage / S3" },
-        { cmd: "cloudflared tunnel --url http://127.0.0.1:8080", ru: "Быстрый Cloudflare Tunnel на локальный порт", en: "Quick Cloudflare Tunnel for local port" }
+        { cmd: "mosh user@host", ru: "可漫游 SSH 会话 (mosh)", en: "Roamable SSH session (mosh)" },
+        { cmd: "autossh -M 0 -N -L 8080:127.0.0.1:8080 user@host", ru: "自动重新连接 SSH 隧道", en: "Auto-reconnecting SSH tunnel" },
+        { cmd: "rclone config", ru: "配置云存储/S3", en: "Configure cloud storage / S3" },
+        { cmd: "cloudflared tunnel --url http://127.0.0.1:8080", ru: "用于本地端口的快速 Cloudflare 隧道", en: "Quick Cloudflare Tunnel for local port" }
       ]
     },
     {
-      ru: "Система и пакеты", en: "System & packages",
+      ru: "系统及套件", en: "System & packages",
       items: [
-        { cmd: "pkg search ", ru: "Поиск пакета в репозитории pkg", en: "Search package in pkg repository" },
-        { cmd: "pkg install ", ru: "Установить пакет через pkg", en: "Install package via pkg" },
-        { cmd: "agy-daemon status", ru: "Статус фонового демона и задач", en: "Background daemon & tasks status" },
-        { cmd: "rish -c \"logcat -d -t 80 *:W\"", ru: "Последние предупреждения/ошибки Android (Shizuku)", en: "Recent Android warnings/errors (Shizuku)" }
+        { cmd: "pkg search ", ru: "在 pkg 存储库中搜索包", en: "Search package in pkg repository" },
+        { cmd: "pkg install ", ru: "通过 pkg 安装包", en: "Install package via pkg" },
+        { cmd: "agy-daemon status", ru: "后台守护进程和任务状态", en: "Background daemon & tasks status" },
+        { cmd: "rish -c \"logcat -d -t 80 *:W\"", ru: "最近的 Android 警告/错误 (Shizuku)", en: "Recent Android warnings/errors (Shizuku)" }
       ]
     }
   ];
@@ -750,15 +750,15 @@
               '<div class="agy-tk-mdesc">' + esc(T(it.ru, it.en)) + "</div>" +
             "</div>" +
             '<div class="agy-tk-macts">' +
-              '<button type="button" class="agy-tk-mact" data-act="copy" data-g="' + gi + '" data-i="' + idx + '">' + esc(T("Копировать", "Copy")) + "</button>" +
-              '<button type="button" class="agy-tk-mact is-ins" data-act="ins" data-g="' + gi + '" data-i="' + idx + '" title="' + esc(T("Вставить в терминал", "Insert into terminal")) + '">↵</button>' +
+              '<button type="button" class="agy-tk-mact" data-act="copy" data-g="' + gi + '" data-i="' + idx + '">' + esc(T("复制", "Copy")) + "</button>" +
+              '<button type="button" class="agy-tk-mact is-ins" data-act="ins" data-g="' + gi + '" data-i="' + idx + '" title="' + esc(T("粘贴到终端", "Insert into terminal")) + '">↵</button>' +
             "</div>" +
           "</div>";
       });
     });
     if (!html) {
       html = '<div style="padding:20px;text-align:center;color:var(--muted-foreground,#9aa);font-size:13px">' +
-        esc(T("Ничего не найдено", "Nothing found")) + "</div>";
+        esc(T("没有找到任何内容", "Nothing found")) + "</div>";
     }
     listEl.innerHTML = html;
   }
@@ -766,7 +766,7 @@
   function renderThemes(listEl) {
     var appL = isAppLight();
     var activeId = getActivePalette().id;
-    var html = '<div class="agy-tk-mgrp">' + esc(T("Цветовые схемы", "Color themes")) + '</div><div class="agy-tk-tgrid">';
+    var html = '<div class="agy-tk-mgrp">' + esc(T("配色方案", "Color themes")) + '</div><div class="agy-tk-tgrid">';
     THEMES.forEach(function (th) {
       var locked = !!(th.adaptiveLight && !appL);
       var sel = !cfg.useCustom && !locked && activeId === th.id;
@@ -778,7 +778,7 @@
         : (th.fg || "var(--foreground, #eef)");
       var cur = th.adaptiveLight ? "var(--primary, #0b63ce)" : (th.cur || "var(--primary, #7c6ef6)");
       var glow = th.glow ? ("text-shadow:0 0 6px " + fg + ";") : "";
-      var label = locked ? T("Светлая (для светлой темы)", "Light (light app theme)") : T(th.ru, th.en);
+      var label = locked ? T("浅色（适用于浅色主题）", "Light (light app theme)") : T(th.ru, th.en);
       html +=
         '<button type="button" class="agy-tk-tcard' + (sel ? " is-sel" : "") + '"' +
           (locked ? ' disabled style="opacity:.42;cursor:not-allowed"' : '') +
@@ -791,35 +791,35 @@
     });
     html += "</div>";
 
-    html += '<div class="agy-tk-mgrp">' + esc(T("Тонкая настройка", "Customization")) + "</div>";
+    html += '<div class="agy-tk-mgrp">' + esc(T("微调", "Customization")) + "</div>";
 
     // Font size
-    html += '<div class="agy-tk-row"><span class="agy-tk-rlbl">' + esc(T("Размер шрифта", "Font size")) + '</span><div class="agy-tk-chips">';
+    html += '<div class="agy-tk-row"><span class="agy-tk-rlbl">' + esc(T("字体大小", "Font size")) + '</span><div class="agy-tk-chips">';
     [11, 12, 13, 14, 16, 18].forEach(function (sz) {
       html += '<button type="button" class="agy-tk-chip' + (cfg.fontSize === sz ? " is-on" : "") + '" data-fs="' + sz + '">' + sz + "</button>";
     });
     html += "</div></div>";
 
     // Opacity
-    html += '<div class="agy-tk-row"><span class="agy-tk-rlbl">' + esc(T("Плотность фона", "Background opacity")) + '</span><div class="agy-tk-chips">';
+    html += '<div class="agy-tk-row"><span class="agy-tk-rlbl">' + esc(T("背景密度", "Background opacity")) + '</span><div class="agy-tk-chips">';
     [50, 65, 75, 85, 100].forEach(function (op) {
       html += '<button type="button" class="agy-tk-chip' + (cfg.opacity === op ? " is-on" : "") + '" data-op="' + op + '">' + op + "%</button>";
     });
     html += "</div></div>";
 
     // Effects toggles
-    html += '<div class="agy-tk-row"><span class="agy-tk-rlbl">' + esc(T("Эффекты", "Effects")) + '</span><div class="agy-tk-chips">' +
-      '<button type="button" class="agy-tk-chip' + (cfg.glow ? " is-on" : "") + '" data-toggle="glow">' + esc(T("Свечение", "Glow")) + "</button>" +
-      '<button type="button" class="agy-tk-chip' + (cfg.scanlines ? " is-on" : "") + '" data-toggle="scanlines">' + esc(T("CRT-линии", "Scanlines")) + "</button>" +
-      '<button type="button" class="agy-tk-chip' + (cfg.mono ? " is-on" : "") + '" data-toggle="mono">' + esc(T("Монохром (без ANSI)", "Monochrome (no ANSI)")) + "</button>" +
+    html += '<div class="agy-tk-row"><span class="agy-tk-rlbl">' + esc(T("效果", "Effects")) + '</span><div class="agy-tk-chips">' +
+      '<button type="button" class="agy-tk-chip' + (cfg.glow ? " is-on" : "") + '" data-toggle="glow">' + esc(T("辉光", "Glow")) + "</button>" +
+      '<button type="button" class="agy-tk-chip' + (cfg.scanlines ? " is-on" : "") + '" data-toggle="scanlines">' + esc(T("CRT线", "Scanlines")) + "</button>" +
+      '<button type="button" class="agy-tk-chip' + (cfg.mono ? " is-on" : "") + '" data-toggle="mono">' + esc(T("单色（非 ANSI）", "Monochrome (no ANSI)")) + "</button>" +
     "</div></div>";
 
     // Custom colors
-    html += '<div class="agy-tk-row"><span class="agy-tk-rlbl">' + esc(T("Свои цвета (фон / текст)", "Custom colors (bg / fg)")) + '</span>' +
+    html += '<div class="agy-tk-row"><span class="agy-tk-rlbl">' + esc(T("自定义颜色（背景/文本）", "Custom colors (bg / fg)")) + '</span>' +
       '<div class="agy-tk-chips" style="align-items:center">' +
-        '<input type="color" class="agy-tk-color" data-cbg value="' + esc(cfg.customBg) + '" title="' + esc(T("Фон", "Background")) + '">' +
-        '<input type="color" class="agy-tk-color" data-cfg value="' + esc(cfg.customFg) + '" title="' + esc(T("Текст", "Text")) + '">' +
-        '<button type="button" class="agy-tk-chip' + (cfg.useCustom ? " is-on" : "") + '" data-toggle="useCustom">' + esc(T("Свой", "Custom")) + "</button>" +
+        '<input type="color" class="agy-tk-color" data-cbg value="' + esc(cfg.customBg) + '" title="' + esc(T("背景", "Background")) + '">' +
+        '<input type="color" class="agy-tk-color" data-cfg value="' + esc(cfg.customFg) + '" title="' + esc(T("文本", "Text")) + '">' +
+        '<button type="button" class="agy-tk-chip' + (cfg.useCustom ? " is-on" : "") + '" data-toggle="useCustom">' + esc(T("矿", "Custom")) + "</button>" +
       "</div></div>";
 
     listEl.innerHTML = html;
@@ -856,13 +856,13 @@
         '<div class="agy-tk-sheet">' +
           '<div class="agy-tk-mhead">' +
             '<div class="agy-tk-tabs">' +
-              '<button type="button" class="agy-tk-tab" data-tab="commands">⌘ ' + esc(T("Команды", "Commands")) + "</button>" +
-              '<button type="button" class="agy-tk-tab" data-tab="themes">🎨 ' + esc(T("Темы", "Themes")) + "</button>" +
+              '<button type="button" class="agy-tk-tab" data-tab="commands">⌘ ' + esc(T("团队", "Commands")) + "</button>" +
+              '<button type="button" class="agy-tk-tab" data-tab="themes">🎨 ' + esc(T("主题", "Themes")) + "</button>" +
             "</div>" +
             '<button type="button" class="agy-tk-mclose" data-close>✕</button>' +
           "</div>" +
           '<div class="agy-tk-msearch-wrap">' +
-            '<input type="search" class="agy-tk-msearch" placeholder="' + esc(T("Поиск команды или инструмента…", "Search command or tool…")) + '">' +
+            '<input type="search" class="agy-tk-msearch" placeholder="' + esc(T("正在搜索命令或工具...", "Search command or tool…")) + '">' +
           "</div>" +
           '<div class="agy-tk-mlist"></div>' +
         "</div>";
@@ -1037,9 +1037,9 @@
       btn.className = "agy-tk-btn" + (def.menu || def.kbd ? " is-menu" : "");
       btn.textContent = def.label;
       btn.setAttribute("tabindex", "-1");
-      if (def.menu === "commands") btn.title = T("Список команд", "Command list");
-      if (def.menu === "themes") btn.title = T("Темы терминала", "Terminal themes");
-      if (def.kbd) btn.title = T("Клавиатура", "Keyboard");
+      if (def.menu === "commands") btn.title = T("命令列表", "Command list");
+      if (def.menu === "themes") btn.title = T("终端主题", "Terminal themes");
+      if (def.kbd) btn.title = T("键盘", "Keyboard");
       if (def.mod) modButtons[def.mod] = btn;
 
       if (def.menu) {

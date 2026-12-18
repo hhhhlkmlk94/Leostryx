@@ -53,15 +53,15 @@ function finishSignal(reason) {
   if (state.signalled) return;
   state.signalled = true;
   try {
-    // UI поднялся — сбрасываем счётчик авто-перезагрузок (см. arm/fallback).
+    // UI 已上升 - 重置自动重启计数器（请参阅arm/fallback）。
     try {
       global.localStorage.removeItem('__agyStartupReloadAt');
       global.localStorage.removeItem('__agyStartupReloadN');
       global.localStorage.removeItem('__agyCoreRestart');
     } catch (e) {}
-    // Сообщаем странице (в первую очередь экрану перезапуска ядра), что UI
-    // действительно отрисован: по этому событию он и уходит, а не по факту
-    // появления поля ввода в DOM (раньше из-за этого мелькал пустой экран).
+    // 我们通知页面（主要是内核重启屏幕）UI
+    // 真的很吸引：他离开是因为这个事件，而不是事实
+    // DOM 中出现输入字段（以前这会导致黑屏闪烁）。
     try {
       global.__agyUiReady = true;
       if (global.document && global.document.dispatchEvent) {
@@ -253,14 +253,14 @@ function arm() {
     if (isUiRendered()) {
       return;
     }
-    // Транзиентный сбой загрузки (ядро отдало HTML-заглушку вместо скрипта,
-    // пока распаковывало/поднимало UI после рестарта) не требует фатального
-    // экрана: одна-две повторные загрузки страницы лечат его сами.
-    // «Чёрный экран» после переключения ядра — тот же класс проблемы: страница
-    // поднялась, но React ничего не отрисовал, ошибок нет, и натив просто
-    // уберёт сплэш по watchdog'у. Поэтому при рестарте ядра перезагружаемся и
-    // без ошибок, а на экран ошибки выводим диагностику, которую редактор
-    // натива не вырежет (URL без точек и слэшей).
+    // 瞬时加载失败（内核发送了 HTML 存根而不是脚本，
+    // 重新启动后解压/提升 UI 时）不需要 fatal
+    // 屏幕：一两次重复的页面加载会自行解决。
+    // 切换内核后“黑屏”-同一类问题：页面
+    // 上升了，但是 React 没有渲染任何东西，没有错误，原生只是
+    // 将消除看门狗上的飞溅。因此，当重新启动内核时，我们重新启动并
+    // 没有错误，并且在错误屏幕上我们显示诊断信息，编辑器
+    // 不会剪切原生的（没有点和斜杠的 URL）。
     var suspicious = !!(startupErrors.length || failedResources.length || restartCtx);
     if (suspicious) {
       var last = 0, tries = 0;

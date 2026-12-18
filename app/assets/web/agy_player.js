@@ -1,5 +1,5 @@
-/* Leostryx — мобильный видеоплеер: мгновенный старт, быстрая перемотка ±5 с
- * и оптимизированное пролистывание без фризов.
+/* Leostryx - 移动视频播放器：即时启动，快退 ±5 秒
+ * 并优化滚动而不冻结。
  */
 (function () {
   "use strict";
@@ -9,7 +9,7 @@
   var T = function (ru, en) {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru" ? ru : en;
+        return window.__agyI18n.getLanguage() === "zh" ? ru : en;
       }
     } catch (e) {}
     return ru;
@@ -66,7 +66,7 @@
     el.innerHTML =
       '<div style="display:flex;flex-direction:column;align-items:center;gap:10px">' +
       '<svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="animation:agySpin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>' +
-      '<span>' + T("Загрузка видео…", "Loading video…") + '</span>' +
+      '<span>' + T("正在加载视频...", "Loading video…") + '</span>' +
       '</div>';
     el.style.cssText =
       "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;" +
@@ -105,9 +105,9 @@
       return b;
     }
 
-    var playBtn = mkButton("\u25B6", function () { toggle(); }, T("Воспроизвести", "Play"));
-    mkButton("\u22125с", function () { seek(video, -STEP); flash(host, "\u2212" + STEP + T(" с", "s")); }, T("Назад на 5 секунд", "Rewind 5s"));
-    mkButton("+5с", function () { seek(video, STEP); flash(host, "+" + STEP + T(" с", "s")); }, T("Вперёд на 5 секунд", "Forward 5s"));
+    var playBtn = mkButton("\u25B6", function () { toggle(); }, T("玩", "Play"));
+    mkButton("\u22125秒", function () { seek(video, -STEP); flash(host, "\u2212" + STEP + T("和", "s")); }, T("后退5秒", "Rewind 5s"));
+    mkButton("+5秒", function () { seek(video, STEP); flash(host, "+" + STEP + T("和", "s")); }, T("快进 5 秒", "Forward 5s"));
 
     var time = document.createElement("span");
     time.className = "agy-player__time";
@@ -160,7 +160,7 @@
     if (video.readyState >= 2) hideLoading();
     setTimeout(hideLoading, 15000);
 
-    // Двойной тап по краям для быстрой перемотки ±5 секунд
+    // 双击边缘可快进 ±5 秒
     var lastTap = 0, lastX = 0, lastY = 0;
     host.addEventListener(
       "pointerup",
@@ -174,7 +174,7 @@
           var r = video.getBoundingClientRect();
           var left = ev.clientX < (r.left + r.width / 2);
           seek(video, left ? -STEP : STEP);
-          flash(host, (left ? "\u2212" : "+") + STEP + T(" с", "s"));
+          flash(host, (left ? "\u2212" : "+") + STEP + T("和", "s"));
           lastTap = 0;
           return;
         }

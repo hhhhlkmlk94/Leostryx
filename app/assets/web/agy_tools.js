@@ -1,4 +1,4 @@
-/* Antigravity RU — Settings › Tools (ТЗ 9.3, B-22).
+/* 反重力 RU — 设置 › 工具 (TZ 9.3、B-22)。
  * Rendered into the "Tools" settings screen (main.js calls
  * window.__agyToolsMount(el)). Every action goes through the native
  * window.AgyTools bridge, which runs the bundled agy-tools.sh with a
@@ -9,7 +9,7 @@
   window.__agyToolsReady = true;
 
   function ru() {
-    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "ru" : true; } catch (e) { return true; }
+    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "zh" : true; } catch (e) { return true; }
   }
   function T(r, e) { return ru() ? r : e; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -19,162 +19,162 @@
   // kind: pkg (Termux package via pkg), npm (global npm), pip (PyPI package),
   // sdk (sdkmanager id), ndk (full NDK), gradle/agp (toolchain versions)
   var GROUPS = [
-    { id: "node", ru: "Node.js — плагины и расширения", en: "Node.js — plugins and extensions", items: [
-      { id: "nodejs-lts", kind: "pkg", ru: "Node.js LTS + npm", en: "Node.js LTS + npm", dru: "Рекомендуется. Нужен для плагинов, MCP-серверов и расширений.", den: "Recommended. Required by plugins, MCP servers and extensions.", verify: "node-lts,npm" },
-      { id: "nodejs", kind: "pkg", ru: "Node.js (текущая версия)", en: "Node.js (current)", dru: "Вместо LTS, если нужна самая новая версия. Не ставить вместе с LTS.", den: "Instead of LTS when the newest version is needed. Do not install together with LTS.", verify: "node-current,npm" },
-      { id: "yarn", kind: "pkg", ru: "Yarn", en: "Yarn", dru: "Менеджер пакетов JavaScript.", den: "JavaScript package manager." },
-      { id: "pnpm", kind: "npm", ru: "pnpm", en: "pnpm", dru: "Устанавливается через npm -g.", den: "Installed with npm -g.", verify: "pnpm" },
-      { id: "typescript", kind: "npm", ru: "TypeScript (tsc)", en: "TypeScript (tsc)", dru: "Компилятор TypeScript через npm -g.", den: "TypeScript compiler via npm -g.", verify: "tsc" }
+    { id: "node", ru: "Node.js — 插件和扩展", en: "Node.js — plugins and extensions", items: [
+      { id: "nodejs-lts", kind: "pkg", ru: "Node.js LTS + npm", en: "Node.js LTS + npm", dru: "受到推崇的。插件、MCP 服务器和扩展所需。", den: "Recommended. Required by plugins, MCP servers and extensions.", verify: "node-lts,npm" },
+      { id: "nodejs", kind: "pkg", ru: "Node.js（当前）", en: "Node.js (current)", dru: "当需要最新版本时，而不是 LTS。不要与 LTS 一起安装。", den: "Instead of LTS when the newest version is needed. Do not install together with LTS.", verify: "node-current,npm" },
+      { id: "yarn", kind: "pkg", ru: "Yarn", en: "Yarn", dru: "JavaScript 包管理器。", den: "JavaScript package manager." },
+      { id: "pnpm", kind: "npm", ru: "pnpm", en: "pnpm", dru: "使用 npm -g 安装。", den: "Installed with npm -g.", verify: "pnpm" },
+      { id: "typescript", kind: "npm", ru: "TypeScript (tsc)", en: "TypeScript (tsc)", dru: "通过 npm -g 进行 TypeScript 编译器。", den: "TypeScript compiler via npm -g.", verify: "tsc" }
     ] },
-    { id: "build", ru: "Сборка нативного кода", en: "Native build tools", items: [
-      { id: "clang", kind: "pkg", ru: "Clang / LLVM", en: "Clang / LLVM", dru: "C/C++ компилятор; нужен node-gyp и NDK-сборкам.", den: "C/C++ compiler; needed by node-gyp and NDK builds.", verify: "clang" },
-      { id: "lld", kind: "pkg", ru: "LLD", en: "LLD", dru: "Линкер LLVM.", den: "LLVM linker." },
-      { id: "make", kind: "pkg", ru: "Make", en: "Make", dru: "Классическая система сборки по Makefile.", den: "Classic Makefile-based build system." },
-      { id: "cmake", kind: "pkg", ru: "CMake", en: "CMake", dru: "Кроссплатформенная система сборки для C/C++.", den: "Cross-platform build system generator for C/C++.", verify: "cmake" },
-      { id: "ninja", kind: "pkg", ru: "Ninja", en: "Ninja", dru: "Быстрая система сборки, используется CMake и NDK.", den: "Fast build system used by CMake and NDK." },
-      { id: "pkg-config", kind: "pkg", ru: "pkg-config", en: "pkg-config", dru: "Получение флагов компилятора для системных библиотек.", den: "Retrieves compiler flags for installed system libraries." },
+    { id: "build", ru: "原生构建工具", en: "Native build tools", items: [
+      { id: "clang", kind: "pkg", ru: "Clang / LLVM", en: "Clang / LLVM", dru: "C/C++编译器； Node-gyp 和 NDK 构建需要。", den: "C/C++ compiler; needed by node-gyp and NDK builds.", verify: "clang" },
+      { id: "lld", kind: "pkg", ru: "LLD", en: "LLD", dru: "LLVM 链接器。", den: "LLVM linker." },
+      { id: "make", kind: "pkg", ru: "Make", en: "Make", dru: "经典的基于 Makefile 的构建系统。", den: "Classic Makefile-based build system." },
+      { id: "cmake", kind: "pkg", ru: "CMake", en: "CMake", dru: "C/C++ 的跨平台构建系统生成器。", den: "Cross-platform build system generator for C/C++.", verify: "cmake" },
+      { id: "ninja", kind: "pkg", ru: "Ninja", en: "Ninja", dru: "CMake 和 NDK 使用的快速构建系统。", den: "Fast build system used by CMake and NDK." },
+      { id: "pkg-config", kind: "pkg", ru: "pkg-config", en: "pkg-config", dru: "检索已安装系统库的编译器标志。", den: "Retrieves compiler flags for installed system libraries." },
       { id: "binutils", kind: "pkg", ru: "Binutils", en: "Binutils", dru: "objdump, readelf, strip…", den: "objdump, readelf, strip…" },
-      { id: "python", kind: "pkg", ru: "Python 3", en: "Python 3", dru: "Нужен node-gyp и многим скриптам.", den: "Needed by node-gyp and many scripts.", verify: "python" },
-      { id: "python-pip", kind: "pkg", ru: "pip", en: "pip", dru: "Менеджер пакетов Python.", den: "Python package manager." }
+      { id: "python", kind: "pkg", ru: "Python 3", en: "Python 3", dru: "node-gyp 和许多脚本都需要。", den: "Needed by node-gyp and many scripts.", verify: "python" },
+      { id: "python-pip", kind: "pkg", ru: "pip", en: "pip", dru: "Python 包管理器。", den: "Python package manager." }
     ] },
-    { id: "java", ru: "Java и Kotlin", en: "Java and Kotlin", items: [
-      { id: "openjdk-17", kind: "pkg", ru: "OpenJDK 17", en: "OpenJDK 17", dru: "Для Gradle и Android Gradle Plugin 8.x.", den: "For Gradle and Android Gradle Plugin 8.x.", verify: "java17,javac17" },
-      { id: "openjdk-21", kind: "pkg", ru: "OpenJDK 21", en: "OpenJDK 21", dru: "Новее; AGP 8.x работает и с 17.", den: "Newer; AGP 8.x works with 17 as well.", verify: "java21,javac21" },
-      { id: "kotlin", kind: "pkg", ru: "Kotlin (kotlinc)", en: "Kotlin (kotlinc)", dru: "Компилятор языка Kotlin.", den: "Kotlin language compiler.", verify: "kotlin" },
-      { id: "maven", kind: "pkg", ru: "Maven", en: "Maven", dru: "Система сборки и управления зависимостями для Java.", den: "Build and dependency management system for Java." }
+    { id: "java", ru: "Java 和 Kotlin", en: "Java and Kotlin", items: [
+      { id: "openjdk-17", kind: "pkg", ru: "OpenJDK 17", en: "OpenJDK 17", dru: "适用于 Gradle 和 Android Gradle 插件 8.x。", den: "For Gradle and Android Gradle Plugin 8.x.", verify: "java17,javac17" },
+      { id: "openjdk-21", kind: "pkg", ru: "OpenJDK 21", en: "OpenJDK 21", dru: "较新； AGP 8.x 也适用于 17。", den: "Newer; AGP 8.x works with 17 as well.", verify: "java21,javac21" },
+      { id: "kotlin", kind: "pkg", ru: "Kotlin (kotlinc)", en: "Kotlin (kotlinc)", dru: "Kotlin 语言编译器。", den: "Kotlin language compiler.", verify: "kotlin" },
+      { id: "maven", kind: "pkg", ru: "Maven", en: "Maven", dru: "Java 的构建和依赖管理系统。", den: "Build and dependency management system for Java." }
     ] },
-    { id: "android", ru: "Android: сборка APK", en: "Android: APK build", items: [
-      { id: "aapt", kind: "pkg", ru: "aapt + zipalign", en: "aapt + zipalign", dru: "Упаковка ресурсов и выравнивание APK.", den: "Resource packaging and APK alignment; zipalign is included in aapt.", verify: "aapt,zipalign" },
-      { id: "aapt2", kind: "pkg", ru: "aapt2", en: "aapt2", dru: "Обработка ресурсов Android.", den: "Native aapt2 — Gradle uses it instead of the x86 build.", verify: "aapt2" },
-      { id: "aidl", kind: "pkg", ru: "aidl", en: "aidl", dru: "Нативный компилятор интерфейсов AIDL.", den: "Native AIDL interface compiler.", verify: "aidl" },
-      { id: "d8", kind: "pkg", ru: "d8", en: "d8", dru: "Компиляция в DEX.", den: "DEX compiler.", verify: "d8" },
-      { id: "apksigner", kind: "pkg", ru: "apksigner", en: "apksigner", dru: "Подпись APK v1–v4.", den: "APK signing v1–v4.", verify: "apksigner" },
-      { id: "android-tools", kind: "pkg", ru: "adb / fastboot", en: "adb / fastboot", dru: "Отладка по Wi-Fi и через Shizuku.", den: "Debugging over Wi-Fi and via Shizuku.", verify: "adb" },
-      { id: "apktool", kind: "pkg", ru: "apktool", en: "apktool", dru: "Разбор и сборка APK.", den: "Decode and rebuild APKs.", verify: "apktool" },
-      { id: "jadx", kind: "pkg", ru: "jadx", en: "jadx", dru: "Декомпилятор DEX → Java.", den: "DEX → Java decompiler.", verify: "jadx" },
+    { id: "android", ru: "Android：APK 构建", en: "Android: APK build", items: [
+      { id: "aapt", kind: "pkg", ru: "aapt + zipalign", en: "aapt + zipalign", dru: "资源打包和APK对齐； zipalign 包含在 aapt 中。", den: "Resource packaging and APK alignment; zipalign is included in aapt.", verify: "aapt,zipalign" },
+      { id: "aapt2", kind: "pkg", ru: "aapt2", en: "aapt2", dru: "本机 aapt2 — Gradle 使用它而不是 x86 构建。", den: "Native aapt2 — Gradle uses it instead of the x86 build.", verify: "aapt2" },
+      { id: "aidl", kind: "pkg", ru: "aidl", en: "aidl", dru: "原生 AIDL 接口编译器。", den: "Native AIDL interface compiler.", verify: "aidl" },
+      { id: "d8", kind: "pkg", ru: "d8", en: "d8", dru: "DEX 编译器。", den: "DEX compiler.", verify: "d8" },
+      { id: "apksigner", kind: "pkg", ru: "apksigner", en: "apksigner", dru: "APK 签名 v1–v4。", den: "APK signing v1–v4.", verify: "apksigner" },
+      { id: "android-tools", kind: "pkg", ru: "adb / fastboot", en: "adb / fastboot", dru: "通过 Wi-Fi 和 Shizuku 进行调试。", den: "Debugging over Wi-Fi and via Shizuku.", verify: "adb" },
+      { id: "apktool", kind: "pkg", ru: "apktool", en: "apktool", dru: "解码并重建 APK。", den: "Decode and rebuild APKs.", verify: "apktool" },
+      { id: "jadx", kind: "pkg", ru: "jadx", en: "jadx", dru: "DEX → Java 反编译器。", den: "DEX → Java decompiler.", verify: "jadx" },
       // smali/baksmali are not in the Termux archive: the app ships its own
       // local package repository (see tools/build_local_debs.py), which is why
       // this entry can be installed like any other.
-      { id: "smali", kind: "pkg", ru: "smali / baksmali", en: "smali / baksmali", dru: "Разбор DEX в smali и обратная сборка. Нужен для правки уже собранных классов (например, LocalAccount или AgyResponses).", den: "Disassemble DEX into smali and assemble it back. Needed to patch classes that exist only inside a built dex, such as LocalAccount or AgyResponses.", verify: "smali,baksmali" }
+      { id: "smali", kind: "pkg", ru: "smali / baksmali", en: "smali / baksmali", dru: "将 DEX 拆成 smali，然后再组装回来。需要修补仅存在于内置 dex 中的类，例如 LocalAccount 或 AgyResponses。", den: "Disassemble DEX into smali and assemble it back. Needed to patch classes that exist only inside a built dex, such as LocalAccount or AgyResponses.", verify: "smali,baksmali" }
     ] },
-    { id: "reverse", ru: "Реверс-инжиниринг", en: "Reverse engineering", items: [
-      { id: "radare2", kind: "pkg", ru: "Radare2 (r2, rasm2, rabin2…)", en: "Radare2 (r2, rasm2, rabin2…)", dru: "Фреймворк реверса: дизассемблирование, анализ ELF/DEX, патчинг бинарников.", den: "Reverse-engineering framework: disassembly, ELF/DEX analysis, binary patching.", verify: "radare2" },
-      { id: "binwalk", kind: "pkg", ru: "Binwalk", en: "Binwalk", dru: "Поиск встроенных файлов и сигнатур в прошивках и бинарниках.", den: "Finds embedded files and signatures in firmware and binaries.", verify: "binwalk" },
-      { id: "capstone", kind: "pkg", ru: "Capstone (cstool)", en: "Capstone (cstool)", dru: "Дизассемблер-библиотека и утилита cstool для многих архитектур.", den: "Disassembly library and cstool for many architectures.", verify: "capstone" },
-      { id: "dex2jar", kind: "pkg", ru: "dex2jar", en: "dex2jar", dru: "Конвертация DEX в JAR для анализа Java-кода чужих приложений.", den: "Converts DEX to JAR for analyzing other apps' Java code.", verify: "dex2jar" },
-      { id: "ropper", kind: "pip", ru: "Ropper (ROP-цепочки)", en: "Ropper (ROP chains)", dru: "Поиск ROP/JOP-гаджетов и сборка цепочек. Ставится через PyPI.", den: "Finds ROP/JOP gadgets and builds chains. Installed from PyPI.", verify: "ropper" },
-      { id: "ropgadget", kind: "pip", ru: "ROPgadget", en: "ROPgadget", dru: "Классический поиск ROP-гаджетов. Ставится через PyPI.", den: "Classic ROP gadget search. Installed from PyPI.", verify: "ropgadget" },
-      { id: "pwntools", kind: "pip", ru: "pwntools", en: "pwntools", dru: "Библиотека для разработки эксплойтов (pwnlib). Ставится через PyPI.", den: "Exploit-development library (pwnlib). Installed from PyPI.", verify: "pwntools" }
+    { id: "reverse", ru: "逆向工程", en: "Reverse engineering", items: [
+      { id: "radare2", kind: "pkg", ru: "Radare2 (r2, rasm2, rabin2…)", en: "Radare2 (r2, rasm2, rabin2…)", dru: "逆向工程框架：反汇编、ELF/DEX 分析、二进制修补。", den: "Reverse-engineering framework: disassembly, ELF/DEX analysis, binary patching.", verify: "radare2" },
+      { id: "binwalk", kind: "pkg", ru: "Binwalk", en: "Binwalk", dru: "查找固件和二进制文件中的嵌入文件和签名。", den: "Finds embedded files and signatures in firmware and binaries.", verify: "binwalk" },
+      { id: "capstone", kind: "pkg", ru: "Capstone (cstool)", en: "Capstone (cstool)", dru: "适用于多种架构的反汇编库和 cstool。", den: "Disassembly library and cstool for many architectures.", verify: "capstone" },
+      { id: "dex2jar", kind: "pkg", ru: "dex2jar", en: "dex2jar", dru: "将 DEX 转换为 JAR 以分析其他应用程序的 Java 代码。", den: "Converts DEX to JAR for analyzing other apps' Java code.", verify: "dex2jar" },
+      { id: "ropper", kind: "pip", ru: "Ropper（ROP 链条）", en: "Ropper (ROP chains)", dru: "寻找 ROP/JOP 小工具并建立链条。从 PyPI 安装。", den: "Finds ROP/JOP gadgets and builds chains. Installed from PyPI.", verify: "ropper" },
+      { id: "ropgadget", kind: "pip", ru: "ROPgadget", en: "ROPgadget", dru: "经典 ROP 小工具搜索。从 PyPI 安装。", den: "Classic ROP gadget search. Installed from PyPI.", verify: "ropgadget" },
+      { id: "pwntools", kind: "pip", ru: "pwntools", en: "pwntools", dru: "漏洞利用开发库 (pwnlib)。从 PyPI 安装。", den: "Exploit-development library (pwnlib). Installed from PyPI.", verify: "pwntools" }
     ] },
-    { id: "sdk", ru: "Android SDK", en: "Android SDK", note: { ru: "Загружается с dl.google.com через sdkmanager. Нужен OpenJDK — поставится сам. x86-бинарники build-tools заменяются нативными aapt/aapt2/zipalign.", en: "Downloaded from dl.google.com with sdkmanager. Needs OpenJDK (installed automatically). x86 build-tools binaries are replaced with native aapt/aapt2/zipalign." }, items: [
-      { id: "platforms;android-37.1", kind: "sdk", ru: "Платформа Android 17 preview (API 37.1)", en: "Android 17 preview platform (API 37.1)", dru: "Canary-версия Android 17. Требуется --channel=3 в sdkmanager.", den: "Android 17 canary preview. Requires --channel=3 in sdkmanager." },
-      { id: "platforms;android-37.0", kind: "sdk", ru: "Платформа Android 17 preview (API 37.0)", en: "Android 17 preview platform (API 37.0)", dru: "Ранний preview Android 17. Требуется --channel=3 в sdkmanager.", den: "Early Android 17 preview. Requires --channel=3 in sdkmanager." },
-      { id: "platforms;android-36", kind: "sdk", ru: "Платформа Android 16 (API 36)", en: "Android 16 platform (API 36)", dru: "android.jar для компиляции под Android 16.", den: "android.jar for compiling against Android 16." },
-      { id: "platforms;android-35", kind: "sdk", ru: "Платформа Android 15 (API 35)", en: "Android 15 platform (API 35)", dru: "android.jar для компиляции. Рекомендуется.", den: "android.jar for compilation. Recommended." },
-      { id: "platforms;android-34", kind: "sdk", ru: "Платформа Android 14 (API 34)", en: "Android 14 platform (API 34)", dru: "android.jar для компиляции под Android 14.", den: "android.jar for compiling against Android 14." },
-      { id: "build-tools;37.0.0", kind: "sdk", ru: "Build-tools 37.0.0", en: "Build-tools 37.0.0", dru: "Инструменты сборки для Android 17 preview (canary).", den: "Build tools for Android 17 preview (canary channel)." },
-      { id: "build-tools;36.0.0", kind: "sdk", ru: "Build-tools 36.0.0", en: "Build-tools 36.0.0", dru: "Инструменты сборки для Android 16.", den: "Build tools for Android 16." },
-      { id: "build-tools;35.0.0", kind: "sdk", ru: "Build-tools 35.0.0", en: "Build-tools 35.0.0", dru: "Нужны Gradle (d8, lib). Рекомендуется.", den: "Required by Gradle (d8, lib). Recommended." },
-      { id: "build-tools;34.0.0", kind: "sdk", ru: "Build-tools 34.0.0", en: "Build-tools 34.0.0", dru: "Инструменты сборки для Android 14.", den: "Build tools for Android 14." }
+    { id: "sdk", ru: "Android SDK", en: "Android SDK", note: { ru: "使用 sdkmanager 从 dl.google.com 下载。需要 OpenJDK（自动安装）。 x86 构建工具二进制文件已替换为本机 aapt/aapt2/zipalign。", en: "Downloaded from dl.google.com with sdkmanager. Needs OpenJDK (installed automatically). x86 build-tools binaries are replaced with native aapt/aapt2/zipalign." }, items: [
+      { id: "platforms;android-37.1", kind: "sdk", ru: "Android 17 预览平台（API 37.1）", en: "Android 17 preview platform (API 37.1)", dru: "Android 17 金丝雀预览版。需要 sdkmanager 中的 --channel=3。", den: "Android 17 canary preview. Requires --channel=3 in sdkmanager." },
+      { id: "platforms;android-37.0", kind: "sdk", ru: "Android 17 预览平台（API 37.0）", en: "Android 17 preview platform (API 37.0)", dru: "Android 17 早期预览版。需要 sdkmanager 中的 --channel=3。", den: "Early Android 17 preview. Requires --channel=3 in sdkmanager." },
+      { id: "platforms;android-36", kind: "sdk", ru: "Android 16 平台（API 36）", en: "Android 16 platform (API 36)", dru: "android.jar 用于针对 Android 16 进行编译。", den: "android.jar for compiling against Android 16." },
+      { id: "platforms;android-35", kind: "sdk", ru: "Android 15 平台（API 35）", en: "Android 15 platform (API 35)", dru: "android.jar 用于编译。受到推崇的。", den: "android.jar for compilation. Recommended." },
+      { id: "platforms;android-34", kind: "sdk", ru: "Android 14 平台（API 34）", en: "Android 14 platform (API 34)", dru: "android.jar 用于针对 Android 14 进行编译。", den: "android.jar for compiling against Android 14." },
+      { id: "build-tools;37.0.0", kind: "sdk", ru: "Build-tools 37.0.0", en: "Build-tools 37.0.0", dru: "Android 17 预览版构建工具（金丝雀通道）。", den: "Build tools for Android 17 preview (canary channel)." },
+      { id: "build-tools;36.0.0", kind: "sdk", ru: "Build-tools 36.0.0", en: "Build-tools 36.0.0", dru: "适用于 Android 16 的构建工具。", den: "Build tools for Android 16." },
+      { id: "build-tools;35.0.0", kind: "sdk", ru: "Build-tools 35.0.0", en: "Build-tools 35.0.0", dru: "Gradle（d8、lib）需要。受到推崇的。", den: "Required by Gradle (d8, lib). Recommended." },
+      { id: "build-tools;34.0.0", kind: "sdk", ru: "Build-tools 34.0.0", en: "Build-tools 34.0.0", dru: "适用于 Android 14 的构建工具。", den: "Build tools for Android 14." }
     ] },
     { id: "ndk", ru: "Android NDK", en: "Android NDK", items: [
-      { id: "ndk-sysroot", kind: "pkg", ru: "NDK sysroot", en: "NDK sysroot", dru: "Заголовки и библиотеки Android для clang.", den: "Android headers and libraries for clang." },
-      { id: "ndk-multilib", kind: "pkg", ru: "NDK multilib", en: "NDK multilib", dru: "Библиотеки для arm, x86, x86_64.", den: "Libraries for arm, x86, x86_64." },
-      { id: "ndk-full", kind: "ndk", ru: "Полный NDK (сборка Termux)", en: "Full NDK (Termux build)", dru: "Инструменты для нативных Android-сборок.", den: "ndk-build and CMake toolchain for Gradle. ~1 GB, from github.com/lzhiyong/termux-ndk.", verify: "ndk" }
+      { id: "ndk-sysroot", kind: "pkg", ru: "NDK sysroot", en: "NDK sysroot", dru: "用于 clang 的 Android 标头和库。", den: "Android headers and libraries for clang." },
+      { id: "ndk-multilib", kind: "pkg", ru: "NDK multilib", en: "NDK multilib", dru: "适用于arm、x86、x86_64 的库。", den: "Libraries for arm, x86, x86_64." },
+      { id: "ndk-full", kind: "ndk", ru: "完整的 NDK（Termux 构建）", en: "Full NDK (Termux build)", dru: "Gradle 的 ndk-build 和 CMake 工具链。 ~1 GB，来自 github.com/lzhiyong/termux-ndk。", den: "ndk-build and CMake toolchain for Gradle. ~1 GB, from github.com/lzhiyong/termux-ndk.", verify: "ndk" }
     ] },
-    { id: "flutter", ru: "Flutter & Dart", en: "Flutter & Dart", note: { ru: "Кроссплатформенный SDK для создания Android/Web-приложений. Автоматически настраивается для Android bionic через agy-fix-flutter.", en: "Cross-platform SDK for Android/Web apps. Automatically patched for Android bionic userspace via agy-fix-flutter." }, items: [
-      { id: "flutter-sdk", kind: "flutter", ru: "Flutter SDK (stable)", en: "Flutter SDK (stable)", dru: "SDK для Flutter-приложений.", den: "Flutter SDK + Dart + bionic libc autopatch.", verify: "flutter,dart" }
+    { id: "flutter", ru: "Flutter & Dart", en: "Flutter & Dart", note: { ru: "适用于 Android/Web 应用程序的跨平台 SDK。通过 agy-fix-flutter 自动修补 Android 仿生用户空间。", en: "Cross-platform SDK for Android/Web apps. Automatically patched for Android bionic userspace via agy-fix-flutter." }, items: [
+      { id: "flutter-sdk", kind: "flutter", ru: "Flutter SDK (stable)", en: "Flutter SDK (stable)", dru: "Flutter SDK + Dart + 仿生 libc 自动补丁。", den: "Flutter SDK + Dart + bionic libc autopatch.", verify: "flutter,dart" }
     ] },
-    { id: "gradle", ru: "Gradle & AGP", en: "Gradle & AGP", note: { ru: "Версии Gradle скачиваются один раз и кэшируются во внутреннем хранилище ($HOME/gradle-dist) — переключение между скачанными версиями мгновенное, без повторной загрузки. Можно выбрать несколько версий сразу: установятся все, активной станет последняя выбранная. Выбор AGP записывает совместимую версию в AGENTS.md проекта. AGP 8.x → Gradle ≥ 8.9, JDK 17; AGP 9.x → Gradle ≥ 9.1, JDK 17+.", en: "Gradle versions are downloaded once and cached in internal storage ($HOME/gradle-dist) — switching between downloaded versions is instant, with no re-download. Multiple versions can be selected at once: all are installed, the last one becomes active. Picking AGP writes the compatible version to the project AGENTS.md. AGP 8.x → Gradle ≥ 8.9, JDK 17; AGP 9.x → Gradle ≥ 9.1, JDK 17+." }, items: [
-      { id: "gradle-auto", kind: "gradle", ru: "Gradle (авто)", en: "Gradle (auto)", dru: "Версия подбирается по проекту: wrapper → заметка AGP → последняя стабильная.", den: "Version picked from the project: wrapper → AGP note → latest stable." },
-      { id: "gradle-9.9.1", kind: "gradle", ru: "Gradle 9.9.1", en: "Gradle 9.9.1", dru: "Последняя стабильная; для AGP 9.x.", den: "Latest stable; for AGP 9.x." },
-      { id: "gradle-9.1.0", kind: "gradle", ru: "Gradle 9.1.0", en: "Gradle 9.1.0", dru: "Минимум для AGP 9.x.", den: "Minimum for AGP 9.x." },
-      { id: "gradle-8.14.7", kind: "gradle", ru: "Gradle 8.14.7", en: "Gradle 8.14.7", dru: "Для AGP 8.x. Рекомендуется.", den: "For AGP 8.x. Recommended." },
-      { id: "gradle-8.9", kind: "gradle", ru: "Gradle 8.9", en: "Gradle 8.9", dru: "Минимум для AGP 8.x.", den: "Minimum for AGP 8.x." },
-      { id: "agp-9.1.1", kind: "agp", ru: "Android Gradle Plugin 9.1.1", en: "Android Gradle Plugin 9.1.1", dru: "Актуальная ветка AGP; требует Gradle ≥ 9.1.", den: "Current AGP branch; needs Gradle ≥ 9.1.", verify: "agp" },
-      { id: "agp-9.0.0", kind: "agp", ru: "Android Gradle Plugin 9.0.0", en: "Android Gradle Plugin 9.0.0", dru: "Предыдущая ветка AGP 9; требует Gradle ≥ 9.1.", den: "Previous AGP 9 branch; needs Gradle ≥ 9.1.", verify: "agp" },
-      { id: "agp-8.7.3", kind: "agp", ru: "Android Gradle Plugin 8.7.3", en: "Android Gradle Plugin 8.7.3", dru: "Стабильная ветка AGP; Gradle ≥ 8.9. Рекомендуется.", den: "Stable AGP branch; Gradle ≥ 8.9. Recommended.", verify: "agp" }
+    { id: "gradle", ru: "Gradle & AGP", en: "Gradle & AGP", note: { ru: "Gradle 版本下载一次并缓存在内部存储 ($HOME/gradle-dist) 中 - 下载版本之间的切换是即时的，无需重新下载。可以一次选择多个版本：安装所有版本，最后一个版本变为活动状态。选择 AGP 会将兼容版本写入项目 AGENTS.md。 AGP 8.x → Gradle ≥ 8.9，JDK 17； AGP 9.x → Gradle ≥ 9.1，JDK 17+。", en: "Gradle versions are downloaded once and cached in internal storage ($HOME/gradle-dist) — switching between downloaded versions is instant, with no re-download. Multiple versions can be selected at once: all are installed, the last one becomes active. Picking AGP writes the compatible version to the project AGENTS.md. AGP 8.x → Gradle ≥ 8.9, JDK 17; AGP 9.x → Gradle ≥ 9.1, JDK 17+." }, items: [
+      { id: "gradle-auto", kind: "gradle", ru: "等级（自动）", en: "Gradle (auto)", dru: "从项目中选择的版本：包装器→AGP注释→最新稳定版。", den: "Version picked from the project: wrapper → AGP note → latest stable." },
+      { id: "gradle-9.9.1", kind: "gradle", ru: "Gradle 9.9.1", en: "Gradle 9.9.1", dru: "最新稳定；适用于 AGP 9.x。", den: "Latest stable; for AGP 9.x." },
+      { id: "gradle-9.1.0", kind: "gradle", ru: "Gradle 9.1.0", en: "Gradle 9.1.0", dru: "AGP 9.x 的最低版本。", den: "Minimum for AGP 9.x." },
+      { id: "gradle-8.14.7", kind: "gradle", ru: "Gradle 8.14.7", en: "Gradle 8.14.7", dru: "对于 AGP 8.x。受到推崇的。", den: "For AGP 8.x. Recommended." },
+      { id: "gradle-8.9", kind: "gradle", ru: "Gradle 8.9", en: "Gradle 8.9", dru: "AGP 8.x 的最低要求。", den: "Minimum for AGP 8.x." },
+      { id: "agp-9.1.1", kind: "agp", ru: "Android Gradle Plugin 9.1.1", en: "Android Gradle Plugin 9.1.1", dru: "当前AGP分支；需要 Gradle ≥ 9.1。", den: "Current AGP branch; needs Gradle ≥ 9.1.", verify: "agp" },
+      { id: "agp-9.0.0", kind: "agp", ru: "Android Gradle Plugin 9.0.0", en: "Android Gradle Plugin 9.0.0", dru: "以前的 AGP 9 分支；需要 Gradle ≥ 9.1。", den: "Previous AGP 9 branch; needs Gradle ≥ 9.1.", verify: "agp" },
+      { id: "agp-8.7.3", kind: "agp", ru: "Android Gradle Plugin 8.7.3", en: "Android Gradle Plugin 8.7.3", dru: "稳定的AGP分支；等级≥8.9。受到推崇的。", den: "Stable AGP branch; Gradle ≥ 8.9. Recommended.", verify: "agp" }
     ] },
-    { id: "lang", ru: "Другие языки", en: "Other languages", items: [
-      { id: "rust", kind: "pkg", ru: "Rust (cargo)", en: "Rust (cargo)", dru: "Компилятор Rust и менеджер пакетов cargo.", den: "Rust compiler and cargo package manager.", verify: "rust" },
-      { id: "golang", kind: "pkg", ru: "Go", en: "Go", dru: "Компилятор языка Go.", den: "Go language compiler.", verify: "go" }
+    { id: "lang", ru: "其他语言", en: "Other languages", items: [
+      { id: "rust", kind: "pkg", ru: "Rust (cargo)", en: "Rust (cargo)", dru: "Rust 编译器和货物包管理器。", den: "Rust compiler and cargo package manager.", verify: "rust" },
+      { id: "golang", kind: "pkg", ru: "Go", en: "Go", dru: "Go语言编译器。", den: "Go language compiler.", verify: "go" }
     ] },
-    { id: "term", ru: "Терминал и редакторы", en: "Terminal and editors", items: [
-      { id: "tmux", kind: "pkg", ru: "tmux", en: "tmux", dru: "Мультиплексор терминала: сессии живут после обрыва соединения.", den: "Terminal multiplexer: sessions survive disconnects.", verify: "tmux" },
-      { id: "neovim", kind: "pkg", ru: "Neovim", en: "Neovim", dru: "Мощный консольный редактор с плагинами.", den: "Powerful console editor with plugins.", verify: "neovim" },
-      { id: "micro", kind: "pkg", ru: "micro", en: "micro", dru: "Простой редактор с привычными хоткеями (Ctrl+C/V).", den: "Simple editor with familiar shortcuts (Ctrl+C/V).", verify: "micro" },
-      { id: "fzf", kind: "pkg", ru: "fzf", en: "fzf", dru: "Нечёткий поиск по файлам, истории и чему угодно.", den: "Fuzzy finder for files, history and anything else.", verify: "fzf" },
-      { id: "bat", kind: "pkg", ru: "bat", en: "bat", dru: "cat с подсветкой синтаксиса.", den: "cat with syntax highlighting.", verify: "bat" },
-      { id: "eza", kind: "pkg", ru: "eza", en: "eza", dru: "Современная замена ls с цветами и git-статусом.", den: "Modern ls replacement with colors and git status.", verify: "eza" }
+    { id: "term", ru: "终端和编辑器", en: "Terminal and editors", items: [
+      { id: "tmux", kind: "pkg", ru: "tmux", en: "tmux", dru: "终端多路复用器：会话在断开连接后仍然存在。", den: "Terminal multiplexer: sessions survive disconnects.", verify: "tmux" },
+      { id: "neovim", kind: "pkg", ru: "Neovim", en: "Neovim", dru: "带有插件的强大控制台编辑器。", den: "Powerful console editor with plugins.", verify: "neovim" },
+      { id: "micro", kind: "pkg", ru: "micro", en: "micro", dru: "带有熟悉的快捷键（Ctrl+C/V）的简单编辑器。", den: "Simple editor with familiar shortcuts (Ctrl+C/V).", verify: "micro" },
+      { id: "fzf", kind: "pkg", ru: "fzf", en: "fzf", dru: "文件、历史记录和其他任何内容的模糊查找器。", den: "Fuzzy finder for files, history and anything else.", verify: "fzf" },
+      { id: "bat", kind: "pkg", ru: "bat", en: "bat", dru: "cat 带有语法高亮。", den: "cat with syntax highlighting.", verify: "bat" },
+      { id: "eza", kind: "pkg", ru: "eza", en: "eza", dru: "现代 ls 替换为颜色和 git 状态。", den: "Modern ls replacement with colors and git status.", verify: "eza" }
     ] },
-    { id: "data", ru: "Данные и форматы", en: "Data and formats", items: [
-      { id: "sqlite", kind: "pkg", ru: "SQLite (sqlite3)", en: "SQLite (sqlite3)", dru: "Встраиваемая СУБД и CLI для .db-файлов.", den: "Embedded database and CLI for .db files.", verify: "sqlite" },
-      { id: "litecli", kind: "pkg", ru: "litecli", en: "litecli", dru: "CLI для SQLite с автодополнением и подсветкой.", den: "SQLite CLI with autocompletion and highlighting.", verify: "litecli" },
-      { id: "yq", kind: "pkg", ru: "yq", en: "yq", dru: "Обработка YAML/JSON/XML в конвейерах (как jq).", den: "YAML/JSON/XML processing in pipelines (like jq).", verify: "yq" },
-      { id: "dasel", kind: "pkg", ru: "dasel", en: "dasel", dru: "Поиск и правки в JSON/YAML/TOML/XML одной утилитой.", den: "Query and edit JSON/YAML/TOML/XML with one tool.", verify: "dasel" },
-      { id: "duckdb", kind: "pkg", ru: "DuckDB", en: "DuckDB", dru: "Аналитическая СУБД: запросы к CSV/Parquet/JSON прямо из CLI.", den: "Analytical database: query CSV/Parquet/JSON from the CLI.", verify: "duckdb" }
+    { id: "data", ru: "数据和格式", en: "Data and formats", items: [
+      { id: "sqlite", kind: "pkg", ru: "SQLite (sqlite3)", en: "SQLite (sqlite3)", dru: ".db 文件的嵌入式数据库和 CLI。", den: "Embedded database and CLI for .db files.", verify: "sqlite" },
+      { id: "litecli", kind: "pkg", ru: "litecli", en: "litecli", dru: "SQLite CLI 具有自动完成和突出显示功能。", den: "SQLite CLI with autocompletion and highlighting.", verify: "litecli" },
+      { id: "yq", kind: "pkg", ru: "yq", en: "yq", dru: "管道中的 YAML/JSON/XML 处理（如 jq）。", den: "YAML/JSON/XML processing in pipelines (like jq).", verify: "yq" },
+      { id: "dasel", kind: "pkg", ru: "dasel", en: "dasel", dru: "使用一种工具查询和编辑 JSON/YAML/TOML/XML。", den: "Query and edit JSON/YAML/TOML/XML with one tool.", verify: "dasel" },
+      { id: "duckdb", kind: "pkg", ru: "DuckDB", en: "DuckDB", dru: "分析数据库：从 CLI 查询 CSV/Parquet/JSON。", den: "Analytical database: query CSV/Parquet/JSON from the CLI.", verify: "duckdb" }
     ] },
-    { id: "net", ru: "Сеть и удалённое управление", en: "Networking and remote access", items: [
-      { id: "mosh", kind: "pkg", ru: "mosh", en: "mosh", dru: "Замена SSH, переживающая смену сети и обрывы.", den: "SSH replacement that survives network changes.", verify: "mosh" },
-      { id: "autossh", kind: "pkg", ru: "autossh", en: "autossh", dru: "Автопереподключение SSH-туннелей.", den: "Automatic SSH tunnel reconnection.", verify: "autossh" },
-      { id: "rclone", kind: "pkg", ru: "rclone", en: "rclone", dru: "Синхронизация с облаками и S3-хранилищами.", den: "Sync with cloud storages and S3.", verify: "rclone" },
-      { id: "cloudflared", kind: "pkg", ru: "cloudflared", en: "cloudflared", dru: "Cloudflare Tunnel: доступ к локальным сервисам без открытых портов.", den: "Cloudflare Tunnel: expose local services without open ports.", verify: "cloudflared" }
+    { id: "net", ru: "网络和远程访问", en: "Networking and remote access", items: [
+      { id: "mosh", kind: "pkg", ru: "mosh", en: "mosh", dru: "SSH 替代品可以在网络变化中幸存下来。", den: "SSH replacement that survives network changes.", verify: "mosh" },
+      { id: "autossh", kind: "pkg", ru: "autossh", en: "autossh", dru: "自动 SSH 隧道重新连接。", den: "Automatic SSH tunnel reconnection.", verify: "autossh" },
+      { id: "rclone", kind: "pkg", ru: "rclone", en: "rclone", dru: "与云存储和 S3 同步。", den: "Sync with cloud storages and S3.", verify: "rclone" },
+      { id: "cloudflared", kind: "pkg", ru: "cloudflared", en: "cloudflared", dru: "Cloudflare Tunnel：暴露本地服务，无需开放端口。", den: "Cloudflare Tunnel: expose local services without open ports.", verify: "cloudflared" }
     ] },
-    { id: "quality", ru: "Качество кода и git", en: "Code quality and git", items: [
-      { id: "shellcheck", kind: "pkg", ru: "ShellCheck", en: "ShellCheck", dru: "Линтер shell-скриптов.", den: "Shell script linter.", verify: "shellcheck" },
-      { id: "shfmt", kind: "pkg", ru: "shfmt", en: "shfmt", dru: "Форматтер shell-скриптов.", den: "Shell script formatter.", verify: "shfmt" },
-      { id: "ruff", kind: "pkg", ru: "Ruff", en: "Ruff", dru: "Быстрый линтер и форматтер Python.", den: "Fast Python linter and formatter.", verify: "ruff" },
-      { id: "gitleaks", kind: "pkg", ru: "Gitleaks", en: "Gitleaks", dru: "Поиск секретов и токенов в репозиториях.", den: "Finds secrets and tokens in repositories.", verify: "gitleaks" },
-      { id: "lazygit", kind: "pkg", ru: "lazygit", en: "lazygit", dru: "Удобный TUI-клиент для git.", den: "Friendly git TUI.", verify: "lazygit" },
-      { id: "git-delta", kind: "pkg", ru: "git-delta", en: "git-delta", dru: "Красивые цветные git diff/merge-просмотры.", den: "Beautiful colored git diffs and merges.", verify: "git-delta" }
+    { id: "quality", ru: "代码质量和 git", en: "Code quality and git", items: [
+      { id: "shellcheck", kind: "pkg", ru: "ShellCheck", en: "ShellCheck", dru: "shell脚本linter。", den: "Shell script linter.", verify: "shellcheck" },
+      { id: "shfmt", kind: "pkg", ru: "shfmt", en: "shfmt", dru: "Shell 脚本格式化程序。", den: "Shell script formatter.", verify: "shfmt" },
+      { id: "ruff", kind: "pkg", ru: "Ruff", en: "Ruff", dru: "快速 Python linter 和格式化程序。", den: "Fast Python linter and formatter.", verify: "ruff" },
+      { id: "gitleaks", kind: "pkg", ru: "Gitleaks", en: "Gitleaks", dru: "在存储库中查找秘密和Token。", den: "Finds secrets and tokens in repositories.", verify: "gitleaks" },
+      { id: "lazygit", kind: "pkg", ru: "lazygit", en: "lazygit", dru: "友好的 git TUI。", den: "Friendly git TUI.", verify: "lazygit" },
+      { id: "git-delta", kind: "pkg", ru: "git-delta", en: "git-delta", dru: "美丽的彩色 git 差异和合并。", den: "Beautiful colored git diffs and merges.", verify: "git-delta" }
     ] },
-    { id: "util", ru: "Git и утилиты", en: "Git and utilities", items: [
-      { id: "git", kind: "pkg", ru: "Git", en: "Git", dru: "Система контроля версий.", den: "Version control system.", verify: "git" },
-      { id: "gh", kind: "pkg", ru: "GitHub CLI", en: "GitHub CLI", dru: "Управление репозиториями и релизами GitHub из терминала.", den: "Manage GitHub repositories and releases from the terminal." },
-      { id: "openssh", kind: "pkg", ru: "OpenSSH", en: "OpenSSH", dru: "SSH-клиент и агент ключей для git и удалённых серверов.", den: "SSH client and key agent for git and remote servers." },
-      { id: "openssl-tool", kind: "pkg", ru: "OpenSSL (openssl)", en: "OpenSSL (openssl)", dru: "Сертификаты, ключи подписи PKCS#12/PEM и криптография.", den: "Certificates, PKCS#12/PEM signing keys and cryptography.", verify: "openssl" },
-      { id: "curl", kind: "pkg", ru: "curl", en: "curl", dru: "Загрузка файлов и HTTP-запросы из терминала.", den: "File downloads and HTTP requests from the terminal." },
-      { id: "wget", kind: "pkg", ru: "wget", en: "wget", dru: "Рекурсивная загрузка файлов по HTTP/FTP.", den: "Recursive file downloads over HTTP/FTP." },
-      { id: "jq", kind: "pkg", ru: "jq", en: "jq", dru: "Обработка и фильтрация JSON в терминале.", den: "JSON processing and filtering in the terminal." },
-      { id: "ripgrep", kind: "pkg", ru: "ripgrep (rg)", en: "ripgrep (rg)", dru: "Быстрый рекурсивный поиск текста в файлах.", den: "Fast recursive text search across files." },
-      { id: "fd", kind: "pkg", ru: "fd", en: "fd", dru: "Быстрый поиск файлов, замена find.", den: "Fast file search, modern replacement for find." },
-      { id: "tree", kind: "pkg", ru: "tree", en: "tree", dru: "Отображение дерева файловой системы.", den: "Display directory tree in the terminal." }
+    { id: "util", ru: "Git 和实用程序", en: "Git and utilities", items: [
+      { id: "git", kind: "pkg", ru: "Git", en: "Git", dru: "版本控制系统。", den: "Version control system.", verify: "git" },
+      { id: "gh", kind: "pkg", ru: "GitHub CLI", en: "GitHub CLI", dru: "从终端管理 GitHub 存储库和版本。", den: "Manage GitHub repositories and releases from the terminal." },
+      { id: "openssh", kind: "pkg", ru: "OpenSSH", en: "OpenSSH", dru: "git 和远程服务器的 SSH 客户端和密钥智能体。", den: "SSH client and key agent for git and remote servers." },
+      { id: "openssl-tool", kind: "pkg", ru: "OpenSSL (openssl)", en: "OpenSSL (openssl)", dru: "证书、PKCS#12/PEM 签名密钥和加密。", den: "Certificates, PKCS#12/PEM signing keys and cryptography.", verify: "openssl" },
+      { id: "curl", kind: "pkg", ru: "curl", en: "curl", dru: "来自终端的文件下载和 HTTP 请求。", den: "File downloads and HTTP requests from the terminal." },
+      { id: "wget", kind: "pkg", ru: "wget", en: "wget", dru: "通过 HTTP/FTP 递归文件下载。", den: "Recursive file downloads over HTTP/FTP." },
+      { id: "jq", kind: "pkg", ru: "jq", en: "jq", dru: "终端中的 JSON 处理和过滤。", den: "JSON processing and filtering in the terminal." },
+      { id: "ripgrep", kind: "pkg", ru: "ripgrep (rg)", en: "ripgrep (rg)", dru: "跨文件快速递归文本搜索。", den: "Fast recursive text search across files." },
+      { id: "fd", kind: "pkg", ru: "fd", en: "fd", dru: "快速文件搜索，查找的现代替代品。", den: "Fast file search, modern replacement for find." },
+      { id: "tree", kind: "pkg", ru: "tree", en: "tree", dru: "在终端中显示目录树。", den: "Display directory tree in the terminal." }
     ] },
-    { id: "archives", ru: "Архивы", en: "Archives", items: [
-      { id: "zip", kind: "pkg", ru: "zip", en: "zip", dru: "Создание ZIP-архивов.", den: "Create ZIP archives." },
-      { id: "unzip", kind: "pkg", ru: "unzip", en: "unzip", dru: "Распаковка ZIP-архивов.", den: "Extract ZIP archives." },
-      { id: "7zip", kind: "pkg", ru: "7zip (7z, tar, gz, bz2, xz, iso)", en: "7zip (7z, tar, gz, bz2, xz, iso)", dru: "Основной пакет для открытия остальных форматов архивов.", den: "Main package for opening the remaining archive formats.", verify: "7z" },
-      { id: "unrar", kind: "pkg", ru: "unrar (RAR)", en: "unrar (RAR)", dru: "Распаковка архивов RAR.", den: "Extracts RAR archives.", verify: "unrar" },
-      { id: "zstd", kind: "pkg", ru: "zstd (.zst)", en: "zstd (.zst)", dru: "Сжатие и распаковка .zst.", den: "Compresses and extracts .zst.", verify: "zstd" },
-      { id: "lz4", kind: "pkg", ru: "lz4", en: "lz4", dru: "Сжатие .lz4.", den: "Compresses .lz4.", verify: "lz4" },
-      { id: "lhasa", kind: "pkg", ru: "lhasa (.lzh)", en: "lhasa (.lzh)", dru: "Архивы LHA/LZH.", den: "LHA/LZH archives.", verify: "lha" },
-      { id: "lrzip", kind: "pkg", ru: "lrzip (.lrz)", en: "lrzip (.lrz)", dru: "Долгое сжатие .lrz.", den: "Long-range .lrz compression.", verify: "lrzip" }
+    { id: "archives", ru: "档案", en: "Archives", items: [
+      { id: "zip", kind: "pkg", ru: "zip", en: "zip", dru: "创建 ZIP 档案。", den: "Create ZIP archives." },
+      { id: "unzip", kind: "pkg", ru: "unzip", en: "unzip", dru: "提取 ZIP 档案。", den: "Extract ZIP archives." },
+      { id: "7zip", kind: "pkg", ru: "7zip (7z, tar, gz, bz2, xz, iso)", en: "7zip (7z, tar, gz, bz2, xz, iso)", dru: "用于打开其余存档格式的主包。", den: "Main package for opening the remaining archive formats.", verify: "7z" },
+      { id: "unrar", kind: "pkg", ru: "unrar (RAR)", en: "unrar (RAR)", dru: "提取 RAR 档案。", den: "Extracts RAR archives.", verify: "unrar" },
+      { id: "zstd", kind: "pkg", ru: "zstd (.zst)", en: "zstd (.zst)", dru: "压缩并提取.zst。", den: "Compresses and extracts .zst.", verify: "zstd" },
+      { id: "lz4", kind: "pkg", ru: "lz4", en: "lz4", dru: "压缩.lz4。", den: "Compresses .lz4.", verify: "lz4" },
+      { id: "lhasa", kind: "pkg", ru: "lhasa (.lzh)", en: "lhasa (.lzh)", dru: "LHA/LZH 档案。", den: "LHA/LZH archives.", verify: "lha" },
+      { id: "lrzip", kind: "pkg", ru: "lrzip (.lrz)", en: "lrzip (.lrz)", dru: "远程 .lrz 压缩。", den: "Long-range .lrz compression.", verify: "lrzip" }
     ] },
-    { id: "media", ru: "Медиа, распознавание и изображения", en: "Media, OCR and images", note: { ru: "Проверка каждого пункта — реальная операция: ffmpeg кодирует один кадр, ImageMagick рисует картинку, tesseract перечисляет языковые модели. Так видно, что инструмент не просто установлен, а работает.", en: "Each entry is checked with a real operation: ffmpeg encodes one frame, ImageMagick renders an image, tesseract lists its language models. This proves the tool works, not just that it is installed." }, items: [
-      { id: "ffmpeg", kind: "pkg", ru: "FFmpeg (ffmpeg + ffprobe)", en: "FFmpeg (ffmpeg + ffprobe)", dru: "Конвертация видео и звука, извлечение кадров и субтитров, работа с медиа для агента.", den: "Video and audio conversion, frame and subtitle extraction, media work for the agent.", verify: "ffmpeg,ffprobe" },
-      { id: "tesseract", kind: "pkg", ru: "Tesseract OCR", en: "Tesseract OCR", dru: "Распознавание текста на изображениях и скриншотах.", den: "Text recognition on images and screenshots.", verify: "tesseract" },
-      { id: "imagemagick", kind: "pkg", ru: "ImageMagick (magick, convert)", en: "ImageMagick (magick, convert)", dru: "Обрезка, масштабирование и конвертация изображений без графической программы.", den: "Crop, resize and convert images without a graphics app.", verify: "magick" },
-      { id: "python-pillow", kind: "pkg", ru: "Pillow (PIL)", en: "Pillow (PIL)", dru: "Рисование изображений и кадров GIF в Python.", den: "Draw images and GIF frames in Python.", verify: "pillow" },
-      { id: "gifsicle", kind: "pkg", ru: "Gifsicle", en: "Gifsicle", dru: "Сборка и оптимизация GIF.", den: "Assemble and optimize GIFs.", verify: "gifsicle" },
-      { id: "pycairo", kind: "pkg", ru: "PyCairo", en: "PyCairo", dru: "Рисование векторных иллюстраций в Python.", den: "Draw vector illustrations in Python.", verify: "pycairo" },
-      { id: "potrace", kind: "pkg", ru: "Potrace", en: "Potrace", dru: "Трассировка растра в вектор (SVG/EPS). Конвертирует PNG в кривые для логотипов и иконок.", den: "Trace bitmaps into vectors (SVG/EPS). Turns PNG into curves for logos and icons.", verify: "potrace" },
-      { id: "python-numpy", kind: "pkg", ru: "NumPy", en: "NumPy", dru: "Массивы и математика для Python: нужен скриптам обработки изображений и данных.", den: "Arrays and maths for Python: needed by image and data processing scripts.", verify: "numpy" }
+    { id: "media", ru: "媒体、OCR 和图像", en: "Media, OCR and images", note: { ru: "每个条目都通过实际操作进行检查：ffmpeg 编码一帧，ImageMagick 渲染图像，tesseract 列出其语言模型。这证明该工具可以工作，而不仅仅是它已安装。", en: "Each entry is checked with a real operation: ffmpeg encodes one frame, ImageMagick renders an image, tesseract lists its language models. This proves the tool works, not just that it is installed." }, items: [
+      { id: "ffmpeg", kind: "pkg", ru: "FFmpeg (ffmpeg + ffprobe)", en: "FFmpeg (ffmpeg + ffprobe)", dru: "视音频转换、帧和字幕提取、媒体工作智能体。", den: "Video and audio conversion, frame and subtitle extraction, media work for the agent.", verify: "ffmpeg,ffprobe" },
+      { id: "tesseract", kind: "pkg", ru: "Tesseract OCR", en: "Tesseract OCR", dru: "图像和屏幕截图上的文本识别。", den: "Text recognition on images and screenshots.", verify: "tesseract" },
+      { id: "imagemagick", kind: "pkg", ru: "ImageMagick (magick, convert)", en: "ImageMagick (magick, convert)", dru: "无需图形应用程序即可裁剪、调整图像大小和转换图像。", den: "Crop, resize and convert images without a graphics app.", verify: "magick" },
+      { id: "python-pillow", kind: "pkg", ru: "Pillow (PIL)", en: "Pillow (PIL)", dru: "使用 Python 绘制图像和 GIF 帧。", den: "Draw images and GIF frames in Python.", verify: "pillow" },
+      { id: "gifsicle", kind: "pkg", ru: "Gifsicle", en: "Gifsicle", dru: "组装和优化 GIF。", den: "Assemble and optimize GIFs.", verify: "gifsicle" },
+      { id: "pycairo", kind: "pkg", ru: "PyCairo", en: "PyCairo", dru: "用 Python 绘制矢量插图。", den: "Draw vector illustrations in Python.", verify: "pycairo" },
+      { id: "potrace", kind: "pkg", ru: "Potrace", en: "Potrace", dru: "将位图跟踪为矢量 (SVG/EPS)。将 PNG 转换为徽标和图标的曲线。", den: "Trace bitmaps into vectors (SVG/EPS). Turns PNG into curves for logos and icons.", verify: "potrace" },
+      { id: "python-numpy", kind: "pkg", ru: "NumPy", en: "NumPy", dru: "Python 的数组和数学：图像和数据处理脚本需要。", den: "Arrays and maths for Python: needed by image and data processing scripts.", verify: "numpy" }
     ] }
   ];
   var PRESETS = [
-    { id: "image-generation", ru: "Генератор иллюстраций (Pillow)", en: "Illustration generator (Pillow)",
-      dru: "Локальное рисование PNG и GIF через Python. Для работы из чата установите навык «Иллюстрации в чате» из каталога плагинов.",
+    { id: "image-generation", ru: "插图生成器（枕头）", en: "Illustration generator (Pillow)",
+      dru: "通过 Python 绘制本地 PNG 和 GIF。要通过聊天进行工作，请从插件目录中安装“聊天中的插图”技能。",
       den: "Draw PNG and GIF locally with Python. For use in chat, install the Chat Illustrations skill from the plugin catalog.",
       items: ["python", "python-pillow"] },
-    { id: "plugins", ru: "Плагины приложения", en: "App plugins", dru: "Node.js LTS, Python, clang, make, openssl", den: "Node.js LTS, Python, clang, make, openssl",
+    { id: "plugins", ru: "应用程序插件", en: "App plugins", dru: "Node.js LTS, Python, clang, make, openssl", den: "Node.js LTS, Python, clang, make, openssl",
       items: ["nodejs-lts", "python", "clang", "make", "pkg-config", "openssl-tool"] },
-    { id: "apk", ru: "Android-приложение (Gradle)", en: "Android app (Gradle)", dru: "OpenJDK 17, Gradle, Kotlin, aapt2, d8, apksigner, apktool, jadx, openssl, SDK 35", den: "OpenJDK 17, Gradle, Kotlin, aapt2, d8, apksigner, apktool, jadx, openssl, SDK 35",
+    { id: "apk", ru: "Android 应用程序 (Gradle)", en: "Android app (Gradle)", dru: "OpenJDK 17, Gradle, Kotlin, aapt2, d8, apksigner, apktool, jadx, openssl, SDK 35", den: "OpenJDK 17, Gradle, Kotlin, aapt2, d8, apksigner, apktool, jadx, openssl, SDK 35",
       items: ["openjdk-17", "gradle-auto", "kotlin", "aapt", "aapt2", "d8", "apksigner", "apktool", "jadx", "openssl-tool", "zip", "unzip", "android-tools", "platforms;android-35", "build-tools;35.0.0"] },
-    { id: "native", ru: "Нативный код (NDK)", en: "Native code (NDK)", dru: "clang, CMake, Ninja, NDK sysroot/multilib", den: "clang, CMake, Ninja, NDK sysroot/multilib",
+    { id: "native", ru: "本机代码 (NDK)", en: "Native code (NDK)", dru: "clang, CMake, Ninja, NDK sysroot/multilib", den: "clang, CMake, Ninja, NDK sysroot/multilib",
       items: ["clang", "lld", "cmake", "ninja", "make", "ndk-sysroot", "ndk-multilib"] },
-    { id: "media", ru: "Медиа и распознавание", en: "Media and OCR", dru: "FFmpeg, Tesseract, ImageMagick, NumPy", den: "FFmpeg, Tesseract, ImageMagick, NumPy",
+    { id: "media", ru: "媒体和 OCR", en: "Media and OCR", dru: "FFmpeg, Tesseract, ImageMagick, NumPy", den: "FFmpeg, Tesseract, ImageMagick, NumPy",
       items: ["ffmpeg", "tesseract", "imagemagick", "python-numpy"] },
-    { id: "reverse", ru: "Реверс-инжиниринг", en: "Reverse engineering",
+    { id: "reverse", ru: "逆向工程", en: "Reverse engineering",
       dru: "Radare2, Binwalk, Capstone, dex2jar", den: "Radare2, Binwalk, Capstone, dex2jar",
       items: ["radare2", "binwalk", "capstone", "dex2jar"] }
   ];
@@ -196,12 +196,12 @@
 
   function bridge() { return window.AgyTools && typeof window.AgyTools.start === "function" ? window.AgyTools : null; }
 
-  /* -------------------------------------------------- уведомления обновления */
-  /* Постятся самим приложением через мост AgyShade. Только у него есть
-     контентный интент (тап открывает приложение), setOnlyAlertOnce (тихое
-     обновление прогресса без повторного звука) и рабочий cancel().
-     Из шелла это невозможно: `cmd notification cancel` в системе отсутствует,
-     а `-c/--content-intent` падает с Permission Denial (uid=2000 не может
+  /* -------------------------------------------------- 更新通知 */
+  /* 他们通过 AgyShade 桥对应用程序本身进行快速处理。只有他有
+     内容意图（点击打开应用程序），setOnlyAlertOnce（静默
+     更新进度而不重复声音）和工作取消（）。
+     这在 shell 中是不可能的：系统中缺少 `cmd notification cancel`，
+     和 `-c/--content-intent` 因权限拒绝而掉落（uid=2000 不能
      send as package android). */
   var UPD_SHADE_TAG = "leostryx_update";
   var UPD_READY_TAG = "leostryx_ready";
@@ -250,11 +250,11 @@
   }
 
   function updTitleText() {
-    return T("Leostryx — обновление", "Leostryx — update");
+    return T("Leostryx - 更新", "Leostryx — update");
   }
 
-  /* «Готово к установке» запоминаем: тап по уведомлению поднимает приложение,
-     но не сообщает, зачем его подняли — окно обновления откроется на возврате. */
+  /* 请记住“准备安装”：点击通知会弹出该应用程序，
+     但不会告诉您为什么它被拾取 - 更新窗口将在返回时打开。 */
   function setReadyInfo(info) {
     try { localStorage.setItem(UPD_READY_KEY, JSON.stringify(info)); } catch (e) {}
   }
@@ -265,7 +265,7 @@
     try { localStorage.removeItem(UPD_READY_KEY); } catch (e) {}
     if (!v || !v.ts || (Date.now() - v.ts) > UPD_READY_TTL_MS) return null;
     var cur = getAppVersion();
-    // Если версия загруженного обновления не новее текущей — не показываем окно
+    // 如果下载的更新版本不比当前版本更新，我们不会显示该窗口
     if (!v.version || !isNewer(v.version, cur)) {
       shadeCancel(UPD_READY_TAG);
       return null;
@@ -298,19 +298,19 @@
 
     var title = document.createElement("div");
     title.style.cssText = "font-size:17px;font-weight:600;color:var(--foreground,#eee);margin-bottom:6px";
-    title.textContent = T("Обновление Leostryx", "Leostryx update");
+    title.textContent = T("Leostryx 更新", "Leostryx update");
     sheet.appendChild(title);
 
     var sub = document.createElement("div");
     sub.style.cssText = "font-size:13px;color:#888;line-height:1.5;margin-bottom:16px";
     sub.textContent = ver
-      ? T("Версия " + ver + " загружена. Осталось установить.", "Version " + ver + " is downloaded. One tap to install.")
-      : T("Обновление загружено. Осталось установить.", "The update is downloaded. One tap to install.");
+      ? T("版本" + ver + "已加载。剩下的就是安装了。", "Version " + ver + " is downloaded. One tap to install.")
+      : T("更新已下载。剩下的就是安装了。", "The update is downloaded. One tap to install.");
     sheet.appendChild(sub);
 
     var btnInstall = document.createElement("button");
     btnInstall.style.cssText = "width:100%;padding:12px;border:0;border-radius:12px;background:" + ACCENT + ";color:#fff;font-size:14px;font-weight:500;cursor:pointer";
-    btnInstall.textContent = T("Обновить и установить", "Update & install");
+    btnInstall.textContent = T("更新并安装", "Update & install");
     btnInstall.onclick = function () {
       shadeCancel(UPD_READY_TAG);
       var ok = false;
@@ -323,14 +323,14 @@
         console.warn("installApk error:", e);
       }
       if (ok) { closeUpdateSheet(); return; }
-      sub.textContent = T("Не удалось открыть установщик. APK лежит в Download/update-temp.apk.",
+      sub.textContent = T("安装程序无法打开。 APK 位于 Download/update-temp.apk 中。",
                           "Could not open the installer. The APK is at Download/update-temp.apk.");
     };
     sheet.appendChild(btnInstall);
 
     var btnLog = document.createElement("button");
     btnLog.style.cssText = "width:100%;margin-top:8px;padding:11px;border:1px solid " + BORDER + ";border-radius:12px;background:transparent;color:" + ACCENT + ";font-size:13px;font-weight:500;cursor:pointer";
-    btnLog.textContent = T("История изменений", "Changelog");
+    btnLog.textContent = T("变迁史", "Changelog");
     btnLog.onclick = function () {
       closeUpdateSheet();
       try { if (typeof window.__agyOpenChangelog === "function") window.__agyOpenChangelog(ver ? "v" + ver : null); } catch (e) {}
@@ -339,7 +339,7 @@
 
     var btnLater = document.createElement("button");
     btnLater.style.cssText = "width:100%;margin-top:8px;padding:11px;border:0;border-radius:12px;background:transparent;color:#888;font-size:13px;cursor:pointer";
-    btnLater.textContent = T("Позже", "Later");
+    btnLater.textContent = T("之后", "Later");
     btnLater.onclick = closeUpdateSheet;
     sheet.appendChild(btnLater);
 
@@ -360,14 +360,14 @@
   setTimeout(maybeOpenUpdateSheet, 2500);
   window.__agyOpenUpdate = openUpdateSheet;
 
-  /* Язык интерфейса сообщаем shell-бэкенду: фоновые операции (уведомления
-     обновления в шторке, сообщения об ошибках) обязаны говорить на том же
-     языке, что и экран. Пишем только при смене значения. */
+  /* 我们通知shell后端的界面语言：后台操作（notifications
+     窗帘中的更新、错误消息）必须讲相同的内容
+     与屏幕相同的语言。我们仅在值发生变化时才写入。 */
   var shellLangSent = "";
   function syncShellLang() {
     var b = bridge();
     if (!b) return;
-    var lang = ru() ? "ru" : "en";
+    var lang = ru() ? "zh" : "en";
     if (lang === shellLangSent) return;
     shellLangSent = lang;
     try { b.start("setlang", lang); } catch (e) {}
@@ -401,10 +401,10 @@
     var q = queue.shift();
     if (!q) { job = null; render(); return; }
     var b = bridge();
-    if (!b) { job = { op: q.op, label: q.label, log: T("Нативный мост AgyTools недоступен.", "Native AgyTools bridge is not available."), rc: "1", after: q.after, continueOnFailure: q.continueOnFailure }; finish(); return; }
+    if (!b) { job = { op: q.op, label: q.label, log: T("本机 AgyTools 桥不可用。", "Native AgyTools bridge is not available."), rc: "1", after: q.after, continueOnFailure: q.continueOnFailure }; finish(); return; }
     var id = b.start(q.op, q.arg);
     if (!id || /^ERR/.test(id)) {
-      job = { op: q.op, label: q.label, log: T("Не удалось запустить: ", "Could not start: ") + String(id), rc: "1", after: q.after, continueOnFailure: q.continueOnFailure };
+      job = { op: q.op, label: q.label, log: T("运行失败：", "Could not start: ") + String(id), rc: "1", after: q.after, continueOnFailure: q.continueOnFailure };
       finish();
       return;
     }
@@ -442,7 +442,7 @@
             target.log = final.log || target.log; target.rc = final.rc;
           } else {
             target.rc = "1";
-            target.log += "\n" + T("Установка прервалась: её процесс больше не работает. Проверьте состояние пакетов и повторите установку.", "Installation was interrupted: its process is no longer running. Check package status and retry.");
+            target.log += "\n" + T("安装已中断：其进程不再运行。检查软件包的状态并再次尝试安装。", "Installation was interrupted: its process is no longer running. Check package status and retry.");
             queue = [];
           }
           finish();
@@ -472,7 +472,7 @@
     var jobAge = job.t0 ? (now - job.t0) : 0;
     if (job.op === "status" && jobAge >= 8000) {
       job.rc = "1";
-      job.log += "\n" + T("Проверка не ответила за 8 секунд. Можно продолжить работу или повторить проверку.", "Check did not respond within 8 seconds. You can keep working or retry.");
+      job.log += "\n" + T("检查8秒后没有响应。您可以继续工作或重复测试。", "Check did not respond within 8 seconds. You can keep working or retry.");
       finish();
       return;
     }
@@ -556,7 +556,7 @@
   function refreshStatus(afterStatus) {
     var names = [];
     GROUPS.forEach(function (g) { g.items.forEach(function (it) { if (it.kind === "pkg") names.push(it.id); }); });
-    run("status", names.join(","), T("Быстрая проверка", "Quick check"), function (result) {
+    run("status", names.join(","), T("快速检查", "Quick check"), function (result) {
       if (String(result.rc) === "0") loaded = true;
       if (afterStatus) afterStatus(result);
     });
@@ -574,27 +574,27 @@
       });
     });
     if (!names.length) { if (afterVerify) afterVerify(); return; }
-    run("verify", names.join(","), T("Проверка инструментов", "Verifying tools"), function () {
+    run("verify", names.join(","), T("检查工具", "Verifying tools"), function () {
       if (afterVerify) afterVerify();
     });
   }
 
   function nodeConflict(ids) {
     var wantLts = ids.indexOf("nodejs-lts") >= 0, wantCurrent = ids.indexOf("nodejs") >= 0;
-    if (wantLts && (wantCurrent || installed(ITEMS.nodejs))) return T("Чтобы установить Node.js LTS, сначала удалите другую версию Node.js и снимите её выбор. Версии используют общие файлы npm.", "To install Node.js LTS, remove the other Node.js version and deselect it first. Both versions share npm files.");
-    if (wantCurrent && installed(ITEMS["nodejs-lts"])) return T("Чтобы установить другую версию Node.js, сначала удалите Node.js LTS. Версии используют общие файлы npm.", "To install the other Node.js version, remove Node.js LTS first. Both versions share npm files.");
+    if (wantLts && (wantCurrent || installed(ITEMS.nodejs))) return T("要安装 Node.js LTS，请首先卸载并取消选择其他版本的 Node.js。版本使用常见的 npm 文件。", "To install Node.js LTS, remove the other Node.js version and deselect it first. Both versions share npm files.");
+    if (wantCurrent && installed(ITEMS["nodejs-lts"])) return T("要安装不同版本的 Node.js，请首先卸载 Node.js LTS。版本使用常见的 npm 文件。", "To install the other Node.js version, remove Node.js LTS first. Both versions share npm files.");
     return "";
   }
   function installIds(ids) {
     var conflict = nodeConflict(ids); if (conflict) { alert(conflict); return; }
-    batchLog = T("Выбрано компонентов: ", "Selected components: ") + ids.length + "\n"; logOpen = true;
+    batchLog = T("选定的组件：", "Selected components: ") + ids.length + "\n"; logOpen = true;
     var pk = [], sdk = [], npm = [], pip = [], ndk = false, flutter = false, gradles = [], agps = [];
     var failures = [];
     function recordFailure(j) {
       if (!j) return;
       batchLog += "\n== " + (j.label || j.op) + "\n" + (j.log || "") + "\n";
       if (String(j.rc) === "0") return;
-      failures.push((j.label || j.op) + "\n" + (j.log || T("Ошибка запуска", "Failed to start")));
+      failures.push((j.label || j.op) + "\n" + (j.log || T("启动错误", "Failed to start")));
     }
     ids.forEach(function (id) {
       var it = ITEMS[id]; if (!it) return;
@@ -616,31 +616,31 @@
     // rebuilding bridges N times; op_install falls back to per-package on error).
     var pkNode = [], pkRest = [];
     pk.forEach(function (id) { (/^nodejs/.test(id) ? pkNode : pkRest).push(id); });
-    pkNode.forEach(function (id) { run("install", id, T("Установка: ", "Install: ") + id, recordFailure, true); });
+    pkNode.forEach(function (id) { run("install", id, T("安装：", "Install: ") + id, recordFailure, true); });
     if (pkRest.length === 1) {
-      run("install", pkRest[0], T("Установка: ", "Install: ") + pkRest[0], recordFailure, true);
+      run("install", pkRest[0], T("安装：", "Install: ") + pkRest[0], recordFailure, true);
     } else if (pkRest.length > 1) {
-      run("install", pkRest.join(" "), T("Установка пакетов (", "Install packages (") + pkRest.length + ")", recordFailure, true);
+      run("install", pkRest.join(" "), T("安装包（", "Install packages (") + pkRest.length + ")", recordFailure, true);
     }
     npm.forEach(function (id) { run("npm", id, "npm -g " + id, recordFailure, true); });
     pip.forEach(function (id) { run("pip", id, "pip " + id, recordFailure, true); });
     sdk.forEach(function (id) { run("sdk", id, "sdkmanager " + id, recordFailure, true); });
-    if (ndk) run("ndk", "", T("Полный NDK", "Full NDK"), recordFailure, true);
+    if (ndk) run("ndk", "", T("完整的NDK", "Full NDK"), recordFailure, true);
     if (flutter) run("flutter", "", T("Flutter SDK", "Flutter SDK"), recordFailure, true);
     gradles.forEach(function (id) { run("gradle", id, "Gradle: " + id, recordFailure, true); });
     agps.forEach(function (id) { run("agp", id, "AGP: " + id, recordFailure, true); });
     var finalizeInstall = function (check) {
       if (String(check.rc) !== "0") {
-        failures.push(T("Итоговая проверка пакетов не завершилась. Повторите «Проверить».", "Final package check did not finish. Run Check again."));
+        failures.push(T("The final package check did not complete.重复“检查”。", "Final package check did not finish. Run Check again."));
       } else {
         ids.forEach(function (id) {
           var it = ITEMS[id];
-          if (it && !installed(it)) failures.push(T("Не установлено: ", "Not installed: ") + id);
-          else if (it && it.verify && it.kind !== "agp" && !verified(it)) failures.push(T("Не прошёл проверку: ", "Verification failed: ") + id);
+          if (it && !installed(it)) failures.push(T("未安装：", "Not installed: ") + id);
+          else if (it && it.verify && it.kind !== "agp" && !verified(it)) failures.push(T("验证失败：", "Verification failed: ") + id);
         });
       }
       if (batchLog) {
-        lastDone = {op: "install", label: failures.length ? T("Установлено не всё", "Some components failed") : T("Установка завершена", "Installation complete"), rc: failures.length ? "1" : "0", log: batchLog + (failures.length ? "\n== " + T("Не установлено / ошибки", "Missing / failed") + "\n" + failures.join("\n\n") : "\n== " + T("Все выбранные компоненты проверены", "All selected components verified"))};
+        lastDone = {op: "install", label: failures.length ? T("未安装所有内容", "Some components failed") : T("安装完成", "Installation complete"), rc: failures.length ? "1" : "0", log: batchLog + (failures.length ? "\n== " + T("未安装/错误", "Missing / failed") + "\n" + failures.join("\n\n") : "\n== " + T("所有选定的组件均已检查", "All selected components verified"))};
         logOpen = true;
       }
     };
@@ -653,12 +653,12 @@
   }
   function removeId(id) {
     var it = ITEMS[id]; if (!it) return;
-    if (it.kind === "pkg") run("remove", id, T("Удаление: ", "Remove: ") + id);
-    else if (it.kind === "sdk") run("sdkremove", id, T("Удаление: ", "Remove: ") + id);
-    else if (it.kind === "ndk") run("ndkremove", "", T("Удаление NDK", "Remove NDK"));
-    else if (it.kind === "flutter") run("flutterremove", "", T("Удаление Flutter SDK", "Remove Flutter SDK"));
-    else if (it.kind === "gradle") run("gradleremove", "", T("Возврат пакетного Gradle", "Restore packaged Gradle"));
-    else if (it.kind === "pip") run("pipremove", id, T("Удаление: ", "Remove: ") + id);
+    if (it.kind === "pkg") run("remove", id, T("移动：", "Remove: ") + id);
+    else if (it.kind === "sdk") run("sdkremove", id, T("移动：", "Remove: ") + id);
+    else if (it.kind === "ndk") run("ndkremove", "", T("删除NDK", "Remove NDK"));
+    else if (it.kind === "flutter") run("flutterremove", "", T("卸载Flutter SDK", "Remove Flutter SDK"));
+    else if (it.kind === "gradle") run("gradleremove", "", T("返回批次 Gradle", "Restore packaged Gradle"));
+    else if (it.kind === "pip") run("pipremove", id, T("消除： ", "Remove: ") + id);
     else return;
     refreshStatus();
   }
@@ -677,44 +677,44 @@
   }
   function badge(it) {
     if (job && job.arg && (" " + job.arg.replace(/,/g, " ") + " ").indexOf(" " + it.id + " ") >= 0 && /install|sdk|npm|pip/.test(job.op))
-      return '<span class="agy-t-badge run">' + esc(T("Устанавливается…", "Installing…")) + "</span>";
+      return '<span class="agy-t-badge run">' + esc(T("正在安装...", "Installing…")) + "</span>";
     if (it.kind === "pkg") {
       var s = status[it.id];
-      if (!loaded || !s) return '<span class="agy-t-badge">' + esc(T("Не проверено", "Unchecked")) + "</span>";
-      if (s.inst !== "-" && it.verify && it.verify.split(",").some(function (v) { return checks[v] && !checks[v].ok; })) return '<span class="agy-t-badge off">' + esc(T("Ошибка проверки", "Check failed")) + "</span>";
-      if (s.inst !== "-") return '<span class="agy-t-badge ok">' + esc(T("Установлено ", "Installed ") + s.inst) + "</span>";
-      if (!hasIndex && s.avail === "-") return '<span class="agy-t-badge">' + esc(T("Нет данных индекса", "Index unavailable")) + "</span>";
-      if (s.avail === "-") return '<span class="agy-t-badge off">' + esc(T("Нет в репозитории", "Not in repository")) + "</span>";
-      return '<span class="agy-t-badge">' + esc(T("Доступно ", "Available ") + s.avail) + "</span>";
+      if (!loaded || !s) return '<span class="agy-t-badge">' + esc(T("未验证", "Unchecked")) + "</span>";
+      if (s.inst !== "-" && it.verify && it.verify.split(",").some(function (v) { return checks[v] && !checks[v].ok; })) return '<span class="agy-t-badge off">' + esc(T("验证错误", "Check failed")) + "</span>";
+      if (s.inst !== "-") return '<span class="agy-t-badge ok">' + esc(T("已安装", "Installed ") + s.inst) + "</span>";
+      if (!hasIndex && s.avail === "-") return '<span class="agy-t-badge">' + esc(T("无索引数据", "Index unavailable")) + "</span>";
+      if (s.avail === "-") return '<span class="agy-t-badge off">' + esc(T("不在存储库中", "Not in repository")) + "</span>";
+      return '<span class="agy-t-badge">' + esc(T("可用的", "Available ") + s.avail) + "</span>";
     }
-    if (!loaded) return '<span class="agy-t-badge">' + esc(T("Не проверено", "Unchecked")) + "</span>";
+    if (!loaded) return '<span class="agy-t-badge">' + esc(T("未验证", "Unchecked")) + "</span>";
     if (it.kind === "gradle") {
-      if (it.id === "gradle-auto") return installed(it) ? '<span class="agy-t-badge ok">' + esc(T("Активна: ", "Active: ") + special.gradle) + '</span>' : '<span class="agy-t-badge">' + esc(T("Не активна", "Not active")) + '</span>';
-      if (installed(it)) return '<span class="agy-t-badge ok">' + esc(T("Активна", "Active")) + '</span>';
-      if (special.gradlecached && special.gradlecached.indexOf(it.id.slice(7)) >= 0) return '<span class="agy-t-badge ok">' + esc(T("Скачана — переключение мгновенное", "Cached — instant switch")) + '</span>';
-      return '<span class="agy-t-badge">' + esc(T("Не активна", "Not active")) + '</span>';
+      if (it.id === "gradle-auto") return installed(it) ? '<span class="agy-t-badge ok">' + esc(T("积极的：", "Active: ") + special.gradle) + '</span>' : '<span class="agy-t-badge">' + esc(T("不活跃", "Not active")) + '</span>';
+      if (installed(it)) return '<span class="agy-t-badge ok">' + esc(T("积极的", "Active")) + '</span>';
+      if (special.gradlecached && special.gradlecached.indexOf(it.id.slice(7)) >= 0) return '<span class="agy-t-badge ok">' + esc(T("下载-即时切换", "Cached — instant switch")) + '</span>';
+      return '<span class="agy-t-badge">' + esc(T("不活跃", "Not active")) + '</span>';
     }
     if (it.kind === "agp") {
-      if (installed(it) && it.verify && checks[it.verify] && !checks[it.verify].ok) return '<span class="agy-t-badge off">' + esc(T("Ошибка проверки", "Check failed")) + '</span>';
-      if (special.agp === it.id.slice(4)) return '<span class="agy-t-badge ok">' + esc(T("Выбрано", "Selected")) + '</span>';
-      if ((special.agpcached || []).indexOf(it.id.slice(4)) >= 0) return '<span class="agy-t-badge ok">' + esc(T("Скачано — переключение мгновенное", "Cached — instant switch")) + '</span>';
-      return '<span class="agy-t-badge">' + esc(T("Не выбрано", "Not selected")) + '</span>';
+      if (installed(it) && it.verify && checks[it.verify] && !checks[it.verify].ok) return '<span class="agy-t-badge off">' + esc(T("验证错误", "Check failed")) + '</span>';
+      if (special.agp === it.id.slice(4)) return '<span class="agy-t-badge ok">' + esc(T("已选择", "Selected")) + '</span>';
+      if ((special.agpcached || []).indexOf(it.id.slice(4)) >= 0) return '<span class="agy-t-badge ok">' + esc(T("下载-即时切换", "Cached — instant switch")) + '</span>';
+      return '<span class="agy-t-badge">' + esc(T("未选择", "Not selected")) + '</span>';
     }
-    if (it.kind === "sdk") { var p = it.id.split(";"); if ((p[0] === "platforms" ? special.platforms[p[1]] : special.buildtools[p[1]]) === "incomplete") return '<span class="agy-t-badge off">' + esc(T("Не хватает файлов", "Missing files")) + '</span>'; }
+    if (it.kind === "sdk") { var p = it.id.split(";"); if ((p[0] === "platforms" ? special.platforms[p[1]] : special.buildtools[p[1]]) === "incomplete") return '<span class="agy-t-badge off">' + esc(T("丢失文件", "Missing files")) + '</span>'; }
     if (installed(it) && it.verify && it.verify.split(",").some(function (v) { return checks[v] && !checks[v].ok; }))
-      return '<span class="agy-t-badge off">' + esc(T("Ошибка проверки", "Check failed")) + "</span>";
-    return installed(it) ? '<span class="agy-t-badge ok">' + esc(T("Установлено", "Installed")) + "</span>"
-                         : '<span class="agy-t-badge">' + esc(T("Не установлено", "Not installed")) + "</span>";
+      return '<span class="agy-t-badge off">' + esc(T("验证错误", "Check failed")) + "</span>";
+    return installed(it) ? '<span class="agy-t-badge ok">' + esc(T("已安装", "Installed")) + "</span>"
+                         : '<span class="agy-t-badge">' + esc(T("未安装", "Not installed")) + "</span>";
   }
   function checkLine(it) {
     if (!it.verify || !installed(it)) return "";
     var failed = it.verify.split(",").some(function(v) { return checks[v] && !checks[v].ok; });
-    return failed ? '<div class="agy-t-check bad">' + esc(T("Ошибка проверки — откройте журнал", "Check failed — open the log")) + '</div>' : "";
+    return failed ? '<div class="agy-t-check bad">' + esc(T("验证错误 - 打开日志", "Check failed — open the log")) + '</div>' : "";
   }
   var VERSION_GROUPS = {
     node: [{title: ["Node.js", "Node.js"], ids: ["nodejs-lts", "nodejs"]}],
     java: [{title: ["OpenJDK", "OpenJDK"], ids: ["openjdk-17", "openjdk-21"]}],
-    sdk: [{title: ["Платформа Android", "Android platform"], ids: ["platforms;android-37.1", "platforms;android-37.0", "platforms;android-36", "platforms;android-35", "platforms;android-34"]},
+    sdk: [{title: ["安卓平台", "Android platform"], ids: ["platforms;android-37.1", "platforms;android-37.0", "platforms;android-36", "platforms;android-35", "platforms;android-34"]},
           {title: ["Android Build-tools", "Android Build-tools"], ids: ["build-tools;37.0.0", "build-tools;36.0.0", "build-tools;35.0.0", "build-tools;34.0.0"]}],
     gradle: [{title: ["Gradle", "Gradle"], ids: ["gradle-auto", "gradle-9.9.1", "gradle-9.1.0", "gradle-8.14.7", "gradle-8.9"]},
              {title: ["Android Gradle Plugin", "Android Gradle Plugin"], ids: ["agp-9.1.1", "agp-9.0.0", "agp-8.7.3"]}]
@@ -736,8 +736,8 @@
   }
 
   function healthSummary(result) {
-    return (result.complete ? "" : T("Проверка не завершена. ", "Check did not complete. ")) +
-      T("Успешно: ", "Passed: ") + result.passed + " · " + T("Ошибок: ", "Failed: ") + result.failed;
+    return (result.complete ? "" : T("检查尚未完成。", "Check did not complete. ")) +
+      T("成功地：", "Passed: ") + result.passed + " · " + T("错误：", "Failed: ") + result.failed;
   }
 
   var projectProfile = null;
@@ -752,7 +752,7 @@
       rust: "Rust",
       go: "Go",
       cmake: "C/C++ (CMake)",
-      unknown: T("Не определён", "Unknown")
+      unknown: T("未定义", "Unknown")
     };
     return map[t] || t;
   }
@@ -796,7 +796,7 @@
       else if ((m = /^@@error (.+)$/.exec(line))) out.error = m[1].trim();
     });
     if (!out.error && String(j && j.rc) !== "0") {
-      out.error = cleanLog(log).trim() || T("Не удалось проверить проект.", "Failed to inspect project.");
+      out.error = cleanLog(log).trim() || T("该项目无法得到验证。", "Failed to inspect project.");
     }
     return out;
   }
@@ -812,7 +812,7 @@
   function scanProjectPath(path) {
     var trimmed = String(path || "").trim();
     if (!trimmed) {
-      projectProfile = { loading: false, result: { error: T("Укажите путь к папке проекта.", "Enter a project directory path."), types: [], reqs: [], notes: [], candidates: [] } };
+      projectProfile = { loading: false, result: { error: T("指定项目文件夹的路径。", "Enter a project directory path."), types: [], reqs: [], notes: [], candidates: [] } };
       render();
       return;
     }
@@ -820,7 +820,7 @@
     store("agyProjectPath", trimmed);
     var prevCandidates = (projectProfile && projectProfile.result && projectProfile.result.candidates) || [];
     projectProfile = { loading: true, mode: "scan", result: null, candidates: prevCandidates };
-    run("project", trimmed, T("Анализ проекта", "Inspecting project"), function (res) {
+    run("project", trimmed, T("项目分析", "Inspecting project"), function (res) {
       var parsed = parseProjectProfile(res, trimmed);
       parsed.candidates = prevCandidates;
       projectProfile = { loading: false, mode: "scan", result: parsed };
@@ -854,7 +854,7 @@
       }
     });
     if (!out.items.length && String((j && j.rc) || "") !== "0" && !out.error) {
-      out.error = T("Не удалось проанализировать кэш.", "Could not scan cache.");
+      out.error = T("解析缓存失败。", "Could not scan cache.");
     }
     return out;
   }
@@ -878,7 +878,7 @@
       else if ((m = /^@@error (.+)$/.exec(line))) out.error = m[1].trim();
     });
     if (!out.error && String(j && j.rc) !== "0") {
-      out.error = cleanLog(log).trim() || T("Не удалось проверить файл.", "Failed to inspect file.");
+      out.error = cleanLog(log).trim() || T("无法验证该文件。", "Failed to inspect file.");
     }
     return out;
   }
@@ -886,7 +886,7 @@
   function inspectBinaryBuffer(buf, fileName) {
     var u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf || 0);
     var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-    var out = { path: fileName || "", kind: "unknown", arch: "-", loader: "-", noexec: null, exec: null, verdict: "warn", reason: T("Неизвестный формат файла", "Unknown file format"), candidates: [], error: "" };
+    var out = { path: fileName || "", kind: "unknown", arch: "-", loader: "-", noexec: null, exec: null, verdict: "warn", reason: T("未知的文件格式", "Unknown file format"), candidates: [], error: "" };
     var MACHINES = { 3: "x86 (32-bit)", 40: "ARM (32-bit)", 62: "x86_64", 183: "ARM64 (aarch64)", 243: "RISC-V" };
     if (u8.length >= 52 && u8[0] === 0x7f && u8[1] === 0x45 && u8[2] === 0x4c && u8[3] === 0x46) {
       var cls = u8[4];
@@ -937,16 +937,16 @@
       out.loader = interp || "static";
       if (mach !== 183) {
         out.verdict = "incompatible";
-        out.reason = T("Архитектура ", "Architecture ") + out.arch + T(" не подходит для ARM64 (aarch64)", " does not match ARM64 (aarch64)");
+        out.reason = T("建筑学", "Architecture ") + out.arch + T("不适合 ARM64 (aarch64)", " does not match ARM64 (aarch64)");
       } else if (interp && /ld-linux|glibc|ld-musl/.test(interp)) {
         out.verdict = "incompatible";
-        out.reason = T("Чужой загрузчик (", "Non-Android loader (") + interp + T("); Android требует bionic (/system/bin/linker64) или static", "); Android requires bionic (/system/bin/linker64) or static");
+        out.reason = T("别人的引导加载程序（", "Non-Android loader (") + interp + T("）； Android 需要仿生 (/system/bin/linker64) 或静态", "); Android requires bionic (/system/bin/linker64) or static");
       } else if (interp && interp.indexOf("/system/bin/linker") !== 0) {
         out.verdict = "incompatible";
-        out.reason = T("Неподдерживаемый загрузчик: ", "Unsupported loader: ") + interp;
+        out.reason = T("不支持的引导加载程序：", "Unsupported loader: ") + interp;
       } else {
         out.verdict = "ok";
-        out.reason = T("Совместимый ARM64-бинарник (для запуска скопируйте в $PREFIX/bin или $HOME, т.к. общая память смонтирована с noexec)", "Compatible ARM64 binary (copy to $PREFIX/bin or $HOME to run, as shared storage is mounted noexec)");
+        out.reason = T("兼容的 ARM64 二进制文件（共享存储以 noexec 挂载，请复制到 $PREFIX/bin 或 $HOME 后运行）", "Compatible ARM64 binary (copy to $PREFIX/bin or $HOME to run, as shared storage is mounted noexec)");
       }
     } else if (u8.length >= 2 && u8[0] === 0x23 && u8[1] === 0x21) {
       var line = "";
@@ -955,22 +955,22 @@
       out.arch = "text/script";
       out.loader = line.trim() || "-";
       out.verdict = "warn";
-      out.reason = T("Скрипт — на общей памяти (noexec) запускайте через bash или python", "Script — invoke via bash or python on shared storage (noexec)");
+      out.reason = T("脚本 - 在共享内存（noexec）上通过 bash 或 python 运行", "Script — invoke via bash or python on shared storage (noexec)");
     } else if (u8.length >= 2 && u8[0] === 0x4d && u8[1] === 0x5a) {
       out.kind = "Windows PE";
       out.arch = "Windows";
       out.verdict = "incompatible";
-      out.reason = T("Исполняемый файл Windows не запустится нативно на Android", "Windows executable cannot run natively on Android");
+      out.reason = T("Windows 可执行文件无法在 Android 上本机运行", "Windows executable cannot run natively on Android");
     } else if (u8.length >= 4 && u8[0] === 0x50 && u8[1] === 0x4b && u8[2] === 0x03 && u8[3] === 0x04) {
       out.kind = "ZIP/APK archive";
       out.arch = "archive";
       out.verdict = "warn";
-      out.reason = T("Архив/APK, не нативный ELF-бинарник", "Archive/APK, not a native ELF binary");
+      out.reason = T("存档/APK，非本机 ELF 二进制文件", "Archive/APK, not a native ELF binary");
     } else if (u8.length >= 4 && u8[0] === 0x64 && u8[1] === 0x65 && u8[2] === 0x78 && u8[3] === 0x0a) {
       out.kind = "Android DEX";
       out.arch = "Dalvik/ART";
       out.verdict = "warn";
-      out.reason = T("Байткод DEX, не нативный ELF-бинарник", "DEX bytecode, not a native ELF binary");
+      out.reason = T("DEX 字节码，非原生 ELF 二进制文件", "DEX bytecode, not a native ELF binary");
     }
     return out;
   }
@@ -980,43 +980,43 @@
     var busy = !!job || queue.length > 0;
     Object.keys(selected).forEach(function (k) { if (ITEMS[k] && installed(ITEMS[k])) delete selected[k]; });
     var nsel = Object.keys(selected).filter(function (k) { return selected[k]; }).length;
-    var h = '<div class="agy-t-head"><div class="agy-t-head-row"><div class="agy-t-title">' + esc(T("Инструменты", "Tools")) + '</div><button type="button" class="agy-t-btn sec" style="padding:7px 11px;line-height:1" data-act="tools-menu" aria-label="' + esc(T("Меню инструментов", "Tools menu")) + '">☰</button></div>' +
-      '<div class="agy-t-sub">' + esc(T("Компоненты для разработки прямо в приложении: Node.js для плагинов, Java, Android SDK/NDK, компиляторы. Устанавливаются в окружение агента и сразу доступны ему.", "Development components inside the app: Node.js for plugins, Java, Android SDK/NDK, compilers. Installed into the agent environment and available to it right away.")) + "</div>" +
+    var h = '<div class="agy-t-head"><div class="agy-t-head-row"><div class="agy-t-title">' + esc(T("工具", "Tools")) + '</div><button type="button" class="agy-t-btn sec" style="padding:7px 11px;line-height:1" data-act="tools-menu" aria-label="' + esc(T("工具菜单", "Tools menu")) + '">☰</button></div>' +
+      '<div class="agy-t-sub">' + esc(T("直接在应用程序中进行开发的组件：用于插件的 Node.js、Java、Android SDK/NDK、编译器。它们安装在智能体的环境中并可供他立即使用。", "Development components inside the app: Node.js for plugins, Java, Android SDK/NDK, compilers. Installed into the agent environment and available to it right away.")) + "</div>" +
       '<div class="agy-t-actions">' +
-      '<button type="button" data-act="selfheal"' + (busy ? " disabled" : "") + ">" + esc(T("Починить окружение", "Repair environment")) + "</button>" +
-      '<button type="button" data-act="upgrade"' + (busy ? " disabled" : "") + ">" + esc(T("Обновить всё", "Upgrade all")) + "</button>" +
-      '<button type="button" data-act="selftest-save"' + (busy ? " disabled" : "") + ">" + esc(T("Тест сохранения", "Save test")) + "</button></div></div>"; /* AGY-P1-5-SELFTEST */
+      '<button type="button" data-act="selfheal"' + (busy ? " disabled" : "") + ">" + esc(T("修复环境", "Repair environment")) + "</button>" +
+      '<button type="button" data-act="upgrade"' + (busy ? " disabled" : "") + ">" + esc(T("更新一切", "Upgrade all")) + "</button>" +
+      '<button type="button" data-act="selftest-save"' + (busy ? " disabled" : "") + ">" + esc(T("保存测试", "Save test")) + "</button></div></div>"; /* AGY-P1-5-SELFTEST */
 
     h += '<div class="agy-t-job" hidden>' +
-      '<div class="agy-t-jtop"><span class="agy-t-jicon"></span><span class="agy-t-jlabel"></span><span class="agy-t-jpct"></span><button type="button" class="agy-t-jcancel" data-act="cancel-job" title="' + esc(T("Закрыть окно", "Close panel")) + '">✕</button></div>' +
+      '<div class="agy-t-jtop"><span class="agy-t-jicon"></span><span class="agy-t-jlabel"></span><span class="agy-t-jpct"></span><button type="button" class="agy-t-jcancel" data-act="cancel-job" title="' + esc(T("关闭窗口", "Close panel")) + '">✕</button></div>' +
       '<div class="agy-t-pbar"><div class="agy-t-pfill"></div></div>' +
       '<div class="agy-t-jrow"><span class="agy-t-jphase"></span><span class="agy-t-jtime"></span></div>' +
       '<div class="agy-t-jfacts"></div>' +
-      '<div class="agy-t-jrow"><span class="agy-t-jtail"></span><button type="button" class="agy-t-jlog" data-act="log"></button><button type="button" data-act="copy-log">' + esc(T("Копировать", "Copy")) + '</button></div>' +
+      '<div class="agy-t-jrow"><span class="agy-t-jtail"></span><button type="button" class="agy-t-jlog" data-act="log"></button><button type="button" data-act="copy-log">' + esc(T("复制", "Copy")) + '</button></div>' +
       '<pre class="agy-t-log" hidden></pre></div>';
-    if (loaded && !hasIndex) h += '<div class="agy-t-warn">' + esc(T("Список пакетов ещё не загружен — состояние неполное.", "Package list is not downloaded yet — status is incomplete.")) +
-      ' <button type="button" class="agy-t-btn" data-act="index"' + (busy ? " disabled" : "") + ">" + esc(T("Загрузить", "Download")) + "</button></div>";
-    if (!bridge()) h += '<div class="agy-t-warn">' + esc(T("Нативный мост недоступен в этой сборке.", "Native bridge is not available in this build.")) + "</div>";
+    if (loaded && !hasIndex) h += '<div class="agy-t-warn">' + esc(T("软件包列表尚未加载 - 状态不完整。", "Package list is not downloaded yet — status is incomplete.")) +
+      ' <button type="button" class="agy-t-btn" data-act="index"' + (busy ? " disabled" : "") + ">" + esc(T("下载", "Download")) + "</button></div>";
+    if (!bridge()) h += '<div class="agy-t-warn">' + esc(T("本机桥在此版本中不可用。", "Native bridge is not available in this build.")) + "</div>";
     if (loaded && special.sdkhome && special.sdkhome.mode === "shared") h += '<div class="agy-t-warn">' +
-      esc(T("SDK находится на общем хранилище (" + special.sdkhome.path + "), которое смонтировано с noexec — ELF-бинарники оттуда не запускаются (например, aidl: «Permission denied»). Рекомендуется установить SDK во внутреннее хранилище приложения и указать в проекте sdk.dir на внутренний путь.", "SDK is on shared storage (" + special.sdkhome.path + "), which is mounted noexec — ELF binaries there cannot run (e.g. aidl: \"Permission denied\"). Install the SDK into the app's internal storage and point sdk.dir at the internal path in your project.")) + "</div>";
+      esc(T("SDK 位于共享存储上（" + special.sdkhome.path + "），使用 noexec 挂载 - ELF 二进制文件不会从那里启动（例如，aidl：“权限被拒绝”）。建议将SDK安装到应用程序的内部存储中，并将sdk.dir指向项目的内部路径。", "SDK is on shared storage (" + special.sdkhome.path + "), which is mounted noexec — ELF binaries there cannot run (e.g. aidl: \"Permission denied\"). Install the SDK into the app's internal storage and point sdk.dir at the internal path in your project.")) + "</div>";
     if (loaded && special.stubs && special.stubs.length) h += '<div class="agy-t-warn">' +
-      esc(T("В build-tools найдены сломанные заглушки с чужим shebang (не " + "наш sandbox) — их нужно заменить рабочими бинарниками.", "Broken stubs with a foreign shebang found in build-tools — they must be replaced with working binaries.")) +
-      ' <button type="button" class="agy-t-btn" data-act="repairbt"' + (busy ? " disabled" : "") + ">" + esc(T("Починить", "Repair")) + "</button></div>";
+      esc(T("在构建工具中发现了别人的 shebang 的损坏存根（不是" + "我们的沙箱） - 它们需要替换为工作二进制文件。", "Broken stubs with a foreign shebang found in build-tools — they must be replaced with working binaries.")) +
+      ' <button type="button" class="agy-t-btn" data-act="repairbt"' + (busy ? " disabled" : "") + ">" + esc(T("维修", "Repair")) + "</button></div>";
 
-    h += '<div class="agy-t-sec">' + esc(T("Готовые наборы", "Presets")) + "</div>";
+    h += '<div class="agy-t-sec">' + esc(T("现成的套装", "Presets")) + "</div>";
     PRESETS.forEach(function (p) {
       var all = p.items.every(function (id) { var it = ITEMS[id]; return it && !needsPresetInstall(it); });
       var pending = p.items.filter(function (id) { var it = ITEMS[id]; return it && availability(it) && needsPresetInstall(it); }).length;
-      h += '<div class="agy-t-card"><div class="agy-t-main"><div class="agy-t-name">' + esc(T(p.ru, p.en)) + '</div><div class="agy-t-desc">' + esc(T(p.dru, p.den)) + ' · ' + esc(T("В наборе: ", "In preset: ") + p.items.length) + (loaded && !busy && pending ? ' · ' + esc(T("К установке: ", "To install: ") + pending) : '') + "</div></div>" +
-        (all ? '<span class="agy-t-badge ok">' + esc(T("Готово", "Ready")) + "</span>"
-             : '<button type="button" class="agy-t-btn" data-preset="' + p.id + '"' + (busy ? " disabled" : "") + ">" + esc(T("Установить", "Install")) + "</button>") + "</div>";
+      h += '<div class="agy-t-card"><div class="agy-t-main"><div class="agy-t-name">' + esc(T(p.ru, p.en)) + '</div><div class="agy-t-desc">' + esc(T(p.dru, p.den)) + ' · ' + esc(T("集合中：", "In preset: ") + p.items.length) + (loaded && !busy && pending ? ' · ' + esc(T("安装：", "To install: ") + pending) : '') + "</div></div>" +
+        (all ? '<span class="agy-t-badge ok">' + esc(T("完成", "Ready")) + "</span>"
+             : '<button type="button" class="agy-t-btn" data-preset="' + p.id + '"' + (busy ? " disabled" : "") + ">" + esc(T("安装", "Install")) + "</button>") + "</div>";
     });
 
     GROUPS.forEach(function (g) {
       h += '<div class="agy-t-sec">' + esc(T(g.ru, g.en)) + "</div>";
       if (g.note) h += '<div class="agy-t-note">' + esc(T(g.note.ru, g.note.en)) + '</div>';
-      if (g.id === "sdk") h += '<div class="agy-t-note">' + esc(T("Платформы и инструменты сборки Android.", "Android platforms and build tools.")) + "</div>";
-      if (g.id === "flutter") h += '<div class="agy-t-note">' + esc(T("SDK для разработки Flutter-приложений.", "SDK for Flutter development.")) + "</div>";
+      if (g.id === "sdk") h += '<div class="agy-t-note">' + esc(T("Android 构建平台和工具。", "Android platforms and build tools.")) + "</div>";
+      if (g.id === "flutter") h += '<div class="agy-t-note">' + esc(T("用于开发 Flutter 应用程序的 SDK。", "SDK for Flutter development.")) + "</div>";
       h += '<div class="agy-t-group">';
       function renderItem(it) {
         var inst = installed(it), av = availability(it);
@@ -1025,11 +1025,11 @@
           '<div class="agy-t-main"><div class="agy-t-name">' + esc(T(it.ru, it.en)) + " " + badge(it) + "</div>" +
           (T(it.dru, it.den) ? '<div class="agy-t-desc">' + esc(T(it.dru, it.den)) + "</div>" : "") + checkLine(it) + "</div>" +
           (inst
-            ? ((it.verify && it.verify.split(",").some(function(v) { return checks[v] && !checks[v].ok; })) ? '<button type="button" class="agy-t-btn" data-in="' + esc(it.id) + '"' + (busy ? " disabled" : "") + ">" + esc(T("Починить", "Repair")) + "</button>" : (it.kind !== "npm" ? '<button type="button" class="agy-t-btn sec" data-rm="' + esc(it.id) + '"' + (busy ? " disabled" : "") + ">" + esc(T("Удалить", "Remove")) + "</button>" : ""))
+            ? ((it.verify && it.verify.split(",").some(function(v) { return checks[v] && !checks[v].ok; })) ? '<button type="button" class="agy-t-btn" data-in="' + esc(it.id) + '"' + (busy ? " disabled" : "") + ">" + esc(T("维修", "Repair")) + "</button>" : (it.kind !== "npm" ? '<button type="button" class="agy-t-btn sec" data-rm="' + esc(it.id) + '"' + (busy ? " disabled" : "") + ">" + esc(T("删除", "Remove")) + "</button>" : ""))
             : (!inst && av
               ? (it.kind === "gradle" && it.id !== "gradle-auto" && special.gradlecached && special.gradlecached.indexOf(it.id.slice(7)) >= 0
-                ? '<button type="button" class="agy-t-btn sec" data-in="' + esc(it.id) + '"' + (busy ? " disabled" : "") + ">" + esc(T("Переключить", "Switch")) + "</button>"
-                : '<button type="button" class="agy-t-btn" data-in="' + esc(it.id) + '"' + (busy ? " disabled" : "") + ">" + esc(T("Установить", "Install")) + "</button>")
+                ? '<button type="button" class="agy-t-btn sec" data-in="' + esc(it.id) + '"' + (busy ? " disabled" : "") + ">" + esc(T("转变", "Switch")) + "</button>"
+                : '<button type="button" class="agy-t-btn" data-in="' + esc(it.id) + '"' + (busy ? " disabled" : "") + ">" + esc(T("安装", "Install")) + "</button>")
               : "")) +
           "</div>";
       }
@@ -1041,8 +1041,8 @@
         var key = g.id + ":" + vg.title[1];
         if (rendered[key]) return;
         rendered[key] = true;
-        h += '<div class="agy-t-versions"><div class="agy-t-row"><div class="agy-t-main"><div class="agy-t-name">' + esc(T(vg.title[0], vg.title[1])) + '</div><div class="agy-t-desc">' + esc(T("Выбор версии", "Choose version")) + '</div></div>' +
-          '<button type="button" class="agy-t-btn sec" data-version-toggle="' + esc(key) + '" aria-expanded="' + (versionOpen[key] ? 'true' : 'false') + '">' + esc(versionOpen[key] ? T("Скрыть ▲", "Hide ▲") : T("Версии ▼", "Versions ▼")) + '</button></div>';
+        h += '<div class="agy-t-versions"><div class="agy-t-row"><div class="agy-t-main"><div class="agy-t-name">' + esc(T(vg.title[0], vg.title[1])) + '</div><div class="agy-t-desc">' + esc(T("版本选择", "Choose version")) + '</div></div>' +
+          '<button type="button" class="agy-t-btn sec" data-version-toggle="' + esc(key) + '" aria-expanded="' + (versionOpen[key] ? 'true' : 'false') + '">' + esc(versionOpen[key] ? T("隐藏▲", "Hide ▲") : T("版本 ▼", "Versions ▼")) + '</button></div>';
         if (versionOpen[key]) vg.ids.forEach(function(id) { if (ITEMS[id]) renderItem(ITEMS[id]); });
         h += '</div>';
       });
@@ -1050,7 +1050,7 @@
     });
 
     h += '<div class="agy-t-bar">' +
-      '<button type="button" class="agy-t-btn" data-act="install-sel"' + (!nsel || busy ? " disabled" : "") + ">" + esc(T("Установить выбранные", "Install selected") + (nsel ? " (" + nsel + ")" : "")) + "</button>" +
+      '<button type="button" class="agy-t-btn" data-act="install-sel"' + (!nsel || busy ? " disabled" : "") + ">" + esc(T("安装选定的", "Install selected") + (nsel ? " (" + nsel + ")" : "")) + "</button>" +
       "</div>";
     root.innerHTML = h;
     renderLog();
@@ -1060,7 +1060,7 @@
   // Log text: drop machine lines and curl "####" bars; keep the last state of \r-lines.
   function cleanLog(raw) {
     return (raw || "").split("\n").map(function (l) { var p = l.split("\r"); while (p.length && !p[p.length - 1].trim()) p.pop(); return p.pop() || ""; })
-      .map(function (l) { return l.replace(/^@@fail\s+/, T("Ошибка: ", "Error: ")).replace(/^@@error\s+/, T("Ошибка: ", "Error: ")); })
+      .map(function (l) { return l.replace(/^@@fail\s+/, T("错误：", "Error: ")).replace(/^@@error\s+/, T("错误：", "Error: ")); })
       .filter(function (l) { return !/^@@/.test(l) && !/^[#\s]*(\d{1,3}(?:[.,]\d+)?%?)?\s*$/.test(l) && !/^#{3,}/.test(l); }).join("\n");
   }
   // Progress model from pkg / curl / sdkmanager output.
@@ -1093,32 +1093,32 @@
       r.pct = Math.min(99, Math.round((dl / total) * 50 + (sets.length / total) * 50));
       var lastName = sets.length ? sets[sets.length - 1].replace(/^Setting up /, "") : "";
       r.phase = sets.length >= gets && gets
-        ? T("Установлено ", "Installed ") + Math.min(sets.length, total) + T(" из ", " of ") + total + (lastName ? " · " + lastName : "")
-        : T("Загрузка ", "Downloading ") + Math.min(Math.max(gets, 1), total) + T(" из ", " of ") + total + (cur ? " · " + Math.round(cur) + "%" : "");
+        ? T("已安装", "Installed ") + Math.min(sets.length, total) + T("从", " of ") + total + (lastName ? " · " + lastName : "")
+        : T("正在加载 ", "Downloading ") + Math.min(Math.max(gets, 1), total) + T("从", " of ") + total + (cur ? " · " + Math.round(cur) + "%" : "");
       if (pkgStage === "pkg install npm") r.phase = "npm · " + r.phase;
-      r.facts.push(T("Пакетов: ", "Packages: ") + total + (size ? T(" · объём ", " · size ") + size : ""));
+      r.facts.push(T("套餐：", "Packages: ") + total + (size ? T("· 体积", " · size ") + size : ""));
     } else if (/sdk|ndk|npm|flutter/.test(j.op) && pcts.length) {
       r.pct = Math.min(99, Math.round(cur));
-      r.phase = T("Загрузка · ", "Downloading · ") + Math.round(cur) + "%";
+      r.phase = T("加载中 ·", "Downloading · ") + Math.round(cur) + "%";
     } else if (/^== pkg update/m.test(raw) && !/Reading package lists/.test(raw)) {
-      r.phase = T("Загрузка списка пакетов…", "Downloading package list…");
+      r.phase = T("正在加载包列表...", "Downloading package list…");
     } else if (/Reading package lists/.test(raw) && !total && j.op === "install") {
-      r.phase = T("Подготовка…", "Preparing…");
+      r.phase = T("准备…", "Preparing…");
     }
     var steps = raw.match(/^== .+$/gm);
     if (!r.phase && steps) r.phase = steps[steps.length - 1].slice(3);
     if (/^(sdk|npm)$/.test(j.op) && j.arg) {
       var requested = j.arg.trim().split(/\s+/).filter(Boolean).length;
-      if (requested) r.facts.push(T("Компонентов на этом этапе: ", "Components in this stage: ") + requested);
+      if (requested) r.facts.push(T("此阶段的组成部分：", "Components in this stage: ") + requested);
     } else if (/^(ndk|flutter)$/.test(j.op)) {
-      r.facts.push(T("Компонентов на этом этапе: 1", "Components in this stage: 1"));
+      r.facts.push(T("此阶段的组成部分：1", "Components in this stage: 1"));
     }
     return r;
   }
   function elapsed(j) {
     if (!j.t0) return "";
     var s = Math.round((Date.now() - j.t0) / 1000);
-    return (s >= 60 ? Math.floor(s / 60) + T(" мин ", " min ") : "") + (s % 60) + T(" с", " s");
+    return (s >= 60 ? Math.floor(s / 60) + T("分钟", " min ") : "") + (s % 60) + T("和", " s");
   }
   var tick = 0;
   function renderLog() {
@@ -1137,9 +1137,9 @@
     panel.querySelector(".agy-t-jicon").textContent = running ? ["◐", "◓", "◑", "◒"][tick] : ok ? "✓" : "✗";
     panel.querySelector(".agy-t-jlabel").textContent = j.label;
     panel.querySelector(".agy-t-jpct").textContent = running && pr.pct >= 0 ? pr.pct + "%" : "";
-    panel.querySelector(".agy-t-jphase").textContent = checking ? T("Проверка компонентов…", "Checking components…") : running ? (pr.phase || T("Выполняется…", "Running…"))
-      : ok ? T("Готово", "Done") : T("Ошибка — откройте журнал", "Failed — open the log");
-    panel.querySelector(".agy-t-jtime").textContent = running ? elapsed(j) + (queue.filter(function (q) { return !QUIET[q.op]; }).length ? T(" · этапов в очереди: ", " · stages queued: ") + queue.filter(function (q) { return !QUIET[q.op]; }).length : "") : "";
+    panel.querySelector(".agy-t-jphase").textContent = checking ? T("检查组件...", "Checking components…") : running ? (pr.phase || T("进行中...", "Running…"))
+      : ok ? T("完成", "Done") : T("错误 - 打开日志", "Failed — open the log");
+    panel.querySelector(".agy-t-jtime").textContent = running ? elapsed(j) + (queue.filter(function (q) { return !QUIET[q.op]; }).length ? T("· 队列中的阶段：", " · stages queued: ") + queue.filter(function (q) { return !QUIET[q.op]; }).length : "") : "";
     panel.querySelector(".agy-t-jfacts").textContent = pr.facts.join("  ");
     var bar = panel.querySelector(".agy-t-pbar"), fill = panel.querySelector(".agy-t-pfill");
     bar.hidden = !running && !ok;
@@ -1147,22 +1147,22 @@
     var text = cleanLog((j === job && batchLog ? batchLog + "\n== " + j.label + "\n" : "") + j.log);
     var lines = text.split("\n").filter(function (l) { return l.trim(); });
     panel.querySelector(".agy-t-jtail").textContent = logOpen ? "" : (lines[lines.length - 1] || "");
-    panel.querySelector(".agy-t-jlog").textContent = logOpen ? T("Скрыть журнал", "Hide log") : T("Журнал", "Log");
+    panel.querySelector(".agy-t-jlog").textContent = logOpen ? T("隐藏日志", "Hide log") : T("杂志", "Log");
     var pre = panel.querySelector(".agy-t-log");
     pre.hidden = !logOpen;
     if (logOpen) {
       var stick = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 20;
-      pre.textContent = text.slice(-20000) || T("(пока пусто)", "(empty so far)");
+      pre.textContent = text.slice(-20000) || T("（仍然是空的）", "(empty so far)");
       if (stick) pre.scrollTop = pre.scrollHeight;
     }
   }
 
-  /* AGY-P2-11: локальное уведомление (глобального toast нет в этом бандле) */
+  /* AGY-P2-11：本地通知（全局 toast 不在此捆绑包中） */
   function agyToast11(msg){ try { var d=document.createElement("div"); d.textContent=msg; d.style.cssText="position:fixed;left:12px;right:12px;bottom:24px;z-index:999999;background:#222;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.4;"; document.body.appendChild(d); setTimeout(function(){ try{d.remove();}catch(e){} },6000); } catch(e){ try{alert(msg);}catch(e2){} } }
-  /* AGY-P1-5-SELFTEST: диагностика нативного сохранения файлов */
+  /* AGY-P1-5-SELFTEST：本机文件保存的诊断 */
   function selftestSave15() {
     var txt = "AGY selftest " + new Date().toISOString() + "\n" +
-      T("Если вы видите этот файл в Загрузках — нативный экспорт работает.",
+      T("如果您在下载中看到此文件，则本机导出正在运行。",
         "If you can see this file in Downloads — native export works.") + "\n";
     var blob = new Blob([txt], { type: "text/plain" });
     var fr = new FileReader();
@@ -1171,12 +1171,12 @@
       var b64 = i >= 0 ? s.slice(i + 1) : s;
       var a = (window.AndroidBridge && window.AndroidBridge.saveBlob) ? window.AndroidBridge : (window.Android && window.Android.saveBlob ? window.Android : null);
       var tok = window.__AG_NATIVE_BRIDGE_TOKEN__ || (function () { try { return localStorage.getItem("agy_bridge_token") || null; } catch (e) { return null; } })();
-      if (!a || !tok) { alert(T("Мост недоступен: saveBlob=", "Bridge unavailable: saveBlob=") + (!!a) + T(", токен=", ", token=") + (!!tok)); return; }
+      if (!a || !tok) { alert(T("桥不可用：saveBlob=", "Bridge unavailable: saveBlob=") + (!!a) + T(", 令牌=", ", token=") + (!!tok)); return; }
       try {
         a.saveBlob(tok, b64, "agy-selftest.txt", "text/plain");
-        alert(T("saveBlob вызван. Файл agy-selftest.txt должен появиться в Загрузках.",
+        alert(T("调用 saveBlob。 agy-selftest.txt 文件应出现在“下载”中。",
                 "saveBlob called. The file agy-selftest.txt should appear in Downloads."));
-      } catch (e) { alert(T("Ошибка saveBlob: ", "saveBlob error: ") + e); }
+      } catch (e) { alert(T("保存Blob错误：", "saveBlob error: ") + e); }
     };
     fr.onerror = function () { alert("FileReader failed"); };
     fr.readAsDataURL(blob);
@@ -1202,7 +1202,7 @@
         if (String(res.rc) !== "0") { health.result = healthResult(res); return; }
         checks = {};
         saveCache();
-        run("verify", "all", T("Проверка инструментов", "Verifying tools"), function (result) {
+        run("verify", "all", T("检查工具", "Verifying tools"), function (result) {
           health.result = healthResult(result);
         });
       });
@@ -1220,10 +1220,10 @@
     }
     else if (act === "project-discover" && !job && !queue.length) {
       projectProfile = { loading: true, mode: "discover", result: null, candidates: [] };
-      run("project", "discover", T("Поиск проектов", "Finding projects"), function (res) {
+      run("project", "discover", T("搜索项目", "Finding projects"), function (res) {
         var parsed = parseProjectProfile(res, "");
         if (!parsed.error && !parsed.candidates.length) {
-          parsed.error = T("Проекты в стандартных папках не найдены. Укажите путь вручную.", "No projects found in default folders. Enter a path manually.");
+          parsed.error = T("在标准文件夹中找不到项目。手动指定路径。", "No projects found in default folders. Enter a path manually.");
         }
         projectProfile = { loading: false, mode: "discover", result: parsed, candidates: parsed.candidates };
         render();
@@ -1232,10 +1232,10 @@
     else if (act === "project-switch-gradle" && !job && !queue.length && projectProfile && projectProfile.result && projectProfile.result.gradle && projectProfile.result.gradle.requested) {
       var gr = projectProfile.result.gradle;
       var grMsg = gr.state === "cached"
-        ? T("Переключить активный Gradle на уже установленную версию ", "Switch active Gradle to already installed version ") + gr.requested + "?"
-        : T("Скачать и переключить активный Gradle на версию ", "Download and switch active Gradle to version ") + gr.requested + "?";
+        ? T("将活动 Gradle 切换到已安装的版本", "Switch active Gradle to already installed version ") + gr.requested + "?"
+        : T("下载并切换活动的 Gradle 版本", "Download and switch active Gradle to version ") + gr.requested + "?";
       confirmAction(grMsg, function () {
-        run("gradle", gr.requested, T("Переключение Gradle ", "Switching Gradle ") + gr.requested, function () {
+        run("gradle", gr.requested, T("切换等级", "Switching Gradle ") + gr.requested, function () {
           refreshStatus();
           if (projectPath) scanProjectPath(projectPath);
         });
@@ -1245,7 +1245,7 @@
       var miss = projectProfile.result.reqs.filter(function (r) { return !r.ok && ITEMS[r.id]; });
       if (miss.length) {
         var missNames = miss.map(function (r) { return r.label; }).join(", ");
-        confirmAction(T("Установить недостающие инструменты для проекта: ", "Install missing project tools: ") + missNames + "?", function () {
+        confirmAction(T("为项目安装缺少的工具：", "Install missing project tools: ") + missNames + "?", function () {
           installIds(miss.map(function (r) { return r.id; }));
         });
       }
@@ -1256,7 +1256,7 @@
       binCheckPath = pickFile;
       store("agyBinCheckPath", pickFile);
       binCheck = { loading: true, result: null, candidates: prevBinCands };
-      run("bincheck", pickFile, T("Проверка бинарника", "Inspecting binary"), function (res) {
+      run("bincheck", pickFile, T("二进制验证", "Inspecting binary"), function (res) {
         var parsed = parseBinCheck(res, pickFile);
         parsed.candidates = prevBinCands;
         binCheck = { loading: false, result: parsed, candidates: prevBinCands };
@@ -1265,10 +1265,10 @@
     }
     else if (act === "bincheck-discover" && !job && !queue.length) {
       binCheck = { loading: true, result: null, candidates: [] };
-      run("bincheck", "discover", T("Поиск файлов", "Finding files"), function (res) {
+      run("bincheck", "discover", T("搜索文件", "Finding files"), function (res) {
         var parsed = parseBinCheck(res, "");
         if (!parsed.error && !parsed.candidates.length) {
-          parsed.error = T("В Загрузках не найдено бинарников и архивов. Нажмите «Выбрать файл».", "No binaries or archives found in Download. Tap Choose file.");
+          parsed.error = T("下载中未找到二进制文件或存档。单击选择文件。", "No binaries or archives found in Download. Tap Choose file.");
         }
         binCheck = { loading: false, result: parsed, candidates: parsed.candidates };
         render();
@@ -1280,14 +1280,14 @@
       var targetFile = String(binInp ? binInp.value : binCheckPath).trim();
       var prevC = (binCheck && binCheck.candidates) || (binCheck && binCheck.result && binCheck.result.candidates) || [];
       if (!targetFile) {
-        binCheck = { loading: false, result: { error: T("Выберите файл или укажите путь.", "Choose a file or enter a path."), candidates: prevC }, candidates: prevC };
+        binCheck = { loading: false, result: { error: T("选择文件或输入路径。", "Choose a file or enter a path."), candidates: prevC }, candidates: prevC };
         render();
         return;
       }
       binCheckPath = targetFile;
       store("agyBinCheckPath", targetFile);
       binCheck = { loading: true, result: null, candidates: prevC };
-      run("bincheck", targetFile, T("Проверка бинарника", "Inspecting binary"), function (res) {
+      run("bincheck", targetFile, T("二进制验证", "Inspecting binary"), function (res) {
         var parsed = parseBinCheck(res, targetFile);
         parsed.candidates = prevC;
         binCheck = { loading: false, result: parsed, candidates: prevC };
@@ -1297,7 +1297,7 @@
     else if (act === "cleanws-scan" && !job && !queue.length) {
       wsClean = { loading: true, mode: "scan", result: wsClean && wsClean.result };
       renderDiagModal();
-      run("cleanws", "scan", T("Подсчёт кэша", "Scanning workspace cache"), function (res) {
+      run("cleanws", "scan", T("缓存计数", "Scanning workspace cache"), function (res) {
         wsClean = { loading: false, mode: "scan", result: parseCleanWs(res) };
         render();
       }, true);
@@ -1305,13 +1305,13 @@
     else if (act === "cleanws-run" && !job && !queue.length) {
       var curTot = wsClean && wsClean.result ? wsClean.result.total : 0;
       var msgClean = T(
-        "Очистить кэш рабочей области (" + formatBytes(curTot) + ")?\nУстановленные пакеты, SDK/NDK, Gradle/AGP и проекты не будут затронуты.",
+        "清除工作区缓存（" + formatBytes(curTot) + ")?\n已安装的软件包、SDK/NDK、Gradle/AGP 和项目不会受到影响。",
         "Clean workspace cache (" + formatBytes(curTot) + ")?\nInstalled packages, SDK/NDK, Gradle/AGP, and projects will not be touched."
       );
       var doClean = function () {
         wsClean = { loading: true, mode: "run", result: wsClean && wsClean.result };
         renderDiagModal();
-        run("cleanws", "run", T("Очистка кэша", "Cleaning workspace cache"), function (res) {
+        run("cleanws", "run", T("清除缓存", "Cleaning workspace cache"), function (res) {
           wsClean = { loading: false, mode: "run", result: parseCleanWs(res) };
           render();
         }, true);
@@ -1319,12 +1319,12 @@
       if (typeof window.__agyConfirm === "function") window.__agyConfirm(msgClean, doClean);
       else if (confirm(msgClean)) doClean();
     }
-    else if (act === "repairbt") { run("repairbt", "", T("Починка build-tools", "Repairing build-tools")); refreshStatus(); }
-    else if (act === "selfheal") { run("selfheal", "", T("Починка окружения", "Repairing environment")); refreshStatus(function (res) { if (String(res.rc) === "0") { checks = {}; saveCache(); run("verify", "all", T("Проверка инструментов", "Verifying tools")); } }); }
-    /* AGY-P2-11: предпоказ объёма и подтверждение перед pkg upgrade */
+    else if (act === "repairbt") { run("repairbt", "", T("修复构建工具", "Repairing build-tools")); refreshStatus(); }
+    else if (act === "selfheal") { run("selfheal", "", T("修复环境", "Repairing environment")); refreshStatus(function (res) { if (String(res.rc) === "0") { checks = {}; saveCache(); run("verify", "all", T("检查工具", "Verifying tools")); } }); }
+    /* AGY-P2-11：pkg 升级前的卷预览和确认 */
     else if (act === "upgrade") {
       var b11 = bridge();
-      var doUpgrade = function () { run("upgrade", "", T("Обновление пакетов", "Upgrading packages")); refreshStatus(); };
+      var doUpgrade = function () { run("upgrade", "", T("更新包", "Upgrading packages")); refreshStatus(); };
       if (!b11 || !b11.start) { doUpgrade(); return; }
       var statsId = b11.start("pkgstats", "");
       if (!statsId || /^ERR/.test(statsId)) { doUpgrade(); return; }
@@ -1342,27 +1342,27 @@
         var mb = Math.round((parseInt(res.bytes, 10) || 0) / 1048576);
         var msg;
         if (res.error || isNaN(n)) {
-          msg = T("Обновление пакетов может занять 10+ минут и десятки МБ. Продолжить?", "Upgrading packages may take 10+ minutes and tens of MB. Continue?");
+          msg = T("更新软件包可能需要 10 多分钟和数十 MB 的时间。继续？", "Upgrading packages may take 10+ minutes and tens of MB. Continue?");
         } else if (n === 0) {
-          agyToast11(T("Обновления не требуются: все пакеты актуальны.", "Nothing to upgrade: all packages are up to date."));
+          agyToast11(T("无需更新：所有软件包都是最新的。", "Nothing to upgrade: all packages are up to date."));
           return;
         } else {
-          msg = T("Будет обновлено пакетов: ", "Packages to upgrade: ") + n + (mb > 0 ? ("\n" + T("Объём загрузки: ~", "Download size: ~") + mb + T(" МиБ", " MiB")) : "") + "\n\n" + T("Это может занять 10+ минут. Продолжить?", "This may take 10+ minutes. Continue?");
+          msg = T("套餐将更新：", "Packages to upgrade: ") + n + (mb > 0 ? ("\n" + T("负载能力：~", "Download size: ~") + mb + T("米布", " MiB")) : "") + "\n\n" + T("这可能需要 10 分钟以上。继续？", "This may take 10+ minutes. Continue?");
         }
         window.__agyConfirm(msg, doUpgrade);
       };
       poll11(0);
     }
     else if (act === "install-sel") { var ids = Object.keys(selected).filter(function (k) { return selected[k]; }); selected = {}; installIds(ids); }
-    else if (act === "index") { run("index", "", T("Загрузка списка пакетов", "Downloading package list")); refreshStatus(); }
+    else if (act === "index") { run("index", "", T("加载包列表", "Downloading package list")); refreshStatus(); }
     else if (act === "log") { logOpen = !logOpen; renderLog(); }
     else if (act === "copy-log") {
       var shown = job && !QUIET[job.op] ? job : lastDone;
       var txt = shown ? cleanLog(shown.log || "") : "";
       if (!txt) return;
       /* AGY-P2-11: clipboard API first, execCommand fallback */
-      var ok11 = function () { b.textContent = T("Скопировано", "Copied"); };
-      var fail11 = function () { logOpen = true; renderLog(); alert(T("Не удалось скопировать. Выделите текст журнала вручную.", "Copy failed. Select the log text manually.")); };
+      var ok11 = function () { b.textContent = T("已复制", "Copied"); };
+      var fail11 = function () { logOpen = true; renderLog(); alert(T("复制失败。手动选择日志文本。", "Copy failed. Select the log text manually.")); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(ok11, function () {
           var area = document.createElement("textarea"); area.value = txt;
@@ -1405,7 +1405,7 @@
     modal.innerHTML = '<div data-card style="box-sizing:border-box;background:var(--card, #1c1c1e);color:var(--foreground, #eee);border:1px solid var(--agy-glass-border, var(--border, rgba(127,127,127,.3)));border-radius:18px;padding:18px;width:min(100%,680px);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--agy-glass-shadow, 0 16px 40px rgba(0,0,0,.5))"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border, rgba(127,127,127,.2))"><strong style="font-size:15px;color:var(--foreground,#eee)">' + esc(title) + '</strong><button type="button" data-modal="close" style="background:transparent;border:none;color:var(--muted-foreground,#888);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px">✕</button></div>' + body + '</div>';
     document.body.appendChild(modal);
     modal.addEventListener("click", function(e) { if (e.target===modal || e.target.getAttribute("data-modal")==="close") closeToolsModal(); });
-    /* AGY-P2-22: пока окно открыто, чат позади не листается вообще */
+    /* AGY-P2-22：当窗口打开时，后面的聊天根本不滚动 */
     var scroller = document.scrollingElement || document.documentElement;
     var lockedTop = scroller.scrollTop;
     var lock = function () { if (scroller.scrollTop !== lockedTop) scroller.scrollTop = lockedTop; };
@@ -1437,29 +1437,29 @@
     var r = health && health.result;
     var h = '<section data-diag-body style="display:grid;gap:10px">' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
-        '<button type="button" style="' + MODAL_BTN_PRI + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="refresh"' + (busy ? " disabled" : "") + '>' + esc(T("Проверить всё", "Check all")) + '</button>' +
-        (r ? '<button type="button" style="' + MODAL_BTN_SEC + '" data-act="copy-health">' + esc(T("Скопировать отчёт", "Copy report")) + '</button>' : '') +
+        '<button type="button" style="' + MODAL_BTN_PRI + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="refresh"' + (busy ? " disabled" : "") + '>' + esc(T("检查一切", "Check all")) + '</button>' +
+        (r ? '<button type="button" style="' + MODAL_BTN_SEC + '" data-act="copy-health">' + esc(T("复印报告", "Copy report")) + '</button>' : '') +
       '</div>';
     if (!health) {
       h += '<div class="agy-t-sub" role="status" style="margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:var(--muted,#2a2a2e);border:1px solid var(--border,rgba(127,127,127,.2))">' +
-        esc(T("Проверка ещё не запускалась.", "No check has been run yet.")) + '</div>';
+        esc(T("扫描尚未开始。", "No check has been run yet.")) + '</div>';
     } else if (!r) {
       h += '<div class="agy-t-sub" role="status" style="margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28)">' +
-        esc(T("Проверка выполняется…", "Checking…")) + '</div>';
+        esc(T("检查正在进行中...", "Checking…")) + '</div>';
     } else {
       h += '<div role="status" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
-        pillBadge("✓ " + T("Успешно: ", "Passed: ") + r.passed, "ok") +
-        pillBadge("✗ " + T("Ошибок: ", "Failed: ") + r.failed, r.failed ? "bad" : "ok") +
-        (!r.complete ? pillBadge(T("Проверка не завершена", "Check did not complete"), "warn") : "") +
+        pillBadge("✓ " + T("成功地：", "Passed: ") + r.passed, "ok") +
+        pillBadge("✗ " + T("错误：", "Failed: ") + r.failed, r.failed ? "bad" : "ok") +
+        (!r.complete ? pillBadge(T("检查未完成", "Check did not complete"), "warn") : "") +
         '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">' + esc(healthSummary(r)) + '</span>' +
       '</div>' +
       '<div class="agy-t-sub" role="status" data-health-copy-status style="margin:0;font-size:12px"></div>' +
       '<textarea data-health-copy-text hidden readonly rows="6" style="width:100%;box-sizing:border-box;font-size:11.5px;border-radius:8px;padding:8px;background:var(--muted,#2a2a2e);color:inherit;border:1px solid var(--border,rgba(127,127,127,.25));user-select:text;-webkit-user-select:text" aria-label="' +
-      esc(T("Отчёт о здоровье окружения", "Environment health report")) + '"></textarea>';
+      esc(T("环境健康报告", "Environment health report")) + '"></textarea>';
       if (r.rows.length) {
         var sorted = r.rows.slice().sort(function (a, b) { return (a.ok === b.ok) ? 0 : (a.ok ? 1 : -1); });
         h += '<details' + (r.failed ? ' open' : '') + ' style="border-radius:10px;padding:8px 10px;background:var(--muted,#2a2a2e);border:1px solid var(--border,rgba(127,127,127,.2))"><summary style="font-size:12.5px;font-weight:500;cursor:pointer">' +
-          esc(T("Результаты по инструментам (", "Results by tool (") + sorted.length + ")") + '</summary>' +
+          esc(T("按工具划分的结果 (", "Results by tool (") + sorted.length + ")") + '</summary>' +
           '<div style="display:grid;gap:4px;margin-top:8px;font-size:12px">' +
           sorted.map(function (row) {
             var color = row.ok ? "#4ade80" : "#f87171";
@@ -1475,10 +1475,10 @@
     var cands = (pr && pr.candidates && pr.candidates.length) ? pr.candidates : ((projectProfile && projectProfile.candidates) || []);
     var h = '<section data-diag-body style="display:grid;gap:10px">' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
-        '<button type="button" style="' + MODAL_BTN_PRI + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="project-discover"' + (busy ? " disabled" : "") + '>📂 ' + esc(T("Найти проекты", "Find projects")) + '</button>' +
-        '<button type="button" style="' + MODAL_BTN_SEC + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="project-scan"' + (busy ? " disabled" : "") + '>' + esc(T("Проверить путь", "Inspect path")) + '</button>' +
+        '<button type="button" style="' + MODAL_BTN_PRI + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="project-discover"' + (busy ? " disabled" : "") + '>📂 ' + esc(T("寻找项目", "Find projects")) + '</button>' +
+        '<button type="button" style="' + MODAL_BTN_SEC + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="project-scan"' + (busy ? " disabled" : "") + '>' + esc(T("检查路径", "Inspect path")) + '</button>' +
       '</div>' +
-      '<input id="agy-project-path" type="text" data-project-path value="' + esc(projectPath) + '" placeholder="/storage/emulated/0/..." aria-label="' + esc(T("Папка проекта", "Project folder")) + '" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--border,rgba(127,127,127,.28));background:var(--background,rgba(0,0,0,.15));color:inherit;font-size:12px">';
+      '<input id="agy-project-path" type="text" data-project-path value="' + esc(projectPath) + '" placeholder="/storage/emulated/0/..." aria-label="' + esc(T("项目文件夹", "Project folder")) + '" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--border,rgba(127,127,127,.28));background:var(--background,rgba(0,0,0,.15));color:inherit;font-size:12px">';
     if (cands.length) {
       h += '<div style="display:flex;flex-wrap:wrap;gap:6px">' + cands.map(function (cp) {
         var shortName = cp.split("/").filter(Boolean).pop() || cp;
@@ -1486,14 +1486,14 @@
       }).join("") + '</div>';
     }
     if (projectProfile && projectProfile.loading) {
-      h += '<div class="agy-t-sub" role="status" style="margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28)">' + esc(T("Анализ проекта…", "Inspecting project…")) + '</div>';
+      h += '<div class="agy-t-sub" role="status" style="margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28)">' + esc(T("项目分析...", "Inspecting project…")) + '</div>';
     } else if (pr && pr.error) {
-      h += '<div role="status" style="padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)">' + esc(T("Ошибка: ", "Error: ") + pr.error) + '</div>';
+      h += '<div role="status" style="padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)">' + esc(T("错误：", "Error: ") + pr.error) + '</div>';
     } else if (pr && pr.types && pr.types.length) {
       var missingIds = pr.reqs.filter(function (r) { return !r.ok && ITEMS[r.id]; }).map(function (r) { return r.id; });
       h += '<div style="display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:var(--muted,#2a2a2e);border:1px solid var(--border,rgba(127,127,127,.2))">' +
-        '<div role="status" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;opacity:.75">' + esc(T("Профиль:", "Profile:")) + '</span>' +
-        '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">' + esc(T("Профиль: ", "Profile: ") + pr.types.map(projectTypeLabel).join(", ")) + '</span>' +
+        '<div role="status" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;opacity:.75">' + esc(T("轮廓：", "Profile:")) + '</span>' +
+        '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">' + esc(T("轮廓：", "Profile: ") + pr.types.map(projectTypeLabel).join(", ")) + '</span>' +
         pr.types.map(function (t) { return pillBadge(projectTypeLabel(t), "info"); }).join("") + '</div>';
       if (pr.reqs.length) {
         h += '<div style="display:flex;flex-wrap:wrap;gap:5px">' + pr.reqs.map(function (r) {
@@ -1504,20 +1504,20 @@
         var g = pr.gradle;
         var srcLabel = g.source === "toolchain" ? ".agy-toolchain" : "gradle-wrapper.properties";
         if (g.state === "ok") {
-          h += '<div style="font-size:12px;color:#4ade80">✓ ' + esc("Gradle " + g.requested + " (" + srcLabel + ") — " + T("совпадает", "active")) + '</div>';
+          h += '<div style="font-size:12px;color:#4ade80">✓ ' + esc("Gradle " + g.requested + " (" + srcLabel + ") — " + T("比赛", "active")) + '</div>';
         } else {
           h += '<div style="font-size:12px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.28);display:grid;gap:8px">' +
-            '<div>' + esc(T("Проект требует Gradle ", "Project requires Gradle ") + g.requested + " (" + srcLabel + ")" + (g.active ? " · " + T("сейчас ", "active ") + g.active : "")) + '</div>' +
+            '<div>' + esc(T("该项目需要Gradle", "Project requires Gradle ") + g.requested + " (" + srcLabel + ")" + (g.active ? " · " + T("现在", "active ") + g.active : "")) + '</div>' +
             '<div><button type="button" style="' + MODAL_BTN_PRI + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="project-switch-gradle"' + (busy ? " disabled" : "") + '>' +
-            esc((g.state === "cached" ? T("Переключить на Gradle ", "Switch to Gradle ") : T("Установить Gradle ", "Install Gradle ")) + g.requested) + '</button></div></div>';
+            esc((g.state === "cached" ? T("切换到 Gradle", "Switch to Gradle ") : T("安装 Gradle", "Install Gradle ")) + g.requested) + '</button></div></div>';
         }
       }
       if (pr.notes && pr.notes.indexOf("noexec") >= 0) {
-        h += '<div style="font-size:11.5px;opacity:.8">⚠ ' + esc(T("Общая память (noexec): запускайте скрипты через bash/python и gradle вместо ./gradlew.", "Shared storage (noexec): run scripts via bash/python and gradle instead of ./gradlew.")) + '</div>';
+        h += '<div style="font-size:11.5px;opacity:.8">⚠ ' + esc(T("共享内存（noexec）：通过 bash/python 和 gradle 而不是 ./gradlew 运行脚本。", "Shared storage (noexec): run scripts via bash/python and gradle instead of ./gradlew.")) + '</div>';
       }
       if (missingIds.length) {
         h += '<div><button type="button" style="' + MODAL_BTN_PRI + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="project-install-missing"' + (busy ? " disabled" : "") + '>' +
-          esc(T("Установить недостающие (", "Install missing (") + missingIds.length + ")") + '</button></div>';
+          esc(T("安装缺少的（", "Install missing (") + missingIds.length + ")") + '</button></div>';
       }
       h += '</div>';
     }
@@ -1529,9 +1529,9 @@
     var cands = (bc && bc.candidates && bc.candidates.length) ? bc.candidates : ((binCheck && binCheck.candidates) || []);
     var h = '<section data-diag-body style="display:grid;gap:10px">' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
-        '<label for="agy-bincheck-file" style="' + MODAL_BTN_PRI + '">📂 ' + esc(T("Выбрать файл", "Choose file")) + '</label>' +
+        '<label for="agy-bincheck-file" style="' + MODAL_BTN_PRI + '">📂 ' + esc(T("选择文件", "Choose file")) + '</label>' +
         '<input id="agy-bincheck-file" type="file" data-bincheck-file style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">' +
-        '<button type="button" style="' + MODAL_BTN_SEC + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="bincheck-discover"' + (busy ? " disabled" : "") + '>' + esc(T("Из Загрузок", "From Download")) + '</button>' +
+        '<button type="button" style="' + MODAL_BTN_SEC + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="bincheck-discover"' + (busy ? " disabled" : "") + '>' + esc(T("来自下载", "From Download")) + '</button>' +
       '</div>';
     if (cands.length) {
       h += '<div style="display:flex;flex-wrap:wrap;gap:6px">' + cands.map(function (fp) {
@@ -1539,30 +1539,30 @@
         return '<button type="button" style="' + MODAL_BTN_CHIP + (busy ? "opacity:.5;cursor:default;" : "") + '" data-bincheck-pick="' + esc(fp) + '"' + (busy ? " disabled" : "") + '>' + esc(shortName) + '</button>';
       }).join("") + '</div>';
     }
-    h += '<details style="font-size:12px"><summary style="cursor:pointer;opacity:.75">' + esc(T("Указать путь вручную", "Enter path manually")) + '</summary>' +
+    h += '<details style="font-size:12px"><summary style="cursor:pointer;opacity:.75">' + esc(T("手动指定路径", "Enter path manually")) + '</summary>' +
       '<div style="display:flex;gap:6px;margin-top:8px">' +
-        '<input id="agy-bincheck-path" type="text" data-bincheck-path value="' + esc(binCheckPath) + '" placeholder="/storage/emulated/0/Download/tool" aria-label="' + esc(T("Путь к файлу", "File path")) + '" style="flex:1;min-width:0;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid var(--border,rgba(127,127,127,.28));background:var(--background,rgba(0,0,0,.15));color:inherit;font-size:12px">' +
-        '<button type="button" style="' + MODAL_BTN_SEC + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="bincheck-run"' + (busy ? " disabled" : "") + '>' + esc(T("Проверить", "Inspect")) + '</button>' +
+        '<input id="agy-bincheck-path" type="text" data-bincheck-path value="' + esc(binCheckPath) + '" placeholder="/storage/emulated/0/Download/tool" aria-label="' + esc(T("文件路径", "File path")) + '" style="flex:1;min-width:0;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid var(--border,rgba(127,127,127,.28));background:var(--background,rgba(0,0,0,.15));color:inherit;font-size:12px">' +
+        '<button type="button" style="' + MODAL_BTN_SEC + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="bincheck-run"' + (busy ? " disabled" : "") + '>' + esc(T("查看", "Inspect")) + '</button>' +
       '</div></details>';
     if (binCheck && binCheck.loading) {
-      h += '<div class="agy-t-sub" role="status" style="margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28)">' + esc(T("Читаю заголовки файла…", "Reading file headers…")) + '</div>';
+      h += '<div class="agy-t-sub" role="status" style="margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28)">' + esc(T("我正在阅读文件头...", "Reading file headers…")) + '</div>';
     } else if (bc && bc.error) {
-      h += '<div role="status" style="padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)">' + esc(T("Ошибка: ", "Error: ") + bc.error) + '</div>';
+      h += '<div role="status" style="padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)">' + esc(T("错误：", "Error: ") + bc.error) + '</div>';
     } else if (bc && bc.verdict) {
       var tone = bc.verdict === "ok" ? "ok" : bc.verdict === "warn" ? "warn" : "bad";
-      var vLabel = bc.verdict === "ok" ? T("Совместим", "Compatible") :
-        bc.verdict === "warn" ? T("Есть ограничения", "Needs adjustment") :
-        T("Несовместим", "Incompatible");
-      var noexecTxt = bc.noexec === null ? T("общая память (осторожно)", "shared storage") : (bc.noexec ? T("да", "yes") : T("нет", "no"));
-      var execTxt = bc.exec === null ? "-" : (bc.exec ? T("да", "yes") : T("нет", "no"));
+      var vLabel = bc.verdict === "ok" ? T("兼容", "Compatible") :
+        bc.verdict === "warn" ? T("有限制", "Needs adjustment") :
+        T("不相容", "Incompatible");
+      var noexecTxt = bc.noexec === null ? T("共享内存（小心）", "shared storage") : (bc.noexec ? T("是的", "yes") : T("不", "no"));
+      var execTxt = bc.exec === null ? "-" : (bc.exec ? T("是的", "yes") : T("不", "no"));
       h += '<div style="display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:var(--muted,#2a2a2e);border:1px solid var(--border,rgba(127,127,127,.2))">' +
         '<div role="status" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + pillBadge(vLabel, tone) +
         (bc.path ? '<span style="font-size:11.5px;opacity:.75;overflow-wrap:anywhere">' + esc(bc.path.split("/").pop()) + '</span>' : '') + '</div>' +
         '<div style="font-size:12px;line-height:1.4">' + esc(bc.reason) + '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:11.5px">' +
-          '<div style="padding:6px 8px;border-radius:8px;background:var(--background,rgba(0,0,0,.15))"><div style="opacity:.6">' + esc(T("Формат", "Format")) + '</div><div><strong>' + esc(bc.kind || "-") + '</strong></div></div>' +
-          '<div style="padding:6px 8px;border-radius:8px;background:var(--background,rgba(0,0,0,.15))"><div style="opacity:.6">' + esc(T("Архитектура", "Architecture")) + '</div><div><strong>' + esc(bc.arch || "-") + '</strong></div></div>' +
-          '<div style="padding:6px 8px;border-radius:8px;background:var(--background,rgba(0,0,0,.15));grid-column:span 2;overflow-wrap:anywhere"><div style="opacity:.6">' + esc(T("Загрузчик", "Loader")) + '</div><div><strong>' + esc(bc.loader || "-") + '</strong></div></div>' +
+          '<div style="padding:6px 8px;border-radius:8px;background:var(--background,rgba(0,0,0,.15))"><div style="opacity:.6">' + esc(T("格式", "Format")) + '</div><div><strong>' + esc(bc.kind || "-") + '</strong></div></div>' +
+          '<div style="padding:6px 8px;border-radius:8px;background:var(--background,rgba(0,0,0,.15))"><div style="opacity:.6">' + esc(T("建筑学", "Architecture")) + '</div><div><strong>' + esc(bc.arch || "-") + '</strong></div></div>' +
+          '<div style="padding:6px 8px;border-radius:8px;background:var(--background,rgba(0,0,0,.15));grid-column:span 2;overflow-wrap:anywhere"><div style="opacity:.6">' + esc(T("装载机", "Loader")) + '</div><div><strong>' + esc(bc.loader || "-") + '</strong></div></div>' +
           '<div style="padding:6px 8px;border-radius:8px;background:var(--background,rgba(0,0,0,.15));grid-column:span 2"><div style="opacity:.6">noexec · +x</div><div><strong>' + esc("noexec: " + noexecTxt + " · +x: " + execTxt) + '</strong></div></div>' +
         '</div>' +
       '</div>';
@@ -1572,11 +1572,11 @@
 
   function cleanWsCatLabel(id) {
     var map = {
-      npm: T("Кэш npm (_cacache, _npx, _logs)", "npm cache (_cacache, _npx, _logs)"),
-      pip: T("Кэш pip и jadx", "pip & jadx cache"),
-      tmp: T("Временные файлы (tmp / cache)", "Temp files (tmp / cache)"),
-      jobs: T("Старые журналы задач (agy-tools)", "Old task logs (agy-tools)"),
-      pkg: T("Скачанные архивы пакетов (.deb)", "Downloaded package archives (.deb)")
+      npm: T("npm 缓存（_cacache、_npx、_logs）", "npm cache (_cacache, _npx, _logs)"),
+      pip: T("Pip 和 jadx 缓存", "pip & jadx cache"),
+      tmp: T("临时文件（tmp/缓存）", "Temp files (tmp / cache)"),
+      jobs: T("旧任务日志 (agy-tools)", "Old task logs (agy-tools)"),
+      pkg: T("下载的包档案 (.deb)", "Downloaded package archives (.deb)")
     };
     return map[id] || id;
   }
@@ -1587,25 +1587,25 @@
     var hasCache = res && res.total > 0;
     var h = '<section data-diag-body style="display:grid;gap:10px">' +
       '<div style="font-size:12px;line-height:1.45;opacity:.85">' +
-        esc(T("Удаляет только временные файлы и кэш. Установленные пакеты, SDK/NDK, кэш Gradle/AGP, проекты и настройки не затрагиваются.", "Removes only temporary files and caches. Installed packages, SDK/NDK, Gradle/AGP caches, projects, and settings are never touched.")) +
+        esc(T("仅删除临时文件和缓存。已安装的软件包、SDK/NDK、Gradle/AGP 缓存、项目和设置不受影响。", "Removes only temporary files and caches. Installed packages, SDK/NDK, Gradle/AGP caches, projects, and settings are never touched.")) +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
-        '<button type="button" style="' + MODAL_BTN_PRI + ((busy || !hasCache) ? "opacity:.5;cursor:default;" : "") + '" data-act="cleanws-run"' + ((busy || !hasCache) ? " disabled" : "") + '>🧹 ' + esc(T("Очистить кэш", "Clean cache")) + (hasCache ? ' (' + esc(formatBytes(res.total)) + ')' : '') + '</button>' +
-        '<button type="button" style="' + MODAL_BTN_SEC + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="cleanws-scan"' + (busy ? " disabled" : "") + '>' + esc(T("Обновить", "Refresh")) + '</button>' +
+        '<button type="button" style="' + MODAL_BTN_PRI + ((busy || !hasCache) ? "opacity:.5;cursor:default;" : "") + '" data-act="cleanws-run"' + ((busy || !hasCache) ? " disabled" : "") + '>🧹 ' + esc(T("清除缓存", "Clean cache")) + (hasCache ? ' (' + esc(formatBytes(res.total)) + ')' : '') + '</button>' +
+        '<button type="button" style="' + MODAL_BTN_SEC + (busy ? "opacity:.5;cursor:default;" : "") + '" data-act="cleanws-scan"' + (busy ? " disabled" : "") + '>' + esc(T("更新", "Refresh")) + '</button>' +
       '</div>';
     if (loading) {
       h += '<div class="agy-t-sub" role="status" style="margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28)">' +
-        esc(wsClean.mode === "run" ? T("Очищаю кэш рабочей области…", "Cleaning workspace cache…") : T("Подсчитываю размер кэша…", "Scanning cache size…")) + '</div>';
+        esc(wsClean.mode === "run" ? T("正在清除工作区缓存...", "Cleaning workspace cache…") : T("我正在计算缓存大小...", "Scanning cache size…")) + '</div>';
     } else if (res && res.error) {
-      h += '<div role="status" style="padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)">' + esc(T("Ошибка: ", "Error: ") + res.error) + '</div>';
+      h += '<div role="status" style="padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)">' + esc(T("错误：", "Error: ") + res.error) + '</div>';
     } else if (res) {
       if (res.freed !== null) {
         h += '<div role="status" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
-          pillBadge("✓ " + T("Освобождено: ", "Freed: ") + formatBytes(res.freed), "ok") + '</div>';
+          pillBadge("✓ " + T("已释放：", "Freed: ") + formatBytes(res.freed), "ok") + '</div>';
       }
       h += '<div style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--muted,#2a2a2e);border:1px solid var(--border,rgba(127,127,127,.2))">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding-bottom:6px;border-bottom:1px solid var(--border,rgba(127,127,127,.18))">' +
-          '<span>' + esc(T("Всего к очистке", "Total reclaimable")) + '</span>' +
+          '<span>' + esc(T("总共需要清洁", "Total reclaimable")) + '</span>' +
           '<strong>' + esc(formatBytes(res.total)) + '</strong>' +
         '</div>' +
         res.items.map(function (it) {
@@ -1633,12 +1633,12 @@
   function openDiagModal(tab) {
     var which = tab || "health";
     var titles = {
-      health: T("🩺 Здоровье окружения", "🩺 Environment health"),
-      project: T("📁 Профили проектов", "📁 Project profiles"),
-      bincheck: T("🔍 Проверка бинарника", "🔍 Binary check"),
-      cleanws: T("🧹 Очистка рабочей области", "🧹 Clean workspace cache")
+      health: T("🩺环境健康", "🩺 Environment health"),
+      project: T("📁 项目简介", "📁 Project profiles"),
+      bincheck: T("🔍 检查二进制文件", "🔍 Binary check"),
+      cleanws: T("🧹 清洁工作区域", "🧹 Clean workspace cache")
     };
-    var m = modalBox(titles[which] || T("Диагностика", "Diagnostics"),
+    var m = modalBox(titles[which] || T("诊断", "Diagnostics"),
       '<div data-diag-scroll style="overflow:auto;max-height:68vh;margin-top:12px;padding-right:2px"></div>'
     );
     diagTab = which;
@@ -1662,14 +1662,14 @@
       };
       if (typeof slice.arrayBuffer === "function") {
         slice.arrayBuffer().then(finishBuf, function () {
-          binCheck = { loading: false, result: { error: T("Не удалось прочитать выбранный файл.", "Could not read selected file."), candidates: prevC }, candidates: prevC };
+          binCheck = { loading: false, result: { error: T("无法读取所选文件。", "Could not read selected file."), candidates: prevC }, candidates: prevC };
           renderDiagModal();
         });
       } else if (typeof FileReader !== "undefined") {
         var fr = new FileReader();
         fr.onload = function () { finishBuf(fr.result); };
         fr.onerror = function () {
-          binCheck = { loading: false, result: { error: T("Не удалось прочитать выбранный файл.", "Could not read selected file."), candidates: prevC }, candidates: prevC };
+          binCheck = { loading: false, result: { error: T("无法读取所选文件。", "Could not read selected file."), candidates: prevC }, candidates: prevC };
           renderDiagModal();
         };
         fr.readAsArrayBuffer(slice);
@@ -1679,7 +1679,7 @@
     if (which === "cleanws" && !job && !queue.length) {
       wsClean = { loading: true, mode: "scan", result: wsClean && wsClean.result };
       renderDiagModal();
-      run("cleanws", "scan", T("Подсчёт кэша", "Scanning workspace cache"), function (res) {
+      run("cleanws", "scan", T("缓存计数", "Scanning workspace cache"), function (res) {
         wsClean = { loading: false, mode: "scan", result: parseCleanWs(res) };
         render();
       }, true);
@@ -1693,16 +1693,16 @@
         '<span style="display:grid;gap:2px;min-width:0"><span style="font-size:13.5px;font-weight:600;line-height:1.2">' + esc(title) + '</span>' +
         '<span style="font-size:11.5px;opacity:.7;line-height:1.25">' + esc(sub) + '</span></span></button>';
     }
-    var m = modalBox(T("Инструменты", "Tools"),
+    var m = modalBox(T("工具", "Tools"),
       '<div style="display:grid;gap:8px;margin-top:12px">' +
-        '<div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;padding:0 2px">' + esc(T("Диагностика", "Diagnostics")) + '</div>' +
-        menuRow("health", "🩺", "rgba(34,197,94,.16)", T("Здоровье окружения", "Environment health"), T("Проверка всех инструментов и отчёт", "Verify all tools and copy report")) +
-        menuRow("project", "📁", "rgba(59,130,246,.16)", T("Профили проектов", "Project profiles"), T("Android / Node.js / Python и пины Gradle", "Android / Node.js / Python & Gradle pins")) +
-        menuRow("bincheck", "🔍", "rgba(245,158,11,.16)", T("Проверка бинарника", "Binary check"), T("Архитектура, загрузчик и noexec без запуска", "Arch, loader & noexec without executing")) +
-        '<div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;padding:6px 2px 0">' + esc(T("Утилиты", "Utilities")) + '</div>' +
-        menuRow("cleanws", "🧹", "rgba(20,184,166,.16)", T("Очистка рабочей области", "Clean workspace cache"), T("Кэш npm, pip, tmp и старые логи без удаления пакетов", "npm, pip, tmp cache & old logs without removing packages")) +
-        menuRow("history", "📜", "rgba(168,85,247,.16)", T("История ошибок", "Error history"), T("Журнал прошлых сбоев", "Previous failure logs")) +
-        menuRow("terminal", "💻", "rgba(100,116,139,.2)", T("Консоль приложения", "App console"), T("Прямой shell в окружении", "Direct shell in app environment")) +
+        '<div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;padding:0 2px">' + esc(T("诊断", "Diagnostics")) + '</div>' +
+        menuRow("health", "🩺", "rgba(34,197,94,.16)", T("环境健康", "Environment health"), T("检查所有仪器并报告", "Verify all tools and copy report")) +
+        menuRow("project", "📁", "rgba(59,130,246,.16)", T("项目简介", "Project profiles"), T("Android / Node.js / Python 和 Gradle 引脚", "Android / Node.js / Python & Gradle pins")) +
+        menuRow("bincheck", "🔍", "rgba(245,158,11,.16)", T("二进制验证", "Binary check"), T("架构、bootloader 和 noexec 无需运行", "Arch, loader & noexec without executing")) +
+        '<div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;padding:6px 2px 0">' + esc(T("公用事业", "Utilities")) + '</div>' +
+        menuRow("cleanws", "🧹", "rgba(20,184,166,.16)", T("清洁工作区域", "Clean workspace cache"), T("缓存 npm、pip、tmp 和旧日志，无需删除包", "npm, pip, tmp cache & old logs without removing packages")) +
+        menuRow("history", "📜", "rgba(168,85,247,.16)", T("错误历史记录", "Error history"), T("过去的失败历史", "Previous failure logs")) +
+        menuRow("terminal", "💻", "rgba(100,116,139,.2)", T("应用程序控制台", "App console"), T("直壳包围", "Direct shell in app environment")) +
       '</div>');
     m.querySelector('[data-modal="health"]').onclick = function () { openDiagModal("health"); };
     m.querySelector('[data-modal="project"]').onclick = function () { openDiagModal("project"); };
@@ -1734,15 +1734,15 @@
     var panel = button && typeof button.closest === "function" ? button.closest("section") : null;
     var status = panel && panel.querySelector ? panel.querySelector("[data-health-copy-status]") : null;
     var report = panel && panel.querySelector ? panel.querySelector("[data-health-copy-text]") : null;
-    var text = [T("Здоровье окружения", "Environment health"), healthSummary(result)].concat(
+    var text = [T("环境健康", "Environment health"), healthSummary(result)].concat(
       result.rows.map(function (row) { return (row.ok ? "OK" : "FAIL") + " " + row.name; })
     ).join("\n");
     copyText(text, function (ok) {
       if (panel && !panel.isConnected) return;
       if (report) report.hidden = ok;
       if (status) {
-        status.textContent = ok ? T("Отчёт скопирован", "Report copied") :
-          T("Не удалось скопировать автоматически. Удерживайте выделенный текст и выберите «Копировать».",
+        status.textContent = ok ? T("报告已复制", "Report copied") :
+          T("自动复制失败。长按所选文本并选择复制。",
             "Automatic copy failed. Long-press the selected text and choose Copy.");
       }
       if (!ok && report) {
@@ -1753,10 +1753,10 @@
     });
   }
 
-  /* AGY-P2-18: clipboard API first (execCommand мёртв в Android WebView) */
+  /* AGY-P2-18：首先是剪贴板 API（execCommand 在 Android WebView 中已失效） */
   function copyText(txt, done) {
     var finish = done || function (ok) {
-      if (!ok) alert(T("Не удалось скопировать; выделите текст вручную.", "Copy failed; select the text manually."));
+      if (!ok) alert(T("复制失败；手动选择文本。", "Copy failed; select the text manually."));
     };
     function legacyCopy() {
       var a = document.createElement("textarea");
@@ -1785,7 +1785,7 @@
     legacyCopy();
   }
 
-  /* AGY-P2-21: видимый ползунок внутри окна (Android WebView не рисует ::-webkit-scrollbar) */
+  /* AGY-P2-21：窗口内可见滑块（Android WebView 不绘制 ::-webkit-scrollbar） */
   function attachScroll21(wrap, pane) {
     if (!wrap || !pane) return function(){};
     var sb = document.createElement("div");
@@ -1843,8 +1843,8 @@
   }
 
   function openErrorHistory() {
-    /* AGY-P2-20: тулбар истории ошибок + своя прокрутка, не терминал проекта */
-    var m=modalBox(T("История ошибок", "Error history"),
+    /* AGY-P2-20：错误历史记录工具栏+自己的滚动，不是项目终端 */
+    var m=modalBox(T("错误历史记录", "Error history"),
       '<div data-toolbar style="display:flex;gap:8px;align-items:center;margin:12px 0 8px"></div>' +
       '<div data-pane style="position:relative;flex:1 1 auto;min-height:200px">' +
       '<pre data-history style="position:absolute;inset:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:scroll;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:var(--muted, #101012);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.25));padding:10px 18px 10px 10px;margin:0;border-radius:10px;font-family:monospace;font-size:12px"></pre></div>');
@@ -1855,18 +1855,18 @@
       b.style.cssText="background:var(--muted, #2a2a2e);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.3));border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer";
       bar.appendChild(b); return b;
     }
-    var btnCopy=toolBtn("⧉  " + T("Копировать всё", "Copy all"), T("Копировать всё", "Copy all"));
-    var btnClear=toolBtn("⌫  " + T("Очистить", "Clear"), T("Очистить журнал ошибок", "Clear error log"));
+    var btnCopy=toolBtn("⧉  " + T("复制所有内容", "Copy all"), T("复制所有内容", "Copy all"));
+    var btnClear=toolBtn("⌫  " + T("清除", "Clear"), T("清除错误日志", "Clear error log"));
     var output=m.querySelector('[data-history]'), decoder=new TextDecoder(), bytes=[]; historyText="";
     var syncH=attachScroll21(m.querySelector('[data-pane]'), output);
-    output.textContent=T("Загрузка истории…", "Loading history…");
-    btnCopy.onclick=function(){ copyText(historyText); btnCopy.textContent="✓  " + T("Скопировано", "Copied"); setTimeout(function(){ btnCopy.textContent="⧉  " + T("Копировать всё", "Copy all"); }, 1200); };
+    output.textContent=T("加载历史记录...", "Loading history…");
+    btnCopy.onclick=function(){ copyText(historyText); btnCopy.textContent="✓  " + T("已复制", "Copied"); setTimeout(function(){ btnCopy.textContent="⧉  " + T("复制所有内容", "Copy all"); }, 1200); };
     btnClear.onclick=function(){
-      window.__agyConfirm(T("Очистить журнал ошибок?", "Clear the error log?"), function () {
+      window.__agyConfirm(T("清除错误日志？", "Clear the error log?"), function () {
         var id=bridge().start("histclear","");
         if (!id || /^ERR/.test(id)) { alert(String(id)); return; }
-        pollAux(id, function(){ historyText=""; output.textContent=T("Ошибок пока нет.","No errors yet."); }, 0);
-      }, T("Очистка журнала", "Clear Log"));
+        pollAux(id, function(){ historyText=""; output.textContent=T("还没有错误。","No errors yet."); }, 0);
+      }, T("清除日志", "Clear Log"));
     };
     var userMoved=false, ignoreScroll=0;
     output.addEventListener("scroll", function(){ if (!ignoreScroll) userMoved=true; }, {passive:true});
@@ -1878,15 +1878,15 @@
     function load(offset) {
       if (modal!==m) return;
       var id=bridge().start("histread",String(offset));
-      if (!id || /^ERR/.test(id)) { output.textContent=T("Не удалось открыть историю: ","Cannot open history: ")+id; return; }
+      if (!id || /^ERR/.test(id)) { output.textContent=T("无法打开历史记录：","Cannot open history: ")+id; return; }
       pollAux(id,function(r){
         if (modal!==m) return;
         var match=/@@HISTORY (\d+) (\d+) ?([A-Za-z0-9+/=]*)/.exec(r.log||"");
-        if (String(r.rc)!=="0" || !match) {output.textContent=T("Ошибка чтения: ","Read error: ")+(r.log||"");return;}
+        if (String(r.rc)!=="0" || !match) {output.textContent=T("读取错误：","Read error: ")+(r.log||"");return;}
         var raw=atob(match[3]||""), part=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++)part[i]=raw.charCodeAt(i);
         var keep=output.scrollTop, atBottom=keep+output.clientHeight>=output.scrollHeight-24;
         historyText+=decoder.decode(part,{stream:Number(match[1])<Number(match[2])});
-        output.textContent=historyText || T("Ошибок пока нет.","No errors yet.");
+        output.textContent=historyText || T("还没有错误。","No errors yet.");
         if (!userMoved) placeScroll(0);
         else if (atBottom) placeScroll(output.scrollHeight);
         else placeScroll(keep);
@@ -1894,18 +1894,18 @@
         if (Number(match[1])<Number(match[2]) && Number(match[1])>offset) setTimeout(function(){load(Number(match[1]));},80);
       },0);
     }
-    if (!bridge()) {output.textContent=T("Мост недоступен.","Bridge unavailable.");return;} load(0);
+    if (!bridge()) {output.textContent=T("这座桥无法通行。","Bridge unavailable.");return;} load(0);
   }
   function openToolsTerminal() {
-    /* AGY-P2-20: консоль снятия логов приложения. Каждая команда — отдельный запуск,
-       не PTY открытой сессии/проекта (тот FIFO умирал и ввод падал с ENXIO). */
-    var m=modalBox(T("Консоль приложения", "App console"),
+    /* AGY-P2-20：应用程序日志控制台。每个命令都是一个单独的启动，
+       不是开放会话/项目的 PTY（FIFO 快要死了，输入从 ENXIO 下降）。 */
+    var m=modalBox(T("应用程序控制台", "App console"),
       '<div data-toolbar style="display:flex;gap:8px;align-items:center;margin:10px 0 8px"></div>' +
       '<div data-pane style="position:relative;flex:1 1 auto;min-height:200px">' +
       '<pre data-terminal style="position:absolute;inset:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:scroll;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:var(--muted, #101012);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.25));padding:10px 18px 10px 10px;margin:0;border-radius:10px;font-family:monospace;font-size:12px"></pre></div>' +
-      '<div style="display:flex;gap:8px;margin-top:8px"><input data-command style="flex:1;min-width:0;background:var(--card, #101012);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.3));border-radius:8px;padding:8px 12px" placeholder="' + esc(T("Команда для логов приложения", "Command for app logs")) + '">' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><input data-command style="flex:1;min-width:0;background:var(--card, #101012);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.3));border-radius:8px;padding:8px 12px" placeholder="' + esc(T("应用程序日志命令", "Command for app logs")) + '">' +
       '<button type="button" data-send style="background:var(--primary, #0b84ff);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer">▶</button></div>' +
-      '<div style="margin-top:6px;color:var(--muted-foreground, #888);font-size:12px">' + esc(T("Это не терминал открытого проекта: команда выполняется в окружении приложения и сразу завершается.", "This is not the open project terminal: the command runs in the app environment and then exits.")) + '</div>');
+      '<div style="margin-top:6px;color:var(--muted-foreground, #888);font-size:12px">' + esc(T("这不是一个打开的项目终端：命令在应用程序环境中执行并立即结束。", "This is not the open project terminal: the command runs in the app environment and then exits.")) + '</div>');
     var bar=m.querySelector('[data-toolbar]');
     function toolBtn(label, title) {
       var b=document.createElement("button");
@@ -1919,21 +1919,21 @@
     function paint(extra) {
       if (extra) transcript += extra;
       if (transcript.length > 80000) transcript = transcript.slice(-80000);
-      out.textContent = transcript || T("Готово. Введите команду, например: logcat -d -t 80", "Ready. Try: logcat -d -t 80");
+      out.textContent = transcript || T("准备好。输入命令，例如：logcat -d -t 80", "Ready. Try: logcat -d -t 80");
       out.scrollTop = out.scrollHeight;
       if (typeof syncT === "function") syncT();
     }
     paint("");
-    toolBtn("⧉  " + T("Копировать", "Copy"), T("Копировать вывод", "Copy output")).onclick=function(){ copyText(transcript); };
-    toolBtn("⌫  " + T("Очистить", "Clear"), T("Очистить экран", "Clear screen")).onclick=function(){ transcript=""; paint(""); };
+    toolBtn("⧉  " + T("复制", "Copy"), T("复制输出", "Copy output")).onclick=function(){ copyText(transcript); };
+    toolBtn("⌫  " + T("清除", "Clear"), T("清晰的屏幕", "Clear screen")).onclick=function(){ transcript=""; paint(""); };
     toolBtn("logcat", "logcat -d -t 80").onclick=function(){ input.value="logcat -d -t 80 *:W"; send(); };
-    if (!bridge()) { out.textContent=T("Мост недоступен.","Bridge unavailable."); return; }
+    if (!bridge()) { out.textContent=T("这座桥无法通行。","Bridge unavailable."); return; }
     function send(){
       var v=(input.value||"").replace(/\r/g,"");
       if (!v.trim()) return;
       input.value="";
       var encoded=new TextEncoder().encode(v);
-      if (encoded.length>3500){ alert(T("Команда слишком длинная.","Command is too long.")); return; }
+      if (encoded.length>3500){ alert(T("命令太长。","Command is too long.")); return; }
       var raw=""; encoded.forEach(function(x){ raw+=String.fromCharCode(x); });
       transcript += "\n$ " + v + "\n";
       paint("");
@@ -1949,7 +1949,7 @@
     input.focus();
   }
 
-  /* AGY-BACKUP: экспорт/импорт всех данных (провайдеры, MCP, настройки, чаты) */
+  /* AGY-BACKUP：导出/导入所有数据（服务商、MCP、设置、聊天） */
   function openBackupSection(hostEl) {
     if (!hostEl) return;
     if (hostEl.querySelector("[data-backup-section]") && hostEl.children.length === 1) return;
@@ -1961,23 +1961,23 @@
 
     var sec = document.createElement("div");
     sec.className = "agy-t-sec";
-    sec.textContent = T("Резервное копирование", "Backup && Restore");
+    sec.textContent = T("备份", "Backup && Restore");
     wrap.appendChild(sec);
 
     var note = document.createElement("div");
     note.className = "agy-t-note";
     note.textContent = T(
-      "Отметьте, что сохранить, и укажите путь. По умолчанию — папка «Leostryx Backup» на телефоне. Включает провайдеры, ключи MCP, настройки и историю чатов с фото.",
+      "选择要保存的内容并提供路径。默认是手机上的“Leostryx Backup”文件夹。包括服务商、MCP 密钥、设置和带照片的聊天记录。",
       "Check what to save and set the path. Default folder: Leostryx Backup on the phone. Includes providers, MCP keys, settings and chat history with photos."
     );
     wrap.appendChild(note);
 
-    /* AGY-BACKUP: поле выбора пути сохранения */
+    /* AGY-BACKUP：保存路径选择字段 */
     var pathRow = document.createElement("div");
     pathRow.style.cssText = "display:flex;gap:8px;align-items:center;margin-bottom:10px";
     var pathLabel = document.createElement("span");
     pathLabel.style.cssText = "font-size:12px;color:#888;white-space:nowrap";
-    pathLabel.textContent = T("Путь:", "Path:");
+    pathLabel.textContent = T("小路：", "Path:");
     pathRow.appendChild(pathLabel);
     var pathInput = document.createElement("input");
     pathInput.type = "text";
@@ -1987,19 +1987,19 @@
     pathRow.appendChild(pathInput);
     wrap.appendChild(pathRow);
 
-    /* AGY-BACKUP: галочки выбора данных */
+    /* AGY-BACKUP：数据选择复选框 */
     var checkData = [
-      { id: "providers", label: T("Провайдеры и API-ключи", "Providers & API keys"), checked: true },
-      { id: "mcp", label: T("Ключи MCP-серверов", "MCP server keys"), checked: true },
-      { id: "settings", label: T("Настройки приложения", "App settings"), checked: true },
-      { id: "chats", label: T("История чатов", "Chat history"), checked: true },
-      { id: "attachments", label: T("Фото и вложения", "Photos & attachments"), checked: true },
+      { id: "providers", label: T("服务商和 API 密钥", "Providers & API keys"), checked: true },
+      { id: "mcp", label: T("MCP 服务器密钥", "MCP server keys"), checked: true },
+      { id: "settings", label: T("应用程序设置", "App settings"), checked: true },
+      { id: "chats", label: T("聊天记录", "Chat history"), checked: true },
+      { id: "attachments", label: T("照片和附件", "Photos & attachments"), checked: true },
     ];
     var checkWrap = document.createElement("div");
     checkWrap.style.cssText = "display:flex;flex-direction:column;gap:6px;margin-bottom:12px";
     var checkLabel = document.createElement("div");
     checkLabel.style.cssText = "font-size:12px;color:#888;margin-bottom:2px";
-    checkLabel.textContent = T("Что резервировать:", "What to back up:");
+    checkLabel.textContent = T("需要预约什么：", "What to back up:");
     checkWrap.appendChild(checkLabel);
     checkData.forEach(function (item) {
       var row = document.createElement("label");
@@ -2024,13 +2024,13 @@
     main.className = "agy-t-main";
     var name = document.createElement("div");
     name.className = "agy-t-name";
-    name.textContent = T("Экспорт / Импорт данных", "Export / Import data");
+    name.textContent = T("导出/导入数据", "Export / Import data");
     main.appendChild(name);
 
     var desc = document.createElement("div");
     desc.className = "agy-t-desc";
     desc.setAttribute("data-desc", "");
-    desc.textContent = T("Архив сохраняется в папку «Leostryx Backup» на телефоне.", "Archive is saved to the Leostryx Backup folder on the phone.");
+    desc.textContent = T("存档保存到手机上的“Leostryx Backup”文件夹中。", "Archive is saved to the Leostryx Backup folder on the phone.");
     main.appendChild(desc);
 
     card.appendChild(main);
@@ -2040,7 +2040,7 @@
 
     var btnExport = document.createElement("button");
     btnExport.className = "agy-t-btn";
-    btnExport.textContent = T("Экспорт", "Export");
+    btnExport.textContent = T("出口", "Export");
     var progressBar = document.createElement("div");
     progressBar.style.cssText = "display:none;align-items:center;gap:8px;margin-top:8px";
     var pbarOuter = document.createElement("div");
@@ -2058,24 +2058,24 @@
       wrap.querySelectorAll("[data-bk-item]").forEach(function (cb) {
         if (cb.checked) items.push(cb.getAttribute("data-bk-item"));
       });
-      if (!items.length) { alert(T("Отметьте хотя бы один пункт.", "Check at least one item.")); return; }
+      if (!items.length) { alert(T("至少检查一项。", "Check at least one item.")); return; }
       var path = (pathInput.value || "").trim();
       var arg = path + "@" + items.join(",");
       btnExport.disabled = true;
-      btnExport.textContent = T("Сохранение…", "Saving…");
+      btnExport.textContent = T("保存…", "Saving…");
       progressBar.style.display = "flex";
       pbarFill.style.width = "5%";
       var t0 = Date.now();
       var timer = setInterval(function () {
         var s = Math.round((Date.now() - t0) / 1000);
         var min = Math.floor(s / 60), sec = s % 60;
-        pbarTime.textContent = (min > 0 ? min + T(" мин ", " min ") : "") + sec + T(" с", " s");
+        pbarTime.textContent = (min > 0 ? min + T("分钟", " min ") : "") + sec + T("和", " s");
         /* indeterminate: oscillate between 5% and 90% */
         var pct = 5 + (Math.sin(Date.now() / 600) + 1) * 42.5;
         pbarFill.style.width = pct.toFixed(0) + "%";
       }, 400);
       var b = bridge();
-      if (!b) { clearInterval(timer); progressBar.style.display = "none"; alert(T("Мост недоступен.", "Bridge unavailable.")); btnExport.disabled = false; return; }
+      if (!b) { clearInterval(timer); progressBar.style.display = "none"; alert(T("这座桥无法通行。", "Bridge unavailable.")); btnExport.disabled = false; return; }
       var id = b.start("backup", arg);
       if (!id || /^ERR/.test(id)) { clearInterval(timer); progressBar.style.display = "none"; alert(String(id)); btnExport.disabled = false; return; }
       pollStandalone(id, function (r) {
@@ -2083,21 +2083,21 @@
         pbarFill.style.width = "100%";
         setTimeout(function () { progressBar.style.display = "none"; pbarFill.style.width = "0%"; }, 800);
         btnExport.disabled = false;
-        btnExport.textContent = T("Экспорт", "Export");
+        btnExport.textContent = T("出口", "Export");
         var elapsed = Math.round((Date.now() - t0) / 1000);
         var emin = Math.floor(elapsed / 60), esec = elapsed % 60;
-        var timeStr = (emin > 0 ? emin + T(" мин ", " min ") : "") + esec + T(" с", " s");
+        var timeStr = (emin > 0 ? emin + T("分钟", " min ") : "") + esec + T("和", " s");
         var m = /^@@BACKUP[ \t]+(.+?)[ \t]+(\d+)[ \t]+(\d+)[ \t]*\r?$/m.exec(r.log || "");
         if (String(r.rc) === "0" && m) {
           var mb = Math.round(parseInt(m[2], 10) / 1048576);
           desc.textContent = T(
-            "Готово за " + timeStr + ": " + mb + " МБ, " + m[3] + " файлов → " + m[1],
+            "完成耗时 " + timeStr + ": " + mb + "MB," + m[3] + "文件 →" + m[1],
             "Done in " + timeStr + ": " + mb + " MB, " + m[3] + " files → " + m[1]
           );
-          agyToast11(T("Бэкап за ", "Backup done in ") + timeStr);
+          agyToast11(T("备份为", "Backup done in ") + timeStr);
           refreshBkList();
         } else {
-          desc.textContent = T("Ошибка экспорта: ", "Export error: ") + (r.log || "");
+          desc.textContent = T("导出错误：", "Export error: ") + (r.log || "");
         }
       }, 0);
     };
@@ -2105,22 +2105,22 @@
 
     var btnImport = document.createElement("button");
     btnImport.className = "agy-t-btn sec";
-    btnImport.textContent = T("Импорт", "Import");
+    btnImport.textContent = T("进口", "Import");
     btnImport.onclick = function () {
       var b = bridge();
-      if (!b) { alert(T("Мост недоступен.", "Bridge unavailable.")); return; }
+      if (!b) { alert(T("这座桥无法通行。", "Bridge unavailable.")); return; }
       var lsId = b.start("termrun", btoa("ls -1t \"/storage/emulated/0/Leostryx Backup\"/agy-backup-*.zip \"/storage/emulated/0/Antigravity Backup\"/agy-backup-*.zip 2>/dev/null | head -15"));
       if (!lsId || /^ERR/.test(lsId)) { alert(String(lsId)); return; }
       pollStandalone(lsId, function (r) {
         var lines = (r.log || "").split("\n").filter(function (l) { return l.trim() && l.indexOf(".zip") >= 0; });
-        if (!lines.length) { alert(T("Нет файлов бэкапа в папке Leostryx Backup.", "No backup files found.")); return; }
+        if (!lines.length) { alert(T("Leostryx Backup 文件夹中没有备份文件。", "No backup files found.")); return; }
         var overlay = document.createElement("div");
         overlay.className = "agy-backup-picker-overlay";
         var box = document.createElement("div");
         box.className = "agy-backup-picker";
         var title = document.createElement("div");
         title.style.cssText = "margin-bottom:10px;font-weight:600";
-        title.textContent = T("Выберите бэкап:", "Choose backup:");
+        title.textContent = T("选择备份：", "Choose backup:");
         box.appendChild(title);
         lines.forEach(function (line) {
           var name = line.trim().split("/").pop();
@@ -2130,25 +2130,25 @@
           btn.onclick = function () {
             overlay.remove();
             btnImport.disabled = true;
-            btnImport.textContent = T("Восстановление…", "Restoring…");
+            btnImport.textContent = T("恢复…", "Restoring…");
             var id = b.start("restore", line.trim());
-            if (!id || /^ERR/.test(id)) { alert(String(id)); btnImport.disabled = false; btnImport.textContent = T("Импорт", "Import"); return; }
+            if (!id || /^ERR/.test(id)) { alert(String(id)); btnImport.disabled = false; btnImport.textContent = T("进口", "Import"); return; }
             pollStandalone(id, function (r2) {
               btnImport.disabled = false;
-              btnImport.textContent = T("Импорт", "Import");
+              btnImport.textContent = T("进口", "Import");
               var ok = /@@RESTORE OK (\d+)/.exec(r2.log || "");
               if (String(r2.rc) === "0" && ok) {
-                desc.textContent = T("Восстановлено файлов: " + ok[1] + ". Перезапустите приложение.", "Restored: " + ok[1] + " files. Restart the app.");
-                agyToast11(T("Данные восстановлены. Перезапустите приложение.", "Data restored. Restart the app."));
+                desc.textContent = T("恢复的文件：" + ok[1] + "。重新启动应用程序。", "Restored: " + ok[1] + " files. Restart the app.");
+                agyToast11(T("数据已恢复。重新启动应用程序。", "Data restored. Restart the app."));
               } else {
-                desc.textContent = T("Ошибка импорта: ", "Import error: ") + (r2.log || "");
+                desc.textContent = T("导入错误：", "Import error: ") + (r2.log || "");
               }
             }, 0);
           };
           box.appendChild(btn);
         });
         var cancel = document.createElement("button");
-        cancel.textContent = T("Отмена", "Cancel");
+        cancel.textContent = T("取消", "Cancel");
         cancel.className = "agy-backup-picker-item agy-backup-picker-cancel";
         cancel.onclick = function () { overlay.remove(); };
         box.appendChild(cancel);
@@ -2161,10 +2161,10 @@
     card.appendChild(actions);
     wrap.appendChild(card);
 
-    /* AGY-BACKUP: список существующих бэкапов */
+    /* AGY-BACKUP：现有备份列表 */
     var listSec = document.createElement("div");
     listSec.className = "agy-t-sec";
-    listSec.textContent = T("Сохранённые бэкапы", "Saved backups");
+    listSec.textContent = T("已保存的备份", "Saved backups");
     wrap.appendChild(listSec);
 
     var listWrap = document.createElement("div");
@@ -2184,7 +2184,7 @@
           var empty = document.createElement("div");
           empty.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 12px;border:1px dashed rgba(127,127,127,.25);border-radius:12px;color:#888;font-size:12px;text-align:center";
           empty.innerHTML = '<svg width="24" height="24" fill="none" stroke="#888" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>' +
-            '<div>' + T("Пока нет сохранённых бэкапов.", "No saved backups yet.") + '</div>';
+            '<div>' + T("还没有保存的备份。", "No saved backups yet.") + '</div>';
           listWrap.appendChild(empty);
           return;
         }
@@ -2214,7 +2214,7 @@
           meta.style.cssText = "font-size:11px;color:var(--foreground, inherit);margin-top:2px;display:flex;gap:8px;align-items:center";
           var dateIcon = '<svg width="12" height="12" fill="none" stroke="#888" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
           var sizeIcon = '<svg width="12" height="12" fill="none" stroke="#888" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>';
-          meta.innerHTML = dateIcon + ' ' + ts + ' <span style="opacity:.5">·</span> ' + sizeIcon + ' ' + mb + ' ' + esc(T("МБ", "MB"));
+          meta.innerHTML = dateIcon + ' ' + ts + ' <span style="opacity:.5">·</span> ' + sizeIcon + ' ' + mb + ' ' + esc(T("MB", "MB"));
           info.appendChild(nameEl);
           info.appendChild(meta);
           row.appendChild(info);
@@ -2222,15 +2222,15 @@
           /* delete button */
           var btnDel = document.createElement("button");
           btnDel.type = "button";
-          btnDel.title = T("Удалить", "Delete");
+          btnDel.title = T("删除", "Delete");
           btnDel.style.cssText = "padding:0;width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid rgba(214,69,69,.2);color:#d64545;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0";
           btnDel.innerHTML = '<svg aria-hidden="true" style="flex:none;width:18px;height:18px" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14M10 11v6M14 11v6"/></svg>';
           btnDel.onmouseenter = function() { btnDel.style.background = "rgba(214,69,69,.15)"; };
           btnDel.onmouseleave = function() { btnDel.style.background = "transparent"; };
           btnDel.onclick = function () {
-            var confirmation = modalBox(T("Удаление бэкапа", "Delete Backup"),
-              '<p style="color:var(--foreground);line-height:1.45">' + esc(T("Удалить бэкап от ", "Delete backup from ") + ts + "?") + '</p>' +
-              '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px"><button type="button" data-backup-cancel class="agy-t-btn sec">' + esc(T("Отмена", "Cancel")) + '</button><button type="button" data-backup-delete class="agy-t-btn">' + esc(T("Удалить", "Delete")) + '</button></div>');
+            var confirmation = modalBox(T("删除备份", "Delete Backup"),
+              '<p style="color:var(--foreground);line-height:1.45">' + esc(T("从以下位置删除备份", "Delete backup from ") + ts + "?") + '</p>' +
+              '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px"><button type="button" data-backup-cancel class="agy-t-btn sec">' + esc(T("取消", "Cancel")) + '</button><button type="button" data-backup-delete class="agy-t-btn">' + esc(T("删除", "Delete")) + '</button></div>');
             confirmation.querySelector('[data-backup-cancel]').onclick = closeToolsModal;
             confirmation.querySelector('[data-backup-delete]').onclick = function () {
               closeToolsModal();
@@ -2251,7 +2251,7 @@
   }
   window.__agyBackupMount = openBackupSection;
 
-  /* AGY-ABOUT: О приложении — три карточки: приложение, разработчик, обновления */
+  /* AGY-ABOUT：关于应用程序-三张卡：应用程序、开发者、更新 */
   function openAboutSection(hostEl) {
     syncShellLang();
     if (!hostEl) return;
@@ -2271,7 +2271,7 @@
     header.style.cssText = "position:sticky;top:0;z-index:2;background:var(--background,#111);display:flex;align-items:center;padding:0 0 14px 0;margin-bottom:12px";
     var hTitle = document.createElement("div");
     hTitle.style.cssText = "font-size:18px;font-weight:600;color:var(--foreground,#eee)";
-    hTitle.textContent = T("О приложении", "About");
+    hTitle.textContent = T("关于申请", "About");
     header.appendChild(hTitle);
     wrap.appendChild(header);
 
@@ -2281,7 +2281,7 @@
       return c;
     }
 
-    /* ── Card 1: Приложение ── */
+    /* ── 卡1：申请书 ── */
     var c1 = makeCard();
     var appRow = document.createElement("div");
     appRow.style.cssText = "display:flex;align-items:center;gap:12px;margin-bottom:12px";
@@ -2304,7 +2304,7 @@
     var appDesc = document.createElement("div");
     appDesc.style.cssText = "font-size:14px;line-height:1.55;color:var(--foreground,#ddd);margin-bottom:6px";
     appDesc.textContent = T(
-      "Среда разработки с ИИ-агентом для Android. Позволяет работать с кодом, редактировать файлы и запускать инструменты прямо на устройстве.",
+      "带有适用于 Android 的 AI 智能体的开发环境。允许您直接在设备上处理代码、编辑文件和运行工具。",
       "AI agent development environment for Android. Work with code, edit files and run tools right on your device."
     );
     c1.appendChild(appDesc);
@@ -2312,7 +2312,7 @@
     var appDesc2 = document.createElement("div");
     appDesc2.style.cssText = "font-size:13px;line-height:1.5;color:#999;margin-bottom:14px";
     appDesc2.textContent = T(
-      "Сборка Leostrange: русский интерфейс, пользовательские ИИ-провайдеры, настройки безопасности, MCP и инструменты разработки.",
+      "Leostrange 构建：俄语界面、自定义 AI 服务商、安全设置、MCP 和开发工具。",
       "Leostrange build: Russian UI, custom AI providers, security settings, MCP and developer tools."
     );
     c1.appendChild(appDesc2);
@@ -2327,21 +2327,21 @@
       a.style.cssText = "font-size:13px;color:" + ACCENT + ";text-decoration:none;cursor:pointer;border-bottom:1px solid rgba(11,132,255,.3);padding-bottom:1px";
       return a;
     }
-    linksRow.appendChild(makeLink(T("Исходный код", "Source code"), "https://github.com/Leostrange/Leostryx"));
-    linksRow.appendChild(makeLink(T("История изменений", "Changelog"), "https://github.com/Leostrange/Leostryx/blob/main/CHANGELOG.md"));
+    linksRow.appendChild(makeLink(T("源代码", "Source code"), "https://github.com/Leostrange/Leostryx"));
+    linksRow.appendChild(makeLink(T("变迁史", "Changelog"), "https://github.com/Leostrange/Leostryx/blob/main/CHANGELOG.md"));
     c1.appendChild(linksRow);
 
     var credit = document.createElement("div");
     credit.style.cssText = "margin-top:12px;font-size:11px;color:#666;line-height:1.4";
-    credit.innerHTML = T("На основе проекта ", "Based on ") + '<a href="https://github.com/werdio325-png/antigravity-android" target="_blank" style="color:#888;text-decoration:underline">werdio325-png/antigravity-android</a>';
+    credit.innerHTML = T("基于项目", "Based on ") + '<a href="https://github.com/werdio325-png/antigravity-android" target="_blank" style="color:#888;text-decoration:underline">werdio325-png/antigravity-android</a>';
     c1.appendChild(credit);
     wrap.appendChild(c1);
 
-    /* ── Card 2: Разработчик ── */
+    /* ── 卡牌2：开发者── */
     var c2 = makeCard();
     var devTitle = document.createElement("div");
     devTitle.style.cssText = "font-size:16px;font-weight:600;color:var(--foreground,#eee);margin-bottom:10px";
-    devTitle.textContent = T("О разработчике", "About the developer");
+    devTitle.textContent = T("关于开发商", "About the developer");
     c2.appendChild(devTitle);
 
     var devName = document.createElement("div");
@@ -2352,26 +2352,26 @@
     var devDesc = document.createElement("div");
     devDesc.style.cssText = "font-size:14px;line-height:1.55;color:var(--foreground,#ddd);margin-bottom:14px";
     devDesc.textContent = T(
-      "Создаю приложения для Android и компьютеров, инструменты с ИИ и русификации программ. Развиваю открытые проекты, стараясь делать технологии удобнее и доступнее. Пишу книгу, увлекаюсь музыкой и фотографией.",
+      "我为 Android 和计算机创建应用程序、AI工具和程序的俄罗斯化。我开发开放项目，试图让技术变得更加方便和容易获得。我正在写一本书，我对音乐和摄影感兴趣。",
       "Creating apps for Android and desktop, AI tools and software localization. Building open-source projects to make technology more accessible. Writing a book, passionate about music and photography."
     );
     c2.appendChild(devDesc);
 
     var coffee = document.createElement("button");
     coffee.type = "button";
-    coffee.textContent = "☕ " + T("Купить кофе", "Buy me a coffee");
+    coffee.textContent = "☕ " + T("买咖啡", "Buy me a coffee");
     coffee.style.cssText = "display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;margin:0 0 14px;border:0;border-radius:10px;background:" + ACCENT + ";color:#fff;font-size:13px;font-weight:600;cursor:pointer";
     coffee.onclick = function () {
-      var m = modalBox(T("Поддержать разработку", "Support development"),
+      var m = modalBox(T("支持发展", "Support development"),
         '<p style="color:var(--foreground);line-height:1.45">' +
-        T("Если хотите поддержать развитие Leostryx, можно сделать добровольный перевод. Перед отправкой проверьте имя получателя: Соболев Алексей Игоревич.",
+        T("如果您想支持Leostryx的发展，可以进行自愿转账。发送前，请检查收件人姓名：Alexey Igorevich Sobolev。",
           "If you would like to support Leostryx, you can make a voluntary transfer. Before sending, verify the recipient: Alexey Igorevich Sobolev.") + '</p>' +
         '<div data-donation-cards style="display:grid;gap:10px"></div>' +
-        '<button type="button" data-donation-close class="agy-t-btn sec" style="align-self:flex-end;margin-top:12px">' + T("Закрыть", "Close") + '</button>');
+        '<button type="button" data-donation-close class="agy-t-btn sec" style="align-self:flex-end;margin-top:12px">' + T("关闭", "Close") + '</button>');
       var list = m.querySelector('[data-donation-cards]');
       [
-        {name: T("Сбер", "Sber"), number: "2202205368121221"},
-        {name: T("Озон Банк", "Ozon Bank"), number: "2204320148219787"},
+        {name: T("斯贝尔", "Sber"), number: "2202205368121221"},
+        {name: T("臭氧银行", "Ozon Bank"), number: "2204320148219787"},
         {name: "WebMoney", number: "Z234711855752", wallet: true}
       ].forEach(function (bank) {
         var row = document.createElement("div");
@@ -2385,7 +2385,7 @@
         var copy = document.createElement("button");
         copy.type = "button";
         copy.className = "agy-t-btn sec";
-        copy.textContent = bank.wallet ? T("Скопировать кошелёк", "Copy wallet") : T("Скопировать номер", "Copy card number");
+        copy.textContent = bank.wallet ? T("复制钱包", "Copy wallet") : T("拷贝数", "Copy card number");
         copy.style.cssText = "min-height:44px;touch-action:manipulation;pointer-events:auto;position:relative;z-index:1";
         copy.addEventListener("click", function (event) {
           event.preventDefault();
@@ -2396,10 +2396,10 @@
               window.AgyTools.copyDonationCard(bank.number));
           } catch (_) {}
           if (!copied) { copyText(bank.number); return; }
-          copy.textContent = T("✓ Скопировано", "✓ Copied");
+          copy.textContent = T("✓ 已复制", "✓ Copied");
           clearTimeout(copy.__resetTimer);
           copy.__resetTimer = setTimeout(function () {
-            copy.textContent = bank.wallet ? T("Скопировать кошелёк", "Copy wallet") : T("Скопировать номер", "Copy card number");
+            copy.textContent = bank.wallet ? T("复制钱包", "Copy wallet") : T("拷贝数", "Copy card number");
           }, 1800);
         });
         actions.appendChild(copy);
@@ -2414,7 +2414,7 @@
       { icon: '<svg width="15" height="15" fill="#888" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>',
         text: "GitHub · Leostrange", url: "https://github.com/Leostrange" },
       { icon: '<svg width="15" height="15" fill="#888" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
-        text: T("Telegram · группа Leostryx", "Telegram · Leostryx group"), url: "https://t.me/+qji9jQ68cWRmZDky", copy: "https://t.me/+qji9jQ68cWRmZDky" },
+        text: T("Telegram · Leostryx 群", "Telegram · Leostryx group"), url: "https://t.me/+qji9jQ68cWRmZDky", copy: "https://t.me/+qji9jQ68cWRmZDky" },
       { icon: '<svg width="15" height="15" fill="none" stroke="#888" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4l-10 8L2 4"/></svg>',
         text: "xmetalcore@outlook.com", url: "mailto:xmetalcore@outlook.com" },
       { icon: '<svg width="15" height="15" fill="none" stroke="#888" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4l-10 8L2 4"/></svg>',
@@ -2443,9 +2443,9 @@
     });
     wrap.appendChild(c2);
 
-    /* ── Card 3: Обновления + Changelog ── */
+    /* ── 卡 3：更新 + 变更日志 ── */
     var CURRENT_VERSION = getAppVersion();
-    /* ── Changelog: окно тянет текст живьём с GitHub Releases ── */
+    /* ── 变更日志：窗口从 GitHub Releases 中实时提取文本 ── */
     var clOverlay = null;
     function closeChangelog() {
       if (clOverlay && clOverlay.parentNode) clOverlay.parentNode.removeChild(clOverlay);
@@ -2459,10 +2459,10 @@
         try { return new TextDecoder("utf-8").decode(bytes); } catch (e) { return bin; }
       } catch (e) { return ""; }
     }
-    function clLang() { return ru() ? "ru" : "en"; }
-    /* Распаковка payload: op_changelog отдаёт gzip+base64, разбитый на
-       `@@CLGZ <i>/<n> <base64>`. Кириллица в сыром base64 занимала
-       ~2.7 байта на символ и упиралась в 24 КБ хвоста лога AgyTools.read(). */
+    function clLang() { return ru() ? "zh" : "en"; }
+    /* 解压payload：op_changelog给出gzip+base64，分成
+       `@@CLGZ <i>/<n> <base64>`。原始 base64 中的西里尔字母被占用
+       每个字符 ~2.7 字节，位于 AgyTools.read() 日志的 24 KB 尾部。 */
     function clUnpack(b64, cb) {
       var bin, bytes, i;
       try {
@@ -2478,9 +2478,9 @@
         }).catch(function () { cb(null); });
       } catch (e) { cb(null); }
     }
-    /* Парсит поток @@CLMETA / @@CLL / @@CLEND, который печатает op_changelog.
-       Ищем маркеры регуляркой в любом месте строки (а не indexOf === 0):
-       AgyTools.read() может отдавать строки с \r или служебным префиксом. */
+    /* 解析打印 op_changelog 的 @@CLMETA / @@CLL / @@CLEND 流。
+       我们在行中的任何位置查找常规标记（不是indexOf === 0）：
+       AgyTools.read() 可以返回带有 \r 或服务前缀的字符串。 */
     function fetchChangelog(tag, cb) {
       var b = bridge();
       if (!b) { cb(null, "bridge"); return; }
@@ -2510,7 +2510,7 @@
           return;
         }
 
-        /* запасной путь — старый построчный протокол */
+        /* 后备 - 旧的逐行协议 */
         var out = [], cur = null, mm, ln;
         var lines = log.split("\n");
         for (var i = 0; i < lines.length; i++) {
@@ -2551,10 +2551,10 @@
       htxt.style.cssText = "flex:1;min-width:0";
       var h1 = document.createElement("div");
       h1.style.cssText = "font-size:16px;font-weight:600;color:var(--foreground,#eee)";
-      h1.textContent = tag ? T("Что нового в " + tag, "What's new in " + tag) : T("История изменений", "Changelog");
+      h1.textContent = tag ? T("有什么新内容" + tag, "What's new in " + tag) : T("变迁史", "Changelog");
       var h2 = document.createElement("div");
       h2.style.cssText = "font-size:11px;color:#777;margin-top:2px";
-      h2.textContent = T("Загружается с GitHub", "Fetched from GitHub");
+      h2.textContent = T("从 GitHub 下载", "Fetched from GitHub");
       htxt.appendChild(h1);
       htxt.appendChild(h2);
       head.appendChild(htxt);
@@ -2575,7 +2575,7 @@
       spin0.style.cssText = "width:16px;height:16px;border:2px solid rgba(127,127,127,.3);border-top-color:" + ACCENT + ";border-radius:50%;animation:agy-usage-spin .7s linear infinite";
       loading.appendChild(spin0);
       var ltxt = document.createElement("span");
-      ltxt.textContent = T("Загрузка с GitHub…", "Loading from GitHub…");
+      ltxt.textContent = T("从 GitHub 下载...", "Loading from GitHub…");
       loading.appendChild(ltxt);
       body.appendChild(loading);
 
@@ -2589,7 +2589,7 @@
         if (!releases) {
           var er = document.createElement("div");
           er.style.cssText = "font-size:13px;color:#d64545;line-height:1.5;padding:12px 0";
-          er.textContent = T("Не удалось загрузить историю изменений. Проверьте подключение к сети.", "Could not load the changelog. Check your network connection.");
+          er.textContent = T("无法加载更改历史记录。检查您的网络连接。", "Could not load the changelog. Check your network connection.");
           body.appendChild(er);
           var hint = document.createElement("div");
           hint.style.cssText = "font-size:12px;color:#777";
@@ -2633,7 +2633,7 @@
           if (!tag) {
             var more = document.createElement("button");
             more.style.cssText = "margin-top:10px;padding:7px 12px;border:1px solid " + BORDER + ";border-radius:10px;background:transparent;color:" + ACCENT + ";font-size:12px;cursor:pointer";
-            more.textContent = T("Читать полностью", "Read in full");
+            more.textContent = T("阅读更多", "Read in full");
             more.onclick = function () { openChangelog(rel.tag); };
             card.appendChild(more);
           }
@@ -2645,35 +2645,35 @@
         gh.href = "https://github.com/Leostrange/Leostryx/releases";
         gh.target = "_blank";
         gh.style.cssText = "font-size:12px;color:#777;text-decoration:underline";
-        gh.textContent = T("Все релизы на GitHub", "All releases on GitHub");
+        gh.textContent = T("GitHub 上的所有版本", "All releases on GitHub");
         foot.appendChild(gh);
         body.appendChild(foot);
       });
     }
     window.__agyOpenChangelog = openChangelog;
 
-    /* ── Card 3: Обновления ── */
+    /* ── 卡3：更新内容 ── */
     var c3 = makeCard();
     var updTitle = document.createElement("div");
     updTitle.style.cssText = "font-size:16px;font-weight:600;color:var(--foreground,#eee);margin-bottom:6px";
-    updTitle.textContent = T("Обновления", "Updates");
+    updTitle.textContent = T("更新", "Updates");
     c3.appendChild(updTitle);
 
     var updStatus = document.createElement("div");
     updStatus.style.cssText = "font-size:13px;color:#888;margin-bottom:12px;min-height:20px;line-height:1.45";
-    updStatus.textContent = T("Версия " + CURRENT_VERSION + ". Нажмите для проверки обновлений.", "Version " + CURRENT_VERSION + ". Tap to check for updates.");
+    updStatus.textContent = T("版本" + CURRENT_VERSION + "。单击以检查更新。", "Version " + CURRENT_VERSION + ". Tap to check for updates.");
     c3.appendChild(updStatus);
 
     var btnUpd = document.createElement("button");
     btnUpd.style.cssText = "width:100%;padding:12px;border:0;border-radius:12px;background:" + ACCENT + ";color:#fff;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s, background .15s";
     btnUpd.onmouseenter = function() { btnUpd.style.opacity = "0.85"; };
     btnUpd.onmouseleave = function() { btnUpd.style.opacity = "1"; };
-    btnUpd.textContent = T("Проверить обновления", "Check for updates");
+    btnUpd.textContent = T("检查更新", "Check for updates");
     c3.appendChild(btnUpd);
 
     var btnHistory = document.createElement("button");
     btnHistory.style.cssText = "width:100%;margin-top:8px;padding:11px;border:1px solid " + BORDER + ";border-radius:12px;background:transparent;color:" + ACCENT + ";font-size:13px;font-weight:500;cursor:pointer";
-    btnHistory.textContent = T("История изменений", "Changelog");
+    btnHistory.textContent = T("变迁史", "Changelog");
     btnHistory.onclick = function () { openChangelog(null); };
     c3.appendChild(btnHistory);
 
@@ -2682,14 +2682,14 @@
     var pendingTag = "";
     var updState = "check"; // "check" | "available" | "downloading" | "ready"
 
-    /* Рядом с номером релиза — мини-кнопка, открывающая Changelog этого релиза. */
+    /* 版本号旁边有一个小按钮，可打开该版本的变更日志。 */
     function showAvailable(tag, apkUrl) {
       pendingApkUrl = apkUrl;
       pendingTag = String(tag || "").replace(/^v/, "");
       updState = "available";
       updStatus.innerHTML = "";
       var line = document.createElement("span");
-      line.textContent = T("Доступна новая версия: ", "Update available: ");
+      line.textContent = T("新版本可用：", "Update available: ");
       updStatus.appendChild(line);
       var tg = document.createElement("span");
       tg.style.cssText = "color:" + ACCENT + ";font-weight:600";
@@ -2698,10 +2698,10 @@
       var info = document.createElement("button");
       info.style.cssText = "margin-left:6px;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;border:1px solid " + BORDER + ";background:rgba(11,132,255,.12);color:" + ACCENT + ";font-size:11px;font-weight:700;cursor:pointer;vertical-align:middle;padding:0;line-height:1";
       info.textContent = "i";
-      info.title = T("Что нового", "What's new");
+      info.title = T("什么是新的", "What's new");
       info.onclick = function (e) { e.stopPropagation(); openChangelog(tag); };
       updStatus.appendChild(info);
-      btnUpd.textContent = T("Скачать обновление (" + tag + ")", "Download update (" + tag + ")");
+      btnUpd.textContent = T("下载更新（" + tag + ")", "Download update (" + tag + ")");
       btnUpd.style.background = ACCENT;
       btnUpd.disabled = false;
     }
@@ -2722,14 +2722,14 @@
     btnUpd.onclick = function () {
       var b = bridge();
       if (!b) {
-        updStatus.textContent = T("Мост недоступен.", "Bridge unavailable.");
+        updStatus.textContent = T("这座桥无法通行。", "Bridge unavailable.");
         return;
       }
 
       if (updState === "ready") {
-        updStatus.textContent = T("Запуск системного установщика…", "Launching the system installer…");
+        updStatus.textContent = T("启动系统安装程序...", "Launching the system installer…");
         if (!triggerInstall(downloadedApkPath)) {
-          updStatus.textContent = T("Не удалось открыть установщик. APK лежит в Download/update-temp.apk.", "Could not open the installer. The APK is at Download/update-temp.apk.");
+          updStatus.textContent = T("安装程序无法打开。 APK 位于 Download/update-temp.apk 中。", "Could not open the installer. The APK is at Download/update-temp.apk.");
         }
         return;
       }
@@ -2741,15 +2741,15 @@
         spin.style.cssText = "width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:agy-usage-spin .7s linear infinite";
         btnUpd.appendChild(spin);
         var stx = document.createElement("span");
-        stx.textContent = T(" Проверяем…", " Checking…");
+        stx.textContent = T("让我们检查一下...", " Checking…");
         btnUpd.appendChild(stx);
-        updStatus.textContent = T("Проверка обновлений на GitHub…", "Checking GitHub for updates…");
+        updStatus.textContent = T("正在 GitHub 上检查更新...", "Checking GitHub for updates…");
 
         var id = b.start("updatecheck", "");
         if (!id || /^ERR/.test(id)) {
-          updStatus.textContent = T("Не удалось проверить обновления.", "Could not check for updates.");
+          updStatus.textContent = T("无法检查更新。", "Could not check for updates.");
           btnUpd.disabled = false;
-          btnUpd.textContent = T("Проверить обновления", "Check for updates");
+          btnUpd.textContent = T("检查更新", "Check for updates");
           return;
         }
 
@@ -2760,15 +2760,15 @@
             var tag = m[1], apkUrl = m[3];
             var cleanTag = tag.replace(/^v/, "");
             if (!isNewer(cleanTag, CURRENT_VERSION)) {
-              updStatus.textContent = T("Установлена актуальная версия (" + CURRENT_VERSION + ").", "The latest version is installed (" + CURRENT_VERSION + ").");
-              btnUpd.textContent = T("Проверить обновления", "Check for updates");
+              updStatus.textContent = T("最新版本已安装（" + CURRENT_VERSION + ").", "The latest version is installed (" + CURRENT_VERSION + ").");
+              btnUpd.textContent = T("检查更新", "Check for updates");
               updState = "check";
             } else {
               showAvailable(tag, apkUrl);
             }
           } else {
-            updStatus.textContent = T("Не удалось проверить обновления.", "Could not check for updates.");
-            btnUpd.textContent = T("Проверить обновления", "Check for updates");
+            updStatus.textContent = T("无法检查更新。", "Could not check for updates.");
+            btnUpd.textContent = T("检查更新", "Check for updates");
             updState = "check";
           }
         }, 0);
@@ -2778,38 +2778,38 @@
       if (updState === "available") {
         if (!pendingApkUrl) return;
         btnUpd.disabled = true;
-        btnUpd.textContent = T("Скачивание… 0%", "Downloading… 0%");
-        updStatus.textContent = T("Загрузка APK… Прогресс также виден в шторке уведомлений.", "Downloading APK… Progress is also shown in the notification shade.");
+        btnUpd.textContent = T("正在下载...0%", "Downloading… 0%");
+        updStatus.textContent = T("正在下载 APK...进度也可以在通知栏中看到。", "Downloading APK… Progress is also shown in the notification shade.");
         updState = "downloading";
 
         var dlId = b.start("updatedownload", pendingApkUrl);
         if (!dlId || /^ERR/.test(dlId)) {
           shadeCancel(UPD_SHADE_TAG);
-          updStatus.textContent = T("Не удалось начать загрузку.", "Download failed to start.");
+          updStatus.textContent = T("无法开始下载。", "Download failed to start.");
           btnUpd.disabled = false;
-          btnUpd.textContent = T("Скачать обновление", "Download update");
+          btnUpd.textContent = T("下载更新", "Download update");
           updState = "available";
           return;
         }
 
-        /* Одно уведомление на всю загрузку: тот же тег = та же запись в шторке,
-           а setOnlyAlertOnce не даёт ей звонить на каждом обновлении. */
-        shadeNotify(UPD_SHADE_TAG, updTitleText(), T("Загрузка… 0%", "Downloading… 0%"));
+        /* 整个下载的一个通知：相同的标签 = 幕布中的相同条目，
+           setOnlyAlertOnce 可以防止它在每次更新时响铃。 */
+        shadeNotify(UPD_SHADE_TAG, updTitleText(), T("正在加载... 0%", "Downloading… 0%"));
 
-        /* b.read() возвращает JSON {"log": "...", "rc": ...} — разбираем его,
-           иначе экранированные \n не находятся и берётся самое первое значение
-           прогресса (отсюда прежние «5–7%, а потом сразу готово»). */
+        /* b.read() 返回 JSON {"log": "...", "rc": ...} - 解析它，
+           否则找不到转义的 \n 并采用第一个值
+           进度（因此前面的“5-7%，然后马上就准备好了”）。 */
         var dlTarget = 0, dlShown = 0, dlShadeStep = 0;
         var dlSmoothTimer = setInterval(function () {
           if (dlShown < dlTarget) {
             dlShown = Math.min(dlTarget, dlShown + Math.max(1, Math.ceil((dlTarget - dlShown) / 5)));
-            btnUpd.textContent = T("Скачивание… " + dlShown + "%", "Downloading… " + dlShown + "%");
-            updStatus.textContent = T("Загрузка APK: " + dlShown + "% (прогресс виден в шторке)", "Downloading APK: " + dlShown + "% (progress is in the notification shade)");
+            btnUpd.textContent = T("下载…" + dlShown + "%", "Downloading… " + dlShown + "%");
+            updStatus.textContent = T("APK下载：" + dlShown + "%（进度在窗帘中可见）", "Downloading APK: " + dlShown + "% (progress is in the notification shade)");
             var step = Math.floor(dlShown / 10);
             if (step > dlShadeStep && dlShown < 100) {
               dlShadeStep = step;
               shadeNotify(UPD_SHADE_TAG, updTitleText(),
-                          T("Загрузка " + dlShown + "%", "Downloading " + dlShown + "%"));
+                          T("正在加载 " + dlShown + "%", "Downloading " + dlShown + "%"));
             }
           }
         }, 120);
@@ -2819,7 +2819,7 @@
           var log = (parsed && parsed.log) ? String(parsed.log) : "";
           if (!log) return;
           var found = null, re = /@@UPDPROGRESS (\d+) (\d+)/g, mm;
-          while ((mm = re.exec(log)) !== null) { found = mm; }   /* берём ПОСЛЕДНЕЕ значение */
+          while ((mm = re.exec(log)) !== null) { found = mm; }   /* 取最后一个值 */
           if (!found) return;
           var done = parseInt(found[1], 10), total = parseInt(found[2], 10);
           if (total > 0) {
@@ -2837,31 +2837,31 @@
           if (log.indexOf("@@UPDOK installed") >= 0) {
             btnUpd.disabled = false;
             btnUpd.style.background = "#30d158";
-            btnUpd.textContent = T("Обновлено! Перезапустить", "Updated! Restart");
+            btnUpd.textContent = T("更新了！重新启动", "Updated! Restart");
             btnUpd.onclick = function() { location.reload(); };
-            updStatus.textContent = T("Обновление успешно установлено!", "Update successfully installed!");
+            updStatus.textContent = T("更新已成功安装！", "Update successfully installed!");
             updState = "done";
           } else if (log.indexOf("@@UPDREADY") >= 0) {
             var rm = /@@UPDREADY (\S+)/.exec(log);
             if (rm && rm[1]) downloadedApkPath = rm[1];
             btnUpd.disabled = false;
             btnUpd.style.background = "#30d158";
-            btnUpd.textContent = T("Обновить и установить", "Update & install");
-            updStatus.textContent = T("Загрузка завершена. Запускаю системный установщик…", "Download complete. Launching the system installer…");
+            btnUpd.textContent = T("更新并安装", "Update & install");
+            updStatus.textContent = T("下载完成。我启动系统安装程序...", "Download complete. Launching the system installer…");
             updState = "ready";
-            /* Прогресс снимаем, «готово» ставим отдельным тегом: так в шторке
-               всегда ровно одно уведомление, и оно звонит один раз. */
+            /* 我们拍摄进度，将“准备好”作为单独的标签：就像在幕布中一样
+               总是只有一个通知，并且响一次。 */
             shadeCancel(UPD_SHADE_TAG);
             shadeNotify(UPD_READY_TAG, updTitleText(),
-                        T("Готово к установке. Нажмите, чтобы открыть.",
+                        T("准备安装。点击打开。",
                           "Ready to install. Tap to open."));
             setReadyInfo({ path: downloadedApkPath, version: pendingTag, ts: Date.now() });
             triggerInstall(downloadedApkPath);
           } else {
             shadeCancel(UPD_SHADE_TAG);
-            updStatus.textContent = T("Ошибка загрузки.", "Download error.");
+            updStatus.textContent = T("加载错误。", "Download error.");
             btnUpd.disabled = false;
-            btnUpd.textContent = T("Повторить скачивание", "Retry download");
+            btnUpd.textContent = T("重复下载", "Retry download");
             updState = "available";
           }
         }, 0);
@@ -2873,7 +2873,7 @@
   }
   window.__agyAboutMount = openAboutSection;
 
-  /* AGY-FEEDBACK: Оставить отзыв — отправка по электронной почте */
+  /* AGY-FEEDBACK：留下反馈 - 通过电子邮件发送 */
   function openFeedbackSection(hostEl) {
     if (!hostEl) return;
     if (hostEl.querySelector("[data-feedback-section]") && hostEl.children.length === 1) return;
@@ -2892,21 +2892,21 @@
     header.style.cssText = "display:flex;align-items:center;padding:0 0 14px 0;margin-bottom:12px";
     var hTitle = document.createElement("div");
     hTitle.style.cssText = "font-size:18px;font-weight:600;color:var(--foreground,#eee)";
-    hTitle.textContent = T("Обратная связь", "Feedback");
+    hTitle.textContent = T("反馈", "Feedback");
     header.appendChild(hTitle);
     wrap.appendChild(header);
 
     var intro = document.createElement("div");
     intro.style.cssText = "font-size:14px;line-height:1.55;color:#999;margin-bottom:16px";
     intro.textContent = T(
-      "Отзывы и предложения отправляются напрямую на почту разработчика. Опишите проблему или идею — ответ приходит в течение нескольких дней.",
+      "反馈和建议将直接发送到开发者的电子邮件中。描述一个问题或想法 - 答案将在几天内给出。",
       "Feedback and suggestions go directly to the developer's email. Describe a problem or idea — you'll get a reply within a few days."
     );
     wrap.appendChild(intro);
 
     var tgIntro = document.createElement("div");
     tgIntro.style.cssText = "font-size:13px;line-height:1.55;color:#888;margin:-6px 0 16px 0";
-    tgIntro.innerHTML = T("Быстрее получить ответ можно в группе ", "For a faster reply, join the group ") +
+    tgIntro.innerHTML = T("在群组中您可以更快地得到答案", "For a faster reply, join the group ") +
       '<a href="https://t.me/+qji9jQ68cWRmZDky" target="_blank" style="color:' + ACCENT + ';text-decoration:none;border-bottom:1px solid rgba(11,132,255,.3)">Telegram</a>';
     wrap.appendChild(tgIntro);
 
@@ -2917,15 +2917,15 @@
     /* category */
     var catLabel = document.createElement("div");
     catLabel.style.cssText = "font-size:13px;color:#888;margin-bottom:8px";
-    catLabel.textContent = T("Тип обращения:", "Category:");
+    catLabel.textContent = T("上诉类型：", "Category:");
     card.appendChild(catLabel);
 
     var catRow = document.createElement("div");
     catRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px";
     var categories = [
-      { id: "bug", label: T("Ошибка", "Bug report"), icon: "🐛" },
-      { id: "idea", label: T("Предложение", "Suggestion"), icon: "💡" },
-      { id: "other", label: T("Другое", "Other"), icon: "✉️" }
+      { id: "bug", label: T("错误", "Bug report"), icon: "🐛" },
+      { id: "idea", label: T("提供", "Suggestion"), icon: "💡" },
+      { id: "other", label: T("其他", "Other"), icon: "✉️" }
     ];
     var selectedCat = "idea";
     categories.forEach(function (cat) {
@@ -2948,12 +2948,12 @@
     /* message */
     var msgLabel = document.createElement("div");
     msgLabel.style.cssText = "font-size:13px;color:#888;margin-bottom:6px";
-    msgLabel.textContent = T("Сообщение:", "Message:");
+    msgLabel.textContent = T("信息：", "Message:");
     card.appendChild(msgLabel);
 
     var textarea = document.createElement("textarea");
     textarea.style.cssText = "width:100%;min-height:120px;padding:12px;border:1px solid " + BORDER + ";border-radius:12px;background:rgba(0,0,0,.2);color:var(--foreground,#eee);font-size:14px;line-height:1.5;resize:vertical;box-sizing:border-box;outline:none;font-family:inherit";
-    textarea.placeholder = T("Опишите проблему или предложение...", "Describe a problem or suggestion...");
+    textarea.placeholder = T("描述您的问题或建议...", "Describe a problem or suggestion...");
     textarea.onfocus = function() { textarea.style.borderColor = ACCENT; };
     textarea.onblur = function() { textarea.style.borderColor = BORDER; };
     card.appendChild(textarea);
@@ -2961,7 +2961,7 @@
     /* email to send from */
     var emailLabel = document.createElement("div");
     emailLabel.style.cssText = "font-size:13px;color:#888;margin:12px 0 6px";
-    emailLabel.textContent = T("Ваш email для ответа (необязательно):", "Your email for reply (optional):");
+    emailLabel.textContent = T("您的回复电子邮件（可选）：", "Your email for reply (optional):");
     card.appendChild(emailLabel);
 
     var emailInput = document.createElement("input");
@@ -2977,7 +2977,7 @@
     btnSend.style.cssText = "width:100%;margin-top:16px;padding:12px;border:0;border-radius:12px;background:" + ACCENT + ";color:#fff;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s";
     btnSend.onmouseenter = function() { btnSend.style.opacity = "0.85"; };
     btnSend.onmouseleave = function() { btnSend.style.opacity = "1"; };
-    btnSend.innerHTML = '<svg width="18" height="18" fill="none" stroke="#fff" stroke-width="1.5" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg> ' + T("Отправить", "Send");
+    btnSend.innerHTML = '<svg width="18" height="18" fill="none" stroke="#fff" stroke-width="1.5" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg> ' + T("发送", "Send");
     card.appendChild(btnSend);
 
     wrap.appendChild(card);
@@ -2985,13 +2985,13 @@
     /* recipients info */
     var info = document.createElement("div");
     info.style.cssText = "font-size:12px;color:#666;line-height:1.5";
-    info.innerHTML = T("Письмо откроется в вашем почтовом приложении. Также можно написать напрямую: ", "The email will open in your mail app. You can also write directly: ") +
+    info.innerHTML = T("该电子邮件将在您的电子邮件应用程序中打开。也可以直接写：", "The email will open in your mail app. You can also write directly: ") +
       '<a href="mailto:xmetalcore@outlook.com" style="color:#888;text-decoration:underline">xmetalcore@outlook.com</a>' +
-      T(" или в группу ", " or in the group ") +
+      T("或到一个团体", " or in the group ") +
       '<a href="https://t.me/+qji9jQ68cWRmZDky" style="color:#888;text-decoration:underline">Telegram</a>';
     wrap.appendChild(info);
 
-    /* send action — через Intent, т.к. window.open(mailto:) не работает в WebView */
+    /* 发送操作 - 通过 Intent，因为 window.open(mailto:) 在 WebView 中不起作用 */
     btnSend.onclick = function () {
       var text = textarea.value.trim();
       if (!text) {
@@ -3004,7 +3004,7 @@
       var subject = "[Leostryx] " + (catName ? catName.label : "");
       var body = text;
       if (emailInput.value.trim()) {
-        body += "\n\n---\n" + T("Ответить на: ", "Reply to: ") + emailInput.value.trim();
+        body += "\n\n---\n" + T("回复：", "Reply to: ") + emailInput.value.trim();
       }
       var mailto = "mailto:xmetalcore@outlook.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
       /* Method 1: anchor click (WebView may handle mailto) */

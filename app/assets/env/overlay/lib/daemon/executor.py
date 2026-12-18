@@ -21,11 +21,11 @@ HOME = os.environ.get("HOME") or os.path.dirname(PREFIX)
 
 
 def ui_language():
-    """Language of the interface: $AGY_LANG, then ~/.agy_lang, then ru.
+    """Language of the interface: $AGY_LANG, then ~/.agy_lang, then zh.
 
     The app writes the selected language into "$HOME/.agy_lang" (agy-tools op
     setlang). Daemon notifications have to follow it, otherwise the shade keeps
-    answering in English while the UI is Russian.
+    answering in English while the UI is Chinese.
     """
     value = os.environ.get("AGY_LANG", "")
     if not value:
@@ -35,7 +35,7 @@ def ui_language():
         except OSError:
             value = ""
     value = value.strip().lower()
-    return "en" if value.startswith("en") else "ru"
+    return "en" if value.startswith("en") else "zh"
 
 
 def L(ru, en):
@@ -198,7 +198,7 @@ def reap_stale(tasks=None):
             "state": "idle",
             "last_run_status": "aborted",
             "last_run_ts": t.get("started_at") or now,
-            "last_output": L("запуск прерван (завершился демон или дочерний процесс)",
+            "last_output": L("运行被中断（守护进程或子进程死亡）",
                              "run was interrupted (daemon or child process died)"),
             "run_pid": None,
             "started_at": None,
@@ -260,7 +260,7 @@ def _run_task_worker(task):
 
     # If prompt is set but command is not, generate a notification + prompt action
     if not command and prompt:
-        trigger_title = L("Запуск задачи ИИ", "AI Task Trigger")
+        trigger_title = L("AI 任务触发", "AI Task Trigger")
         command = f"agy-notify post -t {shlex.quote(trigger_title)} -m {shlex.quote(prompt[:100])}"
 
     start_t = time.time()
@@ -278,8 +278,8 @@ def _run_task_worker(task):
             "started_at": start_t,
             "run_pid": os.getpid(),
         }})
-        notify(L("Демон Leostryx", "Leostryx Daemon"),
-               L(f"Выполняется задача: {name}", f"Running task: {name}"),
+        notify(L("Leostryx 守护进程", "Leostryx Daemon"),
+               L(f"任务正在执行： {name}", f"Running task: {name}"),
                tag=f"task_{task_id}")
 
         env = os.environ.copy()
@@ -325,22 +325,22 @@ def _run_task_worker(task):
                 output = (proc.communicate(timeout=10)[0] or "").strip()
             except Exception:
                 output = ""
-            output = (output + "\n" + L("Задача прервана по таймауту.",
+            output = (output + "\n" + L("任务超时。",
                                         "Task timed out.")).strip()
             log(f"Task [{name}] timed out after {timeout}s; process group killed.")
     except Exception as e:
-        output = L(f"Ошибка выполнения: {e}", f"Execution error: {e}")
+        output = L(f"运行时错误： {e}", f"Execution error: {e}")
         log(f"Task [{name}] failed: {e}")
     finally:
         duration = int(time.time() - start_t)
         status_str = "Completed successfully" if success else "Failed"
-        status_ui = (L("Задача выполнена успешно", "Task Completed successfully") if success
-                     else L("Задача завершилась с ошибкой", "Task Failed"))
+        status_ui = (L("任务成功完成", "Task Completed successfully") if success
+                     else L("任务失败", "Task Failed"))
         log(f"Task [{name}] {status_str} in {duration}s. Output summary: {output[:200]}")
         try:
             notify(
                 f"{status_ui}: {name}",
-                L(f"Выполнено за {duration} с. {output[:120]}",
+                L(f"耗时 {duration} 秒。{output[:120]}",
                   f"Finished in {duration}s. {output[:120]}"),
                 tag=f"task_done_{task_id}",
             )

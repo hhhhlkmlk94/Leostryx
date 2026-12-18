@@ -1,4 +1,4 @@
-/* Antigravity RU — Settings › Customizations (Настройки пользователя).
+/* 反重力 RU — 设置 › 自定义。
  * Complete customization management:
  * 1. Skills tab: browse builtin/plugin/user skills, preview SKILL.md, copy to user skills, edit and add custom skills.
  * 2. Instructions tab: view, preset, and edit global system rules (AGENTS.md).
@@ -11,7 +11,7 @@
   window.__agyCustomizationsReady = true;
 
   function ru() {
-    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "ru" : true; }
+    try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "zh" : true; }
     catch (e) { return true; }
   }
   function T(r, e) { return ru() ? r : e; }
@@ -36,95 +36,95 @@
   }
 
   function localizeDesc(idOrName, rawDesc) {
-    if (!rawDesc && !idOrName) return T("Описание отсутствует", "No description");
+    if (!rawDesc && !idOrName) return T("无描述", "No description");
     var key = (idOrName || "").toLowerCase().trim();
     var desc = (rawDesc || "").trim();
 
-    // Плагины (Plugins)
+    // 插件
     if (key === "android-cli-plugin" || key === "android-cli" || /official android cli/i.test(desc)) {
-      return T("Официальный набор Google для работы с Android CLI: сборка APK, тестирование, логирование и эмуляторы.", desc);
+      return T("Google 的官方 Android CLI 套件：APK 构建、测试、日志记录和模拟器。", desc);
     }
     if (key === "modern-web-guidance" || /latest web best practices/i.test(desc)) {
-      return T("Справочник стандартов и лучших практик современной веб-разработки (HTML, CSS, JS, Chrome Extensions).", desc);
+      return T("现代 Web 开发（HTML、CSS、JS、Chrome 扩展）的标准和最佳实践的参考书。", desc);
     }
     if (key === "google-workspace" || /google workspace/i.test(desc)) {
-      return T("Инструменты для работы с Google Docs, Sheets, Slides, Drive и Cloud API.", desc);
+      return T("用于使用 Google 文档、表格、幻灯片、云端硬盘和云 API 的工具。", desc);
     }
     if (key === "python-data-science" || /data science/i.test(desc)) {
-      return T("Пакет навыков для анализа данных, машинного обучения, работы с Pandas, NumPy и визуализации.", desc);
+      return T("一套数据分析、机器学习、Pandas、NumPy 和可视化技能。", desc);
     }
     if (key === "database-tools" || /sqlite/i.test(desc)) {
-      return T("Проектирование схем и оптимизация запросов для SQLite — нативной БД Android.", desc);
+      return T("SQLite（Android 原生数据库）的架构设计和查询优化。", desc);
     }
     if (key === "security-audit" || /owasp/i.test(desc)) {
-      return T("Поиск уязвимостей по стандарту OWASP Top 10, аудит зависимостей и сканер утечки токенов/ключей.", desc);
+      return T("根据 OWASP Top 10 标准、依赖性审计和令牌/密钥泄漏扫描程序搜索漏洞。", desc);
     }
     if (key === "git-advanced" || /conventional commits/i.test(desc)) {
-      return T("Стандарты семантических коммитов Conventional Commits и подготовка чеклистов Pull Request.", desc);
+      return T("语义提交、常规提交和拉取请求清单准备的标准。", desc);
     }
     if (key === "antigravity-sdk" || /antigravity sdk/i.test(desc)) {
-      return T("Создание AI-агентов с помощью Python SDK для Antigravity.", desc);
+      return T("使用 Antigravity Python SDK 创建 AI 智能体。", desc);
     }
     if (key === "science" || /scientific/i.test(desc)) {
-      return T("Подборка навыков агента для научных задач: методы, статистика, оформление исследований.", desc);
+      return T("科学任务的智能体技能选择：方法、统计、研究设计。", desc);
     }
     if (key === "firebase" || /firebase/i.test(desc)) {
-      return T("Проектирование, создание и запуск проектов Firebase: Auth, Firestore, Functions.", desc);
+      return T("设计、创建和启动 Firebase 项目：Auth、Firestore、Functions。", desc);
     }
 
-    // Навыки (Skills)
+    // 技能
     if (key === "chrome-extensions" || /chrome extension/i.test(desc)) {
-      return T("Разработка и публикация расширений для Google Chrome по стандарту Manifest V3.", desc);
+      return T("根据 Manifest V3 标准开发和发布 Google Chrome 扩展。", desc);
     }
     if (key === "agy-customizations" || /customization system/i.test(desc)) {
-      return T("Руководство по системе кастомизации: навыки (skills), правила, плагины и MCP-серверы.", desc);
+      return T("定制系统指南：技能、规则、插件和MCP服务器。", desc);
     }
     if (key === "antigravity_guide" || key === "antigravity-guide" || /sitemap for google antigravity/i.test(desc)) {
-      return T("Справочник по Google Antigravity / Leostryx: горячие клавиши, CLI, команды и SDK.", desc);
+      return T("Google Antigravity / Leostryx 参考：热键、CLI、命令和 SDK。", desc);
     }
     if (key === "generative_ui" || /interactive html widgets/i.test(desc)) {
-      return T("Рендеринг интерактивных HTML-виджетов, диаграмм и элементов интерфейса прямо в чате.", desc);
+      return T("直接在聊天中呈现交互式 HTML 小组件、图表和 UI 元素。", desc);
     }
     if (key === "automation" || /scheduled background automation/i.test(desc)) {
-      return T("Интерактивное руководство по созданию фоновых задач и автоматизаций по расписанию.", desc);
+      return T("创建计划后台任务和自动化的交互式指南。", desc);
     }
     if (key === "migrate-workflows" || /migrate legacy workflows/i.test(desc)) {
-      return T("Автоматическая миграция устаревших воркфлоу в современные навыки (skills).", desc);
+      return T("过时的工作流程自动迁移到现代技能。", desc);
     }
     if (key === "permissioned-github" || /interacting with github/i.test(desc)) {
-      return T("Инструкции по безопасному взаимодействию с GitHub и управлению правами доступа.", desc);
+      return T("有关与 GitHub 安全交互和管理访问权限的说明。", desc);
     }
     if (key === "plugin" || /manage and create plugins/i.test(desc)) {
-      return T("Руководство по созданию и управлению плагинами для Antigravity.", desc);
+      return T("创建和管理Antigravity插件的指南。", desc);
     }
     if (key === "ui-plugin-navigation" || /discover ui plugin panels/i.test(desc)) {
-      return T("Навигация и поиск панелей UI-плагинов, относящихся к текущей задаче.", desc);
+      return T("导航和搜索与当前任务相关的 UI 插件面板。", desc);
     }
 
-    // Субагенты (Subagents)
+    // 子智能体
     if (key === "android-debugger" || /jadx-agy/i.test(desc)) {
-      return T("Диагностика крашей Android, анализ logcat/stacktrace, проверка манифестов, Gradle, JNI и декомпиляция через jadx-agy/apktool.", desc);
+      return T("Android 崩溃诊断、logcat/stacktrace 分析、清单检查、Gradle、JNI 和通过 jadx-agy/apktool 进行反编译。", desc);
     }
     if (key === "code-reviewer" || /код-ревью/i.test(desc)) {
-      return T("Глубокое код-ревью изменений, поиск багов, гонок данных, утечек памяти и нарушений архитектуры без модификации файлов.", desc);
+      return T("对更改进行深入的代码审查，搜索错误、数据争用、内存泄漏和架构违规，而无需修改文件。", desc);
     }
     if (key === "docs-architect" || /mermaid/i.test(desc)) {
-      return T("Генерация и актуализация README.md, CHANGELOG.md, архитектурных Mermaid-диаграмм и документации API.", desc);
+      return T("生成和更新 README.md、CHANGELOG.md、架构美人鱼图和 API 文档。", desc);
     }
     if (key === "security-auditor" || /owasp top 10/i.test(desc)) {
-      return T("Аудит безопасности по OWASP Top 10, поиск инъекций, XSS/CSRF, небезопасных прав Android и утечек API-ключей/секретов.", desc);
+      return T("OWASP Top 10 安全审计，搜索注入、XSS/CSRF、不安全的 Android 权限和泄露的 API 密钥/秘密。", desc);
     }
     if (key === "test-engineer" || /junit/i.test(desc)) {
-      return T("Написание и запуск модульных и интеграционных тестов (pytest, vitest, jest, JUnit, go test) и проверка покрытия.", desc);
+      return T("编写和运行单元测试和集成测试（pytest、vitest、jest、JUnit、go test）并检查覆盖率。", desc);
     }
     if (key === "image-generator" || /генерация картинок/i.test(desc)) {
-      return T("Создание и редактирование изображений по текстовому описанию с сохранением в проект.", desc);
+      return T("根据文本描述创建和编辑图像并将其保存到项目中。", desc);
     }
     if (key === "research" || /исследователь/i.test(desc)) {
-      return T("Поиск по кодовой базе, изучение документации и поиск информации в сети.", desc);
+      return T("搜索代码库、研究文档并在 Internet 上搜索信息。", desc);
     }
     if (key === "self") {
-      return T("Субагент, наследующий полную конфигурацию, промпт и инструменты текущего агента.", desc);
+      return T("继承当前智能体的完整配置、提示和工具的子智能体。", desc);
     }
 
     return desc;
@@ -155,63 +155,63 @@
   var pollTimers = {};      // jobId -> setTimeout handle (per-job polling)
   var logText = "";
 
-  /* Теги каталога агентов/плагинов заданы по-русски; для английского
-     интерфейса переводим их на лету, латинские теги не трогаем. */
+  /* 智能体/插件目录标签以俄语设置； for English
+     我们即时翻译界面，不触及拉丁标签。 */
   var TAG_EN = {
-    "Ревью": "Review",
-    "Безопасность": "Security",
-    "Тесты": "Tests",
-    "Автоматизация": "Automation",
-    "Документация": "Documentation",
-    "Облако": "Cloud",
-    "Документы": "Documents",
-    "Данные": "Data",
-    "БД": "DB",
-    "Секреты": "Secrets",
-    "Воркфлоу": "Workflow",
-    "Агенты": "Agents",
-    "Наука": "Science",
-    "Исследования": "Research",
-    "Статистика": "Statistics",
-    "Бэкенд": "Backend"
+    "审查": "Review",
+    "安全": "Security",
+    "测试": "Tests",
+    "自动化": "Automation",
+    "文档": "Documentation",
+    "云": "Cloud",
+    "文档": "Documents",
+    "数据": "Data",
+    "数据库": "DB",
+    "秘密": "Secrets",
+    "工作流": "Workflow",
+    "智能体": "Agents",
+    "科学": "Science",
+    "研究": "Research",
+    "统计数据": "Statistics",
+    "后端": "Backend"
   };
   function tagText(t) { return ru() ? t : (TAG_EN[t] || t); }
 
   var CATALOG_AGENTS = [
     {
       id: "code-reviewer",
-      title: T("Ревьюер кода (Code Reviewer)", "Code Reviewer"),
+      title: T("代码审查员", "Code Reviewer"),
       model: "pro",
-      desc: T("Глубокое код-ревью изменений, поиск багов, гонок данных, утечек памяти и нарушений архитектуры без модификации файлов.", "Deep code review for bugs, data races, memory leaks and architecture issues (read-only)."),
-      tags: ["Ревью", "Read-only", "Pro"]
+      desc: T("对更改进行深入的代码审查，搜索错误、数据争用、内存泄漏和架构违规，而无需修改文件。", "Deep code review for bugs, data races, memory leaks and architecture issues (read-only)."),
+      tags: ["审查", "Read-only", "Pro"]
     },
     {
       id: "android-debugger",
-      title: T("Android-отладчик (Logcat & APK)", "Android Debugger (Logcat & APK)"),
+      title: T("Android 调试器（Logcat 和 APK）", "Android Debugger (Logcat & APK)"),
       model: "inherit",
-      desc: T("Диагностика крашей Android, анализ logcat/stacktrace, проверка манифестов, Gradle, JNI и декомпиляция через jadx-agy/apktool.", "Android crash diagnostics, logcat/stacktrace analysis, Gradle, JNI and jadx-agy/apktool."),
+      desc: T("Android 崩溃诊断、logcat/stacktrace 分析、清单检查、Gradle、JNI 和通过 jadx-agy/apktool 进行反编译。", "Android crash diagnostics, logcat/stacktrace analysis, Gradle, JNI and jadx-agy/apktool."),
       tags: ["Android", "Logcat", "APK"]
     },
     {
       id: "security-auditor",
-      title: T("Аудитор безопасности (Security Auditor)", "Security Auditor"),
+      title: T("安全审核员", "Security Auditor"),
       model: "pro",
-      desc: T("Аудит безопасности по OWASP Top 10, поиск инъекций, XSS/CSRF, небезопасных прав Android и утечек API-ключей/секретов.", "OWASP Top 10 security audit, injection checks, Android permissions and secret leak detection."),
-      tags: ["OWASP", "Безопасность", "Read-only"]
+      desc: T("OWASP Top 10 安全审计，搜索注入、XSS/CSRF、不安全的 Android 权限和泄露的 API 密钥/秘密。", "OWASP Top 10 security audit, injection checks, Android permissions and secret leak detection."),
+      tags: ["OWASP", "安全", "Read-only"]
     },
     {
       id: "test-engineer",
-      title: T("Инженер тестирования (QA & Tests)", "Test Engineer (QA & Tests)"),
+      title: T("测试工程师（质量保证和测试）", "Test Engineer (QA & Tests)"),
       model: "inherit",
-      desc: T("Написание и запуск модульных и интеграционных тестов (pytest, vitest, jest, JUnit, go test) и проверка покрытия.", "Writing and running unit/integration tests (pytest, vitest, jest, JUnit, go test)."),
-      tags: ["Тесты", "QA", "Автоматизация"]
+      desc: T("编写和运行单元测试和集成测试（pytest、vitest、jest、JUnit、go test）并检查覆盖率。", "Writing and running unit/integration tests (pytest, vitest, jest, JUnit, go test)."),
+      tags: ["测试", "QA", "自动化"]
     },
     {
       id: "docs-architect",
-      title: T("Архитектор документации (Docs & README)", "Docs Architect"),
+      title: T("文档架构师（文档和自述文件）", "Docs Architect"),
       model: "flash",
-      desc: T("Генерация и актуализация README.md, CHANGELOG.md, архитектурных Mermaid-диаграмм и документации API.", "Generating and updating README.md, CHANGELOG.md, Mermaid architecture diagrams and API docs."),
-      tags: ["Документация", "Mermaid", "Flash"]
+      desc: T("生成和更新 README.md、CHANGELOG.md、架构美人鱼图和 API 文档。", "Generating and updating README.md, CHANGELOG.md, Mermaid architecture diagrams and API docs."),
+      tags: ["文档", "Mermaid", "Flash"]
     }
   ];
 
@@ -220,80 +220,80 @@
   var CATALOG_PLUGINS = [
     {
       id: "chat-illustrations",
-      name: T("Иллюстрации в чате", "Chat Illustrations"),
-      desc: T("Навык для локальных изображений и HTML-слайдов прямо в сообщении. Поддерживает субагент генерации и Pillow.", "Shows local images and HTML slides inline. Supports the image subagent and Pillow."),
+      name: T("聊天插图", "Chat Illustrations"),
+      desc: T("帖子中的本地图像和 HTML 幻灯片技巧。支持子智能体生成和 Pillow。", "Shows local images and HTML slides inline. Supports the image subagent and Pillow."),
       skills: ["chat-illustrations"],
       tags: ["Media", "HTML", "Pillow"]
     },
     {
       id: "android-cli-plugin",
       name: "Android CLI",
-      desc: T("Официальные инструкции Google для Android CLI. Для работы требуется совместимый Android CLI.", "Official Android CLI guidance. A compatible Android CLI is required."),
+      desc: T("Android CLI 的官方 Google 说明。需要兼容的 Android CLI 才能工作。", "Official Android CLI guidance. A compatible Android CLI is required."),
       skills: ["android-cli"],
       tags: ["Android", "Google", "CLI"]
     },
     {
       id: "modern-web-guidance",
       name: "Modern Web Guidance",
-      desc: T("Официальный набор Google Chrome для современной веб-разработки.", "Official Google Chrome modern web development guidance."),
+      desc: T("用于现代 Web 开发的官方 Google Chrome 套件。", "Official Google Chrome modern web development guidance."),
       skills: ["modern-web-guidance", "chrome-extensions"],
       tags: ["Web", "Google", "CSS"]
     },
     {
       id: "google-workspace",
       name: "Google Workspace & Cloud",
-      desc: T("Инструменты для работы с Google Docs, Sheets, Slides, Drive и Cloud API.", "Integration with Google Workspace: Docs, Sheets, Slides, Drive and Cloud API."),
+      desc: T("用于使用 Google 文档、表格、幻灯片、云端硬盘和云 API 的工具。", "Integration with Google Workspace: Docs, Sheets, Slides, Drive and Cloud API."),
       skills: ["gdocs-editor", "gsheets-analyzer", "gdrive-manager"],
-      tags: ["Google", "Облако", "Документы"]
+      tags: ["Google", "云", "文档"]
     },
     {
       id: "python-data-science",
       name: "Python Data Science & ML",
-      desc: T("Пакет навыков для анализа данных, машинного обучения, работы с Pandas, NumPy и визуализации.", "Data science & machine learning pack with Pandas, NumPy and data visualization skills."),
+      desc: T("一套数据分析、机器学习、Pandas、NumPy 和可视化技能。", "Data science & machine learning pack with Pandas, NumPy and data visualization skills."),
       skills: ["python-eda", "data-visualization"],
-      tags: ["Python", "Данные", "ML"]
+      tags: ["Python", "数据", "ML"]
     },
     {
       id: "database-tools",
       name: "SQLite & Mobile Databases",
-      desc: T("Проектирование схем и оптимизация запросов для SQLite — нативной БД Android.", "Schema design and query tuning for SQLite — the native Android database."),
+      desc: T("SQLite（Android 原生数据库）的架构设计和查询优化。", "Schema design and query tuning for SQLite — the native Android database."),
       skills: ["sqlite-optimizer", "schema-design"],
-      tags: ["SQLite", "SQL", "БД"]
+      tags: ["SQLite", "SQL", "数据库"]
     },
     {
       id: "security-audit",
       name: "Security Audit & Hardening",
-      desc: T("Поиск уязвимостей по стандарту OWASP Top 10, аудит зависимостей и сканер утечки токенов/ключей.", "OWASP Top 10 vulnerability checks, dependency security scanning and secret leak detection."),
+      desc: T("根据 OWASP Top 10 标准、依赖性审计和令牌/密钥泄漏扫描程序搜索漏洞。", "OWASP Top 10 vulnerability checks, dependency security scanning and secret leak detection."),
       skills: ["security-review", "secret-scanner"],
-      tags: ["Безопасность", "OWASP", "Секреты"]
+      tags: ["安全", "OWASP", "秘密"]
     },
     {
       id: "git-advanced",
       name: "Git Automation & Conventional Flow",
-      desc: T("Стандарты семантических коммитов Conventional Commits и подготовка чеклистов Pull Request.", "Semantic conventional commits automation and structured pull request reviews."),
+      desc: T("语义提交、常规提交和拉取请求清单准备的标准。", "Semantic conventional commits automation and structured pull request reviews."),
       skills: ["git-conventional-commits", "git-pr-review"],
-      tags: ["Git", "PR", "Воркфлоу"]
+      tags: ["Git", "PR", "工作流程"]
     },
     {
       id: "antigravity-sdk",
       name: "Google Antigravity SDK",
-      desc: T("Создание AI-агентов с помощью Python SDK для Antigravity.", "Building AI agents with the Python SDK for Antigravity."),
+      desc: T("使用 Antigravity Python SDK 创建 AI 智能体。", "Building AI agents with the Python SDK for Antigravity."),
       skills: ["antigravity-sdk-guide"],
-      tags: ["Python", "SDK", "Агенты"]
+      tags: ["Python", "SDK", "智能体"]
     },
     {
       id: "science",
       name: "Science",
-      desc: T("Подборка навыков агента для научных задач: методы, статистика, оформление исследований.", "Agent skill pack for scientific work: methods, statistics and research formatting."),
+      desc: T("科学任务的智能体技能选择：方法、统计、研究设计。", "Agent skill pack for scientific work: methods, statistics and research formatting."),
       skills: ["scientific-research"],
-      tags: ["Наука", "Исследования", "Статистика"]
+      tags: ["科学", "研究", "统计数据"]
     },
     {
       id: "firebase",
       name: "Firebase",
-      desc: T("Проектирование, создание и запуск проектов Firebase: Auth, Firestore, Functions.", "Designing, building and shipping Firebase projects: Auth, Firestore, Functions."),
+      desc: T("设计、创建和启动 Firebase 项目：Auth、Firestore、Functions。", "Designing, building and shipping Firebase projects: Auth, Firestore, Functions."),
       skills: ["firebase-architect", "firebase-deploy"],
-      tags: ["Firebase", "Google", "Бэкенд"]
+      tags: ["Firebase", "Google", "后端"]
     }
   ];
 
@@ -342,13 +342,13 @@
   function syncProviders() {
     toggleProviderTools(true);
     var doneMsg = function () {
-      window.__agyAlert(T("Инструменты, навыки, субагенты и инструкции синхронизированы со всеми кастомными провайдерами!",
+      window.__agyAlert(T("工具、技能、子智能体和说明与所有定制服务商同步！",
               "Tools, skills, subagents and instructions synchronized with all custom providers!"), undefined, undefined, true);
     };
     if (instructionsDirty) {
       saveInstructionsToDisk(function (err) {
         if (err) {
-          alert(T("Не удалось сохранить AGENTS.md: ", "Failed to save AGENTS.md: ") + err);
+          alert(T("无法保存 AGENTS.md:", "Failed to save AGENTS.md: ") + err);
         } else {
           doneMsg();
         }
@@ -599,7 +599,7 @@
 
   function dismissSettingsSheet() {
     try {
-      var closeBtn = document.querySelector("[data-testid='sheet-close'], button[aria-label='Close'], button[aria-label='Назад'], button[aria-label='Закрыть']");
+      var closeBtn = document.querySelector("[data-testid='sheet-close']，按钮[aria-label='关闭']，按钮[aria-label='返回']，按钮[aria-label='关闭']");
       if (closeBtn) closeBtn.click();
     } catch (e) {}
     try {
@@ -628,10 +628,10 @@
 
   function modelChoices(current) {
     var choices = [
-      ["inherit", T("inherit — модель текущего чата", "inherit — current chat model")],
-      ["pro", T("pro — сильная модель ядра", "pro — strong built-in model")],
-      ["flash", T("flash — быстрая модель ядра", "flash — fast built-in model")],
-      ["flash_lite", T("flash_lite — лёгкая модель ядра", "flash_lite — light built-in model")]
+      ["inherit", T("继承 — 当前聊天模型", "inherit — current chat model")],
+      ["pro", T("亲强内核模型", "pro — strong built-in model")],
+      ["flash", T("flash - 快速内核模型", "flash — fast built-in model")],
+      ["flash_lite", T("flash_lite - 轻量级内核模型", "flash_lite — light built-in model")]
     ];
     providerModels().forEach(function (model) { choices.push([model.id, model.label]); });
     if (current && !choices.some(function (item) { return item[0] === current; })) choices.push([current, current]);
@@ -682,18 +682,18 @@
 
     // Header
     html += '<div class="agy-cust-header">';
-    html += '  <div class="agy-cust-title">' + esc(T("Настройки пользователя и кастомизация", "User Customizations & Skills")) + '</div>';
-    html += '  <div class="agy-cust-sub">' + esc(T("Управление процедурными навыками (Skills), субагентами (Subagents), глобальными инструкциями (AGENTS.md) и плагинами.", "Manage procedural skills, subagents, global agent rules (AGENTS.md) and plugins.")) + '</div>';
+    html += '  <div class="agy-cust-title">' + esc(T("用户设置和定制", "User Customizations & Skills")) + '</div>';
+    html += '  <div class="agy-cust-sub">' + esc(T("管理程序技能（Skills）、子智能体（Subagents）、全局指令（AGENTS.md）和插件。", "Manage procedural skills, subagents, global agent rules (AGENTS.md) and plugins.")) + '</div>';
     html += '</div>';
 
     // Provider Integration Banner
     html += '<div class="agy-cust-banner">';
     html += '  <div class="agy-cust-banner-info">';
-    html += '    <div class="agy-cust-banner-title">' + esc(T("Сквозная поддержка в кастомных провайдерах", "Custom Providers Integration")) + '</div>';
-    html += '    <div class="agy-cust-banner-desc">' + esc(T("Передавать навыки, субагентов, инструкции и инструменты в сторонние нейросети (OpenAI, Claude, DeepSeek).", "Forward active skills, subagents, rules and tools to third-party LLMs (OpenAI, Claude, DeepSeek).")) + '</div>';
+    html += '    <div class="agy-cust-banner-title">' + esc(T("定制服务商的端到端支持", "Custom Providers Integration")) + '</div>';
+    html += '    <div class="agy-cust-banner-desc">' + esc(T("将技能、子智能体、指令和工具转移到第三方神经网络（OpenAI、Claude、DeepSeek）。", "Forward active skills, subagents, rules and tools to third-party LLMs (OpenAI, Claude, DeepSeek).")) + '</div>';
     html += '  </div>';
     html += '  <div style="display: flex; align-items: center; gap: 8px;">';
-    html += '    <button class="agy-cust-btn sm secondary" data-act="sync-providers">' + esc(T("Синхронизировать", "Sync All")) + '</button>';
+    html += '    <button class="agy-cust-btn sm secondary" data-act="sync-providers">' + esc(T("同步", "Sync All")) + '</button>';
     html += '    <label class="agy-mcp-switch">';
     html += '      <input type="checkbox" data-act="toggle-prov" ' + (provTools ? 'checked' : '') + '>';
     html += '      <span class="agy-mcp-slider"></span>';
@@ -704,16 +704,16 @@
     // Segmented Navigation Tabs
     html += '<div class="agy-cust-tabs">';
     html += '  <button class="agy-cust-tab ' + (activeTab === "skills" ? "active" : "") + '" data-tab="skills">';
-    html += '    ' + esc(T("Навыки (" + skills.length + ")", "Skills (" + skills.length + ")"));
+    html += '    ' + esc(T("技能（" + skills.length + ")", "Skills (" + skills.length + ")"));
     html += '  </button>';
     html += '  <button class="agy-cust-tab ' + (activeTab === "subagents" ? "active" : "") + '" data-tab="subagents">';
-    html += '    ' + esc(T("Субагенты (" + agents.length + ")", "Subagents (" + agents.length + ")"));
+    html += '    ' + esc(T("子智能体（" + agents.length + ")", "Subagents (" + agents.length + ")"));
     html += '  </button>';
     html += '  <button class="agy-cust-tab ' + (activeTab === "instructions" ? "active" : "") + '" data-tab="instructions">';
-    html += '    ' + esc(T("Инструкции (AGENTS.md)", "Instructions (AGENTS.md)"));
+    html += '    ' + esc(T("说明（AGENTS.md）", "Instructions (AGENTS.md)"));
     html += '  </button>';
     html += '  <button class="agy-cust-tab ' + (activeTab === "plugins" ? "active" : "") + '" data-tab="plugins">';
-    html += '    ' + esc(T("Плагины (" + plugins.length + ")", "Plugins (" + plugins.length + ")"));
+    html += '    ' + esc(T("插件（" + plugins.length + ")", "Plugins (" + plugins.length + ")"));
     html += '  </button>';
     html += '</div>';
 
@@ -725,7 +725,7 @@
       html += '<div class="agy-cust-toolbar">';
       html += '  <div class="agy-cust-search-wrap">';
       html += '    <span class="agy-cust-search-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>';
-      html += '    <input type="text" class="agy-cust-search-input" data-act="search-skills" value="' + esc(searchQuery) + '" placeholder="' + esc(T("Поиск навыков по названию или описанию...", "Search skills by name or description...")) + '">';
+      html += '    <input type="text" class="agy-cust-search-input" data-act="search-skills" value="' + esc(searchQuery) + '" placeholder="' + esc(T("按名称或描述搜索技能...", "Search skills by name or description...")) + '">';
       html += '  </div>';
 
       var userCount = skills.filter(function (s) { return s.type === "user"; }).length;
@@ -733,18 +733,18 @@
       var builtinCount = skills.filter(function (s) { return s.type === "builtin"; }).length;
 
       html += '  <div class="agy-cust-filter-bar">';
-      html += '    <button class="agy-cust-filter-pill ' + (skillFilter === "all" ? "active" : "") + '" data-filter="all">' + esc(T("Все (" + skills.length + ")", "All (" + skills.length + ")")) + '</button>';
-      html += '    <button class="agy-cust-filter-pill ' + (skillFilter === "user" ? "active" : "") + '" data-filter="user">' + esc(T("Пользовательские (" + userCount + ")", "My Skills (" + userCount + ")")) + '</button>';
-      html += '    <button class="agy-cust-filter-pill ' + (skillFilter === "plugin" ? "active" : "") + '" data-filter="plugin">' + esc(T("Из плагинов (" + pluginCount + ")", "From Plugins (" + pluginCount + ")")) + '</button>';
-      html += '    <button class="agy-cust-filter-pill ' + (skillFilter === "builtin" ? "active" : "") + '" data-filter="builtin">' + esc(T("Встроенные (" + builtinCount + ")", "Built-in (" + builtinCount + ")")) + '</button>';
+      html += '    <button class="agy-cust-filter-pill ' + (skillFilter === "all" ? "active" : "") + '" data-filter="all">' + esc(T("全部 （" + skills.length + ")", "All (" + skills.length + ")")) + '</button>';
+      html += '    <button class="agy-cust-filter-pill ' + (skillFilter === "user" ? "active" : "") + '" data-filter="user">' + esc(T("风俗 （" + userCount + ")", "My Skills (" + userCount + ")")) + '</button>';
+      html += '    <button class="agy-cust-filter-pill ' + (skillFilter === "plugin" ? "active" : "") + '" data-filter="plugin">' + esc(T("来自插件（" + pluginCount + ")", "From Plugins (" + pluginCount + ")")) + '</button>';
+      html += '    <button class="agy-cust-filter-pill ' + (skillFilter === "builtin" ? "active" : "") + '" data-filter="builtin">' + esc(T("内置 （" + builtinCount + ")", "Built-in (" + builtinCount + ")")) + '</button>';
       html += '  </div>';
       html += '</div>';
 
       // Add Skill Card Button
       html += '<div class="agy-cust-add-card" data-act="open-add-skill">';
       html += '  <div>';
-      html += '    <div class="agy-cust-add-title">+ ' + esc(T("Создать свой навык", "Create Custom Skill")) + '</div>';
-      html += '    <div class="agy-cust-add-desc">' + esc(T("Обучите агента специфическим регламентам, инструкциям сборки, тестам или правилам для вашей кодовой базы.", "Teach the agent custom runbooks, build steps, tests or project guidelines.")) + '</div>';
+      html += '    <div class="agy-cust-add-title">+ ' + esc(T("创造你的技能", "Create Custom Skill")) + '</div>';
+      html += '    <div class="agy-cust-add-desc">' + esc(T("针对您的代码库的特定法规、构建说明、测试或规则对智能体进行培训。", "Teach the agent custom runbooks, build steps, tests or project guidelines.")) + '</div>';
       html += '  </div>';
       html += '</div>';
 
@@ -752,13 +752,13 @@
       var filtered = getFilteredSkills();
       if (filtered.length === 0) {
         html += '<div style="text-align:center; padding: 24px 12px; color: var(--muted-foreground, #888); font-size: 12px;">';
-        html += esc(T("Навыки не найдены. Попробуйте изменить фильтр или запрос.", "No skills found matching query."));
+        html += esc(T("没有找到技能。尝试更改过滤器或查询。", "No skills found matching query."));
         html += '</div>';
       } else {
         var skillGroups = [
-          { type: "user", label: T("Пользовательские", "My Skills") },
-          { type: "plugin", label: T("Из плагинов", "From Plugins") },
-          { type: "builtin", label: T("Встроенные", "Built-in") }
+          { type: "user", label: T("风俗", "My Skills") },
+          { type: "plugin", label: T("来自插件", "From Plugins") },
+          { type: "builtin", label: T("内置", "Built-in") }
         ];
         var firstGroup = true;
         skillGroups.forEach(function (grp) {
@@ -780,7 +780,7 @@
             if (grp.type === "plugin") {
               html += '    <span class="agy-cust-badge plugin">' + esc(s.plugin) + '</span>';
             }
-            html += '      <span class="agy-cust-badge ' + (s.enabled ? "on" : "off") + '">' + (s.enabled ? esc(T("Активен", "Active")) : esc(T("Отключен", "Disabled"))) + '</span>';
+            html += '      <span class="agy-cust-badge ' + (s.enabled ? "on" : "off") + '">' + (s.enabled ? esc(T("积极的", "Active")) : esc(T("残疾人", "Disabled"))) + '</span>';
             html += '    </div>';
             html += '    <div class="agy-cust-card-desc">' + esc(localizeDesc(s.name, s.desc)) + '</div>';
             html += '    <div class="agy-cust-card-meta">';
@@ -791,19 +791,19 @@
             html += '    <div class="agy-cust-card-footer" style="margin-top:8px; justify-content:flex-end;">';
             html += '      <div class="agy-cust-action-group">';
             html += '        <button class="agy-cust-btn sm secondary" data-act="view-skill" data-skill-name="' + esc(s.name) + '" data-skill-path="' + esc(s.path) + '" data-skill-type="' + esc(s.type) + '">';
-            html += '          ' + esc(T("Просмотр", "View"));
+            html += '          ' + esc(T("看法", "View"));
             html += '        </button>';
 
             if (grp.type === "builtin" || grp.type === "plugin") {
-              html += '      <button class="agy-cust-btn sm secondary" data-act="copy-skill" data-skill-name="' + esc(s.name) + '" data-skill-path="' + esc(s.path) + '" title="' + esc(T("Скопировать в ~/.gemini/config/skills/ для редактирования", "Copy to user skills for editing")) + '">';
-              html += '        ' + esc(T("Копировать", "Copy"));
+              html += '      <button class="agy-cust-btn sm secondary" data-act="copy-skill" data-skill-name="' + esc(s.name) + '" data-skill-path="' + esc(s.path) + '" title="' + esc(T("复制到~/.gemini/config/skills/进行编辑", "Copy to user skills for editing")) + '">';
+              html += '        ' + esc(T("复制", "Copy"));
               html += '      </button>';
             } else if (grp.type === "user") {
               html += '      <button class="agy-cust-btn sm secondary" data-act="edit-skill" data-skill-name="' + esc(s.name) + '" data-skill-path="' + esc(s.path) + '">';
-              html += '        ' + esc(T("Редактировать", "Edit"));
+              html += '        ' + esc(T("编辑", "Edit"));
               html += '      </button>';
               html += '      <button class="agy-cust-btn sm danger" data-act="delete-skill" data-skill="' + esc(s.name) + '">';
-              html += '        ' + esc(T("Удалить", "Delete"));
+              html += '        ' + esc(T("删除", "Delete"));
               html += '      </button>';
             }
             html += '      </div>';
@@ -823,33 +823,33 @@
       html += '</div>';
     }
 
-    // ------------------------------------------------------------ TAB 2: Subagents (Субагенты)
+    // ---------------------------------------------------------------------------------- TAB 2：子智能体
     if (activeTab === "subagents") {
       html += '<div class="agy-cust-section">';
 
       html += '<div style="margin-bottom: 10px;">';
-      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("Автономные субагенты (Subagents)", "Autonomous Subagents")) + '</div>';
-      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("Субагенты работают в собственном контексте параллельно с основным агентом. Основной агент может вызывать как встроенных субагентов (self, research, image-generator), так и ваших специализированных субагентов из ~/.gemini/config/agents/.", "Subagents run in isolated contexts in parallel with the main agent. Supports both built-in subagents and custom roles stored in ~/.gemini/config/agents/.")) + '</div>';
+      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("自治子智能体", "Autonomous Subagents")) + '</div>';
+      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("子智能体在自己的上下文中与主智能体并行运行。主智能体可以从 ~/.gemini/config/agents/. 调用内置子智能体（自身、研究、图像生成器）和您的专用子智能体", "Subagents run in isolated contexts in parallel with the main agent. Supports both built-in subagents and custom roles stored in ~/.gemini/config/agents/.")) + '</div>';
       html += '</div>';
 
       // Create Custom Subagent Card Button
       html += '<div class="agy-cust-add-card" data-act="open-add-agent">';
       html += '  <div>';
-      html += '    <div class="agy-cust-add-title">+ ' + esc(T("Создать своего субагента", "Create Custom Subagent")) + '</div>';
-      html += '    <div class="agy-cust-add-desc">' + esc(T("У каждого субагента своя модель: роль ревью, тестов и документации не делят один и тот же вызов.", "Each subagent keeps its own model, so review, tests and docs are not the same call.")) + '</div>';
+      html += '    <div class="agy-cust-add-title">+ ' + esc(T("创建您自己的子智能体", "Create Custom Subagent")) + '</div>';
+      html += '    <div class="agy-cust-add-desc">' + esc(T("每个子智能体都有自己的模型：评论、测试和文档的角色不共享相同的调用。", "Each subagent keeps its own model, so review, tests and docs are not the same call.")) + '</div>';
       html += '  </div>';
       html += '</div>';
 
       html += '<div class="agy-cust-add-card" data-act="assign-models">';
       html += '  <div>';
-      html += '    <div class="agy-cust-add-title">' + esc(T("Развести модели по ролям", "Split models across roles")) + '</div>';
-      html += '    <div class="agy-cust-add-desc">' + esc(T("Назначить разные модели провайдера уже созданным субагентам. Нужны минимум две модели.", "Assign different provider models to existing subagents. At least two models are required.")) + '</div>';
+      html += '    <div class="agy-cust-add-title">' + esc(T("将模型划分为角色", "Split models across roles")) + '</div>';
+      html += '    <div class="agy-cust-add-desc">' + esc(T("将不同的提供者模型分配给已创建的子智能体。至少需要两个模型。", "Assign different provider models to existing subagents. At least two models are required.")) + '</div>';
       html += '  </div>';
       html += '</div>';
 
       var agentGroups = [
-        { type: "user", label: T("Пользовательские субагенты", "Custom Subagents") },
-        { type: "builtin", label: T("Встроенные системные субагенты", "Built-in System Subagents") }
+        { type: "user", label: T("用户子智能体", "Custom Subagents") },
+        { type: "builtin", label: T("内置系统子智能体", "Built-in System Subagents") }
       ];
       var firstAgGroup = true;
       agentGroups.forEach(function (grp) {
@@ -870,34 +870,34 @@
           html += '    <div class="agy-cust-card-title">';
           html += '      <span>' + esc(ag.title || ag.name) + '</span>';
           html += '      <span class="agy-cust-badge ' + (isBuiltin ? "builtin" : "user") + '" style="font-family:monospace;">' + esc(ag.name) + '</span>';
-          html += '      <span class="agy-cust-badge ' + (ag.enabled ? "on" : "off") + '">' + (ag.enabled ? esc(T("Активен", "Active")) : esc(T("Отключен", "Disabled"))) + '</span>';
+          html += '      <span class="agy-cust-badge ' + (ag.enabled ? "on" : "off") + '">' + (ag.enabled ? esc(T("积极的", "Active")) : esc(T("残疾人", "Disabled"))) + '</span>';
           html += '    </div>';
           html += '    <div class="agy-cust-card-desc">' + esc(localizeDesc(ag.name, ag.desc)) + '</div>';
           html += '    <div class="agy-cust-card-meta" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">';
-          html += '      <span class="agy-cust-badge plugin">' + esc(T("Модель: ", "Model: ") + ag.model) + '</span>';
-          html += '      <span class="agy-cust-badge ' + (ag.write ? "on" : "builtin") + '">' + esc(ag.write ? T("Запись и терминал", "Write & Terminal") : T("Только чтение", "Read-only")) + '</span>';
+          html += '      <span class="agy-cust-badge plugin">' + esc(T("模型：", "Model: ") + ag.model) + '</span>';
+          html += '      <span class="agy-cust-badge ' + (ag.write ? "on" : "builtin") + '">' + esc(ag.write ? T("录音及终端", "Write & Terminal") : T("只读", "Read-only")) + '</span>';
           if (ag.mcp) {
             html += '    <span class="agy-cust-badge user">MCP</span>';
           }
           if (ag.sub) {
-            html += '    <span class="agy-cust-badge plugin">' + esc(T("Вложенные субагенты", "Nested Subagents")) + '</span>';
+            html += '    <span class="agy-cust-badge plugin">' + esc(T("嵌套子智能体", "Nested Subagents")) + '</span>';
           }
           html += '    </div>';
 
           html += '    <div class="agy-cust-card-footer" style="margin-top:8px; justify-content:flex-end;">';
           html += '      <div class="agy-cust-action-group">';
           html += '        <button class="agy-cust-btn sm primary" data-act="invoke-agent" data-agent-name="' + esc(ag.name) + '">';
-          html += '          ' + esc(T("Вызвать в чате", "Invoke in Chat"));
+          html += '          ' + esc(T("在聊天中打电话", "Invoke in Chat"));
           html += '        </button>';
           html += '        <button class="agy-cust-btn sm secondary" data-act="view-agent" data-agent-name="' + esc(ag.name) + '" data-agent-path="' + esc(ag.path) + '">';
-          html += '          ' + esc(T("Просмотр", "View"));
+          html += '          ' + esc(T("看法", "View"));
           html += '        </button>';
           if (!isBuiltin) {
             html += '      <button class="agy-cust-btn sm secondary" data-act="edit-agent" data-agent-name="' + esc(ag.name) + '" data-agent-path="' + esc(ag.path) + '">';
-            html += '        ' + esc(T("Редактировать", "Edit"));
+            html += '        ' + esc(T("编辑", "Edit"));
             html += '      </button>';
             html += '      <button class="agy-cust-btn sm danger" data-act="delete-agent" data-agent-name="' + esc(ag.name) + '">';
-            html += '        ' + esc(T("Удалить", "Delete"));
+            html += '        ' + esc(T("删除", "Delete"));
             html += '      </button>';
           }
           html += '      </div>';
@@ -917,8 +917,8 @@
 
       // 1-Click Subagent Preset Catalog
       html += '<div style="margin-top: 22px; margin-bottom: 8px;">';
-      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("Каталог готовых субагентов (1-клик установка)", "Subagent Role Catalog (1-Click Install)")) + '</div>';
-      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("Готовые специализированные субагенты для код-ревью, отладки Android, аудита безопасности, тестов и документации.", "Pre-configured specialized subagents for code review, Android debugging, security auditing, testing and documentation.")) + '</div>';
+      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("现成的子智能体目录（一键安装）", "Subagent Role Catalog (1-Click Install)")) + '</div>';
+      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("用于代码审查、Android 调试、安全审计、测试和文档的现成专用子智能体。", "Pre-configured specialized subagents for code review, Android debugging, security auditing, testing and documentation.")) + '</div>';
       html += '</div>';
 
       html += '<div class="agy-cust-preset-grid">';
@@ -929,7 +929,7 @@
         html += '    <div class="agy-cust-preset-header">';
         html += '      <div class="agy-cust-preset-title">' + esc(pa.title) + '</div>';
         if (isInstalled) {
-          html += '    <span class="agy-cust-badge on">' + esc(T("Установлен", "Installed")) + '</span>';
+          html += '    <span class="agy-cust-badge on">' + esc(T("已安装", "Installed")) + '</span>';
         }
         html += '    </div>';
         html += '    <div class="agy-cust-preset-desc">' + esc(pa.desc) + '</div>';
@@ -942,7 +942,7 @@
         html += '  <div class="agy-cust-preset-footer">';
         html += '    <span style="font-size:11px; font-family:monospace; color:var(--muted-foreground,#888);">' + esc(pa.id) + '</span>';
         html += '    <button class="agy-cust-btn sm ' + (isInstalled ? "secondary" : "primary") + '" data-act="install-preset-agent" data-agent-id="' + esc(pa.id) + '" ' + (isBusy ? "disabled" : "") + '>';
-        html += '      ' + esc(isInstalled ? T("Переустановить", "Reinstall") : T("Установить", "Install"));
+        html += '      ' + esc(isInstalled ? T("重新安装", "Reinstall") : T("安装", "Install"));
         html += '    </button>';
         html += '  </div>';
         html += '</div>';
@@ -960,19 +960,19 @@
       html += '<div style="margin-bottom: 10px;">';
       html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground); display:flex; align-items:center; gap:6px;">';
       if (instructionsDirty) {
-        html += '    <span style="width:8px;height:8px;border-radius:999px;background:#f59e0b;display:inline-block;flex:none;" title="' + esc(T("Есть несохранённые изменения", "Unsaved changes")) + '"></span>';
+        html += '    <span style="width:8px;height:8px;border-radius:999px;background:#f59e0b;display:inline-block;flex:none;" title="' + esc(T("有未保存的更改", "Unsaved changes")) + '"></span>';
       }
-      html += '    <span>' + esc(T("Глобальные инструкции пользователя (AGENTS.md)", "Global User Instructions (AGENTS.md)")) + '</span>';
+      html += '    <span>' + esc(T("全局用户说明 (AGENTS.md)", "Global User Instructions (AGENTS.md)")) + '</span>';
       html += '  </div>';
-      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("Эти инструкции загружаются в начало системного промпта агента в каждом диалоге и действуют как для стандартных, так и для всех кастомных моделей.", "These instructions are injected into the agent system prompt for every conversation, applying to standard and custom models.")) + '</div>';
+      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("这些说明在每个对话框中智能体系统提示符的开头加载，并且对标准模型和所有自定义模型均有效。", "These instructions are injected into the agent system prompt for every conversation, applying to standard and custom models.")) + '</div>';
       html += '</div>';
 
       // Presets
       html += '<div class="agy-cust-presets">';
-      html += '  <span style="font-size:11px; color:var(--muted-foreground,#888); align-self:center;">' + esc(T("Быстрые правила:", "Quick rules:")) + '</span>';
-      html += '  <button class="agy-cust-preset-pill" data-preset="concise">+ ' + esc(T("Краткие и ёмкие ответы", "Concise answers")) + '</button>';
-      html += '  <button class="agy-cust-preset-pill" data-preset="strict">+ ' + esc(T("Строгая типизация и тесты", "Strict types & tests")) + '</button>';
-      html += '  <button class="agy-cust-preset-pill" data-preset="russian">+ ' + esc(T("Русский язык и комментарии", "Russian language only")) + '</button>';
+      html += '  <span style="font-size:11px; color:var(--muted-foreground,#888); align-self:center;">' + esc(T("快速规则：", "Quick rules:")) + '</span>';
+      html += '  <button class="agy-cust-preset-pill" data-preset="concise">+ ' + esc(T("简短而简洁的答案", "Concise answers")) + '</button>';
+      html += '  <button class="agy-cust-preset-pill" data-preset="strict">+ ' + esc(T("强类型和测试", "Strict types & tests")) + '</button>';
+      html += '  <button class="agy-cust-preset-pill" data-preset="russian">+ ' + esc(T("俄语和评论", "Russian language only")) + '</button>';
       html += '</div>';
 
       // Pending document import bar (Replace / Append / Cancel)
@@ -981,10 +981,10 @@
           ? window.__agyAgentsStore.formatBytes(pendingInstrDoc.size || 0)
           : String(pendingInstrDoc.size || 0) + " B";
         html += '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px; margin-bottom:10px; border-radius:10px; background:color-mix(in srgb, var(--primary, #0b84ff) 14%, transparent); border:1px solid color-mix(in srgb, var(--primary, #0b84ff) 38%, transparent); font-size:12px;">';
-        html += '  <span style="flex:1; min-width:140px;">' + esc(T("Документ «" + pendingInstrDoc.name + "» (" + fmtSz + "):", "Document \"" + pendingInstrDoc.name + "\" (" + fmtSz + "):")) + '</span>';
-        html += '  <button class="agy-cust-btn sm primary" data-act="instr-imp-replace">' + esc(T("Заменить", "Replace")) + '</button>';
-        html += '  <button class="agy-cust-btn sm secondary" data-act="instr-imp-append">' + esc(T("В конец", "Append")) + '</button>';
-        html += '  <button class="agy-cust-btn sm secondary" data-act="instr-imp-cancel">' + esc(T("Отмена", "Cancel")) + '</button>';
+        html += '  <span style="flex:1; min-width:140px;">' + esc(T("文档「" + pendingInstrDoc.name + "» (" + fmtSz + "):", "Document \"" + pendingInstrDoc.name + "\" (" + fmtSz + "):")) + '</span>';
+        html += '  <button class="agy-cust-btn sm primary" data-act="instr-imp-replace">' + esc(T("代替", "Replace")) + '</button>';
+        html += '  <button class="agy-cust-btn sm secondary" data-act="instr-imp-append">' + esc(T("到最后", "Append")) + '</button>';
+        html += '  <button class="agy-cust-btn sm secondary" data-act="instr-imp-cancel">' + esc(T("取消", "Cancel")) + '</button>';
         html += '</div>';
       }
 
@@ -993,9 +993,9 @@
       var lines = instructionsText ? instructionsText.split("\n").length : 0;
 
       html += '<div class="agy-cust-editor-wrap">';
-      html += '  <textarea class="agy-cust-editor" id="agy-cust-instr-textarea" placeholder="' + esc(T("Загрузка инструкций...", "Loading instructions...")) + '">' + esc(instructionsText) + '</textarea>';
+      html += '  <textarea class="agy-cust-editor" id="agy-cust-instr-textarea" placeholder="' + esc(T("加载说明...", "Loading instructions...")) + '">' + esc(instructionsText) + '</textarea>';
       html += '  <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted-foreground,#888);">';
-      html += '    <span>' + esc(T("Символов: " + len + " | Строк: " + lines, "Chars: " + len + " | Lines: " + lines)) + (instructionsDirty ? " · " + esc(T("не сохранено", "unsaved")) : "") + '</span>';
+      html += '    <span>' + esc(T("人物：" + len + "|线：" + lines, "Chars: " + len + " | Lines: " + lines)) + (instructionsDirty ? " · " + esc(T("未保存", "unsaved")) : "") + '</span>';
       html += '    <span style="font-family:monospace;">~/.gemini/config/AGENTS.md</span>';
       html += '  </div>';
       html += '</div>';
@@ -1003,16 +1003,16 @@
       // Actions
       html += '<div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">';
       html += '  <button class="agy-cust-btn primary" data-act="save-instructions" ' + (instrDisabled ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Сохранить инструкции", "Save Instructions"));
+      html += '    ' + esc(T("保存说明", "Save Instructions"));
       html += '  </button>';
       html += '  <button class="agy-cust-btn secondary" data-act="import-instructions" ' + (instrDisabled ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Загрузить документ", "Load Document"));
+      html += '    ' + esc(T("上传文件", "Load Document"));
       html += '  </button>';
       html += '  <button class="agy-cust-btn secondary" data-act="reset-instructions" ' + (instrDisabled ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Восстановить стандартные правила Android", "Restore Default Android Rules"));
+      html += '    ' + esc(T("恢复默认的Android规则", "Restore Default Android Rules"));
       html += '  </button>';
       html += '  <button class="agy-cust-btn secondary" data-act="reload-instructions" ' + (instrDisabled ? "disabled" : "") + '>';
-      html += '    ' + esc(T("Обновить из файла", "Reload from Disk"));
+      html += '    ' + esc(T("从文件更新", "Reload from Disk"));
       html += '  </button>';
       html += '</div>';
 
@@ -1024,14 +1024,14 @@
       html += '<div class="agy-cust-section">';
 
       html += '<div style="margin-bottom: 12px;">';
-      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("Установленные плагины", "Installed Plugins")) + '</div>';
-      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("Плагины объединяют тематические навыки, правила и инструменты MCP. Их можно включать и отключать на лету.", "Plugins bundle procedural skills, rules and MCP servers. You can toggle them on or off.")) + '</div>';
+      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("已安装的插件", "Installed Plugins")) + '</div>';
+      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("这些插件结合了 MCP 主题技能、规则和工具。它们可以即时打开和关闭。", "Plugins bundle procedural skills, rules and MCP servers. You can toggle them on or off.")) + '</div>';
       html += '</div>';
 
       // Installed Plugins list
       if (plugins.length === 0) {
         html += '<div style="text-align:center; padding: 18px; color: var(--muted-foreground, #888); font-size:12px; background:color-mix(in srgb, var(--foreground, #888) 3%, transparent); border-radius:10px;">';
-        html += esc(T("Плагины не обнаружены в ~/.gemini/config/plugins", "No plugins found in ~/.gemini/config/plugins"));
+        html += esc(T("~/.gemini/config/plugins 未找到插件", "No plugins found in ~/.gemini/config/plugins"));
         html += '</div>';
       } else {
         html += '<div class="agy-cust-group">';
@@ -1042,22 +1042,22 @@
           html += '  <div class="agy-cust-card-main">';
           html += '    <div class="agy-cust-card-title">';
           html += '      <span>' + esc(p.title || p.name) + '</span>';
-          html += '      <span class="agy-cust-badge ' + (p.enabled ? "on" : "off") + '">' + (p.enabled ? esc(T("Включен", "Active")) : esc(T("Отключен", "Disabled"))) + '</span>';
+          html += '      <span class="agy-cust-badge ' + (p.enabled ? "on" : "off") + '">' + (p.enabled ? esc(T("启用", "Active")) : esc(T("残疾人", "Disabled"))) + '</span>';
           if (isSystem) {
-            html += '    <span class="agy-cust-badge builtin">' + esc(T("Системный", "System")) + '</span>';
+            html += '    <span class="agy-cust-badge builtin">' + esc(T("系统", "System")) + '</span>';
           }
           html += '    </div>';
           html += '    <div class="agy-cust-card-desc">' + esc(localizeDesc(p.name, p.desc)) + '</div>';
           html += '    <div class="agy-cust-card-meta">';
-          html += '      <span class="agy-cust-badge plugin">' + esc(T(p.skillsCount + " навыков", p.skillsCount + " skills")) + '</span>';
-          if (p.hasRules) html += '      <span class="agy-cust-badge user">' + esc(T("Правила AGENTS.md", "AGENTS.md rules")) + '</span>';
-          if (p.hasMcp) html += '      <span class="agy-cust-badge builtin">' + esc(T("Серверы MCP", "MCP Servers")) + '</span>';
+          html += '      <span class="agy-cust-badge plugin">' + esc(T(p.skillsCount + "技能", p.skillsCount + " skills")) + '</span>';
+          if (p.hasRules) html += '      <span class="agy-cust-badge user">' + esc(T("AGENTS 规则.md", "AGENTS.md rules")) + '</span>';
+          if (p.hasMcp) html += '      <span class="agy-cust-badge builtin">' + esc(T("MCP服务器", "MCP Servers")) + '</span>';
           html += '    </div>';
 
           if (!isSystem) {
             html += '  <div style="margin-top:8px;">';
             html += '    <button class="agy-cust-btn sm danger" data-act="uninstall-plugin" data-plugin="' + esc(p.name) + '">';
-            html += '      ' + esc(T("Удалить плагин", "Uninstall Plugin"));
+            html += '      ' + esc(T("删除插件", "Uninstall Plugin"));
             html += '    </button>';
             html += '  </div>';
           }
@@ -1075,14 +1075,14 @@
       // Add custom plugin button
       html += '<div style="margin-top:12px;">';
       html += '  <button class="agy-cust-btn sm secondary" data-act="open-add-plugin">';
-      html += '    + ' + esc(T("Создать свой плагин...", "Create custom plugin..."));
+      html += '    + ' + esc(T("创建您自己的插件...", "Create custom plugin..."));
       html += '  </button>';
       html += '</div>';
 
       // -------------------------------------------------------- Marketplace Catalog
       html += '<div style="margin-top: 24px; margin-bottom: 8px;">';
-      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("Каталог готовых плагинов (1-клик установка)", "Plugin Catalog (1-Click Install)")) + '</div>';
-      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("Наборы навыков, инструкций и конфигураций для решения прикладных задач.", "Curated packs of skills, instructions and workflows ready to install with one click.")) + '</div>';
+      html += '  <div style="font-weight:600; font-size:13px; color:var(--foreground);">' + esc(T("现成插件目录（一键安装）", "Plugin Catalog (1-Click Install)")) + '</div>';
+      html += '  <div style="font-size:11.5px; color:var(--muted-foreground,#888); margin-top:2px; line-height:1.4;">' + esc(T("用于解决应用问题的技能、说明和配置集。", "Curated packs of skills, instructions and workflows ready to install with one click.")) + '</div>';
       html += '</div>';
 
       html += '<div class="agy-cust-preset-grid">';
@@ -1094,7 +1094,7 @@
         html += '    <div class="agy-cust-preset-header">';
         html += '      <div class="agy-cust-preset-title">' + esc(preset.name) + '</div>';
         if (isInstalled) {
-          html += '    <span class="agy-cust-badge on">' + esc(T("Установлен", "Installed")) + '</span>';
+          html += '    <span class="agy-cust-badge on">' + esc(T("已安装", "Installed")) + '</span>';
         }
         html += '    </div>';
         html += '    <div class="agy-cust-preset-desc">' + esc(preset.desc) + '</div>';
@@ -1106,14 +1106,14 @@
         html += '  </div>';
 
         html += '  <div class="agy-cust-preset-footer">';
-        html += '    <span style="font-size:11px; color:var(--muted-foreground,#888);">' + esc(T(preset.skills.length + " навыков", preset.skills.length + " skills")) + '</span>';
+        html += '    <span style="font-size:11px; color:var(--muted-foreground,#888);">' + esc(T(preset.skills.length + "技能", preset.skills.length + " skills")) + '</span>';
         if (isInstalled) {
           html += '  <button class="agy-cust-btn sm secondary" data-act="install-preset" data-plugin="' + esc(preset.id) + '" ' + (isBusy ? "disabled" : "") + '>';
-          html += '    ' + esc(T("Переустановить", "Reinstall"));
+          html += '    ' + esc(T("重新安装", "Reinstall"));
           html += '  </button>';
         } else {
           html += '  <button class="agy-cust-btn sm primary" data-act="install-preset" data-plugin="' + esc(preset.id) + '" ' + (isBusy ? "disabled" : "") + '>';
-          html += '    ' + esc(T("Установить", "Install"));
+          html += '    ' + esc(T("安装", "Install"));
           html += '  </button>';
         }
         html += '  </div>';
@@ -1123,7 +1123,7 @@
 
       html += '<div style="margin-top:20px;">';
       html += '  <button class="agy-cust-btn secondary" data-act="restart-core">';
-      html += '    ' + esc(T("Перезапустить ядро для применения плагинов", "Restart Core to Apply Plugins"));
+      html += '    ' + esc(T("重启内核以应用插件", "Restart Core to Apply Plugins"));
       html += '  </button>';
       html += '</div>';
 
@@ -1133,8 +1133,8 @@
     // ------------------------------------------------------------ MODAL: View Skill Preview
     if (viewModal.open && viewModal.skill) {
       var vSkill = viewModal.skill;
-      var typeTitle = vSkill.type === "user" ? T("Пользовательский навык", "User Skill") :
-                     (vSkill.type === "plugin" ? T("Навык из плагина", "Plugin Skill") : T("Встроенный навык", "Built-in Skill"));
+      var typeTitle = vSkill.type === "user" ? T("定制技能", "User Skill") :
+                     (vSkill.type === "plugin" ? T("来自插件的技能", "Plugin Skill") : T("内置技能", "Built-in Skill"));
 
       html += '<div class="agy-cust-modal-overlay">';
       html += '  <div class="agy-cust-modal agy-settings-form agy-cust-preview-modal">';
@@ -1146,30 +1146,30 @@
 
       if (vSkill.desc) {
         html += '  <div style="font-size:12px; color:var(--foreground); background:color-mix(in srgb, var(--foreground,#888) 4%, transparent); padding:8px 10px; border-radius:7px; border:1px solid var(--border,rgba(127,127,127,.2));">';
-        html += '    <strong>' + esc(T("Триггер:", "Trigger:")) + '</strong> ' + esc(vSkill.desc);
+        html += '    <strong>' + esc(T("扳机：", "Trigger:")) + '</strong> ' + esc(vSkill.desc);
         html += '  </div>';
       }
 
       html += '    <div style="display:flex; flex-direction:column; gap:5px; margin-top:4px;">';
-      html += '      <div style="font-size:11px; font-weight:600; color:var(--muted-foreground,#888);">' + esc(T("Инструкция Markdown (SKILL.md):", "Markdown Instructions (SKILL.md):")) + '</div>';
+      html += '      <div style="font-size:11px; font-weight:600; color:var(--muted-foreground,#888);">' + esc(T("Markdown 说明（SKILL.md）：", "Markdown Instructions (SKILL.md):")) + '</div>';
       if (viewModal.loading) {
-        html += '    <div class="agy-cust-code-preview" style="text-align:center; color:var(--muted-foreground,#888); padding:32px;">' + esc(T("Загрузка содержимого навыка...", "Loading skill content...")) + '</div>';
+        html += '    <div class="agy-cust-code-preview" style="text-align:center; color:var(--muted-foreground,#888); padding:32px;">' + esc(T("正在加载技能内容...", "Loading skill content...")) + '</div>';
       } else {
-        html += '    <div class="agy-cust-code-preview">' + esc(vSkill.body || T("(Пустой файл инструкции)", "(Empty instructions)")) + '</div>';
+        html += '    <div class="agy-cust-code-preview">' + esc(vSkill.body || T("（空白指令文件）", "(Empty instructions)")) + '</div>';
       }
       html += '    </div>';
 
       html += '    <div class="agy-cust-modal-actions" style="margin-top:10px;">';
       if (vSkill.type === "builtin" || vSkill.type === "plugin") {
         html += '    <button class="agy-cust-btn primary" data-act="copy-from-view" data-skill-path="' + esc(vSkill.path) + '" data-skill-name="' + esc(vSkill.name) + '">';
-        html += '      ' + esc(T("Копировать в мои навыки для редактирования", "Copy to My Skills to Edit"));
+        html += '      ' + esc(T("复制到我的技能进行编辑", "Copy to My Skills to Edit"));
         html += '    </button>';
       } else if (vSkill.type === "user") {
         html += '    <button class="agy-cust-btn primary" data-act="edit-from-view" data-skill-path="' + esc(vSkill.path) + '" data-skill-name="' + esc(vSkill.name) + '">';
-        html += '      ' + esc(T("Редактировать", "Edit"));
+        html += '      ' + esc(T("编辑", "Edit"));
         html += '    </button>';
       }
-      html += '      <button class="agy-cust-btn secondary" data-act="close-view-skill">' + esc(T("Закрыть", "Close")) + '</button>';
+      html += '      <button class="agy-cust-btn secondary" data-act="close-view-skill">' + esc(T("关闭", "Close")) + '</button>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -1181,25 +1181,25 @@
 
       html += '<div class="agy-cust-modal-overlay">';
       html += '  <div class="agy-cust-modal agy-settings-form agy-cust-preview-modal">';
-      html += '    <div class="agy-cust-modal-title">' + (isEdit ? esc(T("Редактировать навык", "Edit Skill")) : esc(T("Добавить свой навык (Skill)", "Create Custom Skill"))) + '</div>';
-      html += '    <div class="agy-cust-modal-desc">' + esc(T("Навык сохраняется в ~/.gemini/config/skills/<имя>/SKILL.md и автоматически доступен агенту во всех проектах и провайдерах.", "Skill is stored in ~/.gemini/config/skills/<name>/SKILL.md and discovered across projects.")) + '</div>';
+      html += '    <div class="agy-cust-modal-title">' + (isEdit ? esc(T("编辑技能", "Edit Skill")) : esc(T("添加你的技能（技能）", "Create Custom Skill"))) + '</div>';
+      html += '    <div class="agy-cust-modal-desc">' + esc(T("技能存储在 ~/.gemini/config/skills/<name>/SKILL.md 中并在项目中发现。", "Skill is stored in ~/.gemini/config/skills/<name>/SKILL.md and discovered across projects.")) + '</div>';
       html += '    <div class="agy-cust-modal-form">';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Идентификатор навыка (латиница, дефисы, например: my-git-flow)", "Skill ID (lowercase, hyphens, e.g. my-git-flow)")) + '</label>';
+      html += '        <label>' + esc(T("技能 ID（拉丁语，连字符，例如：my-git-flow）", "Skill ID (lowercase, hyphens, e.g. my-git-flow)")) + '</label>';
       html += '        <input type="text" id="cust-skill-name" value="' + esc(skillModal.name) + '" placeholder="my-custom-skill" ' + (isEdit ? "readonly style='opacity:.75;'" : "") + '>';
       html += '      </div>';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Когда применять навык (триггер для агента)", "When to use (Agent trigger description)")) + '</label>';
-      html += '        <input type="text" id="cust-skill-desc" value="' + esc(skillModal.desc) + '" placeholder="' + esc(T("Использовать этот навык, когда пользователь просит...", "Use this skill when the user asks to...")) + '">';
+      html += '        <label>' + esc(T("何时使用技能（智能体触发）", "When to use (Agent trigger description)")) + '</label>';
+      html += '        <input type="text" id="cust-skill-desc" value="' + esc(skillModal.desc) + '" placeholder="' + esc(T("当用户询问时使用此技能...", "Use this skill when the user asks to...")) + '">';
       html += '      </div>';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Инструкция Markdown (шаги, команды, регламент)", "Markdown Instructions (steps, commands, runbook)")) + '</label>';
-      html += '        <textarea id="cust-skill-body" style="min-height:220px;" placeholder="# ' + esc(T("Заголовок навыка\n\n## Шаги выполнения:\n1. Проверить...\n2. Выполнить команду...", "Skill Title\n\n## Steps:\n1. Check...\n2. Run command...")) + '">' + esc(skillModal.body) + '</textarea>';
+      html += '        <label>' + esc(T("Markdown说明（步骤、命令、规定）", "Markdown Instructions (steps, commands, runbook)")) + '</label>';
+      html += '        <textarea id="cust-skill-body" style="min-height:220px;" placeholder="# ' + esc(T("技能名称\n\n##执行步骤：\n1。检查...\n2。运行命令...", "Skill Title\n\n## Steps:\n1. Check...\n2. Run command...")) + '">' + esc(skillModal.body) + '</textarea>';
       html += '      </div>';
       html += '    </div>';
       html += '    <div class="agy-cust-modal-actions">';
-      html += '      <button class="agy-cust-btn secondary" data-act="close-skill-modal">' + esc(T("Отмена", "Cancel")) + '</button>';
-      html += '      <button class="agy-cust-btn primary" data-act="submit-skill-modal">' + (isEdit ? esc(T("Сохранить изменения", "Save Changes")) : esc(T("Создать навык", "Create Skill"))) + '</button>';
+      html += '      <button class="agy-cust-btn secondary" data-act="close-skill-modal">' + esc(T("取消", "Cancel")) + '</button>';
+      html += '      <button class="agy-cust-btn primary" data-act="submit-skill-modal">' + (isEdit ? esc(T("保存更改", "Save Changes")) : esc(T("创建技能", "Create Skill"))) + '</button>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -1217,23 +1217,23 @@
       html += '    <div class="agy-cust-modal-desc" style="font-family:monospace; font-size:11px; opacity:.85;">' + esc(vAg.path) + '</div>';
       if (vAg.desc) {
         html += '  <div style="font-size:12px; color:var(--foreground); background:color-mix(in srgb, var(--foreground,#888) 4%, transparent); padding:8px 10px; border-radius:7px; border:1px solid var(--border,rgba(127,127,127,.2));">';
-        html += '    <strong>' + esc(T("Назначение:", "Role:")) + '</strong> ' + esc(vAg.desc);
+        html += '    <strong>' + esc(T("目的：", "Role:")) + '</strong> ' + esc(vAg.desc);
         html += '  </div>';
       }
       html += '    <div style="display:flex; flex-direction:column; gap:5px; margin-top:4px;">';
-      html += '      <div style="font-size:11px; font-weight:600; color:var(--muted-foreground,#888);">' + esc(T("Системный промпт субагента:", "Subagent System Prompt:")) + '</div>';
+      html += '      <div style="font-size:11px; font-weight:600; color:var(--muted-foreground,#888);">' + esc(T("子智能体系统提示：", "Subagent System Prompt:")) + '</div>';
       if (viewAgentModal.loading) {
-        html += '    <div class="agy-cust-code-preview" style="text-align:center; color:var(--muted-foreground,#888); padding:32px;">' + esc(T("Загрузка конфигурации субагента...", "Loading subagent configuration...")) + '</div>';
+        html += '    <div class="agy-cust-code-preview" style="text-align:center; color:var(--muted-foreground,#888); padding:32px;">' + esc(T("正在加载子智能体配置...", "Loading subagent configuration...")) + '</div>';
       } else {
-        html += '    <div class="agy-cust-code-preview">' + esc(vAg.body || T("(Пустой промпт)", "(Empty prompt)")) + '</div>';
+        html += '    <div class="agy-cust-code-preview">' + esc(vAg.body || T("（空提示）", "(Empty prompt)")) + '</div>';
       }
       html += '    </div>';
       html += '    <div class="agy-cust-modal-actions" style="margin-top:10px;">';
-      html += '      <button class="agy-cust-btn primary" data-act="invoke-agent" data-agent-name="' + esc(vAg.name) + '">' + esc(T("Вызвать в чате", "Invoke in Chat")) + '</button>';
+      html += '      <button class="agy-cust-btn primary" data-act="invoke-agent" data-agent-name="' + esc(vAg.name) + '">' + esc(T("在聊天中打电话", "Invoke in Chat")) + '</button>';
       if (vAg.type !== "builtin") {
-        html += '    <button class="agy-cust-btn secondary" data-act="edit-from-view-agent" data-agent-name="' + esc(vAg.name) + '" data-agent-path="' + esc(vAg.path) + '">' + esc(T("Редактировать", "Edit")) + '</button>';
+        html += '    <button class="agy-cust-btn secondary" data-act="edit-from-view-agent" data-agent-name="' + esc(vAg.name) + '" data-agent-path="' + esc(vAg.path) + '">' + esc(T("编辑", "Edit")) + '</button>';
       }
-      html += '      <button class="agy-cust-btn secondary" data-act="close-view-agent">' + esc(T("Закрыть", "Close")) + '</button>';
+      html += '      <button class="agy-cust-btn secondary" data-act="close-view-agent">' + esc(T("关闭", "Close")) + '</button>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -1244,23 +1244,23 @@
       var isAgEdit = agentModal.mode === "edit";
       html += '<div class="agy-cust-modal-overlay">';
       html += '  <div class="agy-cust-modal agy-settings-form agy-cust-preview-modal">';
-      html += '    <div class="agy-cust-modal-title">' + (isAgEdit ? esc(T("Редактировать субагента", "Edit Subagent")) : esc(T("Создать своего субагента", "Create Custom Subagent"))) + '</div>';
-      html += '    <div class="agy-cust-modal-desc">' + esc(T("Субагент сохраняется в ~/.gemini/config/agents/<id>.md и автоматически синхронизируется с правилами агента.", "Subagent is saved in ~/.gemini/config/agents/<id>.md and synced with agent rules.")) + '</div>';
+      html += '    <div class="agy-cust-modal-title">' + (isAgEdit ? esc(T("编辑子智能体", "Edit Subagent")) : esc(T("创建您自己的子智能体", "Create Custom Subagent"))) + '</div>';
+      html += '    <div class="agy-cust-modal-desc">' + esc(T("子智能体保存在~/.gemini/config/agents/<id>.md中，并自动与智能体规则同步。", "Subagent is saved in ~/.gemini/config/agents/<id>.md and synced with agent rules.")) + '</div>';
       html += '    <div class="agy-cust-modal-form">';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("ID субагента (латиница, дефисы, например: code-reviewer)", "Subagent ID (lowercase, hyphens, e.g. code-reviewer)")) + '</label>';
+      html += '        <label>' + esc(T("子智能体 ID（拉丁语、连字符，例如：code-reviewer）", "Subagent ID (lowercase, hyphens, e.g. code-reviewer)")) + '</label>';
       html += '        <input type="text" id="cust-agent-name" value="' + esc(agentModal.name) + '" placeholder="my-subagent" ' + (isAgEdit ? "readonly style='opacity:.75;'" : "") + '>';
       html += '      </div>';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Отображаемое название (Роль)", "Display Title (Role)")) + '</label>';
-      html += '        <input type="text" id="cust-agent-title" value="' + esc(agentModal.title) + '" placeholder="' + esc(T("Архитектор БД / Ревьюер кода", "DB Architect / Code Reviewer")) + '">';
+      html += '        <label>' + esc(T("显示名称（角色）", "Display Title (Role)")) + '</label>';
+      html += '        <input type="text" id="cust-agent-title" value="' + esc(agentModal.title) + '" placeholder="' + esc(T("数据库架构师/代码审查员", "DB Architect / Code Reviewer")) + '">';
       html += '      </div>';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Краткое описание (когда вызывать этого субагента)", "Description (when to delegate to this subagent)")) + '</label>';
-      html += '        <input type="text" id="cust-agent-desc" value="' + esc(agentModal.desc) + '" placeholder="' + esc(T("Вызывать для проверки кода, написания тестов...", "Delegate to this subagent when...")) + '">';
+      html += '        <label>' + esc(T("简要说明（何时致电该子智能体）", "Description (when to delegate to this subagent)")) + '</label>';
+      html += '        <input type="text" id="cust-agent-desc" value="' + esc(agentModal.desc) + '" placeholder="' + esc(T("打电话检查代码，编写测试......", "Delegate to this subagent when...")) + '">';
       html += '      </div>';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Модель субагента", "Subagent Model")) + '</label>';
+      html += '        <label>' + esc(T("子智能体模式", "Subagent Model")) + '</label>';
       html += '        <select id="cust-agent-model" style="padding:7px 10px; border-radius:7px; border:1px solid var(--border,rgba(127,127,127,.25)); background:var(--background,#1e1e1e); color:var(--foreground,#fff); font-size:12px;">';
       modelChoices(agentModal.model).forEach(function (opt) {
         html += '          <option value="' + esc(opt[0]) + '"' + (agentModal.model === opt[0] ? " selected" : "") + '>' + esc(opt[1]) + '</option>';
@@ -1268,19 +1268,19 @@
       html += '        </select>';
       html += '      </div>';
       html += '      <div class="agy-cust-field" style="display:flex; flex-direction:column; gap:6px;">';
-      html += '        <label>' + esc(T("Разрешённые группы инструментов", "Allowed Tool Groups")) + '</label>';
-      html += '        <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:normal;"><input type="checkbox" id="cust-agent-write" ' + (agentModal.write ? "checked" : "") + '> ' + esc(T("Разрешить запись файлов и выполнение команд терминала (enable_write_tools)", "Allow file edits & terminal commands (enable_write_tools)")) + '</label>';
-      html += '        <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:normal;"><input type="checkbox" id="cust-agent-mcp" ' + (agentModal.mcp ? "checked" : "") + '> ' + esc(T("Разрешить использование серверов MCP (enable_mcp_tools)", "Allow MCP server tools (enable_mcp_tools)")) + '</label>';
-      html += '        <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:normal;"><input type="checkbox" id="cust-agent-sub" ' + (agentModal.sub ? "checked" : "") + '> ' + esc(T("Разрешить порождать вложенных субагентов (enable_subagent_tools)", "Allow spawning nested subagents (enable_subagent_tools)")) + '</label>';
+      html += '        <label>' + esc(T("允许的工具组", "Allowed Tool Groups")) + '</label>';
+      html += '        <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:normal;"><input type="checkbox" id="cust-agent-write" ' + (agentModal.write ? "checked" : "") + '> ' + esc(T("允许写入文件和执行终端命令（enable_write_tools）", "Allow file edits & terminal commands (enable_write_tools)")) + '</label>';
+      html += '        <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:normal;"><input type="checkbox" id="cust-agent-mcp" ' + (agentModal.mcp ? "checked" : "") + '> ' + esc(T("启用 MCP 服务器的使用 (enable_mcp_tools)", "Allow MCP server tools (enable_mcp_tools)")) + '</label>';
+      html += '        <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:normal;"><input type="checkbox" id="cust-agent-sub" ' + (agentModal.sub ? "checked" : "") + '> ' + esc(T("允许生成嵌套子智能体 (enable_subagent_tools)", "Allow spawning nested subagents (enable_subagent_tools)")) + '</label>';
       html += '      </div>';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Системный промпт субагента (Markdown)", "Subagent System Prompt (Markdown)")) + '</label>';
-      html += '        <textarea id="cust-agent-body" style="min-height:190px;" placeholder="# ' + esc(T("Роль субагента\n\nТы — специализированный субагент...\n\n## Правила работы:\n1. ...", "Subagent Role\n\nYou are a specialized subagent...")) + '">' + esc(agentModal.body) + '</textarea>';
+      html += '        <label>' + esc(T("子智能体系统提示符（Markdown）", "Subagent System Prompt (Markdown)")) + '</label>';
+      html += '        <textarea id="cust-agent-body" style="min-height:190px;" placeholder="# ' + esc(T("子智能体的作用\n\n您是一名专门的子智能体...\n\n## 操作规则：\n1。 ...", "Subagent Role\n\nYou are a specialized subagent...")) + '">' + esc(agentModal.body) + '</textarea>';
       html += '      </div>';
       html += '    </div>';
       html += '    <div class="agy-cust-modal-actions">';
-      html += '      <button class="agy-cust-btn secondary" data-act="close-agent-modal">' + esc(T("Отмена", "Cancel")) + '</button>';
-      html += '      <button class="agy-cust-btn primary" data-act="submit-agent-modal">' + (isAgEdit ? esc(T("Сохранить субагента", "Save Subagent")) : esc(T("Создать субагента", "Create Subagent"))) + '</button>';
+      html += '      <button class="agy-cust-btn secondary" data-act="close-agent-modal">' + esc(T("取消", "Cancel")) + '</button>';
+      html += '      <button class="agy-cust-btn primary" data-act="submit-agent-modal">' + (isAgEdit ? esc(T("保存子智能体", "Save Subagent")) : esc(T("创建子智能体", "Create Subagent"))) + '</button>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -1290,21 +1290,21 @@
     if (addPluginModal.open) {
       html += '<div class="agy-cust-modal-overlay">';
       html += '  <div class="agy-cust-modal agy-settings-form">';
-      html += '    <div class="agy-cust-modal-title">' + esc(T("Создать свой плагин", "Create Custom Plugin")) + '</div>';
-      html += '    <div class="agy-cust-modal-desc">' + esc(T("Плагин создастся в ~/.gemini/config/plugins/<идентификатор> со структурой plugin.json и директорией skills/.", "Plugin will be scaffolded in ~/.gemini/config/plugins/<id> with plugin.json and skills/ folder.")) + '</div>';
+      html += '    <div class="agy-cust-modal-title">' + esc(T("创建您自己的插件", "Create Custom Plugin")) + '</div>';
+      html += '    <div class="agy-cust-modal-desc">' + esc(T("插件将在 ~/.gemini/config/plugins/<id> 中与 plugin.json 和 Skills/ 文件夹一起搭建。", "Plugin will be scaffolded in ~/.gemini/config/plugins/<id> with plugin.json and skills/ folder.")) + '</div>';
       html += '    <div class="agy-cust-modal-form">';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Идентификатор плагина (латиница, например: my-tools-plugin)", "Plugin ID (lowercase, hyphens, e.g. my-tools-plugin)")) + '</label>';
+      html += '        <label>' + esc(T("插件 ID（拉丁语，例如：my-tools-plugin）", "Plugin ID (lowercase, hyphens, e.g. my-tools-plugin)")) + '</label>';
       html += '        <input type="text" id="cust-plugin-name" placeholder="my-tools-plugin">';
       html += '      </div>';
       html += '      <div class="agy-cust-field">';
-      html += '        <label>' + esc(T("Описание плагина", "Plugin Description")) + '</label>';
-      html += '        <input type="text" id="cust-plugin-desc" placeholder="' + esc(T("Пакет инструментов и правил для...", "Bundle of tools and runbooks for...")) + '">';
+      html += '        <label>' + esc(T("插件说明", "Plugin Description")) + '</label>';
+      html += '        <input type="text" id="cust-plugin-desc" placeholder="' + esc(T("一套工具和规则...", "Bundle of tools and runbooks for...")) + '">';
       html += '      </div>';
       html += '    </div>';
       html += '    <div class="agy-cust-modal-actions">';
-      html += '      <button class="agy-cust-btn secondary" data-act="close-add-plugin">' + esc(T("Отмена", "Cancel")) + '</button>';
-      html += '      <button class="agy-cust-btn primary" data-act="submit-add-plugin">' + esc(T("Создать плагин", "Create Plugin")) + '</button>';
+      html += '      <button class="agy-cust-btn secondary" data-act="close-add-plugin">' + esc(T("取消", "Cancel")) + '</button>';
+      html += '      <button class="agy-cust-btn primary" data-act="submit-add-plugin">' + esc(T("创建一个插件", "Create Plugin")) + '</button>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -1342,17 +1342,17 @@
         var appendStr = "";
         if (pType === "concise") {
           appendStr = T(
-            "\n\n## Правило краткости\n- Отвечай предельно лаконично, структурированно и сразу по существу вопроса.\n- Не повторяй формулировку вопроса и избегай шаблонных вводных фраз.\n",
+            "\n\n## 简洁规则\n- 回答极其简洁、结构化且直击问题要点。\n- 不要重复问题的措辞并避免模板介绍性短语。\n",
             "\n\n## Brevity rule\n- Answer as concisely as possible, well structured and straight to the point.\n- Do not restate the question and avoid boilerplate lead-in phrases.\n"
           );
         } else if (pType === "strict") {
           appendStr = T(
-            "\n\n## Строгая разработка\n- Всегда используй строгую типизацию, проверку ошибок и пиши готовый к продакшну код.\n- Сохраняй целостность документации и существующих комментариев.\n",
+            "\n\n## 强大的开发\n - 始终使用强类型、错误检查并编写可用于生产的代码。\n - 维护文档和现有注释的完整性。\n",
             "\n\n## Strict engineering\n- Always use strict typing, error handling and ship production-ready code.\n- Preserve documentation integrity and all existing comments.\n"
           );
         } else if (pType === "russian") {
           appendStr = T(
-            "\n\n## Язык общения\n- Всегда общайся, объясняй и комментируй код на русском языке, кроме стандартных системных идентификаторов.\n",
+            "\n\n## 沟通语言\n - 始终用俄语沟通、解释和评论代码，标准系统标识符除外。\n",
             "\n\n## Communication language\n- Always communicate, explain and comment code in English, except for standard system identifiers.\n"
           );
         }
@@ -1378,12 +1378,12 @@
     if (act === "assign-models") {
       var chosen = providerModels();
       if (chosen.length < 2) {
-        alert(T("Нужны минимум две модели провайдера, иначе разводить роли не на что.", "At least two provider models are required."));
+        alert(T("您至少需要两个提供者模型，否则没有什么可以区分角色。", "At least two provider models are required."));
         return;
       }
       runOp("assign-models", chosen.map(function (model) { return model.id; }).join("|"), function () {
         refreshStatus(function () {
-          alert(T("Субагентам назначены разные модели.", "Subagents now use different models."));
+          alert(T("子智能体被分配不同的模型。", "Subagents now use different models."));
         });
       });
       return;
@@ -1468,7 +1468,7 @@
       var agBody = abInp ? abInp.value.trim() : "";
 
       if (!agName || !agDesc) {
-        alert(T("Укажите ID субагента и его описание!", "Please enter subagent ID and description!"));
+        alert(T("指定子智能体 ID 及其描述！", "Please enter subagent ID and description!"));
         return;
       }
       agentModal.open = false;
@@ -1484,7 +1484,7 @@
       ].join("|");
       runOp("add-agent", agRaw, function () {
         refreshStatus(function () {
-          alert(T("Субагент " + agName + " сохранён и добавлен в реестр агента!", "Subagent " + agName + " saved!"));
+          alert(T("子智能体" + agName + "保存并添加到智能体的注册表中！", "Subagent " + agName + " saved!"));
         });
       });
       return;
@@ -1493,7 +1493,7 @@
     if (act === "delete-agent") {
       var delAg = btn.getAttribute("data-agent-name");
       if (delAg) {
-        window.__agyConfirm(T("Удалить субагента " + delAg + "?", "Delete subagent " + delAg + "?"), function () {
+        window.__agyConfirm(T("删除子智能体" + delAg + "?", "Delete subagent " + delAg + "?"), function () {
           runOp("delete-agent", delAg, function () {
             refreshStatus();
           });
@@ -1507,7 +1507,7 @@
       if (!paId) return;
       runOp("install-agent", paId, function () {
         refreshStatus(function () {
-          alert(T("Субагент " + paId + " установлен и готов к вызову!", "Subagent " + paId + " installed and ready!"));
+          alert(T("子智能体" + paId + "安装完毕并准备好迎接挑战！", "Subagent " + paId + " installed and ready!"));
         });
       });
       return;
@@ -1567,12 +1567,12 @@
     if (act === "copy-skill") {
       var cPath = btn.getAttribute("data-skill-path");
       var cName = btn.getAttribute("data-skill-name");
-      var askName = prompt(T("Имя для копии навыка в ~/.gemini/config/skills/:", "Name for copied skill in ~/.gemini/config/skills/:"), cName + "-custom");
+      var askName = prompt(T("~/.gemini/config/skills/中技能副本的名称：", "Name for copied skill in ~/.gemini/config/skills/:"), cName + "-custom");
       if (!askName) return;
       var cleanName = askName.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
       runOp("copy-skill", cPath + "|" + cleanName, function () {
         refreshStatus(function () {
-          alert(T("Навык успешно скопирован в пользовательские навыки: " + cleanName, "Skill successfully copied to user skills: " + cleanName));
+          alert(T("该技能已成功复制到自定义技能：" + cleanName, "Skill successfully copied to user skills: " + cleanName));
         });
       });
       return;
@@ -1582,12 +1582,12 @@
       var cvPath = btn.getAttribute("data-skill-path");
       var cvName = btn.getAttribute("data-skill-name");
       viewModal.open = false;
-      var askName2 = prompt(T("Имя для копии навыка в ~/.gemini/config/skills/:", "Name for copied skill in ~/.gemini/config/skills/:"), cvName + "-custom");
+      var askName2 = prompt(T("~/.gemini/config/skills/中技能副本的名称：", "Name for copied skill in ~/.gemini/config/skills/:"), cvName + "-custom");
       if (!askName2) return;
       var cleanName2 = askName2.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
       runOp("copy-skill", cvPath + "|" + cleanName2, function () {
         refreshStatus(function () {
-          alert(T("Навык успешно скопирован в пользовательские навыки: " + cleanName2, "Skill successfully copied to user skills: " + cleanName2));
+          alert(T("该技能已成功复制到自定义技能：" + cleanName2, "Skill successfully copied to user skills: " + cleanName2));
         });
       });
       return;
@@ -1639,14 +1639,14 @@
       var sBody = bInp ? bInp.value.trim() : "";
 
       if (!sName || !sDesc) {
-        alert(T("Укажите идентификатор и описание триггера навыка!", "Please enter skill ID and trigger description!"));
+        alert(T("请提供技能触发ID和描述！", "Please enter skill ID and trigger description!"));
         return;
       }
       skillModal.open = false;
       var raw = sName + "|" + toB64(sDesc) + "|" + toB64(sBody || "# " + sName);
       runOp("add-skill", raw, function () {
         refreshStatus(function () {
-          alert(T("Навык успешно сохранен!", "Skill successfully saved!"));
+          alert(T("技能已成功保存！", "Skill successfully saved!"));
         });
       });
       return;
@@ -1655,7 +1655,7 @@
     if (act === "delete-skill") {
       var delName = btn.getAttribute("data-skill");
       if (delName) {
-        window.__agyConfirm(T("Удалить навык " + delName + "?", "Delete skill " + delName + "?"), function () {
+        window.__agyConfirm(T("删除技能" + delName + "?", "Delete skill " + delName + "?"), function () {
           runOp("delete-skill", delName, function () {
             refreshStatus();
           });
@@ -1668,9 +1668,9 @@
     if (act === "save-instructions") {
       saveInstructionsToDisk(function (err) {
         if (err) {
-          alert(T("Ошибка сохранения AGENTS.md: ", "Failed to save AGENTS.md: ") + err);
+          alert(T("保存 AGENTS.md 时出错：", "Failed to save AGENTS.md: ") + err);
         } else {
-          alert(T("Инструкции AGENTS.md успешно сохранены!", "Instructions AGENTS.md saved successfully!"));
+          alert(T("AGENTS.md指令成功保存！", "Instructions AGENTS.md saved successfully!"));
         }
       });
       return;
@@ -1678,7 +1678,7 @@
 
     if (act === "import-instructions") {
       if (!window.__agyAgentsStore || typeof window.__agyAgentsStore.pickDocument !== "function") {
-        alert(T("Модуль загрузки документа недоступен.", "Document loader is unavailable."));
+        alert(T("文档上传模块不可用。", "Document loader is unavailable."));
         return;
       }
       var curTa = root.querySelector("#agy-cust-instr-textarea");
@@ -1726,9 +1726,9 @@
     }
 
     if (act === "reset-instructions") {
-      window.__agyConfirm(T("Восстановить AGENTS.md к стандартным правилам Android Antigravity?", "Restore AGENTS.md to default Android rules?"), function () {
+      window.__agyConfirm(T("将 AGENTS.md 恢复为标准 Android Antigravity规则？", "Restore AGENTS.md to default Android rules?"), function () {
         resetInstructionsToDisk(function (err) {
-          if (err) alert(T("Ошибка сброса AGENTS.md: ", "Failed to reset AGENTS.md: ") + err);
+          if (err) alert(T("重置 AGENTS.md 时出错：", "Failed to reset AGENTS.md: ") + err);
         });
       });
       return;
@@ -1737,7 +1737,7 @@
     if (act === "reload-instructions") {
       pendingInstrDoc = null;
       loadInstructions(function (err) {
-        if (err) alert(T("Ошибка чтения AGENTS.md: ", "Failed to read AGENTS.md: ") + err);
+        if (err) alert(T("读取 AGENTS.md 时出错：", "Failed to read AGENTS.md: ") + err);
       });
       return;
     }
@@ -1748,7 +1748,7 @@
       if (!pId) return;
       runOp("install-plugin", pId, function () {
         refreshStatus(function () {
-          window.__agyAlert(T("Плагин " + pId + " успешно установлен и активирован!", "Plugin " + pId + " installed and activated!"), null, null, true);
+          window.__agyAlert(T("插件" + pId + "成功安装并激活！", "Plugin " + pId + " installed and activated!"), null, null, true);
         });
       });
       return;
@@ -1757,7 +1757,7 @@
     if (act === "uninstall-plugin") {
       var uId = btn.getAttribute("data-plugin");
       if (uId) {
-        window.__agyConfirm(T("Удалить плагин " + uId + " из ~/.gemini/config/plugins/?", "Uninstall plugin " + uId + "?"), function () {
+        window.__agyConfirm(T("删除插件" + uId + "从 ~/.gemini/config/plugins/?", "Uninstall plugin " + uId + "?"), function () {
           runOp("uninstall-plugin", uId, function () {
             refreshStatus();
           });
@@ -1785,13 +1785,13 @@
       var pDesc = pdInp ? pdInp.value.trim() : "";
 
       if (!pName) {
-        alert(T("Укажите идентификатор плагина!", "Please enter plugin ID!"));
+        alert(T("请提供插件ID！", "Please enter plugin ID!"));
         return;
       }
       addPluginModal.open = false;
       runOp("install-plugin", pName, function () {
         refreshStatus(function () {
-          alert(T("Плагин " + pName + " создан в ~/.gemini/config/plugins/" + pName, "Plugin " + pName + " created!"));
+          alert(T("插件" + pName + "创建于 ~/.gemini/config/plugins/" + pName, "Plugin " + pName + " created!"));
         });
       });
       return;
@@ -1800,9 +1800,9 @@
     if (act === "restart-core") {
       if (window.AgyProviders && typeof window.AgyProviders.restartCore === "function") {
         window.AgyProviders.restartCore();
-        alert(T("Ядро перезапущено. Изменения плагинов применены.", "Core restarted. Plugin changes applied."));
+        alert(T("内核已重新启动。插件更改已应用。", "Core restarted. Plugin changes applied."));
       } else {
-        alert(T("Перезапустите приложение для применения настроек.", "Restart application to apply settings."));
+        alert(T("重新启动应用程序以应用设置。", "Restart application to apply settings."));
       }
       return;
     }

@@ -20,10 +20,10 @@
   function isRu() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (_) {}
-    return /^ru\b/i.test(navigator.language || "");
+    return !/^en\b/i.test(navigator.language || "");
   }
 
   function resolveUrl(rel) {
@@ -80,7 +80,7 @@
         el.innerHTML = "";
         var ph = document.createElement("div");
         ph.style.cssText = "padding:24px;text-align:center;opacity:.65;font-size:13px;";
-        ph.textContent = isRu() ? "Загрузка…" : "Loading…";
+        ph.textContent = isRu() ? "加载中…" : "Loading…";
         el.appendChild(ph);
       }
       loadScript(key, fnName).then(function () {
@@ -96,10 +96,10 @@
           box.style.cssText = "padding:24px;text-align:center;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:10px;";
           var msg = document.createElement("div");
           msg.style.cssText = "opacity:.8;";
-          msg.textContent = isRu() ? "Не удалось загрузить раздел настроек." : "Failed to load settings section.";
+          msg.textContent = isRu() ? "无法加载设置部分。" : "Failed to load settings section.";
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.textContent = isRu() ? "Повторить" : "Retry";
+          btn.textContent = isRu() ? "重试" : "Retry";
           btn.style.cssText = "padding:7px 14px;border-radius:8px;border:1px solid var(--border,rgba(148,163,184,0.3));background:var(--secondary,rgba(148,163,184,0.16));color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;";
           btn.addEventListener("click", function () { stub.apply(window, args); });
           box.appendChild(msg);

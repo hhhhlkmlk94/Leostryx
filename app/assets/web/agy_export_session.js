@@ -32,11 +32,11 @@
   function ruT() {
     try {
       if (typeof window !== "undefined" && window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (e) {}
     try {
-      if (typeof navigator !== "undefined") return /^ru\b/i.test(navigator.language || "");
+      if (typeof navigator !== "undefined") return !/^en\b/i.test(navigator.language || "");
     } catch (e) {}
     return false;
   }
@@ -595,19 +595,19 @@
     var md = [
       "# Leostryx Session Transcript",
       "",
-      "**" + T("Идентификатор сессии", "Session ID") + "**: `" + cascadeId + "`  ",
-      "**" + T("Экспортировано", "Exported At") + "**: " + new Date().toISOString() + "  ",
+      "**" + T("会话ID", "Session ID") + "**: `" + cascadeId + "`  ",
+      "**" + T("出口", "Exported At") + "**: " + new Date().toISOString() + "  ",
       ""
     ];
 
     if (compaction && compaction.firstKeptEntryId) {
-      md.push("> ℹ️ **" + T("Граница сжатия контекста (Compaction)", "Context Compaction Boundary") + "**");
-      md.push("> " + T("Сообщения до шага `", "Messages prior to turn `") + compaction.firstKeptEntryId + "` " + T("были сжаты.", "were compacted."));
+      md.push("> ℹ️ **" + T("上下文压缩边界（Compaction）", "Context Compaction Boundary") + "**");
+      md.push("> " + T("步骤 ` 之前的消息", "Messages prior to turn `") + compaction.firstKeptEntryId + "` " + T("被压缩。", "were compacted."));
       if (compaction.estimatedTokensSaved) {
-        md.push("> " + T("Сэкономлено токенов: ~", "Estimated tokens saved: ~") + compaction.estimatedTokensSaved);
+        md.push("> " + T("已保存的代币：~", "Estimated tokens saved: ~") + compaction.estimatedTokensSaved);
       }
       if (compaction.summary) {
-        md.push(">", "> **" + T("Сводка сжатой истории", "Compacted History Summary") + "**:", "> " + compaction.summary.split("\n").join("\n> "));
+        md.push(">", "> **" + T("压缩历史摘要", "Compacted History Summary") + "**:", "> " + compaction.summary.split("\n").join("\n> "));
       }
       md.push("");
     }
@@ -653,7 +653,7 @@
   }
 
   function transcriptMd(lines, sourceName) {
-    var md = [T("# Сессия Leostryx", "# Leostryx Session Transcript"), "", T("Источник: ", "Source: ") + (sourceName || "session"), ""];
+    var md = [T("#Leostryx 会议", "# Leostryx Session Transcript"), "", T("来源：", "Source: ") + (sourceName || "session"), ""];
     var filePaths = [], mediaUris = [];
     var list = Array.isArray(lines) ? lines : (typeof lines === "string" ? lines.split("\n") : []);
 
@@ -663,7 +663,7 @@
       if (typeof line === "string") {
         if (!line.trim()) return;
         try { rec = JSON.parse(line); } catch (e) {
-          md.push(T("## Запись ", "## Record ") + (idx + 1), "", "```", line, "```", "");
+          md.push(T("＃＃ 记录", "## Record ") + (idx + 1), "", "```", line, "```", "");
           return;
         }
       } else if (typeof line === "object") {
@@ -678,7 +678,7 @@
       var mediaMatch = s.match(/\.user_uploaded\/[^"'\s]+/g);
       if (mediaMatch) mediaMatch.forEach(function (u) { if (mediaUris.indexOf(u) < 0) mediaUris.push(u); });
 
-      var role = rec.role || rec.type || rec.kind || T("запись", "record");
+      var role = rec.role || rec.type || rec.kind || T("记录", "record");
       var text = rec.text || rec.content || rec.message || rec.delta || "";
       if (typeof text !== "string") text = JSON.stringify(text);
 
@@ -686,8 +686,8 @@
       if (rec.timestamp || rec.time) title += " (" + (rec.timestamp || rec.time) + ")";
       md.push(title, "");
       if (text) md.push(sanitizeText(text), "");
-      if (rec.thinking) md.push(T("Размышления: ```", "### Reasoning\n```"), sanitizeText(String(rec.thinking).slice(0, 4000)), "```", "");
-      if (rec.tool_calls || rec.toolCalls) md.push(T("Инструменты: ```json", "### Tool Calls\n```json"), sanitizeText(JSON.stringify(rec.tool_calls || rec.toolCalls, null, 2)), "```", "");
+      if (rec.thinking) md.push(T("反思：```", "### Reasoning\n```"), sanitizeText(String(rec.thinking).slice(0, 4000)), "```", "");
+      if (rec.tool_calls || rec.toolCalls) md.push(T("工具：```json", "### Tool Calls\n```json"), sanitizeText(JSON.stringify(rec.tool_calls || rec.toolCalls, null, 2)), "```", "");
       if (!text && !rec.tool_calls && !rec.toolCalls && !rec.thinking) md.push("```json", sanitizeText(s.slice(0, 4000)), "```", "");
     });
 
@@ -894,7 +894,7 @@
   // ============================================================================
   async function exportSession(cascadeId, options) {
     if (!cascadeId) {
-      toast(T("Нет открытой сессии для сохранения.", "No open session to save."));
+      toast(T("没有要保存的打开会话。", "No open session to save."));
       return Promise.resolve();
     }
     options = options || {};
@@ -970,10 +970,10 @@
               var buf = new Uint8Array(await r.arrayBuffer());
               attachments.push({ name: fname, data: buf });
             } else {
-              errors.push(T("Вложение ", "Attachment ") + fname + ": HTTP " + r.status);
+              errors.push(T("依恋", "Attachment ") + fname + ": HTTP " + r.status);
             }
           } catch (e) {
-            errors.push(T("Вложение ", "Attachment ") + fname + ": " + e);
+            errors.push(T("依恋", "Attachment ") + fname + ": " + e);
           }
         }
       }
@@ -1056,8 +1056,8 @@
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
         toast(records.length
-          ? T("Сессия сохранена в ZIP.", "Session saved to a ZIP archive.")
-          : T("ZIP сохранён, но транскрипт получить не удалось — см. MANIFEST.txt.",
+          ? T("会话保存在 ZIP 中。", "Session saved to a ZIP archive.")
+          : T("ZIP 已保存，但无法获取文字记录 - 请参阅 MANIFEST.txt。",
               "ZIP saved, but the transcript could not be retrieved — see MANIFEST.txt."));
       }
     }
@@ -1071,7 +1071,7 @@
       agyB64(blob, function (b64) {
         try {
           agyA.saveBlob(agyTok, b64, fname, "application/zip");
-          toast(T("Сессия сохранена: " + fname + " (папка Загрузки).",
+          toast(T("会话已保存：" + fname + "（下载文件夹）。",
                   "Session saved: " + fname + " (Downloads folder)."));
         } catch (e) { agyAnchor(); }
       }, agyAnchor);

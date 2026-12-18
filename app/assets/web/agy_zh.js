@@ -5,7 +5,7 @@
   if (window.__agyRuFixes) return;
   window.__agyRuFixes = true;
 
-  /* ---- Единый диспетчер DOM-мутаций (заменяет 12 subtree-MutationObserver) --- */
+  /* ---- 统一的 DOM 突变管理器（取代 12 个子树-MutationObserver）--- */
   var domBus = window.__agyDomBus || (function () {
     var childFrameCbs = [];
     var childMutCbs = [];
@@ -82,21 +82,21 @@
   })();
   window.__agyDomBus = domBus;
 
-  /* ---- Баг 1: Восстановление маршрута после перезапуска ядра ---------------
-   * restartCore() делает полный reload WebView → React монтируется на «/» (проекты).
-   * Сохранённый href читаем ДО монтирования React (defer-скрипты выполняются
-   * синхронно в порядке загрузки, React тоже defer — выполняется раньше нас,
-   * но history.replaceState здесь меняет URL ДО рендера роутера). */
+  /* ---- Bug 1：重启内核后恢复路由----------------
+   * restartCore() 完全重新加载 WebView → React 安装在“/”（项目）上。
+   * 在安装 React 之前读取保存的 href（执行延迟脚本）
+   * 按照加载顺序同步，React 也延迟 - 在我们之前运行，
+   * 但这里的history.replaceState会在渲染路由器之前更改URL）。 */
   try {
     var __agyNavRestore = localStorage.getItem("__agyNavRestore");
     if (__agyNavRestore) {
       var __agyNavData = JSON.parse(__agyNavRestore);
       if (__agyNavData && __agyNavData.ts && (Date.now() - __agyNavData.ts) < 300000 && __agyNavData.path) {
-        // Относительные URL страницы должны резолвиться от корня ядра: после
-        // replaceState на глубокий маршрут (/c/<uuid>/section/…) без <base>
-        // ./generated/… уходит в /c/generated/…, ядро отдаёт HTML, и скрипты
-        // падают с "Unexpected token '<'". index.html ставит <base> раньше нас,
-        // это страховка для повторного выполнения/отдельной сборки.
+        // 相对页面 URL 必须从内核根解析：之后
+        // 将State替换为深度路由（/c/<uuid>/section/…），不带<base>
+        // ./ generated/… 转到/c/ generated/…，内核发送 HTML 和脚本
+        // 因“意外标记 '<'”而崩溃。 index.html 将 <base> 放在我们前面，
+        // 这是重做/单独构建的保险。
         try {
           if (!document.querySelector("base")) {
             var __agyBase = document.createElement("base");
@@ -104,13 +104,13 @@
             (document.head || document.documentElement).appendChild(__agyBase);
           }
         } catch (_) {}
-        // replaceState до рендера роутера — React Router читает location при монтировании
+        // 路由器渲染之前的replaceState - React Router在安装时读取位置
         if (window.history && window.history.replaceState) {
           window.history.replaceState(null, "", __agyNavData.path);
         }
-        // Запись оставляем: сорвавшаяся загрузка (ядро отдало HTML вместо
-        // скрипта) лечится повторной загрузкой, и путь должен пережить её.
-        // Удаляем только когда нужный маршрут действительно отрисовался.
+        // 我们留下一条注释：加载失败（内核发送了 HTML
+        // script) 通过重新加载进行处理，并且路径应该在其后继续存在。
+        // 只有当实际绘制了所需的路线时，我们才将其删除。
         (function () {
           var tries = 0;
           var t = setInterval(function () {
@@ -131,35 +131,35 @@
   } catch (_) {}
 
 
-  /* Локализация: этот слой дописывает поверх бандла элементы интерфейса,
-     поэтому нужен собственный выбор строки RU/EN. Опираемся на тот же
-     источник истины, что и остальные модули (window.__agyI18n), с откатом
-     на AgyLang и язык системы. */
+  /* 本地化：该层在包的顶部添加界面元素，
+     因此，您需要自己选择 RU/EN 字符串。我们同样依靠
+     与其他模块 (window.__agyI18n) 一样的事实来源，具有回滚功能
+     关于 AgyLang 和系统语言。 */
   function ruLang() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (e) {}
     try {
       var l = window.AgyLang && window.AgyLang.getLang && window.AgyLang.getLang();
-      if (l === "ru") return true;
+      if (l === "zh") return true;
       if (l === "en") return false;
     } catch (e) {}
-    return /^ru\b/i.test(navigator.language || "");
+    return !/^en\b/i.test(navigator.language || "");
   }
   function T(r, e) { return ruLang() ? r : e; }
   window.__agyT = T;
 
   /* The two Gemini announcement cards are supplied by the core in English. */
   var announcementTranslations = {
-    "Gemini 4 Carbon now available!": "Gemini 4 Carbon теперь доступна!",
-    "Both Carbon and Argon are now included as part of the entire Gemini entitlement, so you can use them for much longer.": "Carbon и Argon теперь входят в общий лимит Gemini, поэтому ими можно пользоваться значительно дольше.",
-    "Introducing Gemini 4 Neon": "Представляем Gemini 4 Neon",
-    "Our best balance of intelligence, cost, and latency. Get building today with Neon.": "Оптимальный баланс возможностей, стоимости и скорости ответа. Начните работать с Neon уже сегодня.",
-    "Notification Preferences": "Настройки уведомлений",
-    "Choose whether to be notified when the agent needs your attention or completes a task.": "Выберите, получать ли уведомления, когда агенту требуется ваше внимание или когда он завершает задачу.",
-    "Allow Gemini to notify you when the agent needs your attention or completes a task.": "Разрешите уведомления, когда агенту требуется ваше внимание или когда он завершает задачу."
+    "Gemini 4 Carbon now available!": "Gemini 4 Carbon 现已上市！",
+    "Both Carbon and Argon are now included as part of the entire Gemini entitlement, so you can use them for much longer.": "碳和氩现在包含在双子座总体限制中，因此它们可以使用更长时间。",
+    "Introducing Gemini 4 Neon": "Gemini 4 Neon 简介",
+    "Our best balance of intelligence, cost, and latency. Get building today with Neon.": "能力、成本和响应速度的最佳平衡。今天开始使用 Neon。",
+    "Notification Preferences": "通知设置",
+    "Choose whether to be notified when the agent needs your attention or completes a task.": "选择是否在客服人员需要您的关注或完成任务时接收通知。",
+    "Allow Gemini to notify you when the agent needs your attention or completes a task.": "当客服人员需要您的关注或完成任务时允许通知。"
   };
   function translateAnnouncements(root) {
     if (!ruLang() || !root || !root.isConnected) return;
@@ -268,8 +268,8 @@
           (safeTitle ? '<div style="font-weight:600;font-size:15px;color:var(--foreground,#eee);">' + safeTitle + '</div>' : '') +
           '<div style="font-size:13.5px;line-height:1.45;color:var(--foreground,#ddd);white-space:pre-wrap;word-break:break-word;">' + safeMsg + '</div>' +
           '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">' +
-            '<button type="button" class="agy-dialog-cancel" style="background:var(--muted, #2a2a2e);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.3));border-radius:10px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;">' + T("Отмена", "Cancel") + '</button>' +
-            '<button type="button" class="agy-dialog-ok" style="background:var(--primary, #0b84ff);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;">' + T("Подтвердить", "Confirm") + '</button>' +
+            '<button type="button" class="agy-dialog-cancel" style="background:var(--muted, #2a2a2e);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.3));border-radius:10px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;">' + T("取消", "Cancel") + '</button>' +
+            '<button type="button" class="agy-dialog-ok" style="background:var(--primary, #0b84ff);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;">' + T("确认", "Confirm") + '</button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(dlg);
@@ -349,23 +349,23 @@
       try { primary = getComputedStyle(doc).getPropertyValue("--primary") || ""; } catch (e) {}
     }
 
-    /* agyBrandConfig НЕ перебивает --primary: акцент бренда красит ТОЛЬКО
-       лого/иконки/сплэшскрин (agy_brand.js applyColor()), а --primary
-       берётся напрямую из выбранного пресета темы (Dracula, Monokai и т.д.) */
+    /* agyBrandConfig 不会覆盖 --primary：仅品牌强调色
+       徽标/图标/启动画面 (agy_brand.js applyColor()) 和 --primary
+       直接取自选定的主题预设（Dracula、Monokai 等） */
 
     bg = bg.trim();
     fg = fg.trim();
 
-    // Надёжное определение тёмной/светлой темы:
-    // 1. Проверяем классы document.body (main.js переключает theme-light / theme-dark именно на body)
-    // 2. Вычисляем яркость фона (lum < 128)
+    // 可靠的深色/浅色主题检测：
+    // 1. 检查 document.body 类（main.js 将 theme-light / theme-dark 专门切换到 body）
+    // 2.计算背景亮度（lum < 128）
     var isLight = !!(body && (body.classList.contains("theme-light") || body.classList.contains("light")));
     var isDarkExplicit = !!(body && (body.classList.contains("dark") || body.classList.contains("theme-dark") || body.classList.contains("dark-theme")));
     var tempBgRgb = parseColorToRgb(bg, { r: 24, g: 24, b: 28 });
     var lum = (tempBgRgb.r * 299 + tempBgRgb.g * 587 + tempBgRgb.b * 114) / 1000;
     var isDark = isLight ? false : (isDarkExplicit ? true : lum < 128);
 
-    // Синхронизируем documentElement.classList со значением темы, чтобы CSS-селекторы html.light и html.dark работали безупречно
+    // 将 documentElement.classList 与主题值同步，以便 html.light 和 html.dark CSS 选择器完美工作
     doc.classList.toggle("dark", isDark);
     doc.classList.toggle("light", !isDark);
 
@@ -380,9 +380,9 @@
     var bgRgb = parseColorToRgb(bg, isDark ? { r: 24, g: 24, b: 28 } : { r: 255, g: 255, b: 255 });
     var fgRgb = parseColorToRgb(fg, isDark ? { r: 220, g: 220, b: 220 } : { r: 20, g: 20, b: 20 });
 
-    // Чистая прозрачность: тёмные 0.88 — ровно --background, без акцента в заливке.
-    // Светлые 0.82: фон темы + ~6% --primary. Затемнение к чёрному давало
-    // одинаковую серую плёнку на любой светлой теме.
+    // 纯透明度：深色 0.88 - 恰好 - 背景，不强调填充。
+    // Light 0.82：主题背景 + ~6% --primary。调暗至黑色给出
+    // 任何浅色主题上的相同灰色胶片。
     var sR = bgRgb.r;
     var sG = bgRgb.g;
     var sB = bgRgb.b;
@@ -397,8 +397,8 @@
     }
     var surface = "rgba(" + Math.round(sR) + ", " + Math.round(sG) + ", " +
       Math.round(sB) + ", " + alpha + ")";
-    /* 100% непрозрачная поверхность (alpha 1.0) для выпадающих списков, подменю и контекстных меню:
-       OLED — #000000, тёмные темы — rgb(...), светлые — #ffffff */
+    /* 下拉列表、子菜单和上下文菜单的 100% 不透明表面 (alpha 1.0)：
+       OLED - #000000，深色主题 - rgb(...)，浅色主题 - #ffffff */
     var surfaceDense = isDark
       ? ((doc.classList.contains("theme-oled") || (body && body.classList.contains("theme-oled")))
           ? "#000000"
@@ -451,7 +451,7 @@
 
   /* ---- Usage: "Refreshing…" without changing the panel height ----------
    * 2.4.1 inserts a status row (+ separator) above the quota list while it
-   * refreshes, so the sheet grows and then shrinks. agy_ru.css hides that row;
+   * refreshes, so the sheet grows and then shrinks. agy_zh.css hides that row;
    * here we mirror its presence as a small spinner pinned to the right end of
    * the sheet header (the row with "‹ Usage"). */
   var ROW_SEL = '[data-testid="model-quota-refreshing"]';
@@ -490,8 +490,8 @@
   function label() {
     var lang = "";
     try { lang = (window.AgyLang && window.AgyLang.getLang()) || ""; } catch (e) {}
-    if (lang === "system" || !lang) lang = /^ru\b/i.test(navigator.language || "") ? "ru" : "en";
-    return lang === "ru" ? "Обновление…" : "Refreshing…";
+    if (lang === "system" || !lang) lang = !/^en\b/i.test(navigator.language || "") ? "zh" : "en";
+    return lang === "zh" ? "更新中…" : "Refreshing…";
   }
 
   function place() {
@@ -532,7 +532,7 @@
    * steal focus or cause unwanted keyboard opening when closed, but user focus
    * on the editor must NEVER be blocked, rejected or blurred. */
   var BOX = "[data-testid='agent-input-box']";
-  var CONTROL_BUTTONS = "[data-testid^='model-selector'],[aria-label='Add context'],[aria-label='Добавить контекст']," +
+  var CONTROL_BUTTONS = "[data-testid^='模型选择器'],[aria-label='添加上下文'],[aria-label='添加上下文']," +
                         "#agy-subagent-btn,.agy-shield-btn,[data-testid='model-selector-trigger']";
 
   function isEditor(el) {
@@ -553,18 +553,18 @@
     }
   }
 
-  // При клике на кнопки панели управления (модель, добавить контекст, щит, субагенты), если открывается меню,
-  // убираем фокус с редактора и блокируем паразитный автофокус, чтобы меню отобразилось без открытой клавиатуры.
+  // 当您单击控制面板按钮（模型、添加上下文、屏蔽、子智能体）时，如果打开菜单，
+  // 从编辑器中移除焦点并阻止寄生自动对焦，以便在不打开键盘的情况下显示菜单。
   document.addEventListener("pointerdown", function (e) {
     var t = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
     if (!t || !t.closest) return;
-    var btn = t.closest(CONTROL_BUTTONS) || t.closest("[data-testid^='model-selector'],[aria-label*='context'],[aria-label*='контекст'],[data-testid='model-selector-trigger'],.agy-add-context-menu,[role='menu'],[data-select-popup]");
+    var btn = t.closest(CONTROL_BUTTONS) || t.closest("[data-testid^='model-selector'],[aria-label*='context'],[aria-label*='context'],[data-testid='model-selector-trigger'],.agy-add-context-menu,[role='menu'],[data-select-popup]");
     if (btn) {
       suppressComposerAutofocus(700);
     }
   }, true);
 
-  /* Защита от паразитного автофокуса клавиатуры при открытии и выборе в меню */
+  /* 在菜单中打开和选择时防止键盘寄生自动对焦 */
   document.addEventListener("focusin", function (e) {
     if (Date.now() < toolbarSuppressFocusUntil) {
       var t = e.target;
@@ -576,19 +576,19 @@
     }
   }, true);
 
-  /* Проблема 6: клик по селектору моделей не должен ставить фокус.
-     preventDefault на mousedown убирает захват фокуса кнопкой, но НЕ блокирует
-     click (в отличие от pointerdown), поэтому меню моделей продолжит открываться. */
+  /* 问题 6：单击模型选择器不应设置焦点。
+     mousedown 上的 PreventDefault 会阻止按钮捕获焦点，但不会阻止
+     单击（而不是指针向下），因此模型菜单将继续打开。 */
   document.addEventListener("mousedown", function (e) {
     var t = e.target && e.target.nodeType === 1 ? e.target : null;
     if (!t || !t.closest) return;
-    if (t.closest("[data-testid^='model-selector'],[data-testid='model-selector-trigger'],[aria-label*='context'],[aria-label*='контекст']")) {
+    if (t.closest("[data-testid^='model-selector'],[data-testid='model-selector-trigger'],[aria-label*='context'],[aria-label*='context']")) {
       suppressComposerAutofocus(700);
       try { e.preventDefault(); } catch (_) {}
     }
   }, true);
 
-  // Клик в область редактора передаёт фокус; клики по кнопкам/панели инструментов клавиатуру не вызывают
+  // 单击编辑器区域可转移焦点；单击按钮/工具栏不会调出键盘
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.nodeType === 1 ? e.target : null;
     if (!t || !t.closest) return;
@@ -690,7 +690,7 @@
    * caret when the keyboard opens, dragging the whole chat up ("detached" bug).
    * The only real scroller is `autoscroll-viewport` (the message list), which
    * does not contain the caret, so it is never auto-scrolled by the IME.
-   * agy_ru.css already forces `overflow:hidden` here; this pins the offset in
+   * agy_zh.css already forces `overflow:hidden` here; this pins the offset in
    * case something else nudged it (and neutralises a stale pan on keyboard
    * open/close). Safe to run always — it is a no-op once the offset is 0. */
   var CONVO = "[data-testid='conversation-view']";
@@ -767,7 +767,7 @@
    * imperceptible. CRITICAL: only call this on an element that is ALREADY its own
    * compositing layer (transform/filter/opacity/fixed). Never on <body> or a big
    * content scroller — toggling opacity there restructures child layers and makes
-   * them flash black ("черные пятна"). That is why the earlier broad version was
+   * 它们闪烁黑色（“黑点”）。这就是为什么早期的广泛版本是
    * wrong: here we repaint ONLY the specific layer that blacked out. */
   // Do not mutate compositing transforms on live app layers. Concurrent
   // repaint timers can overwrite an animation or change stacking order.
@@ -878,8 +878,8 @@
       }
     }
   }
-  /* Позиционирование всплывающих окон и списков из архива 03_popup_positioning_engine.js:
-   * Защита от вылета за правый и левый край экрана без ломки ширины и геометрии Base UI. */
+  /* 03_popup_positioning_engine.js 存档中的定位弹出窗口和列表：
+   * 防止从屏幕的左右边缘飞出，而不会破坏基本 UI 的宽度和几何形状。 */
   function compactPoppers() {
     var popups = document.querySelectorAll(
       "[role='menu'], [class*='animate-slideIn']:not([data-select-popup])"
@@ -902,9 +902,9 @@
   }
 
   /* Selects (Base UI select popup):
-   * Списки с описанием пунктов (в Настройках: «Профиль безопасности», «Браузер»)
-   * точно подгоняются по ширине карточки/колонки и выравниваются по ее левому краю,
-   * не выходя за границы. */
+   * 包含项目描述的列表（在“设置”中：“安全配置文件”、“浏览器”）
+   * 精确调整到卡片/列的宽度并与其左边缘对齐，
+   * 不超越界限。 */
   var selTrigger = null, selLoop = 0;
   function selTick() {
     selLoop = 0;
@@ -920,13 +920,13 @@
   document.addEventListener("click", function () {
     if (!selLoop) requestAnimationFrame(selTick);
   }, true);
-  /* «Профиль безопасности» / «Security Preset» и «Политика выполнения
-     JavaScript в браузере» / «Browser JavaScript Execution Policy» — только эти
-     два списка получают плотное стекло (CSS: [data-select-popup][data-agy-dense]).
-     Триггер показывает ТЕКУЩЕЕ значение («Турборежим», «Не спрашивать»), но сам
-     селект помечает себя aria-labelledby="dropdown-label-… dropdown-value-…",
-     где первый id — <span> с заголовком строки настройки. Читаем заголовок
-     оттуда: это не зависит от языка, темы и вёрстки. */
+  /* “安全配置文件”/“安全预设”和“执行策略”
+     浏览器中的 JavaScript”/“浏览器 JavaScript 执行策略” - 仅这些
+     这两个列表得到密集的玻璃（CSS：[data-select-popup][data-agy-dense]）。
+     触发器显示当前值（“Turbo 模式”、“不要询问”），但其本身
+     选择用 aria-labelledby="dropdown-label-... dropdown-value-..." 标记自己，
+     其中第一个 id 是 <span> 以及设置行的标题。读标题
+     从那里：它不依赖于语言、主题和布局。 */
   var DENSE_LABEL = /(Профиль безопасности|Security Preset|Политика выполнения|Execution Polic)/i;
   function denseLabelledBy(tr) {
     var ids = ((tr.getAttribute && tr.getAttribute("aria-labelledby")) || "").split(/\s+/), txt = "";
@@ -936,9 +936,9 @@
     }
     return DENSE_LABEL.test(txt);
   }
-  /* Резерв, если aria-labelledby пропал: поднимаемся по строке настройки, пока
-     она содержит ровно один селект — за её пределы не выходим, иначе под
-     совпадение попали бы все списки страницы. */
+  /* 如果 aria-labelledby 缺失，则保留：向上设置行，直到
+     它只包含一个选择 - 我们不会超出它的限制，否则我们将受到限制
+     匹配将包括页面上的所有列表。 */
   function isDenseSelect(tr, p) {
     if (!tr) return false;
     if (denseLabelledBy(tr)) return true;
@@ -950,8 +950,8 @@
       n = n.parentElement;
       depth++;
     }
-    /* Резервные кандидаты (триггер мог быть определён по aria-controls или
-       aria-expanded) проверяем только по заголовку — без обхода вверх. */
+    /* 备份候选者（触发器可以由 aria-controls 或
+       aria-expanded）我们仅通过标题进行检查 - 不向上。 */
     var cands = [p.id && document.querySelector('[aria-controls="' + p.id + '"]'),
                  document.querySelector('[role="combobox"][aria-expanded="true"], button[aria-expanded="true"]')];
     for (var c = 0; c < cands.length; c++) {
@@ -985,15 +985,15 @@
         continue;
       }
       if (!described) {
-        /* По ширине кнопки-триггера (min-width: var(--trigger-width) из CSS):
-           никакой подгонки под контейнер. На ширину контейнера — только два
-           списка с описаниями (denseLabelledBy: «Глобальные разрешения», «Браузер»). */
+        /* 通过触发按钮宽度（min-width: var(--trigger-width) from CSS）：
+           无需对容器进行调整。每个集装箱宽度只有两个
+           包含描述的列表（denseLabeledBy：“全局权限”、“浏览器”）。 */
         p.style.removeProperty("translate");
         delete p.dataset.agyDx;
         continue;
       }
 
-      /* Плотный непрозрачный фон — для списков с описаниями пунктов. */
+      /* 厚的不透明背景 - 用于带有项目描述的列表。 */
       if (described && !p.hasAttribute("data-leostryx-settings-menu")) {
         var denseSurface = getComputedStyle(document.documentElement)
           .getPropertyValue("--agy-menu-bg").trim() ||
@@ -1030,7 +1030,7 @@
       p.style.setProperty("min-width", "0", "important");
       p.style.setProperty("max-width", targetW + "px", "important");
       var cur = parseFloat(p.dataset.agyDx || "0") || 0;
-      var base = p.getBoundingClientRect().left - cur;      // исходное положение floating-ui
+      var base = p.getBoundingClientRect().left - cur;      // 初始位置浮动ui
       var dx = Math.round(cr.left - base);
       if (dx !== cur) {
         p.dataset.agyDx = String(dx);
@@ -1097,7 +1097,7 @@
     }
   });
 
-  /* The reasoning ("Размышление"/Thinking) block is a maxHeight collapsible with
+  /* 推理（Thinking）块是一个 maxHeight 可折叠的
    * its own scroll/transform panel; on this WebView that panel renders fully
    * black while it streams or when expanded. Repaint its compositing layers as it
    * updates. */
@@ -1212,14 +1212,14 @@
   }
 
   function lines(el) {
-    /* textContent вместо innerText: innerText принудительно пересчитывает
-       layout (рефлоу) и вызывал подтормаживание при открытии медиа-меню. */
+    /* textContent 而不是innerText：innerText 强制重新计算
+       布局（回流）并导致打开媒体菜单时速度变慢。 */
     return (el.textContent || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
   }
 
   function layoutCompact() {
-    /* Ранний выход: если bottom-sheet нет в DOM, ничего не делаем —
-       избегаем лишних querySelectorAll/getComputedStyle на каждую мутацию. */
+    /* 提前退出：如果底部工作表不在 DOM 中，则不执行任何操作 -
+       我们为每个突变避免不必要的 querySelectorAll/getCompulatedStyle。 */
     if (!document.querySelector("[data-testid='bottom-sheet']")) {
       if (sheetTriggers.size) sheetTriggers.clear();
       return;
@@ -1342,10 +1342,10 @@
       if (text.length > 450 || text.length < 20) continue;
       var hasModelNotice =
         (text.indexOf('opus 5.5') >= 0 || text.indexOf('sonnet 5.5') >= 0) &&
-        (text.indexOf('2 ноября') >= 0 || text.indexOf('november 2') >= 0);
+        (text.indexOf('11 月 2 日') >= 0 || text.indexOf('november 2') >= 0);
       var hasNotifNotice =
-        (text.indexOf('настройки уведомлений') >= 0 || text.indexOf('notification preferences') >= 0) &&
-        (text.indexOf('получать ли уведомления') >= 0 || text.indexOf('choose whether to be notified') >= 0 || text.indexOf('разрешите уведомления') >= 0);
+        (text.indexOf('通知设置') >= 0 || text.indexOf('notification preferences') >= 0) &&
+        (text.indexOf('是否接收通知') >= 0 || text.indexOf('choose whether to be notified') >= 0 || text.indexOf('允许通知') >= 0);
       if (!hasModelNotice && !hasNotifNotice) continue;
 
       var container = node;
@@ -1408,11 +1408,11 @@
 (function() {
   var BOX = "[data-testid='agent-input-box']";
 
-  /* Этот IIFE имеет собственный scope: T() из первого блока здесь не виден.
-     Раньше строки были захардкожены по-русски, а в 3.1.9 их перевели на T() —
-     из-за этого блок падал с ReferenceError при инициализации и всё, что ниже
-     (кнопка субагентов, keep-alive, восстановление черновика), не запускалось.
-     Берём общий локализатор из window.__agyT, иначе остаёмся на русском. */
+  /* 这个 IIFE 有它自己的作用域：第一个块中的 T() 在这里不可见。
+     以前，这些行是用俄语硬编码的，但在 3.1.9 中它们被翻译为 T() -
+     因此，该块在初始化期间崩溃并出现 ReferenceError 以及以下所有内容
+     （子智能体按钮、保持活动、草稿恢复），未启动。
+     我们从 window.__agyT 获取通用定位器，否则我们仍使用俄语。 */
   var T = window.__agyT || function (r, e) { return r; };
 
   function getEditor() {
@@ -1497,18 +1497,18 @@
     return ok;
   };
 
-  /* ---- Баг 3: Восстановление черновика текста после перезапуска ядра --------
-   * agy_providers.js сохраняет текст в __agyDraftRestore перед restartCore().
-   * localStorage переживает reload (тот же origin). Ждём появления редактора.
-   * Вставка может попасть в момент, когда приложение ещё поднимает сессию и
-   * затирает содержимое окна ввода, поэтому проверяем результат и повторяем. */
+  /* ---- Bug 3: 重启内核后恢复草稿文本 --------
+   * agy_providers.js 在 restartCore() 之前将文本保存到 __agyDraftRestore。
+   * localStorage 在重新加载后仍然存在（同源）。我们正在等待编辑的出现。
+   * 插入可能发生在应用程序仍在发起会话并且
+   * 覆盖输入窗口的内容，因此我们检查结果并重复。 */
   (function restoreDraftAfterRestart() {
     try {
       var raw = localStorage.getItem("__agyDraftRestore");
       if (!raw) return;
       var d = JSON.parse(raw);
-      /* Черновик сохраняется через innerText, поэтому чипы в нём превращаются в
-         мусорные литералы "@contextScopeItemMention" — вырезаем их перед вставкой. */
+      /* 草稿是通过innerText保存的，所以里面的筹码就变成了
+         垃圾文字“@contextScopeItemMention” - 在插入之前剪切它们。 */
       if (d && typeof d.text === "string") {
         d.text = d.text.replace(/@(?:contextScopeItemMention|scopeItemMention)(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(?:contextScopeItemMention|scopeItemMention)(?![A-Za-z0-9_])/g, "");
       }
@@ -1522,18 +1522,18 @@
         if (nav && nav.path) navTarget = nav.path;
       } catch (_) {}
 
-      // Черновик принадлежит конкретному диалогу. Если первая загрузка после
-      // рестарта ядра сорвалась (ядро отдало HTML вместо скрипта), приложение
-      // открывается на «Проектах» — вставлять текст в композер главного экрана
-      // нельзя, он должен вернуться в тот же чат.
+      // 该草案属于具体对话。如果第一次启动之后
+      // 内核重启失败（内核发送了 HTML 而不是脚本），应用程序
+      // 在“项目”中打开 - 将文本粘贴到主屏幕编辑器中
+      // 不可能，他必须回到原来的聊天状态。
       function convId(p) {
         var m = /^\/c\/([0-9a-f-]{8,})/i.exec(p || "");
         return m ? m[1] : null;
       }
 
-      // Маршрут после перезагрузки может отличаться хэшем/query (приложение
-      // нормализует адрес), из-за чего строгое сравнение не срабатывало и текст
-      // черновика удалялся. Сравниваем ещё и по id диалога.
+      // 重启后的路由可能在哈希/查询方面有所不同（应用程序
+      // 规范化地址），这就是为什么严格比较不起作用并且文本
+      // 该草案已被删除。我们还通过对话 ID 进行比较。
       function onTargetRoute() {
         var cur = location.pathname + location.search + location.hash;
         if (navTarget && cur === navTarget) return true;
@@ -1552,15 +1552,15 @@
         }
         var cur = ((ed.innerText !== undefined ? ed.innerText : ed.textContent) || "").trim();
         var targetText = (d.text || "").trim();
-        // Защита от дублирования: если текст уже присутствует в редакторе (React восстановил состояние сам) — не дублируем!
+        // 复制保护：如果文本已经存在于编辑器中（React 已恢复状态本身），我们不会复制它！
         if (cur && (cur === targetText || cur.indexOf(targetText) >= 0 || targetText.indexOf(cur) >= 0)) {
           try { localStorage.removeItem("__agyDraftRestore"); } catch (_) {}
           return;
         }
         window.__agyInsertIntoChat(d.text, false);
         try { console.info("[AGY draft] restored " + targetText.length + " chars into " + location.pathname); } catch (_) {}
-        // React может перерисовать композер и стереть вставку — проверяем и
-        // повторяем один раз, но запись удаляем только после успешной вставки.
+        // React 可以重画作曲家并删除插入 - 我们检查并
+        // 重复一次，但只有在成功插入后才删除该条目。
         setTimeout(function () {
           try {
             var ed2 = document.querySelector(BOX_SEL + " [contenteditable='true']");
@@ -1587,7 +1587,7 @@
         }
         if (++attempts > 100) {
           clearInterval(t);
-          // маршрут так и не вернулся — не оставляем черновик чужому чату
+          // 路线再也没有回来 - 我们不会在别人的聊天中留下草稿
           try { console.warn("[AGY draft] route did not return (" + navTarget + " vs " + location.pathname + "), draft dropped"); } catch (_) {}
           try { localStorage.removeItem("__agyDraftRestore"); } catch (_) {}
         }
@@ -1645,7 +1645,7 @@
   var lastProgressNotify = 0;
   var progressNotifiedThisRun = false;
   var progressRunningLast = false;
-  // Shield "Не спрашивать" (auto) mode = terminal auto-execution EAGER (3)
+  // 屏蔽“不要询问”（自动）模式 = 终端自动执行 EAGER (3)
   // in the agyShieldOv mirror. In that mode no approval notification should
   // ever be sent — at most a passive progress message.
   function shieldAutoMode() {
@@ -1678,13 +1678,13 @@
       if (approveBtn) {
         var now = Date.now();
         var container = approveBtn.closest("[class*='step'],[class*='card'],[role='dialog']") || approveBtn.parentElement;
-        var textSnippet = container ? (container.textContent || "").replace(/\s+/g, " ").trim().slice(0, 160) : T("Требуется подтверждение действия агента", "The agent requires your confirmation");
+        var textSnippet = container ? (container.textContent || "").replace(/\s+/g, " ").trim().slice(0, 160) : T("需要智能体确认", "The agent requires your confirmation");
         // Deduplicate by snippet: the same pending approval notifies ONCE.
         // Re-allow the same snippet only after 5 minutes (user dismissed it).
         if (textSnippet !== lastApprovalSnippet || (now - lastNotifiedApproval > 300000)) {
           lastApprovalSnippet = textSnippet;
           lastNotifiedApproval = now;
-          window.AgyShade.notify("agent_approval", T("Leostryx — Требуется подтверждение", "Leostryx — Confirmation required"), textSnippet, true);
+          window.AgyShade.notify("agent_approval", T("Leostryx - 需要确认", "Leostryx — Confirmation required"), textSnippet, true);
         }
       } else if (document.hidden) {
         // Approval resolved (or none pending): drop stale approval / progress notifications.
@@ -1706,7 +1706,7 @@
             if (!isStreaming) {
               lastNotifiedMessage = respText;
               var snippet = respText.slice(0, 150) + (respText.length > 150 ? "..." : "");
-              window.AgyShade.notify("agent_reply", T("Leostryx — Ответ агента", "Leostryx — Agent reply"), snippet, false);
+              window.AgyShade.notify("agent_reply", T("Leostryx - 智能体响应", "Leostryx — Agent reply"), snippet, false);
             }
           }
         }
@@ -1727,14 +1727,14 @@
   };
 
   var CHAT_SUBAGENTS = [
-    { id: "self", name: "self", title: T("Текущий агент", "Current agent"), desc: T("Копия контекста и инструментов", "Copy of context and tools"), svg: SVG_ICONS.bot },
-    { id: "research", name: "research", title: T("Исследователь", "Researcher"), desc: T("Поиск в кодовой базе и сети", "Codebase and web search"), svg: SVG_ICONS.search },
-    { id: "android-debugger", name: "android-debugger", title: T("Android отладчик", "Android debugger"), desc: T("Краши, logcat, JNI, jadx-agy", "Crashes, logcat, JNI, jadx-agy"), svg: SVG_ICONS.bug },
-    { id: "code-reviewer", name: "code-reviewer", title: T("Код-ревью", "Code review"), desc: T("Поиск багов и утечек памяти", "Bug and memory-leak hunting"), svg: SVG_ICONS.code },
-    { id: "docs-architect", name: "docs-architect", title: T("Архитектор доков", "Docs architect"), desc: T("README, CHANGELOG, Mermaid", "README, CHANGELOG, Mermaid"), svg: SVG_ICONS.doc },
-    { id: "security-auditor", name: "security-auditor", title: T("Аудитор безопасности", "Security auditor"), desc: T("OWASP Top 10, уязвимости", "OWASP Top 10, vulnerabilities"), svg: SVG_ICONS.shield },
-    { id: "test-engineer", name: "test-engineer", title: T("Инженер тестов", "Test engineer"), desc: T("Модульные и интеграционные тесты", "Unit and integration tests"), svg: SVG_ICONS.test },
-    { id: "image-generator", name: "image-generator", title: T("Генератор картинок", "Image generator"), desc: T("Создание и редактирование изображений", "Image creation and editing"), svg: SVG_ICONS.image }
+    { id: "self", name: "self", title: T("当前智能体", "Current agent"), desc: T("上下文和工具的副本", "Copy of context and tools"), svg: SVG_ICONS.bot },
+    { id: "research", name: "research", title: T("研究员", "Researcher"), desc: T("搜索代码库和网络", "Codebase and web search"), svg: SVG_ICONS.search },
+    { id: "android-debugger", name: "android-debugger", title: T("安卓调试器", "Android debugger"), desc: T("崩溃、logcat、JNI、jadx-agy", "Crashes, logcat, JNI, jadx-agy"), svg: SVG_ICONS.bug },
+    { id: "code-reviewer", name: "code-reviewer", title: T("代码审查", "Code review"), desc: T("查找错误和内存泄漏", "Bug and memory-leak hunting"), svg: SVG_ICONS.code },
+    { id: "docs-architect", name: "docs-architect", title: T("码头建筑师", "Docs architect"), desc: T("README, CHANGELOG, Mermaid", "README, CHANGELOG, Mermaid"), svg: SVG_ICONS.doc },
+    { id: "security-auditor", name: "security-auditor", title: T("安全审核员", "Security auditor"), desc: T("OWASP Top 10，漏洞", "OWASP Top 10, vulnerabilities"), svg: SVG_ICONS.shield },
+    { id: "test-engineer", name: "test-engineer", title: T("测试工程师", "Test engineer"), desc: T("单元和集成测试", "Unit and integration tests"), svg: SVG_ICONS.test },
+    { id: "image-generator", name: "image-generator", title: T("图像生成器", "Image generator"), desc: T("图像创建与编辑", "Image creation and editing"), svg: SVG_ICONS.image }
   ];
 
   function getSubagentsCatalog() {
@@ -1746,7 +1746,7 @@
         if (Array.isArray(extra)) {
           extra.forEach(function (x) {
             if (x && x.name && !list.some(function (i) { return i.name === x.name; })) {
-              list.push({ id: x.name, name: x.name, title: x.title || x.name, desc: x.desc || T("Кастомный субагент", "Custom subagent"), svg: SVG_ICONS.cpu });
+              list.push({ id: x.name, name: x.name, title: x.title || x.name, desc: x.desc || T("定制子智能体", "Custom subagent"), svg: SVG_ICONS.cpu });
             }
           });
         }
@@ -1786,8 +1786,8 @@
     hdr.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;" +
       "border-bottom:1px solid rgba(127,127,127,.18);margin-bottom:4px;font-size:13px;font-weight:600;color:var(--foreground,#eee)";
     hdr.innerHTML = "<span style='display:inline-flex;align-items:center;gap:6px'>" + SVG_ICONS.bot +
-      "<span>" + T("Субагенты", "Subagents") + "</span></span>" +
-      "<span style='font-size:11px;font-weight:400;color:#888'>" + T("нажмите для вызова", "tap to invoke") + "</span>";
+      "<span>" + T("子智能体", "Subagents") + "</span></span>" +
+      "<span style='font-size:11px;font-weight:400;color:#888'>" + T("按通话", "tap to invoke") + "</span>";
     pop.appendChild(hdr);
 
     var list = getSubagentsCatalog();
@@ -1848,14 +1848,14 @@
     }
   }, true);
 
-  /* React владеет футером окна ввода, а наша кнопка — чужой узел в его списке
-   * детей. React перерисовывает эту строку на каждое изменение состояния
-   * композера (первый символ, появление «отправить», чипы вложений); вставка
-   * узла в этот момент заставляет React пересобрать строку, contenteditable
-   * пересоздаётся, фокус теряется, и Android закрывает клавиатуру — она
-   * начинает открываться/закрываться при каждом тапе по полю. Поэтому футер
-   * правится только когда редактор НЕ в фокусе; после потери фокуса кнопка
-   * возвращается сразу (focusout) или следующим тиком 400 мс. */
+  /* React 拥有输入窗口的页脚，而我们的按钮是其列表中的外部节点
+   * 孩子们。 React 在每次状态改变时重画这条线
+   * 作曲家（第一个字符、“发送”的外观、附件芯片）；插入
+   * 此时节点强制React重建字符串，contenteditable
+   * 被重新创建，焦点丢失，Android 关闭键盘 - 它
+   * 每次点击该字段时都会开始打开/关闭。因此页脚
+   * 仅当编辑器未处于焦点时才更正；失去焦点按钮后
+   * 立即返回（焦点离开）或在下一个 400 毫秒滴答处返回。 */
   function composerEditorFocused() {
     var ae = document.activeElement;
     if (!ae || ae === document.body || !ae.closest) return false;
@@ -1867,9 +1867,9 @@
   function attachSubagentButton() {
     var box = document.querySelector(BOX);
     if (!box) { closeSubagentsMenu(); return; }
-    if (composerEditorFocused()) return;     // не трогаем DOM во время ввода
+    if (composerEditorFocused()) return;     // 打字时不要触碰 DOM
 
-    var plus = box.querySelector("button[aria-label='Add context'], button[aria-label='Добавить контекст'], [data-testid='attach-button']");
+    var plus = box.querySelector("按钮[aria-label='添加上下文'], 按钮[aria-label='添加上下文'], [data-testid='attach-button']");
     var footer = plus ? plus.closest("[class*='input-footer']") : box.querySelector("[class*='input-footer']");
     if (!footer) return;
     var group = footer.lastElementChild;
@@ -1882,15 +1882,15 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.id = "agy-subagent-btn";
-    btn.title = T("Субагенты (вызов в чате)", "Subagents (invoke in chat)");
-    btn.setAttribute("aria-label", T("Субагенты", "Subagents"));
+    btn.title = T("子智能体（聊天呼叫）", "Subagents (invoke in chat)");
+    btn.setAttribute("aria-label", T("子智能体", "Subagents"));
     btn.className = "agy-subagent-btn p-1.5 rounded-full text-secondary-foreground hover:bg-secondary cursor-pointer";
     btn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;" +
       "padding:0;border:0;border-radius:9999px;background:transparent;cursor:pointer;line-height:1;" +
       "color:var(--secondary-foreground, currentColor);flex-shrink:0;transition:background-color .15s, color .15s";
     btn.innerHTML = SVG_ICONS.bot;
     btn.addEventListener("pointerdown", function (e) {
-      e.preventDefault();       // иначе тап по кнопке уводит фокус и дёргает клавиатуру
+      e.preventDefault();       // 否则，点击按钮会夺走焦点并猛烈敲击键盘
       e.stopPropagation();
     });
     btn.addEventListener("click", function (e) {
@@ -1923,7 +1923,7 @@
     setInterval(attachSubagentButton, 1500);
   }
 
-  // Пока редактор в фокусе мы молчим — вернуть кнопку сразу после blur.
+  // 当编辑器处于焦点时，我们保持沉默 - 模糊后立即返回按钮。
   document.addEventListener("focusout", function (e) {
     var t = e.target;
     if (t && t.closest && t.closest(BOX)) setTimeout(attachSubagentButton, 0);
@@ -1994,8 +1994,8 @@
         "[data-tooltip-id='input-send-button-cancel-tooltip']," +
         "[data-tooltip-id='input-send-button-cancel']," +
         "[data-testid='send-button-pending']," +
-        "[aria-label='Stop'],[aria-label='Остановить']," +
-        "[aria-label='Cancel'],[aria-label='Отмена']," +
+        "[aria-label='停止'],[aria-label='停止']," +
+        "[aria-label='取消'],[aria-label='取消']," +
         "[data-state='streaming'],[data-streaming='true']," +
         ".agy-streaming-indicator")) {
         return true;
@@ -2121,25 +2121,25 @@
   try { sessionStorage.removeItem("agy_composer_draft"); } catch (e) {}
 })();
 
-/* ---- Баг 3: вложения в окне ввода переживают переключение ядра ------------
- * Переключение ядра — это остановка core. UI грузится по HTTPS с того же
- * самого core (https://127.0.0.1:48155/), поэтому restartCore() = страница
- * умирает и грузится заново: React-состояние окна ввода (текст и файлы)
- * исчезает. Текст восстанавливает __agyDraftRestore, а вложения так нельзя —
- * File-объекты живут только в памяти вкладки.
+/* ---- 错误 3：输入窗口中的附件在内核切换后仍然存在 ------------
+ * 切换核心意味着停止核心。 UI 通过 HTTPS 从同一网络加载
+ * 核心本身（https://127.0.0.1:48155/),所以restartCore（）=页面
+ * 死掉并再次加载：反应输入窗口状态（文本和文件）
+ * 消失。文本由 __agyDraftRestore 恢复，但附件不能通过这种方式完成 -
+ * 文件对象仅存在于选项卡的内存中。
  *
- * Поэтому выбранные файлы сразу складываем в IndexedDB (origin тот же —
- * https://127.0.0.1:48155) и после возврата ядра отдаём их обратно в штатный
- * <input type=file> окна ввода: приложение само их загрузит и покажет как
- * обычные вложения, без обходов React-состояния.
+ * 因此，我们立即将选定的文件添加到IndexedDB中（起源是一样的——
+ * https://127.0.0.1:48155) 返回内核后我们将它们恢复为标准内核
+ * <input type=file> 输入窗口：应用程序将自行加载它们并向您展示如何
+ * 常规附件，无需 React 状态遍历。
  *
- * Копию удаляем, когда вложения исчезли из окна ввода (отправка или удаление),
- * чтобы при следующем переключении не воскресить уже отправленный файл. */
+ * 当附件从输入窗口消失（发送或删除）时，我们删除副本，
+ * 这样下次切换时，就不会恢复已发送的文件。 */
 (function () {
   var DB_NAME = "agyComposerRestore", STORE = "pending", KEY = "attachments";
   var TS_KEY = "__agyAttachTs";
-  var TTL = 180000;          // сколько живёт отметка о выборе файлов
-  var injecting = false;     // защита от повторного перехвата своего же change
+  var TTL = 180000;          // 文件选择标记持续多长时间？
+  var injecting = false;     // 防止重复拦截您自己的更改
   var lastPickAt = 0;
 
   function openDB() {
@@ -2208,8 +2208,8 @@
   function fileInputs() {
     var all = Array.prototype.slice.call(document.querySelectorAll("input[type='file']"));
     return all.filter(function (el) {
-      // У загрузки файлов проекта свой data-testid, у диалогов — свои input'ы:
-      // трогаем только поле выбора вложений окна ввода.
+      // 加载项目文件有自己的数据testid，对话框有自己的输入：
+      // 我们只触摸输入窗口的附件选择字段。
       if (el.getAttribute("data-testid")) return false;
       if (el.closest("[role='dialog'],[aria-modal='true']")) return false;
       return true;
@@ -2224,7 +2224,7 @@
     return near[near.length - 1] || list[list.length - 1];
   }
 
-  /* 1. Запоминаем каждый выбор файла в окне ввода (накапливаем, а не перезаписываем). */
+  /* 1. 我们记住输入窗口中的每个文件选择（累积，而不是覆盖）。 */
   document.addEventListener("change", function (e) {
     if (injecting) return;
     var el = e.target;
@@ -2241,11 +2241,11 @@
     });
   }, true);
 
-  /* 2. Вложения удаляем ТОЛЬКО после отправки сообщения или явного удаления пользователем. */
+  /* 2. 附件仅在发送消息或用户明确删除后才会删除。 */
   (function watchConsumed() {
     var prev = -1;
     setInterval(function () {
-      // Защита: во время смены ядра или показа экрана загрузки НЕ сбрасываем вложения!
+      // 保护：在更改内核或显示加载屏幕时，请勿重置附件！
       try {
         if (localStorage.getItem("__agyCoreRestart") || (window.__agyLoading && typeof window.__agyLoading.isActive === "function" && window.__agyLoading.isActive())) {
           return;
@@ -2274,7 +2274,7 @@
     }, 900);
   })();
 
-  /* 3. После возврата ядра отдаём файлы обратно в окно ввода. */
+  /* 3. 返回内核后，我们将文件发送回输入窗口。 */
   (function restoreAfterRestart() {
     var ts = 0;
     try { ts = parseInt(localStorage.getItem(TS_KEY) || "0", 10); } catch (e) { return; }
