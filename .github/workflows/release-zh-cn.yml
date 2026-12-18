@@ -49,8 +49,11 @@ jobs:
           node --test tests/unit/test_zh_cn_localization.test.mjs
 
       - name: Applicable unit tests (passing upstream baseline)
+        env:
+          PREFIX: ${{ github.workspace }}/ci-prefix
         run: |
           set -euo pipefail
+          mkdir -p "${PREFIX}"
           node --test \
             tests/unit/test_workspace_cleanup.test.mjs \
             tests/unit/test_binary_compat.test.mjs \
