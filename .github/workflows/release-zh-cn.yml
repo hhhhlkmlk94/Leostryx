@@ -91,8 +91,8 @@ jobs:
       - name: Verify APK and stage release asset
         run: |
           set -euo pipefail
-          VERSION="$(python3 -c "import sys; sys.path.insert(0,'tools'); import axml_version; print(axml_version.patch('app/AndroidManifest.xml', write=False)[0])")"
-          VCODE="$(python3 -c "import sys; sys.path.insert(0,'tools'); import axml_version; print(axml_version.patch('app/AndroidManifest.xml', write=False)[1])")"
+          VERSION="$(python3 -c "import sys; sys.path.insert(0,'tools'); import axml_version; print(axml_version.patch('app/AndroidManifest.xml', write=False)[0])" | tail -n 1)"
+          VCODE="$(python3 -c "import sys; sys.path.insert(0,'tools'); import axml_version; print(axml_version.patch('app/AndroidManifest.xml', write=False)[1])" | tail -n 1)"
           SRC="dist/signed/Leostryx-${VERSION}-standard.apk"
           test -f "${SRC}"
           mkdir -p "${RUNNER_TEMP}/release"
