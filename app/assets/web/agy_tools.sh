@@ -69,7 +69,7 @@ fail() { printf '@@error %s\n' "$*"; exit 1; }
 # dies with "the trustAnchors parameter must be non-empty".
 # Repair it in-process so downloads work no matter how we were started.
 jvm_env_ensure() {
-    local c store="" pass="" magic add="" selfsuff=""
+    local c store="" pass="" magic add="" selfsuff="" tmpd=""
     for c in "${JAVA_HOME:-}/lib/security/cacerts" \
              "$PREFIX/lib/jvm/java-21-openjdk/lib/security/cacerts" \
              "$PREFIX/lib/jvm/java-17-openjdk/lib/security/cacerts" \
@@ -94,9 +94,12 @@ jvm_env_ensure() {
         *-Duser.home=*) : ;;
         *) add="$add -Duser.home=$HOME" ;;
     esac
+    tmpd="${TMPDIR:-$PREFIX/tmp}"
+    if [ ! -d "$tmpd" ] || [ ! -w "$tmpd" ]; then tmpd="$PREFIX/tmp"; fi
+    mkdir -p "$tmpd" 2>/dev/null || true
     case "${JAVA_TOOL_OPTIONS:-}" in
         *-Djava.io.tmpdir=*) : ;;
-        *) add="$add -Djava.io.tmpdir=$PREFIX/tmp" ;;
+        *) add="$add -Djava.io.tmpdir=$tmpd" ;;
     esac
     if [ -n "$store" ] && [ -z "$selfsuff" ]; then
         case "${JAVA_TOOL_OPTIONS:-}" in
@@ -339,27 +342,40 @@ ensure_index() {
     fi
 }
 
+# Single source for the Android SDK/NDK/Java profile: the same template is
+# shipped as overlay/etc/profile.d/60-agy-android.sh and embedded verbatim in
+# agy-fix-paths. write_env never keeps a second, drifting copy.
+android_env_profile() {
+    cat <<'AGY_ANDROID_PROFILE'
+# 60-agy-android.sh — Android SDK / NDK / Java for shells and Gradle.
+# AGY-ANDROID-ENV-v1; canonical overlay template mirrored by agy-fix-paths.
+# Device paths come from $PREFIX and $HOME at run time, never from constants.
+_agy_sdk="${HOME:-}/android-sdk"
+export ANDROID_HOME="$_agy_sdk"
+export ANDROID_SDK_ROOT="$_agy_sdk"
+[ -d "$_agy_sdk/cmdline-tools/latest/bin" ] && export PATH="$PATH:$_agy_sdk/cmdline-tools/latest/bin"
+for _d in "$_agy_sdk"/ndk/*/; do [ -d "$_d" ] && export ANDROID_NDK_HOME="${_d%/}" ANDROID_NDK_ROOT="${_d%/}"; done; unset _d
+[ -n "${JAVA_HOME:-}" ] && [ ! -x "$JAVA_HOME/bin/java" ] && unset JAVA_HOME
+[ -z "${JAVA_HOME:-}" ] && [ -x "${PREFIX:-}/lib/jvm/java-21-openjdk/bin/java" ] && export JAVA_HOME="${PREFIX:-}/lib/jvm/java-21-openjdk"
+[ -z "${JAVA_HOME:-}" ] && [ -x "${PREFIX:-}/lib/jvm/java-17-openjdk/bin/java" ] && export JAVA_HOME="${PREFIX:-}/lib/jvm/java-17-openjdk"
+[ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] && export PATH="$JAVA_HOME/bin:$PATH"
+[ -d "${HOME:-}/flutter_sdk/bin" ] && export PATH="${HOME:-}/flutter_sdk/bin:$PATH" && export FLUTTER_ROOT="${HOME:-}/flutter_sdk"
+export GRADLE_USER_HOME="${HOME:-}/.gradle"
+# tesseract is built for a Termux prefix and looks for language data outside
+# this sandbox; point it at the real models instead, otherwise
+# "tesseract --list-langs" reports 0 languages and OCR runs fail.
+[ -d "${PREFIX:-}/share/tessdata" ] && export TESSDATA_PREFIX="${PREFIX:-}/share/tessdata"
+unset _agy_sdk
+AGY_ANDROID_PROFILE
+}
+
 write_env() {
     mkdir -p "$(dirname "$ENVF")" "$PREFIX/tmp"
     local env_tmp="$PREFIX/tmp/.agy-envf-$$-$RANDOM" changed=0
-    cat > "$env_tmp" <<EOF
-# Written by Settings › Tools. Android SDK / NDK / Java for shells and Gradle.
-export ANDROID_HOME="$SDK"
-export ANDROID_SDK_ROOT="$SDK"
-[ -d "$SDK/cmdline-tools/latest/bin" ] && export PATH="\$PATH:$SDK/cmdline-tools/latest/bin"
-for _d in "$SDK"/ndk/*/; do [ -d "\$_d" ] && export ANDROID_NDK_HOME="\${_d%/}" ANDROID_NDK_ROOT="\${_d%/}"; done; unset _d
-[ -n "\${JAVA_HOME:-}" ] && [ ! -x "\$JAVA_HOME/bin/java" ] && unset JAVA_HOME
-[ -z "\${JAVA_HOME:-}" ] && [ -x "$PREFIX/lib/jvm/java-21-openjdk/bin/java" ] && export JAVA_HOME="$PREFIX/lib/jvm/java-21-openjdk"
-[ -z "\${JAVA_HOME:-}" ] && [ -x "$PREFIX/lib/jvm/java-17-openjdk/bin/java" ] && export JAVA_HOME="$PREFIX/lib/jvm/java-17-openjdk"
-[ -n "\${JAVA_HOME:-}" ] && [ -x "\$JAVA_HOME/bin/java" ] && export PATH="\$JAVA_HOME/bin:\$PATH"
-[ -d "$HOME/flutter_sdk/bin" ] && export PATH="$HOME/flutter_sdk/bin:\$PATH" && export FLUTTER_ROOT="$HOME/flutter_sdk"
-export GRADLE_USER_HOME="\$HOME/.gradle"
-# tesseract is built for a /data/data/com.termux prefix and therefore looks for
-# its language data in a directory this sandbox cannot read. Point it at the
-# real models instead, otherwise "tesseract --list-langs" reports 0 languages
-# and every OCR run fails even though the package is installed.
-[ -d "$PREFIX/share/tessdata" ] && export TESSDATA_PREFIX="$PREFIX/share/tessdata"
-EOF
+    if ! android_env_profile > "$env_tmp"; then
+        rm -f "$env_tmp"
+        fail "write $ENVF"
+    fi
     # Only touch the file when the content really differs: selfheal counts a
     # repair by exit status, and an unconditional rewrite never reaches fixed=0.
     if cmp -s "$env_tmp" "$ENVF"; then
@@ -426,7 +442,7 @@ EOF
 # scripts with "#!/usr/bin/env" / "#!/bin/sh" shebangs, which do not exist on
 # Android) need bridges of their own; the Android/Java env is loaded in each.
 RB="$PREFIX/../runtime/bin"
-BRIDGED="node npm npx corepack yarn pnpm pnpx tsc tsserver java javac javap jdeps jshell jar keytool kotlin kotlinc gradle mvn sdkmanager avdmanager apkanalyzer lint ndk-build aapt aapt2 aidl d8 apksigner zipalign adb apktool jadx ffmpeg ffprobe tesseract magick convert"
+BRIDGED="node npm npx corepack yarn pnpm pnpx tsc tsserver java javac javap jdeps jshell jar keytool kotlin kotlinc gradle mvn sdkmanager avdmanager apkanalyzer lint ndk-build aapt aapt2 aidl d8 apksigner zipalign adb apktool jadx ffmpeg ffprobe tesseract magick convert git"
 make_bridge() { # name
     local name="$1" target="$PREFIX/bin/$1" first runner="" tmp="$RB/.agy-bridge-$1-$$"
     [ -e "$target" ] || return 0
@@ -441,20 +457,73 @@ make_bridge() { # name
 # AGY tools bridge -> \$PREFIX/bin/$name
 PREFIX='$PREFIX'
 export PREFIX TERMUX__PREFIX="\$PREFIX"
-[ -f "\$PREFIX/lib/libtermux-exec.so" ] && export LD_PRELOAD="\$PREFIX/lib/libtermux-exec.so"
-export LD_LIBRARY_PATH="\$PREFIX/lib"
+export TERMUX_APP__DATA_DIR="\${PREFIX%/*}"
+export HOME="\${HOME:-\${PREFIX%/usr}/home}"
+# AGY-CORE-ENV: keep runtime bridges first, without dropping caller entries.
+_agy_join_unique() {
+    _agy_joined=""
+    _agy_saved_ifs="\$IFS"
+    _agy_had_noglob=0
+    case "\$-" in *f*) _agy_had_noglob=1 ;; esac
+    set -f
+    IFS="\${2:-:}"
+    for _agy_entry in \$1; do
+        [ -n "\$_agy_entry" ] || continue
+        case ":\$_agy_joined:" in *":\$_agy_entry:"*) ;; *) _agy_joined="\${_agy_joined:+\$_agy_joined:}\$_agy_entry" ;; esac
+    done
+    IFS="\$_agy_saved_ifs"
+    [ "\$_agy_had_noglob" = 1 ] || set +f
+}
+_agy_rb="\$HOME/runtime/bin"
+_agy_head="\$PREFIX/bin:/system/bin"
+[ ! -d "\$_agy_rb" ] || _agy_head="\$_agy_rb:\$_agy_head"
+_agy_join_unique "\$_agy_head:\${PATH:-}"
+export PATH="\$_agy_joined"
+_agy_join_unique "\$PREFIX/lib:\${LD_LIBRARY_PATH:-}"
+export LD_LIBRARY_PATH="\$_agy_joined"
+_agy_preload="\${LD_PRELOAD:-}"
+# LSE compatibility must precede termux-exec, and inherited preloads survive.
+[ ! -f "\$PREFIX/lib/liblse_compat.so" ] || _agy_preload="\$PREFIX/lib/liblse_compat.so:\$_agy_preload"
+[ ! -f "\$PREFIX/lib/libtermux-exec.so" ] || _agy_preload="\$_agy_preload:\$PREFIX/lib/libtermux-exec.so"
+_agy_join_unique "\$_agy_preload"
+if [ -n "\$_agy_joined" ]; then export LD_PRELOAD="\$_agy_joined"; else unset LD_PRELOAD; fi
+# TMPDIR follows a writable caller value; fall back to the prefix tmp dir.
+_agy_tmp="\${TMPDIR:-}"
+case "\$_agy_tmp" in /*) ;; *) _agy_tmp="" ;; esac
+[ -n "\$_agy_tmp" ] || _agy_tmp="\$PREFIX/tmp"
+mkdir -p "\$_agy_tmp" 2>/dev/null || true
+if [ ! -d "\$_agy_tmp" ] || [ ! -w "\$_agy_tmp" ]; then
+    _agy_tmp="\$PREFIX/tmp"
+    mkdir -p "\$_agy_tmp" 2>/dev/null || true
+fi
+export TMPDIR="\$_agy_tmp"
+if [ -z "\${AGY_APPLICATION_ID:-}" ]; then
+    _agy_pkg_dir="\${PREFIX%/files/usr}"
+    AGY_APPLICATION_ID="\${_agy_pkg_dir##*/}"
+    export AGY_APPLICATION_ID
+fi
+export SSL_CERT_FILE="\$PREFIX/etc/tls/cert.pem"
+export CURL_CA_BUNDLE="\$PREFIX/etc/tls/cert.pem"
+export GIT_SSL_CAINFO="\$PREFIX/etc/tls/cert.pem"
+export GIT_CONFIG_NOSYSTEM=1
+export GIT_ATTR_NOSYSTEM=1
+export GIT_TEMPLATE_DIR="\$PREFIX/share/git-core/templates"
+export GIT_EXEC_PATH="\$PREFIX/libexec/git-core"
+export OPENSSL_CONF="\$PREFIX/etc/tls/openssl.cnf"
+export PAGER="\${PAGER:-less}"
+export LANG="\${LANG:-C.UTF-8}"
+export TZ="\${TZ:-UTC}"
+unset _agy_rb _agy_head _agy_preload _agy_joined _agy_saved_ifs _agy_entry _agy_had_noglob _agy_tmp _agy_pkg_dir
+unset -f _agy_join_unique
 case "$name" in
   java|javac|javap|jdeps|jshell|jar|keytool|kotlin|kotlinc|gradle|mvn|sdkmanager|avdmanager|apkanalyzer|lint|d8|apksigner|apktool|jadx)
     case " \${JAVA_TOOL_OPTIONS:-} " in *" -Duser.home="*) ;; *) JAVA_TOOL_OPTIONS="\${JAVA_TOOL_OPTIONS:+\$JAVA_TOOL_OPTIONS }-Duser.home=\$HOME" ;; esac
-    case " \$JAVA_TOOL_OPTIONS " in *" -Djava.io.tmpdir="*) ;; *) JAVA_TOOL_OPTIONS="\$JAVA_TOOL_OPTIONS -Djava.io.tmpdir=\$PREFIX/tmp" ;; esac
+    case " \$JAVA_TOOL_OPTIONS " in *" -Djava.io.tmpdir="*) ;; *) JAVA_TOOL_OPTIONS="\$JAVA_TOOL_OPTIONS -Djava.io.tmpdir=\$TMPDIR" ;; esac
     export JAVA_TOOL_OPTIONS ;;
 esac
 case "$name" in
   gradle) case " \${GRADLE_OPTS:-} " in *" -Dorg.gradle.native="*) ;; *) export GRADLE_OPTS="\${GRADLE_OPTS:+\$GRADLE_OPTS }-Dorg.gradle.native=false" ;; esac ;;
 esac
-export PATH="\$PREFIX/../runtime/bin:\$PREFIX/bin:/system/bin"
-TMPDIR="\$PREFIX/tmp"; export TMPDIR
-export OPENSSL_CONF="\$PREFIX/etc/tls/openssl.cnf" SSL_CERT_FILE="\$PREFIX/etc/tls/cert.pem" CURL_CA_BUNDLE="\$PREFIX/etc/tls/cert.pem"
 [ -f "\$PREFIX/etc/profile.d/60-agy-android.sh" ] && . "\$PREFIX/etc/profile.d/60-agy-android.sh"
 # Resolve symlinks: scripts like ndk-build locate their resources via \$0.
 exec $runner"\$(readlink -f "\$PREFIX/bin/$name")" "\$@"
@@ -679,6 +748,21 @@ op_status() {
                 -print -quit 2>/dev/null)"
         [ -n "$pf" ] && say "@@pip $pd ok" || say "@@pip $pd -"
     done
+    # Seeded environment packages (native installer + selfheal). Values may
+    # contain spaces ("failed: reason"): the UI takes everything after name.
+    # A missing state file simply means "no seeds recorded" and is not an error.
+    if [ -f "$HOME/.agy-env-seeds.properties" ]; then
+        awk '
+            /^[A-Za-z0-9_.+-]+\.status=/ {
+                i = index($0, "="); k = substr($0, 1, i - 1); v = substr($0, i + 1)
+                sub(/\.status$/, "", k)
+                gsub(/\r/, "", v)
+                gsub(/\\/, "\\\\", v)
+                st[k] = v
+            }
+            END { for (k in st) print "@@seed " k " " st[k] }
+        ' "$HOME/.agy-env-seeds.properties" 2>/dev/null | sort -k2,2
+    fi
     say "@@done"
 }
 op_index() { step "pkg update"; pkg_retry pkg update || fail "pkg update"; say "@@done"; }
@@ -1645,6 +1729,306 @@ op_agp() { # ARG = AGP version(s) or "auto", space-separated, e.g. "8.7.3 9.0.0 
     say "@@done"
 }
 
+# ------------------------------------------------------------ seed packages
+# The native installer records seeded package state in
+# "$HOME/.agy-env-seeds.properties" as simple key=value lines (values may
+# contain spaces, e.g. "failed: prefix/ELF rewrite failed"):
+#   <seed>.status=success|pending-retry|pending-network|installing|failed: ...
+#   <seed>.lastAttempt=<timestamp>
+# selfheal retries any state that is not "success" (including stale legacy
+# states), bounds pkg with timeout, appends to $HOME/env-seed-install.log and
+# writes the result back so op_status (UI @@seed lines) shows it immediately.
+AGY_SEED_STATE="$HOME/.agy-env-seeds.properties"
+AGY_SEED_LOG="$HOME/env-seed-install.log"
+
+seed_state_names() {
+    [ -f "$AGY_SEED_STATE" ] || return 0
+    awk -F= '
+        /^[A-Za-z0-9_.+-]+\.status=/ {
+            name=$1; sub(/\.status$/, "", name); seen[name]=1
+        }
+        END { for (n in seen) print n }
+    ' "$AGY_SEED_STATE" 2>/dev/null | sort
+}
+
+seed_state_get() { # <seed> <field> -> value (last assignment wins)
+    local seed="$1" field="$2"
+    [ -f "$AGY_SEED_STATE" ] || return 0
+    SEED_KEY="$seed.$field" awk '
+        BEGIN { k=ENVIRON["SEED_KEY"] "=" }
+        index($0, k)==1 { v=substr($0, length(k)+1) }
+        END { if (v != "") printf "%s", v }
+    ' "$AGY_SEED_STATE" 2>/dev/null
+}
+
+seed_state_set() { # <seed> <field> <value> [field-to-remove]
+    local seed="$1" field="$2" value="$3" remove="${4:-}" tmp
+    mkdir -p "$HOME" 2>/dev/null || true
+    tmp="$AGY_SEED_STATE.agy-tmp.$$"
+    if [ -f "$AGY_SEED_STATE" ]; then
+        SEED_K="$seed.$field" SEED_V="$value" SEED_RM="${remove:+$seed.$remove}" awk '
+            BEGIN { k=ENVIRON["SEED_K"] "="; rm=ENVIRON["SEED_RM"]; rm=(rm=="" ? "" : rm "="); done=0 }
+            index($0, k)==1 { if (!done) { print k ENVIRON["SEED_V"]; done=1 } ; next }
+            rm != "" && index($0, rm)==1 { next }
+            { print }
+            END { if (!done) print k ENVIRON["SEED_V"] }
+        ' "$AGY_SEED_STATE" > "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
+    else
+        printf '%s=%s\n' "$seed.$field" "$value" > "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
+    fi
+    if [ -f "$AGY_SEED_STATE" ] && cmp -s "$tmp" "$AGY_SEED_STATE"; then
+        rm -f "$tmp"; return 1
+    fi
+    if [ -f "$AGY_SEED_STATE" ]; then
+        chmod --reference="$AGY_SEED_STATE" "$tmp" 2>/dev/null || chmod 600 "$tmp" 2>/dev/null || true
+    else
+        chmod 600 "$tmp" 2>/dev/null || true
+    fi
+    mv -f "$tmp" "$AGY_SEED_STATE" 2>/dev/null || { rm -f "$tmp"; return 1; }
+    return 0
+}
+
+seed_pkg_recorded() {
+    local seed="$1"
+    [ -f "$PREFIX/var/lib/pkg/installed/$seed.meta" ] && return 0
+    [ -f "$PREFIX/var/lib/dpkg/status" ] && awk -v pkg="$seed" '
+        /^Package: / { p=($2==pkg) }
+        /^Status: .*installed/ && p { f=1 }
+        END { exit !f }
+    ' "$PREFIX/var/lib/dpkg/status" 2>/dev/null
+    return 1
+}
+
+seed_python_bin() {
+    local py
+    py="$(command -v python 2>/dev/null || true)"
+    [ -n "$py" ] || { [ -x "$PREFIX/bin/python" ] && py="$PREFIX/bin/python"; }
+    [ -n "$py" ] && [ -x "$py" ] && printf '%s' "$py"
+}
+
+seed_installed() {
+    local seed="$1" py
+    case "$seed" in
+        python-pillow)
+            py="$(seed_python_bin)"
+            [ -n "$py" ] && "$py" -c 'from PIL import Image' >/dev/null 2>&1 && return 0
+            ;;
+    esac
+    seed_pkg_recorded "$seed"
+}
+
+seed_after_install() { # <seed> -> 0 when the package really works; prints reason
+    local seed="$1" py out
+    case "$seed" in
+        python-pillow)
+            py="$(seed_python_bin)"
+            if [ -n "$py" ]; then
+                if out="$("$py" -c 'from PIL import Image' 2>&1)"; then return 0; fi
+                if seed_pkg_recorded "$seed"; then return 0; fi
+                out="$(printf '%s\n' "$out" | grep -v '^[[:space:]]*$' | tail -n 1 | tr '\r\n' '  ' | cut -c1-160)"
+                printf 'Python cannot import PIL%s\n' "${out:+: $out}"
+                return 1
+            fi
+            if seed_pkg_recorded "$seed"; then return 0; fi
+            printf 'python interpreter not found after installing %s\n' "$seed"
+            return 1
+            ;;
+    esac
+    seed_pkg_recorded "$seed" && return 0
+    printf 'pkg finished but %s is not recorded as installed\n' "$seed"
+    return 1
+}
+
+seed_notify() { # <seed> <message>
+    local notifier="$PREFIX/bin/agy-notify"
+    [ -x "$notifier" ] || return 0
+    "$notifier" post -t "Leostryx" -m "$2" --tag "agy_seed_$1" >/dev/null 2>&1 || true
+}
+
+selfheal_seeds() {
+    selfheal_seed_fixed=0
+    local seeds seed status reason out_file last rc up_rc need_update
+    local inst_limit="${AGY_SEED_INSTALL_TIMEOUT:-900}" upd_limit="${AGY_SEED_UPDATE_TIMEOUT:-300}" has_timeout=0
+    command -v timeout >/dev/null 2>&1 && has_timeout=1
+    [ -f "$AGY_SEED_STATE" ] || { say "@@selfheal seeds 0"; return 0; }
+    seeds="$(seed_state_names)"
+    [ -n "$seeds" ] || { say "@@selfheal seeds 0"; return 0; }
+    for seed in $seeds; do
+        status="$(seed_state_get "$seed" status)"
+        case "$status" in success) continue ;; esac
+        step "Seed package $seed (state: ${status:-unknown})"
+        if seed_installed "$seed"; then
+            if seed_state_set "$seed" status success lastAttempt; then
+                selfheal_seed_fixed=$((selfheal_seed_fixed + 1))
+            fi
+            say "@@seed $seed success"
+            say "@@selfheal seed $seed success"
+            continue
+        fi
+        # Record the attempt before starting pkg: if selfheal dies mid-way the
+        # next run sees "installing" and retries instead of staying stuck.
+        seed_state_set "$seed" status installing lastAttempt >/dev/null 2>&1 || true
+        mkdir -p "$HOME" 2>/dev/null || true
+        printf '\n[%s] agy-tools selfheal retry seed=%s previous_state=%s\n' \
+            "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo now)" "$seed" "${status:-unknown}" \
+            >> "$AGY_SEED_LOG" 2>/dev/null || true
+        rc=1
+        reason=""
+        if ! command -v pkg >/dev/null 2>&1; then
+            rc=127
+            reason="pkg command not found"
+        else
+            need_update=0
+            case "$status" in
+                pending-network*) need_update=1 ;;
+            esac
+            index_fresh 2>/dev/null || need_update=1
+            up_rc=0
+            if [ "$need_update" = 1 ]; then
+                step "pkg update (before seed $seed)"
+                if [ "$has_timeout" = 1 ]; then
+                    timeout "$upd_limit" pkg update >> "$AGY_SEED_LOG" 2>&1; up_rc=$?
+                else
+                    pkg update >> "$AGY_SEED_LOG" 2>&1; up_rc=$?
+                fi
+                if [ "$up_rc" -ne 0 ]; then
+                    printf '[%s] pkg update exited %s; trying install anyway\n' \
+                        "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo now)" "$up_rc" >> "$AGY_SEED_LOG" 2>/dev/null || true
+                fi
+            fi
+            mkdir -p "${TMPDIR:-$PREFIX/tmp}" 2>/dev/null || true
+            out_file="$(mktemp "${TMPDIR:-$PREFIX/tmp}/.agy-seed-out.XXXXXX" 2>/dev/null || printf '%s' "$PREFIX/tmp/.agy-seed-out.$$")"
+            step "pkg install -y $seed"
+            printf '[%s] pkg install -y %s\n' "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo now)" "$seed" >> "$AGY_SEED_LOG" 2>/dev/null || true
+            if [ "$has_timeout" = 1 ]; then
+                timeout "$inst_limit" pkg install -y "$seed" > "$out_file" 2>&1; rc=$?
+            else
+                pkg install -y "$seed" > "$out_file" 2>&1; rc=$?
+            fi
+            cat "$out_file" >> "$AGY_SEED_LOG" 2>/dev/null || true
+            last="$(grep -v '^[[:space:]]*$' "$out_file" 2>/dev/null | tail -n 1 | tr '\r\n' '  ' | sed 's/[[:space:]]*$//' | cut -c1-200)"
+            rm -f "$out_file" 2>/dev/null || true
+            if [ "$rc" -eq 0 ]; then
+                if ! reason="$(seed_after_install "$seed")"; then
+                    rc=1
+                fi
+            elif [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+                reason="timed out after ${inst_limit}s"
+            else
+                reason="pkg install failed (exit $rc)${last:+: $last}"
+            fi
+        fi
+        if [ "$rc" -eq 0 ]; then
+            if seed_state_set "$seed" status success lastAttempt; then
+                selfheal_seed_fixed=$((selfheal_seed_fixed + 1))
+            fi
+            say "@@seed $seed success"
+            say "@@selfheal seed $seed success"
+            seed_notify "$seed" "$(L "环境种子包 $seed 已修复并安装成功。" "Environment seed package $seed was repaired and installed.")"
+        else
+            reason="$(printf '%s' "$reason" | tr '\r\n' '  ' | sed 's/[[:space:]]*$//' | cut -c1-240)"
+            [ -n "$reason" ] || reason="pkg install failed (exit ${rc:-1})"
+            if seed_state_set "$seed" "status" "failed: $reason" lastAttempt; then
+                selfheal_seed_fixed=$((selfheal_seed_fixed + 1))
+            fi
+            say "@@seed $seed failed: $reason"
+            say "@@warn seed $seed failed: $reason"
+            say "$(L "种子包 $seed 安装失败：$reason（已写入状态文件；可点击“修复环境”重试，日志见 $AGY_SEED_LOG）" "Seed package $seed failed: $reason (recorded in the state file; press Repair environment to retry, log: $AGY_SEED_LOG)")"
+            seed_notify "$seed" "$(L "种子包 $seed 安装失败：$reason。打开 设置→工具 点击“修复环境”重试。" "Seed package $seed failed: $reason. Open Settings → Tools and press Repair environment to retry.")"
+        fi
+    done
+    say "@@selfheal seeds $selfheal_seed_fixed"
+    return 0
+}
+
+# ------------------------------------------------------------ Shizuku
+# rish is the Shizuku shell helper shipped in the overlay. A missing helper,
+# a stopped service, missing permission and a hung binder are different user
+# problems, so classify them into one stable machine line:
+#   @@shizuku state=ok|unavailable|unauthorized|service-stopped|timeout|error reason=...
+shizuku_find_rish() {
+    local rish=""
+    rish="$(command -v rish 2>/dev/null || true)"
+    [ -n "$rish" ] || { [ -x "$PREFIX/bin/rish" ] && rish="$PREFIX/bin/rish"; }
+    [ -n "$rish" ] && [ -x "$rish" ] && printf '%s' "$rish"
+}
+
+op_shizuku() {
+    local action="${ARG%% *}" rish_bin out rc tmo state reason low am_bin
+    [ -n "$action" ] || action=status
+    case "$action" in
+        status)
+            rish_bin="$(shizuku_find_rish)"
+            if [ -z "$rish_bin" ]; then
+                say "@@shizuku state=unavailable reason=rish-missing"
+                say "$(L "未找到 rish（Shizuku 命令行助手）。请安装 Shizuku 应用，启动服务并在 Shizuku 中授权本应用。" "rish (the Shizuku shell helper) was not found. Install the Shizuku app, start its service and grant this app access in Shizuku.")"
+                say "@@done"
+                return 0
+            fi
+            tmo="${AGY_SHIZUKU_TIMEOUT:-20}"
+            if command -v timeout >/dev/null 2>&1; then
+                out="$(timeout "$tmo" "$rish_bin" -c id 2>&1)"; rc=$?
+            else
+                out="$("$rish_bin" -c id 2>&1)"; rc=$?
+            fi
+            low="$(printf '%s' "$out" | tr '[:upper:]' '[:lower:]')"
+            if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'uid='; then
+                state=ok; reason=connected
+            elif [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+                state=timeout; reason="rish-command-timed-out-after-${tmo}s"
+            else
+                case "$low" in
+                    *"permission"*|*"not granted"*|*"unauthorized"*|*"denied"*|*"securityexception"*|*"not allowed"*)
+                        state=unauthorized; reason="permission-not-granted" ;;
+                    *"not running"*|*"not started"*|*"service not"*|*"not installed"*|*"binder"*|*"dead object"*|*"can't find service"*|*"cannot find service"*|*"no service"*|*"service not found"*|*"unable to start"*|*"failed to connect"*|*"connection refused"*)
+                        state=service-stopped; reason="shizuku-service-not-running" ;;
+                    *)
+                        state=error; reason="rish-exit-$rc" ;;
+                esac
+                if [ "$rc" -eq 0 ]; then state=error; reason="unexpected-rish-output"; fi
+            fi
+            say "@@shizuku state=$state reason=$reason"
+            case "$state" in
+                ok)
+                    say "$(L "Shizuku 连接正常：rish -c id 返回 $(printf '%s' "$out" | head -n 1 | cut -c1-120)。" "Shizuku is connected: rish -c id returned $(printf '%s' "$out" | head -n 1 | cut -c1-120).")" ;;
+                unavailable)
+                    say "$(L "未找到 rish。请从设置→工具点击“打开 Shizuku”，安装并启动 Shizuku 服务后重试。" "rish is missing. Press Open Shizuku in Settings → Tools, install and start the Shizuku service, then retry.")" ;;
+                unauthorized)
+                    say "$(L "Shizuku 尚未授权本应用。请在 Shizuku 应用中为本应用开启授权，然后重试。" "This app is not authorized in Shizuku. Grant access to this app inside the Shizuku app, then retry.")" ;;
+                service-stopped)
+                    say "$(L "Shizuku 服务未运行。请打开 Shizuku，通过无线调试/ADB 启动服务，然后重试。" "The Shizuku service is not running. Open Shizuku, start the service (wireless debugging/ADB), then retry.")" ;;
+                timeout)
+                    say "$(L "连接 Shizuku 超时。请确认 Shizuku 正在运行并已授权，关闭本应用的电池优化后重试。" "Shizuku timed out. Make sure Shizuku is running and authorized, disable battery optimization for this app, then retry.")" ;;
+                *)
+                    say "$(L "Shizuku 检测失败（$reason）：$(printf '%s' "$out" | head -n 1 | cut -c1-160)。请打开 Shizuku 检查服务与授权后重试。" "Shizuku check failed ($reason): $(printf '%s' "$out" | head -n 1 | cut -c1-160). Open Shizuku, check the service and permission, then retry.")" ;;
+            esac
+            say "$(L "排障：1) 打开 Shizuku 应用；2) 启动服务（无线调试/ADB）；3) 在本应用内授予 Shizuku 权限；4) 关闭本应用的电池优化；5) 点击“检测 Shizuku 状态”重试。" "Troubleshooting: 1) open the Shizuku app; 2) start its service (wireless debugging/ADB); 3) grant this app Shizuku permission; 4) disable battery optimization for this app; 5) press Check Shizuku status to retry.")"
+            say "@@done"
+            return 0
+            ;;
+        open)
+            am_bin="$(command -v am 2>/dev/null || true)"
+            [ -n "$am_bin" ] || { [ -x /system/bin/am ] && am_bin=/system/bin/am; }
+            out=""; rc=1
+            if [ -n "$am_bin" ]; then
+                out="$("$am_bin" start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p moe.shizuku.privileged.api 2>&1)"; rc=$?
+            fi
+            if [ "$rc" -eq 0 ] && ! printf '%s' "$out" | grep -qiE 'Error|Exception'; then
+                say "@@shizuku_open ok"
+                say "$(L "已请求打开 Shizuku 应用。请在 Shizuku 中启动服务并授权本应用，然后点击“检测 Shizuku 状态”。" "Requested to open the Shizuku app. Start its service and authorize this app there, then press Check Shizuku status.")"
+            else
+                say "@@shizuku_open failed"
+                say "$(L "未能打开 Shizuku 应用。请手动打开 Shizuku（包名 moe.shizuku.privileged.api）；未安装则先安装 Shizuku，再启动服务并授权本应用。" "Could not open the Shizuku app. Open Shizuku manually (package moe.shizuku.privileged.api); if it is not installed, install Shizuku first, then start the service and authorize this app.")"
+            fi
+            say "@@done"
+            return 0
+            ;;
+        *)
+            fail "unknown shizuku action: $action"
+            ;;
+    esac
+}
+
 # ------------------------------------------------------------ self-heal
 # Repairs the pieces that silently break after app updates: the environment
 # profile, the Gradle launcher symlink, the AGP state/note pair and the
@@ -1679,6 +2063,12 @@ op_selfheal() {
     write_env 2>/dev/null && fixed=$((fixed + 1))
     refresh_bridges 2>/dev/null || true
     say "@@selfheal env"
+    # 0a) Seed packages stuck in pending/failed/legacy states: bounded retry
+    # through pkg, status written back for the Tools page (best effort, never
+    # aborts the rest of the repair).
+    step "Seed packages"
+    selfheal_seeds || true
+    [ "${selfheal_seed_fixed:-0}" -eq 0 ] || fixed=$((fixed + selfheal_seed_fixed))
     # 0) JVM trust store: the only fix that also reaches JVMs the app forks with
     # its own environment (Gradle daemon, sdkmanager, Maven, jadx).
     step "JVM trust store"
@@ -1737,6 +2127,13 @@ op_selfheal() {
 }
 
 
+check_missing_command() { # <command> -> 0 only for a bare command missing from PATH
+    case "$1" in
+        */*|"") return 1 ;;
+    esac
+    ! command -v "$1" >/dev/null 2>&1
+}
+
 op_verify() {
     local ok=0 bad=0
     verify_aidl() {
@@ -1768,13 +2165,13 @@ op_verify() {
         local jdk ts spec n d bad=0 seen=0 line=""
         local -a jdks=()
         while IFS= read -r jdk; do jdks+=("$jdk"); done < <(jdk_list)
-        [ "${#jdks[@]}" -gt 0 ] || { echo "no usable JDK found"; return 1; }
+        [ "${#jdks[@]}" -gt 0 ] || { echo "no usable JDK found; install one: agy_tools.sh install openjdk-21 (or agy_tools.sh install openjdk-17)"; return 1; }
         for jdk in "${jdks[@]}"; do
             ts="$(ts_store_of "$jdk")"
             seen=$((seen + 1))
             if [ ! -f "$ts" ]; then
-                [ -L "$ts" ] && echo "$(basename "$jdk"): cacerts is a dangling link -> $(readlink "$ts")" \
-                              || echo "$(basename "$jdk"): missing $ts"
+                [ -L "$ts" ] && echo "$(basename "$jdk"): cacerts is a dangling link -> $(readlink "$ts"); run agy_tools.sh selfheal" \
+                              || echo "$(basename "$jdk"): missing $ts; run agy_tools.sh selfheal"
                 bad=$((bad + 1)); continue
             fi
             case "$(ts_magic "$ts")" in
@@ -1786,17 +2183,17 @@ op_verify() {
                 return 1
             fi
             if ! n="$(verify_jdk_java "$jdk/bin/java" -cp "$TS_DIR" AgyTruststore check "$spec" 2>&1)"; then
-                echo "$(basename "$jdk"): store probe failed: $(printf '%s\n' "$n" | grep -v '^Picked up ' | head -n1)"
+                echo "$(basename "$jdk"): store probe failed: $(printf '%s\n' "$n" | grep -v '^Picked up ' | head -n1); run agy_tools.sh selfheal"
                 bad=$((bad + 1)); continue
             fi
             n="$(printf '%s\n' "$n" | sed -n 's/^@@entries \([0-9][0-9]*\)$/\1/p' | head -n1)"
             if ! d="$(verify_jdk_java "$jdk/bin/java" -cp "$TS_DIR" AgyTruststore defcheck 2>&1)"; then
-                echo "$(basename "$jdk"): flag-free probe failed: $(printf '%s\n' "$d" | head -n1)"
+                echo "$(basename "$jdk"): flag-free probe failed: $(printf '%s\n' "$d" | head -n1); run agy_tools.sh selfheal"
                 bad=$((bad + 1)); continue
             fi
             d="$(printf '%s\n' "$d" | sed -n 's/.*anchors=\([0-9][0-9]*\).*/\1/p' | head -n1)"
             if [ "${n:-0}" -lt 20 ] 2>/dev/null || [ "${d:-0}" -lt 20 ] 2>/dev/null; then
-                echo "$(basename "$jdk"): store holds ${n:-0} anchors, a flag-free JVM sees ${d:-0}"
+                echo "$(basename "$jdk"): store holds ${n:-0} anchors, a flag-free JVM sees ${d:-0}; run agy_tools.sh selfheal"
                 bad=$((bad + 1))
             else
                 line="${line:+$line, }$(basename "$jdk") anchors=$n default=$d"
@@ -1808,7 +2205,7 @@ op_verify() {
     verify_agp() {
         local v
         v="$(agp_cached_versions | tr '\n' ' ')"
-        [ -n "${v% }" ] || { echo "no AGP artifacts in the Gradle cache"; return 1; }
+        [ -n "${v% }" ] || { echo "no AGP artifacts in the Gradle cache; install one: agy_tools.sh agp auto (or agy_tools.sh agp 8.7.3)"; return 1; }
         echo "cached AGP: ${v% }"
     }
     chk() { # name, command...
@@ -1821,6 +2218,9 @@ op_verify() {
         # verify_truststore, verify_agp) — run functions directly.
         if [ "$(type -t "$1" 2>/dev/null || true)" = function ]; then
             "$@" >"$tmp" 2>&1; code=$?
+        elif check_missing_command "$1"; then
+            # Missing binaries are "not installed", never a misleading timeout.
+            printf '%s not installed; install it from Settings > Tools\n' "$1" >"$tmp"; code=127
         elif command -v timeout >/dev/null 2>&1; then
             timeout 120 "$@" >"$tmp" 2>&1; code=$?
         else
@@ -1894,7 +2294,13 @@ op_verify() {
                 case "$t" in javac*) tool=javac;; *) tool=java;; esac
                 chk "$t" env LD_LIBRARY_PATH="$PREFIX/lib" "$PREFIX/lib/jvm/java-$v-openjdk/bin/$tool" -version ;;
             kotlin)  chk kotlin kotlinc -version ;;
-            gradle)  chk gradle gradle -v --no-daemon -q ;;
+            gradle)
+                if ! command -v gradle >/dev/null 2>&1; then
+                    printf '@@fail gradle gradle not installed; run agy_tools.sh gradle auto\n'
+                    bad=$((bad+1))
+                else
+                    chk gradle gradle -v --no-daemon -q
+                fi ;;
             jvm)     chk jvm verify_truststore ;;
             agp)     chk agp verify_agp ;;
             clang)   chk clang sh -c 'printf "int main(){return 0;}" > "$PREFIX/tmp/agy_t.c" && clang "$PREFIX/tmp/agy_t.c" -o "$PREFIX/tmp/agy_t" && "$PREFIX/tmp/agy_t" && echo compiled' ;;
@@ -5806,6 +6212,7 @@ case "$OP" in
     flutterremove)  op_flutterremove ;;
     policy)         op_policy ;;
     verify)         op_verify ;;
+    shizuku)        op_shizuku ;;
     repairbt)       op_repairbt ;;
     gradle)         op_gradle ;;
     gradleremove)   op_gradleremove ;;
@@ -5815,6 +6222,7 @@ case "$OP" in
     customizations) op_customizations ;;
     *)              fail "unknown op: $OP" ;;
 esac
+AGY_OP_RC=$?
 
 # 如果累积了超过 40 个目录，则自动清理旧作业日志 (job-*)：
 # 我们保留最近的 20 个以及过去一小时内更改的所有内容，我们不触及当前的 AGY_JOB_DIR。
@@ -5850,4 +6258,4 @@ for mt, fp in jobs[20:]:
 PYPRUNE
     ) >/dev/null 2>&1 || true
 fi
-
+exit "${AGY_OP_RC:-0}"

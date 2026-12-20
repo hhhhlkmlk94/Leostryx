@@ -18,6 +18,7 @@ from .executor import (
     load_tasks,
     execute_action_async,
     RISH_BIN,
+    HOME,
 )
 
 
@@ -83,6 +84,58 @@ def check_battery_condition(trigger_info):
     except Exception:
         pass
     return False
+
+
+def disk_usage_percent(path=None):
+    """Return used percentage (0..100) for the filesystem containing path."""
+    target = path or HOME or "/"
+    st = os.statvfs(target)
+    total = st.f_blocks * st.f_frsize
+    available = st.f_bavail * st.f_frsize
+    if total <= 0:
+        return None
+    return (total - available) * 100.0 / total
+
+
+def check_disk_condition(trigger_info):
+    """Fire when filesystem usage reaches the configured threshold.
+
+    A cooldown prevents repeated notifications while usage stays above the
+    limit. Dropping below the threshold resets the cooldown so a later rise
+    alerts promptly again.
+    """
+    threshold = trigger_info.get("above_percent")
+    if threshold is None:
+        return False
+    try:
+        threshold = float(threshold)
+    except (TypeError, ValueError):
+        return False
+    try:
+        usage = disk_usage_percent(trigger_info.get("path"))
+    except OSError as e:
+        log(f"Disk usage check failed: {e}")
+        return False
+    if usage is None:
+        return False
+    now = time.time()
+    if usage < threshold:
+        trigger_info["last_alert_ts"] = 0
+        return False
+    try:
+        cooldown = float(trigger_info.get("cooldown_sec") or 21600)
+    except (TypeError, ValueError):
+        cooldown = 21600.0
+    last = 0.0
+    try:
+        last = float(trigger_info.get("last_alert_ts") or 0)
+    except (TypeError, ValueError):
+        last = 0.0
+    if last and now - last < cooldown:
+        return False
+    trigger_info["last_alert_ts"] = now
+    log(f"Disk usage trigger fired: {usage:.1f}% >= {threshold:g}%")
+    return True
 
 
 def start_webhook_listener(port):

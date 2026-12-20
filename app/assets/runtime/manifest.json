@@ -29,11 +29,11 @@
     "lib/libpthread.so.0": "adf2a3b38694cdd6b8e6c08f56a64786420cb20d736ceece48c3871147357ff2",
     "lib/libresolv.so.2": "490093f15e8f6a5966e89f61c01887657ababeb154b755c48d91a6e2ab9888f2",
     "lib/librt.so.1": "a941a6c9eb45597c47597e7711e8cd24b039eb488f20337d2a96e35c22daf327",
-    "seed/AGENTS.md": "69115bed9d515243c61075453658bb75defa06a329b55c822044b62435a1487e",
+    "seed/AGENTS.md": "4db0b6dc2445a7f9b168122e453a4bcb00b5677deb9a99fc48a59d325c37fd22",
     "seed/antigravity_state.gemini.pbtxt": "2c32aa7eeb7ef52f434dcf89304941099772e4fadcbcbb345d820342fc290183",
     "seed/antigravity_state.pbtxt": "60473fc7675b596375a39e9657ac7304edc1ec645dcb2c7689262922c3d48297",
     "seed/jetski_state.pbtxt": "60473fc7675b596375a39e9657ac7304edc1ec645dcb2c7689262922c3d48297"
   },
-  "generated_at": "2026-12-18T14:55:34Z",
+  "generated_at": "2026-12-20T07:54:22Z",
   "schema": 1
 }

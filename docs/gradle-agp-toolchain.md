@@ -7,7 +7,9 @@
 
 > [!NOTE]
 > Всё автоматизировано: `agy-selfheal` (или `Settings › Tools › Repair environment`)
-> выполняет разделы 4–6 идемпотентно, а `agy-daemon` запускает его каждый час.
+> выполняет разделы 4–6 идемпотентно. `agy-daemon` **не запускается автоматически**:
+> чтобы он выполнял задачу `"Toolchain self-heal"` раз в час, сначала запустите
+> `agy-daemon start` (проверка: `agy-daemon status`).
 > Ручной текст ниже — для понимания и отладки.
 
 ---
@@ -201,6 +203,7 @@ agp=8.7.3
 ```bash
 agy-selfheal                        # то же, что кнопка «Починить окружение»
 bash $HOME/web/agy_tools.sh selfheal
+agy-daemon status                   # STOPPED по умолчанию; запуск: agy-daemon start
 agy-daemon task list                # задача "Toolchain self-heal", interval 1h
 agy-daemon task run-now "Toolchain self-heal"
 ```

@@ -41,8 +41,25 @@ _agy_join_unique "$_agy_preload"
 if [ -n "$_agy_joined" ]; then export LD_PRELOAD="$_agy_joined"; else unset LD_PRELOAD; fi
 unset _agy_rb _agy_head _agy_preload _agy_joined _agy_saved_ifs _agy_entry _agy_had_noglob
 unset -f _agy_join_unique
+# AGY-TMPDIR: honor a writable caller TMPDIR; never assume /tmp exists. The
+# app cache dir, prefix/tmp and a home cache are tried in that order.
+_agy_tmp_ok() { [ -d "$1" ] && [ -w "$1" ] && : > "$1/.agy-tmp-probe-$$" 2>/dev/null && rm -f "$1/.agy-tmp-probe-$$" 2>/dev/null; }
+_agy_tmp="${TMPDIR:-}"
+case "$_agy_tmp" in /*) ;; *) _agy_tmp="" ;; esac
+[ -n "$_agy_tmp" ] || _agy_tmp="$PREFIX/tmp"
+mkdir -p "$_agy_tmp" 2>/dev/null || true
+if ! _agy_tmp_ok "$_agy_tmp"; then
+    _agy_tmp="$PREFIX/tmp"
+    mkdir -p "$_agy_tmp" 2>/dev/null || true
+    if ! _agy_tmp_ok "$_agy_tmp"; then
+        _agy_tmp="$HOME/.cache/tmp"
+        mkdir -p "$_agy_tmp" 2>/dev/null || true
+    fi
+fi
+export TMPDIR="$_agy_tmp"
+unset _agy_tmp
+unset -f _agy_tmp_ok
 # AGY-CORE-ENV-END
-export TMPDIR="${TMPDIR:-$PREFIX/tmp}"
 case " ${JAVA_TOOL_OPTIONS:-} " in *" -Duser.home="*) ;; *) JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Duser.home=$HOME" ;; esac
 case " $JAVA_TOOL_OPTIONS " in *" -Djava.io.tmpdir="*) ;; *) JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Djava.io.tmpdir=$TMPDIR" ;; esac
 export JAVA_TOOL_OPTIONS

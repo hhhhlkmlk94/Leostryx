@@ -186,6 +186,9 @@
   var status = {};          // id -> {avail, inst}
   var special = { cmdline: false, platforms: {}, buildtools: {}, ndk: [], flutter: false };
   var checks = {};          // verify name -> {ok, text}
+  var seeds = {};           // seed package name -> status string (may contain spaces)
+  var shizuku = null;       // {state, reason, text, checking}
+  var shizukuOpenMsg = "";
   var selected = {};
   var versionOpen = {};
   var batchLog = "";
@@ -502,8 +505,28 @@
   }
   var lastDone = null, hiddenJob = null;
 
+  function parseShizuku(j) {
+    var log = (j && j.log) || "";
+    var m = /^@@shizuku state=(\S+)(?: reason=(\S+))?\s*$/m.exec(log);
+    if (!m) {
+      var fallback = cleanLog(log).trim().slice(-300);
+      return { state: "error", reason: "", text: fallback || T("没有收到 Shizuku 状态输出。请重试。", "No Shizuku status output was received. Try again.") };
+    }
+    var state = m[1], reason = m[2] || "", text;
+    if (state === "ok") text = T("rish -c id 成功，Shizuku 连接正常。", "rish -c id succeeded; Shizuku is connected.");
+    else if (state === "unavailable") text = T("未找到 rish。请安装 Shizuku 并启动服务，或用下方按钮打开 Shizuku。", "rish was not found. Install Shizuku and start its service, or use the button below to open Shizuku.");
+    else if (state === "unauthorized") text = T("Shizuku 未授权本应用。请在 Shizuku 应用中为本应用授予权限后重试。", "Shizuku has not authorized this app. Grant this app access in the Shizuku app, then retry.");
+    else if (state === "service-stopped") text = T("Shizuku 服务未启动。打开 Shizuku，通过无线调试/ADB 启动服务后重试。", "The Shizuku service is not running. Open Shizuku, start the service via wireless debugging/ADB, then retry.");
+    else if (state === "timeout") text = T("连接 Shizuku 超时。请确认 Shizuku 正在运行并已授权，关闭本应用的电池优化后重试。", "Shizuku timed out. Confirm Shizuku is running and authorized, disable battery optimization for this app, then retry.");
+    else text = T("Shizuku 检测失败", "Shizuku check failed") + (reason ? " (" + reason + ")" : "") + T("。请打开 Shizuku 检查服务与授权后重试。", ". Open Shizuku, check the service and permission, then retry.");
+    return { state: state, reason: reason, text: text };
+  }
+
   function parse(j) {
-    if (j.op === "status") special = { cmdline: false, platforms: {}, buildtools: {}, ndk: [], flutter: false, sdkhome: null, stubs: [], gradle: "", agp: "", gradlecached: [], agpcached: [] };
+    if (j.op === "status") {
+      special = { cmdline: false, platforms: {}, buildtools: {}, ndk: [], flutter: false, sdkhome: null, stubs: [], gradle: "", agp: "", gradlecached: [], agpcached: [] };
+      seeds = {};
+    }
     (j.log || "").split("\n").forEach(function (line) {
       var m;
       if ((m = /^@@pkg (\S+) (\S+) (\S+)/.exec(line))) status[m[1]] = { avail: m[2], inst: m[3] };
@@ -519,6 +542,7 @@
       else if ((m = /^@@agp-active (\S+)/.exec(line))) special.agp = m[1];
       else if ((m = /^@@agp-cached (\S+)/.exec(line))) { special.agpcached = special.agpcached || []; if (special.agpcached.indexOf(m[1]) < 0) special.agpcached.push(m[1]); }
       else if ((m = /^@@(ok|fail) (\S+) ?(.*)$/.exec(line))) checks[m[2]] = { ok: m[1] === "ok", text: m[3] };
+      else if ((m = /^@@seed (\S+) ?(.*)$/.exec(line))) seeds[m[1]] = (m[2] || "").trim();
       else if ((m = /^@@npm (\S+) (\S+)/.exec(line))) status["npm:" + m[1]] = { inst: m[2] !== "-" };
       else if ((m = /^@@pip (\S+) (\S+)/.exec(line))) status["pip:" + m[1]] = { inst: m[2] !== "-" };
       else if ((m = /^@@index (\S+)/.exec(line))) hasIndex = m[1] === "ok";
@@ -536,9 +560,9 @@
     saveCache();
   }
   var hasIndex = true;
-  var CACHE_VER = 2;
+  var CACHE_VER = 3;
   function saveCache() {
-    store("agyToolsCache", JSON.stringify({ v: CACHE_VER, t: Date.now(), status: status, special: special, checks: checks, hasIndex: hasIndex }));
+    store("agyToolsCache", JSON.stringify({ v: CACHE_VER, t: Date.now(), status: status, special: special, checks: checks, seeds: seeds, hasIndex: hasIndex }));
   }
   function loadCache() {
     var c = null;
@@ -547,6 +571,7 @@
     status = c.status || {}; special = c.special || special;
     // Drop stale failed verify entries cached by older script versions.
     checks = (c.v === CACHE_VER && c.checks) ? c.checks : {};
+    seeds = (c.v === CACHE_VER && c.seeds) ? c.seeds : {};
     hasIndex = c.hasIndex !== false;
     loaded = true;
     if (c.v !== CACHE_VER) saveCache();
@@ -1003,6 +1028,36 @@
       esc(T("在构建工具中发现了别人的 shebang 的损坏存根（不是" + "我们的沙箱） - 它们需要替换为工作二进制文件。", "Broken stubs with a foreign shebang found in build-tools — they must be replaced with working binaries.")) +
       ' <button type="button" class="agy-t-btn" data-act="repairbt"' + (busy ? " disabled" : "") + ">" + esc(T("维修", "Repair")) + "</button></div>";
 
+    var seedNames = Object.keys(seeds || {});
+    if (seedNames.length) {
+      var badSeeds = seedNames.filter(function (n) { return seeds[n] !== "success"; });
+      var seedDetail = seedNames.map(function (n) { return esc(n) + ": " + esc(seeds[n]); }).join(" · ");
+      if (badSeeds.length) {
+        h += '<div class="agy-t-warn agy-t-seedwarn" role="alert">' +
+          esc(T("环境种子包未就绪：", "Seed packages are not ready: ")) + seedDetail +
+          ' <button type="button" class="agy-t-btn" data-act="selfheal"' + (busy ? " disabled" : "") + ">" + esc(T("修复环境", "Repair environment")) + "</button></div>";
+      } else {
+        h += '<div class="agy-t-note agy-t-seedok" role="status">✓ ' +
+          esc(T("环境种子包已就绪：", "Seed packages are ready: ")) + seedDetail + "</div>";
+      }
+    }
+    var shState = shizuku && shizuku.state ? shizuku.state : "";
+    var shTone = !shState ? "info" : (shState === "ok" ? "ok" : ((shState === "unavailable" || shState === "error") ? "bad" : "warn"));
+    var shLabel = !shState ? T("未检测", "Not checked") :
+      shState === "ok" ? T("已连接", "Connected") :
+      shState === "unauthorized" ? T("未授权", "Not authorized") :
+      shState === "service-stopped" ? T("服务未启动", "Service stopped") :
+      shState === "timeout" ? T("连接超时", "Timed out") :
+      shState === "unavailable" ? T("未找到 rish", "rish missing") : T("检测失败", "Check failed");
+    h += '<div class="agy-t-card agy-t-shizuku"><div class="agy-t-main"><div class="agy-t-name">Shizuku ' + pillBadge(shLabel, shTone) + '</div>' +
+      '<div class="agy-t-desc">' + esc(T("Shizuku 授权（ADB 级命令）。先打开 Shizuku、启动服务并授权本应用，再检测状态。", "Shizuku access (ADB-level commands). Open Shizuku, start its service and authorize this app, then check the status.")) + '</div>' +
+      (shizuku && shizuku.checking ? '<div class="agy-t-desc agy-t-shizuku-result" role="status">' + esc(T("正在检测 Shizuku...", "Checking Shizuku…")) + '</div>' : '') +
+      (shizuku && shizuku.text ? '<div class="agy-t-desc agy-t-shizuku-result" role="status">' + esc(shizuku.text) + '</div>' : '') +
+      (shizukuOpenMsg ? '<div class="agy-t-desc agy-t-shizuku-openmsg" role="status">' + esc(shizukuOpenMsg) + '</div>' : '') +
+      '</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+      '<button type="button" class="agy-t-btn" data-act="shizuku-status"' + (busy ? " disabled" : "") + ">" + esc(T("检测 Shizuku 状态", "Check Shizuku status")) + "</button>" +
+      '<button type="button" class="agy-t-btn sec" data-act="shizuku-open">' + esc(T("打开 Shizuku", "Open Shizuku")) + "</button>" +
+      "</div></div>";
     h += '<div class="agy-t-sec">' + esc(T("现成的套装", "Presets")) + "</div>";
     PRESETS.forEach(function (p) {
       var all = p.items.every(function (id) { var it = ITEMS[id]; return it && !needsPresetInstall(it); });
@@ -1195,6 +1250,25 @@
     }
     var act = b.getAttribute("data-act");
     if (act === "tools-menu") openToolsMenu();
+    else if (act === "shizuku-status") {
+      shizuku = { state: "", reason: "", text: "", checking: true };
+      shizukuOpenMsg = "";
+      render();
+      run("shizuku", "status", T("检测 Shizuku", "Checking Shizuku"), function (res) {
+        shizuku = parseShizuku(res);
+        render();
+      }, true);
+    }
+    else if (act === "shizuku-open") {
+      var opened = false;
+      try {
+        if (window.AgyTools && typeof window.AgyTools.openShizuku === "function") opened = !!window.AgyTools.openShizuku();
+      } catch (eSh) { opened = false; }
+      shizukuOpenMsg = opened
+        ? T("已请求打开 Shizuku 应用。请在其中启动服务并授权本应用，然后点击“检测 Shizuku 状态”。", "Requested to open the Shizuku app. Start its service and authorize this app there, then press Check Shizuku status.")
+        : T("原生接口 openShizuku() 不可用或未能启动 Shizuku。请手动打开 Shizuku 应用；未安装时请先安装（moe.shizuku.privileged.api）。", "The native openShizuku() interface is unavailable or could not start Shizuku. Open the Shizuku app manually; if missing, install it first (moe.shizuku.privileged.api).");
+      render();
+    }
     else if (act === "selftest-save") { try { selftestSave15(); } catch (e15) { alert("selftest error: " + e15); } } /* AGY-P1-5-SELFTEST */
     else if (act === "refresh" && !job && !queue.length) {
       health = { result: null };

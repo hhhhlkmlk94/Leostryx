@@ -13,6 +13,7 @@ const fixer = read('app/assets/env/overlay/bin/agy-fix-paths');
 const wrapper = read('app/assets/env/overlay/bin/bash');
 const profile = read('app/assets/env/overlay/etc/profile.d/00-env.sh');
 const jvm = read('app/assets/env/overlay/etc/profile.d/65-agy-jvm.sh');
+const android = read('app/assets/env/overlay/etc/profile.d/60-agy-android.sh');
 const tools = read('app/assets/web/agy_tools.sh');
 
 function block(source, begin, end) {
@@ -25,6 +26,7 @@ function block(source, begin, end) {
 test('agy-fix-paths embeds the authoritative profile and bash wrappers', () => {
   assert.equal(block(fixer, "<<'ENVPROFILE' || failed=1\n", '\nENVPROFILE'), profile.trimEnd());
   assert.equal(block(fixer, "<<'JVMPROFILE' || failed=1\n", '\nJVMPROFILE'), jvm.trimEnd());
+  assert.equal(block(fixer, "<<'ANDROIDPROFILE' || failed=1\n", '\nANDROIDPROFILE'), android.trimEnd());
   assert.equal(block(fixer, "<<'BASHWRAPPER' || failed=1\n", '\nBASHWRAPPER'), wrapper.trimEnd());
 });
 
@@ -129,6 +131,7 @@ test('all updated shell entry points pass bash -n individually', () => {
     'app/assets/env/overlay/bin/agy-fix-paths',
     'app/assets/env/overlay/bin/bash',
     'app/assets/env/overlay/etc/profile.d/00-env.sh',
+    'app/assets/env/overlay/etc/profile.d/60-agy-android.sh',
     'app/assets/env/overlay/etc/profile.d/65-agy-jvm.sh',
     'app/assets/env/overlay/bin/agy-clean-shizuku',
     'app/assets/env/overlay/bin/cs',

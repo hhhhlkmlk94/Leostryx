@@ -18,6 +18,22 @@ This tool recomputes the table from the real files:
 
   * standard — everything under app/assets/runtime;
   * bypass   — the same tree with variants/bypass/assets/runtime on top.
+               The bypass core is independent: it is never taken from the
+               standard tree, even when the standard core is present.
+
+`bin/liblanguage_server.so` in both variants is a Git-ignored build input.
+Therefore:
+
+  * default `--check` verifies every file present. If the selected variant's
+    core has not been fetched, it says so explicitly and verifies the tracked
+    files only. The manifest's core entry is kept, not removed or guessed.
+  * `--check --require-core` is the strict release gate: a missing core is an
+    error. Run it after `tools/fetch_core.py` or after CI extracted and
+    verified the upstream core.
+  * `--source-only` (always check-only) explicitly skips the core entry, for
+    source-only environments that never fetch binaries.
+  * writing (`python3 tools/gen_runtime_manifest.py standard`) always requires
+    the variant core: a manifest must never be generated without it.
 
 `generated_at` is refreshed only when at least one hash changed, so a build
 with an unchanged runtime keeps a byte-identical manifest (reproducible APKs,
@@ -28,9 +44,12 @@ Usage:
     python3 tools/gen_runtime_manifest.py standard     # only the base table
     python3 tools/gen_runtime_manifest.py bypass       # only the bypass table
     python3 tools/gen_runtime_manifest.py --check      # report only, exit 1 if stale
+    python3 tools/gen_runtime_manifest.py --check --require-core standard
+        # strict: fail when the variant core has not been fetched
     python3 tools/gen_runtime_manifest.py --check --source-only
         # CI checkout: verify source assets; explicitly omit ignored core binaries.
-        # Release CI MUST additionally run standard --check after fetching its core.
+        # Release CI MUST additionally run `--check --require-core standard`
+        # after fetching and verifying its core.
 """
 import argparse
 import hashlib
@@ -51,6 +70,10 @@ SKIP = {"manifest.json"}
 # These two variant-specific blobs are intentionally excluded from Git (173+ MB).
 # Source-only CI must never substitute the standard core for a missing bypass core.
 CORE = "bin/liblanguage_server.so"
+FETCH_HINT = {
+    "standard": "python3 tools/fetch_core.py standard",
+    "bypass": "python3 tools/fetch_core.py bypass",
+}
 
 
 def shipped_file(path: Path, root: Path) -> bool:
@@ -65,6 +88,28 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: fh.read(1024 * 1024), b""):
             h.update(block)
     return h.hexdigest()
+
+
+def core_path(variant: str) -> Path:
+    """Absolute path of the core this variant must ship."""
+    return (BASE if variant == "standard" else BYPASS) / CORE
+
+
+def core_missing_message(variant: str) -> str:
+    """Actionable error for a missing (Git-ignored) variant core."""
+    lines = [
+        f"{variant}: required variant core is absent: {core_path(variant)}",
+        f"  {CORE} is a Git-ignored build input, not a tracked source file.",
+        f"  Fetch it into the {variant} tree with: {FETCH_HINT[variant]}",
+        "  (it downloads the upstream Leostryx v3.2.6 APK, extracts "
+        f"{CORE} and verifies SHA-256; release CI does the same).",
+    ]
+    if variant == "bypass":
+        lines.append("  bypass never falls back to the standard core.")
+    lines.append("  Source-only checks without binaries: --check --source-only "
+                 "(or plain --check, which verifies tracked files only); "
+                 "add --require-core to make a missing core an error.")
+    return "\n".join(lines)
 
 
 def runtime_files(variant: str) -> dict:
@@ -82,24 +127,43 @@ def runtime_files(variant: str) -> dict:
     return files
 
 
-def refresh(variant: str, write: bool = True, source_only: bool = False) -> list:
-    """Recompute one manifest. Source-only mode checks all files except CORE."""
+def refresh(variant: str, write: bool = True, source_only: bool = False,
+            require_core: bool = False) -> list:
+    """Recompute one manifest.
+
+    write=True always requires the variant core (fail-closed).
+    write=False (check mode) verifies the core when present; when it is absent
+    the core entry is skipped with an explicit message unless require_core or
+    source_only is in effect (source_only always skips it).
+    """
+    if variant not in MANIFESTS:
+        raise ValueError(f"unknown variant {variant!r}: use standard or bypass")
     if source_only and write:
         raise ValueError("source-only mode is check-only; core integrity is not verified")
+    if source_only and require_core:
+        raise ValueError("--source-only and --require-core conflict")
     manifest_path = MANIFESTS[variant]
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     listed = data.get("files", {})
     files = runtime_files(variant)
     if not isinstance(listed, dict) or CORE not in listed:
         raise SystemExit(f"{manifest_path}: missing required core manifest entry {CORE}")
+
+    skip_core = False
     if source_only:
         print(f"{variant}: source-only check; {CORE} is NOT verified")
-        files.pop(CORE, None)
+        skip_core = True
     elif CORE not in files:
-        raise SystemExit(f"{variant}: required variant core is absent: {CORE}")
+        if write or require_core:
+            raise SystemExit(core_missing_message(variant))
+        print(f"{variant}: core not fetched; verifying tracked files only "
+              f"({CORE} skipped; run {FETCH_HINT[variant]} to fetch it)")
+        skip_core = True
+    if skip_core:
+        files.pop(CORE, None)
 
-    missing = sorted(rel for rel in listed if rel not in files
-                     and not (source_only and rel == CORE))
+    missing = sorted(rel for rel in listed
+                     if rel not in files and not (skip_core and rel == CORE))
     if missing:
         raise SystemExit(
             f"{manifest_path}: listed file(s) absent from the {variant} tree: "
@@ -139,21 +203,30 @@ def refresh(variant: str, write: bool = True, source_only: bool = False) -> list
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("variants", nargs="*", metavar="VARIANT")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--source-only", action="store_true",
                         help="check tracked source assets only; exclude each variant's core")
+    parser.add_argument("--require-core", action="store_true",
+                        help="strict check: fail if the variant core has not been fetched")
     args = parser.parse_args()
     if args.source_only and not args.check:
         parser.error("--source-only requires --check (never writes partial integrity data)")
+    if args.source_only and args.require_core:
+        parser.error("--source-only and --require-core conflict")
     check_only = args.check
     variants = args.variants or ["standard", "bypass"]
     bad = []
+    skipped_cores = []
     for variant in variants:
         if variant not in MANIFESTS:
             raise SystemExit(f"unknown variant {variant!r}: use standard or bypass")
-        stale = refresh(variant, write=not check_only, source_only=args.source_only)
+        if check_only and CORE not in runtime_files(variant):
+            skipped_cores.append(variant)
+        stale = refresh(variant, write=not check_only, source_only=args.source_only,
+                        require_core=args.require_core)
         for rel, old, new in stale:
             bad.append((variant, rel, old, new))
             print(f"  {variant}: {rel}\n    old={old}\n    new={new}")
@@ -162,8 +235,13 @@ def main() -> int:
               file=sys.stderr)
         return 1
     if not bad:
-        print("runtime source assets match (core NOT verified)" if args.source_only
-              else "runtime manifest already matches the shipped files")
+        if args.source_only:
+            print("runtime source assets match (core NOT verified)")
+        elif check_only and skipped_cores:
+            print("runtime source assets match (core NOT verified for: "
+                  + ", ".join(skipped_cores) + ")")
+        else:
+            print("runtime manifest already matches the shipped files")
     return 0
 
 

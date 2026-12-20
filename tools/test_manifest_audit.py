@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Portable metadata regression tests; tiny fixtures only, no network/core blobs."""
+import contextlib
 import hashlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -145,10 +147,108 @@ class ManifestAudit(unittest.TestCase):
             runtime.refresh("standard", write=False, source_only=True)
 
     def test_source_only_cli_requires_check_and_rejects_typo(self):
-        for argv in (["gen", "--source-only"], ["gen", "--chek"]):
+        for argv in (["gen", "--source-only"], ["gen", "--chek"],
+                     ["gen", "--check", "--source-only", "--require-core"]):
             with patch("sys.argv", argv), self.assertRaises(SystemExit) as err:
                 runtime.main()
             self.assertEqual(err.exception.code, 2)
+
+    # ---- variant isolation, ignored-core wording, strict/optional checking ----
+
+    def test_check_without_core_verifies_tracked_files_only(self):
+        core = self.bypass / runtime.CORE
+        core.unlink()
+        before = self.manifests["bypass"].read_bytes()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(runtime.refresh("bypass", write=False), [])
+        text = out.getvalue()
+        self.assertIn("core not fetched; verifying tracked files only", text)
+        self.assertIn("fetch_core.py bypass", text)
+        self.assertEqual(before, self.manifests["bypass"].read_bytes())
+
+    def test_check_without_core_still_detects_stale_tracked_file(self):
+        (self.base / runtime.CORE).unlink()
+        self.put(self.base / "seed/a.txt", b"changed")
+        before = self.manifests["standard"].read_bytes()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            stale = runtime.refresh("standard", write=False)
+        self.assertEqual([rel for rel, _old, _new in stale], ["seed/a.txt"])
+        self.assertIn("core not fetched; verifying tracked files only", out.getvalue())
+        self.assertEqual(before, self.manifests["standard"].read_bytes())
+
+    def test_require_core_rejects_missing_core_with_actionable_error(self):
+        # standard core exists, but bypass must never use it
+        self.assertTrue((self.base / runtime.CORE).is_file())
+        (self.bypass / runtime.CORE).unlink()
+        before = self.manifests["bypass"].read_bytes()
+        with self.assertRaises(SystemExit) as err:
+            runtime.refresh("bypass", write=False, require_core=True)
+        msg = str(err.exception)
+        self.assertIn("bypass: required variant core is absent", msg)
+        self.assertIn("Git-ignored build input", msg)
+        self.assertIn("python3 tools/fetch_core.py bypass", msg)
+        self.assertIn("never falls back to the standard core", msg)
+        self.assertIn("--require-core", msg)
+        self.assertEqual(before, self.manifests["bypass"].read_bytes())
+
+    def test_write_missing_core_uses_same_actionable_error(self):
+        (self.base / runtime.CORE).unlink()
+        before = self.manifests["standard"].read_bytes()
+        with self.assertRaises(SystemExit) as err:
+            runtime.refresh("standard")
+        msg = str(err.exception)
+        self.assertIn("standard: required variant core is absent", msg)
+        self.assertIn("Git-ignored build input", msg)
+        self.assertIn("python3 tools/fetch_core.py standard", msg)
+        self.assertIn("upstream Leostryx v3.2.6 APK", msg)
+        self.assertEqual(before, self.manifests["standard"].read_bytes())
+
+    def test_standard_check_never_reads_bypass_tree(self):
+        self.put(self.bypass / "seed/bypass-only.txt", b"bypass-only")
+        standard = runtime.runtime_files("standard")
+        self.assertNotIn("seed/bypass-only.txt", standard)
+        self.assertEqual(standard[runtime.CORE].resolve(),
+                         (self.root / "runtime/bin/liblanguage_server.so").resolve())
+        # Missing standard core: plain check skips it but never borrows bypass/tree files.
+        (self.base / runtime.CORE).unlink()
+        self.assertTrue((self.bypass / runtime.CORE).is_file())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(runtime.refresh("standard", write=False), [])
+        with self.assertRaisesRegex(SystemExit, "required variant core is absent"):
+            runtime.refresh("standard", write=False, require_core=True)
+        listed = json.loads(self.manifests["standard"].read_text())["files"]
+        self.assertEqual(listed[runtime.CORE],
+                         hashlib.sha256(b"standard-fixture").hexdigest())
+
+    def test_bypass_core_never_falls_back_to_standard(self):
+        (self.bypass / runtime.CORE).unlink()
+        self.assertIn(runtime.CORE, runtime.runtime_files("standard"))
+        self.assertNotIn(runtime.CORE, runtime.runtime_files("bypass"))
+        with self.assertRaisesRegex(SystemExit, "fetch_core\\.py bypass"):
+            runtime.refresh("bypass")
+        # Strict check also refuses, even though the standard core exists.
+        with self.assertRaisesRegex(SystemExit, "never falls back to the standard core"):
+            runtime.refresh("bypass", write=False, require_core=True)
+
+    def test_cli_default_check_vs_require_core_and_stale(self):
+        (self.bypass / runtime.CORE).unlink()
+        with patch("sys.argv", ["gen", "--check", "bypass"]), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(runtime.main(), 0)
+        self.assertIn("core NOT verified", out.getvalue())
+        with patch("sys.argv", ["gen", "--check", "--require-core", "bypass"]), \
+                self.assertRaises(SystemExit) as err:
+            runtime.main()
+        self.assertIn("fetch_core.py bypass", str(err.exception))
+        # Stale tracked file is still caught when the core is absent.
+        self.put(self.bypass / "seed/a.txt", b"changed")
+        with patch("sys.argv", ["gen", "--check", "bypass"]), \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(runtime.main(), 1)
+        self.assertIn("seed/a.txt", out.getvalue())
 
 
 if __name__ == "__main__":

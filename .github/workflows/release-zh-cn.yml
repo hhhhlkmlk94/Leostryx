@@ -52,12 +52,19 @@ jobs:
             app/assets/env/overlay/etc/profile.d/*.sh app/assets/web/agy_resolver.sh; do
             bash -n "$f"
           done
-          python3 -m py_compile rebuild.py app/assets/env/overlay/lib/daemon/executor.py
+          python3 -m py_compile rebuild.py app/assets/env/overlay/bin/agy-daemon \
+            app/assets/env/overlay/lib/daemon/*.py \
+            app/assets/env/overlay/libexec/agy/elf-prefix-fix.py tools/*.py
           python3 tools/test_manifest_audit.py
           python3 tools/test_elf_prefix_fix.py
           python3 tools/test_pkg_audit.py
+          python3 tools/test_lock_audit.py
+          python3 tools/test_dex_audit.py
+          python3 tools/test_daemon_selftest_audit.py
+          python3 tools/test_build_audit.py
+          python3 tools/refresh_cache_bust.py --check
           python3 tools/gen_env_overlay_sha.py --check
-          node --test tests/unit/test_zh_cn_localization.test.mjs tests/unit/test_path_tools.test.mjs
+          node --test tests/unit/test_zh_cn_localization.test.mjs tests/unit/test_path_tools.test.mjs tests/unit/test_tools_audit*.test.mjs
 
       - name: Applicable unit tests (portable, passing upstream baseline)
         run: |
@@ -89,7 +96,7 @@ jobs:
             exit 1
           fi
           ls -l app/assets/runtime/bin/liblanguage_server.so
-          python3 tools/gen_runtime_manifest.py --check standard
+          python3 tools/gen_runtime_manifest.py --check --require-core standard
 
       - name: Restore signing keystore
         env:

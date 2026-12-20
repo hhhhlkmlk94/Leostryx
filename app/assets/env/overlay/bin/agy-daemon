@@ -12,6 +12,9 @@ Triggers supported:
   --github-issue <owner/repo> Watch GitHub repository for new issues
   --watch-file <path>       Trigger task whenever file or directory changes
   --battery-below <percent> Trigger task when battery falls below percentage
+  --disk-above <percent>    Trigger task when storage usage reaches percentage
+  --disk-path <path>        Filesystem path to measure (default: HOME)
+  --disk-cooldown <seconds> Minimum seconds between disk alerts (default: 21600)
   --webhook-port <port>     Start a lightweight HTTP webhook receiver for incoming triggers
   --wake-app                Bring Antigravity workspace to foreground upon completion
 """
@@ -205,6 +208,7 @@ def cmd_status(args):
         print(f"Status:       RUNNING (PID: {pid})")
     else:
         print("Status:       STOPPED")
+        print("Hint:         Daemon does not auto-start. Run: agy-daemon start")
     print(f"Tasks:        {active_count} active / {len(tasks)} total")
     print(f"Config Dir:   {CONFIG_DIR}")
     print(f"Tasks File:   {TASKS_FILE}")
@@ -236,13 +240,6 @@ def cmd_task_add(args):
             "run_at": time.time() + delay_sec,
             "delay_sec": delay_sec
         }
-    elif args.interval:
-        interval_sec = parse_duration(args.interval)
-        trigger = {
-            "type": "interval",
-            "interval_sec": interval_sec,
-            "last_run": time.time()
-        }
     elif args.cron:
         trigger = {
             "type": "cron",
@@ -273,14 +270,41 @@ def cmd_task_add(args):
             "below_level": int(args.battery_below),
             "interval_sec": parse_duration(args.interval or "300s")
         }
+    elif getattr(args, "disk_above", None) is not None:
+        try:
+            above = float(str(args.disk_above).strip().rstrip("%"))
+        except ValueError:
+            above = -1
+        if not (0 < above <= 100):
+            err = {"error": "--disk-above must be a percentage between 1 and 100"}
+            if getattr(args, "json", False):
+                print(json.dumps(err))
+            else:
+                print(f"[agy-daemon] error: {err['error']}")
+            sys.exit(1)
+        trigger = {
+            "type": "disk",
+            "above_percent": above,
+            "path": getattr(args, "disk_path", None) or "",
+            "interval_sec": parse_duration(args.interval or "300s"),
+            "cooldown_sec": parse_duration(str(getattr(args, "disk_cooldown", None) or "21600")),
+            "last_alert_ts": 0
+        }
     elif args.webhook_port:
         trigger = {
             "type": "webhook",
             "port": int(args.webhook_port),
             "token": args.webhook_token or secrets.token_urlsafe(32)
         }
+    elif args.interval:
+        interval_sec = parse_duration(args.interval)
+        trigger = {
+            "type": "interval",
+            "interval_sec": interval_sec,
+            "last_run": time.time()
+        }
     else:
-        err = {"error": "Missing trigger. Provide --delay, --interval, --cron, --github-pr, --github-issue, --watch-file, --battery-below, or --webhook-port"}
+        err = {"error": "Missing trigger. Provide --delay, --interval, --cron, --github-pr, --github-issue, --watch-file, --battery-below, --disk-above, or --webhook-port"}
         if getattr(args, "json", False):
             print(json.dumps(err))
         else:
@@ -494,6 +518,9 @@ def main():
     p_add.add_argument("--github-issue", help="Watch GitHub repo for new issues, e.g. user/repo")
     p_add.add_argument("--watch-file", help="Watch file or directory path for changes")
     p_add.add_argument("--battery-below", help="Trigger when battery percentage falls below value")
+    p_add.add_argument("--disk-above", help="Trigger when filesystem usage reaches this percentage (e.g. 90)")
+    p_add.add_argument("--disk-path", help="Filesystem path to measure for --disk-above (default: HOME)")
+    p_add.add_argument("--disk-cooldown", help="Minimum seconds between disk alerts (default: 6h)")
     p_add.add_argument("--webhook-port", help="Start HTTP webhook receiver on port")
     p_add.add_argument("--webhook-token", help="Optional webhook token (generated when omitted)")
     p_add.add_argument("--wake-app", action="store_true", help="Bring Leostryx UI to front when task finishes")
@@ -527,6 +554,9 @@ def main():
     pt_add.add_argument("--github-issue", help="Watch GitHub repo for new issues, e.g. user/repo")
     pt_add.add_argument("--watch-file", help="Watch file or directory path for changes")
     pt_add.add_argument("--battery-below", help="Trigger when battery percentage falls below value")
+    pt_add.add_argument("--disk-above", help="Trigger when filesystem usage reaches this percentage (e.g. 90)")
+    pt_add.add_argument("--disk-path", help="Filesystem path to measure for --disk-above (default: HOME)")
+    pt_add.add_argument("--disk-cooldown", help="Minimum seconds between disk alerts (default: 6h)")
     pt_add.add_argument("--webhook-port", help="Start HTTP webhook receiver on port")
     pt_add.add_argument("--webhook-token", help="Optional webhook token (generated when omitted)")
     pt_add.add_argument("--wake-app", action="store_true", help="Bring Leostryx UI to front when task finishes")

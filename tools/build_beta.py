@@ -439,6 +439,8 @@ def main() -> int:
     ap.add_argument("--sync", action="store_true", help="скопировать APK и SHA256SUMS в родительский каталог")
     a = ap.parse_args()
 
+    # rebuild.refresh_index_cache_bust() is check-only: stale ?v= hashes fail
+    # the build and point at `python3 tools/refresh_cache_bust.py --write`.
     rebuild.refresh_index_cache_bust()
     variants = ["standard", "bypass"] if a.variant == "both" else [a.variant]
     built_paths = []

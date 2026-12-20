@@ -27,7 +27,7 @@
 ## 已确认的边界
 
 1. standard core 沿用已经修复的上游标准 APK 提取与 SHA-256 核验流程。本次不修改 core 的二进制内容。
-2. bypass 缺少独立 core，完整变体检查应明确失败，不能用 standard core 静默替代。其 manifest 未在本次冒充完整验证；标准版检查单独执行。
+2. bypass 的 core 是 Git 忽略的独立构建输入（不得用 standard core 替代）。后续已加入 `tools/fetch_core.py --variant bypass`、`rebuild.py` 入口预检和 `gen_runtime_manifest.py --check --require-core` 严格门禁；普通 `--check` 在未见 core 时会明确跳过并校验已跟踪文件。相关后续整改见 `docs/audit-3.2.6-fixes-zh-cn.md`。
 3. 原有 `test_environment_health.test.mjs` 中 staged JVM truststore 探针，在当前宿主环境报告 `cannot compile AgyTruststore probe`。对 `HEAD` 原始工具脚本复测得到相同输出，属于现有环境依赖项，未计为通过。
 4. 设备的 `python-pillow.status=pending-retry` 属于运行态记录。本次未直接改写应用私有运行数据；应在新包设备验收时重跑 seed 并核对状态。
 5. smali/baksmali 不是仓库缺失：仓库已经带本地 smali 2.5.2 deb 和 repo.90 索引，文档明确需 `pkg install smali`，依赖 JDK。当前源码存在不代表设备已经安装该可选包。

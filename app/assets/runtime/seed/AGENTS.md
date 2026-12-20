@@ -61,6 +61,8 @@
   Native compiled binaries must reside in `$PREFIX/bin` or internal storage (`$HOME/`).
 - **Path Quoting:**
   Shared storage paths frequently contain spaces (e.g. `/storage/emulated/0/Documents/antigravity release/`). Always quote file paths in commands.
+- **Temporary Files — always use `${TMPDIR:-$PREFIX/tmp}`:**
+  Never hardcode `/tmp`: it may be absent or non-writable on Android. Use `${TMPDIR:-$PREFIX/tmp}` in scripts and commands, and create temporary files through it, e.g. `tmp="$(mktemp -d "${TMPDIR:-$PREFIX/tmp}/work.XXXXXX")"` or `"${TMPDIR:-$PREFIX/tmp}/out.log"`. Both the app-injected cache (`$TMPDIR`) and `$PREFIX/tmp` are writable; `00-env.sh` exports `TMPDIR="${TMPDIR:-$PREFIX/tmp}"`, so one rule covers every shell. (This fork's 00-env also adds a `/tmp` → `$TMPDIR` fallback when it can, but scripts must still use `$TMPDIR`.)
 - **Git on Android Shared Storage:**
   Git in `/storage/emulated/0/...` may trigger `fatal: detected dubious ownership`. Always configure safe directory and avoid nonexistent Termux system config:
   ```bash
@@ -131,6 +133,10 @@ The agent has native access to Shizuku's elevated ADB shell (`uid=2000(shell)`):
      rish -c "settings get global airplane_mode_on"
      ```
 
+### Shizuku Troubleshooting
+- **In-app:** open **Settings → Tools** and use the **Shizuku** card. **Check Shizuku status** (检测 Shizuku 状态) runs the status probe and shows `ok` / `unavailable` / `unauthorized` / `service-stopped` / `timeout` / `error` with guidance; **Open Shizuku** (打开 Shizuku) brings the Shizuku app to the foreground.
+- **When `rish` times out, reports `Server is not running`, or says it is unauthorized:** start Shizuku and its service, confirm this app is authorized in Shizuku, disable battery optimization for Shizuku (and Leostryx), then retry `rish -c id`. If it still fails, re-check the status card before retrying commands.
+
 ---
 
 ## 4.1 聊天中文件和 APK 的链接
@@ -174,7 +180,7 @@ The app turns paths into tappable cards with **“Open folder”** and, for `*.a
 
 Antigravity includes an ultra-lightweight background scheduler, watcher, and AI task manager:
 - **Footprint:** <10MB RAM, 0.0% CPU idle.
-- **Persistence:** Runs alongside `CoreServerService` under Android Foreground Service Partial WakeLock (executes even with screen off or locked).
+- **Persistence — manual start only:** the daemon starts **STOPPED** by default and does **not** auto-start or stay resident on its own. Run `agy-daemon start` first (check with `agy-daemon status`). Only while started does it run under Android Foreground Service Partial WakeLock (executes even with screen off or locked).
 
 ### Service Lifecycle
 ```bash
@@ -201,6 +207,8 @@ agy-daemon task add --name "Nightly Clean" --cron "0 3 * * *" --command "rm -rf 
 agy-daemon task add --name "Watch PRs" --github-pr "owner/repo" --interval 5m --command "agy-notify post -t 'New PR' -m 'PR detected'"
 agy-daemon task add --name "File Watcher" --watch-file "/path/to/project/build.gradle" --command "pkg selftest"
 agy-daemon task add --name "Battery Alert" --battery-below 15 --command "agy-notify post -t 'Low Battery' -m 'Save your work'"
+# Disk-space alert: fires when usage reaches/exceeds the percentage (check interval default 300s; --disk-path / --disk-cooldown also available):
+agy-daemon task add --name "Disk alert" --disk-above 90 --command "agy-notify post -t 'Leostryx: 磁盘空间不足' -m '数据分区使用率超过 90%'"
 
 # Manage tasks:
 agy-daemon task pause <task_id_or_name>

@@ -2,8 +2,8 @@
   "bootstrapSha256": "6958054de70ed135c7d946a50dc98e91f7ef1e441abfaf7b824c08d11fbc2080",
   "bootstrapSymlinkCount": 427,
   "bundleId": "f6fc96b40451ea0d5a0c9d4aee3dc92a777fdf1a137fae1e7540b9cb12579759",
-  "overlaySha256": "168bca07bceae5ee179c12f404dd6ef6b250673722aeac58305d3b85062a0bba",
-  "pkgSha256": "aed9e0f2c7e70a417cb67a363bb7e165ecd221f7d8eb70455e8474b70a353139",
+  "overlaySha256": "5c5d47e7269e8a9cd0d421dcb5fd0bcdebfcf1a5e221f847866f4b5e0a448753",
+  "pkgSha256": "e90f142a8803339018d083523f43ca1243ba2a226b69195246f6fb04c90db385",
   "schema": 1,
   "seedPackages": [
     "python-pillow"

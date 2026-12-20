@@ -1,5 +1,7 @@
 <p align="center"><img src="assets/leostryx-banner.jpg" alt="Android 版 Leostryx" width="600"></p>
 
+**简体中文** · [Русский](README.md) · English (planned)
+
 # Android 版 Leostryx（简体中文）
 
 在手机上打开项目，在对话框里描述任务即可。Leostryx 基于 Antigravity：智能体可以修改代码、在终端运行命令，并直接在 Android 上构建应用。可选择 Gemini，也可接入自己的 AI 服务商。
@@ -7,7 +9,7 @@
 **简体中文汉化版 · 基于 3.2.6（构建 106）**<br>
 要求 Android 8.0 及以上 · ARM64
 
-- 发布页与下载：[简体中文版 Release](https://github.com/hhhhlkmlk94/Leostryx/releases/tag/v3.2.6-zh-cn.1)
+- 发布页与下载：[简体中文版 Release](https://github.com/hhhhlkmlk94/Leostryx/releases/tag/v3.2.6-zh-cn.4)
 - 本仓库为 [Leostrange/Leostryx](https://github.com/Leostrange/Leostryx) 的简体中文 Fork。
 
 ## 汉化说明
@@ -67,8 +69,13 @@
 本 Fork 使用 GitHub Actions 自动构建、签名并生成 Release；本地构建依赖 Python 3、OpenJDK 17、Android build-tools（`apksigner`/`zipalign`）。在仓库根目录执行：
 
 ```sh
+python3 tools/fetch_core.py --variant standard   # 按哈希提取 Git 忽略的 core
 python3 rebuild.py standard
 ```
+
+`variants/bypass` 需要自己的独立 core：`python3 tools/fetch_core.py --variant bypass`；构建脚本会在打包前检查选中的 core 与签名密钥，缺失时给出可读指引。
+
+测试使用 Python 3 与 Node.js（`node:test`）：设备环境可先执行 `pkg install -y nodejs-lts`，或直接运行 `bash tools/run_tests.sh`（缺 Node.js 时会尝试通过 `pkg` 安装）。测试会覆盖清单、包管理器、ELF 路径、dex 标记、daemon 与可移植单元测试；`test_environment_health` 与宿主二进制的 JVM/兼容性探针不在强制集合中。
 
 发布产物仅包含 `arm64-v8a` 原生库。构建脚本见 [rebuild.py](rebuild.py)，工作流见 `.github/workflows/release-zh-cn.yml`。
 
@@ -78,7 +85,7 @@ python3 rebuild.py standard
 
 Leostryx 基于 [Antigravity for Android](https://github.com/werdio325-png/antigravity-android)，由 [Leostrange](https://github.com/Leostrange) 维护上游版本；简体中文汉化版由 hhhhlkmlk94 维护。项目采用 [Apache License 2.0](LICENSE)，第三方组件遵循各自许可。
 
-[standard]: https://github.com/hhhhlkmlk94/Leostryx/releases/tag/v3.2.6-zh-cn.1
+[standard]: https://github.com/hhhhlkmlk94/Leostryx/releases/tag/v3.2.6-zh-cn.4
 [bypass]: https://github.com/Leostrange/Leostryx/releases/tag/v3.2.6
 [release]: https://github.com/Leostrange/Leostryx/releases/tag/v3.2.6
 [sums]: https://github.com/Leostrange/Leostryx/releases/tag/v3.2.6

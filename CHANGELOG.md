@@ -8,6 +8,54 @@ The complete list of every change and feature that was added.
 Каждая секция продублирована на английском между маркерами `<!-- EN -->` и `<!-- /EN -->`.
 Every section is duplicated in English between the `<!-- EN -->` and `<!-- /EN -->` markers.
 
+## v3.2.6-zh-cn.4 — 2026-12-20 (build 106, исправления по аудиту 3.2.6)
+
+<!-- RU -->
+### Исправлено
+- **Среда агента и TLS git:** мост `runtime/bin/git` и `CoreEnvironment` теперь передают `GIT_SSL_CAINFO`/`CURL_CA_BUNDLE`; `pkg selftest` выполняет реальную TLS-проверку `git ls-remote` и DNS-пробу с корректной классификацией сетевых ошибок.
+- **Установка seed-пакетов:** исправлены алиасы ELF при bind-mount `/data/data` ↔ `/data/user/0` (`samefile`), добавлены статусы `success`/`failed: причина` в `.agy-env-seeds.properties`, повтор в selfheal, уведомление в UI и очистка устаревших блокировок через `flock`/PID-владельца.
+- **Сборка и документация:** единый источник cache-bust хешей (`tools/refresh_cache_bust.py`), проверка core/keystore в `rebuild.py`, `tools/fetch_core.py`, уточнённые проверки runtime manifest по вариантам, актуальный сертификат `f30cd654…` в документации.
+- **Daemon и Shizuku:** явный статус «не автозапускается», новые триггеры `--disk-above/--disk-path/--disk-cooldown`, кнопки проверки/открытия Shizuku в «Настройках → Инструменты», подсказки в `verify`.
+- **Окружение и документация:** шаблон `60-agy-android.sh` в overlay, обновление passwd home и resolv.conf, брендированный motd, языковая навигация README, `tools/run_tests.sh` с подсказкой/установкой Node.js.
+<!-- /RU -->
+
+<!-- EN -->
+### Fixed
+- **Agent environment & git TLS:** the `runtime/bin/git` bridge and `CoreEnvironment` now pass `GIT_SSL_CAINFO`/`CURL_CA_BUNDLE`; `pkg selftest` performs a real `git ls-remote` TLS probe and DNS probe with accurate network-vs-TLS classification.
+- **Seed package installation:** fixed ELF aliases across the `/data/data` ↔ `/data/user/0` bind mount (`samefile`); `.agy-env-seeds.properties` now records `success`/`failed: reason`, with selfheal retry, UI warning and stale-lock recovery using `flock`/PID ownership.
+- **Build & documentation:** generated cache-bust hashes now have a single committed source (`tools/refresh_cache_bust.py`), `rebuild.py` preflights core/keystore, added `tools/fetch_core.py`, clearer variant-isolated runtime manifest checks, and the canonical signing certificate `f30cd654…` in docs.
+- **Daemon & Shizuku:** explicit manual-start status, `--disk-above/--disk-path/--disk-cooldown` watcher trigger, Shizuku status/open controls in Settings → Tools, and actionable `verify` hints.
+- **Environment & docs:** overlay-managed `60-agy-android.sh`, passwd home and resolv.conf synchronization, branded motd, README language navigation, and `tools/run_tests.sh` with Node.js guidance/auto-install.
+<!-- /EN -->
+
+## v3.2.6-zh-cn.3 — 2026-12-20 (build 106, commit 687c274)
+
+<!-- RU -->
+### Исправлено
+- Исправления среды после аудита 3.1.12: разбор зависимостей pkg, версионируемые Provides, атомарные поколения индекса/БД, единый `fetch.sh` с 404/retry, ELF-пути, selfheal, PATH/LD_PRELOAD, динамический application id, manifest-токены и CI-проверки.
+- Сертификат релиза: `f30cd65449fa6a6ce038e75664fef864516741e7ea910229f114a6f3e8a29391`; SHA-256 APK: `b00ee9a2039e3b4f2e981c004ddcb697837486b1a0bf9a244f9355465ed5c724`.
+<!-- /RU -->
+
+<!-- EN -->
+### Fixed
+- Follow-up environment fixes after the 3.1.12 audit: pkg dependency parsing, versioned Provides, atomic index/DB generations, single `fetch.sh` with 404/retry, ELF paths, selfheal, PATH/LD_PRELOAD, dynamic application id, manifest tokens and CI checks.
+- Release certificate: `f30cd65449fa6a6ce038e75664fef864516741e7ea910229f114a6f3e8a29391`; APK SHA-256: `b00ee9a2039e3b4f2e981c004ddcb697837486b1a0bf9a244f9355465ed5c724`.
+<!-- /EN -->
+
+## v3.2.6-zh-cn.1 — 2026-12-18 (build 106, commit 238522b)
+
+<!-- RU -->
+### Исправлено
+- Восстановлен отсутствующий core `bin/liblanguage_server.so` в стандартной сборке: CI извлекает его из upstream standard APK и проверяет SHA-256 перед подписью.
+- Локализация AGENTS по умолчанию на упрощённый китайский; исправлено правило ответа на китайском.
+<!-- /RU -->
+
+<!-- EN -->
+### Fixed
+- Restored the missing `bin/liblanguage_server.so` core in the standard build: CI extracts it from the upstream standard APK and verifies SHA-256 before signing.
+- AGENTS defaults to Simplified Chinese and the Chinese reply rule was corrected.
+<!-- /EN -->
+
 ## v3.2.6 — 2026-12-14 (build 106: сохранение AGENTS.md при смене ядра, быстрый редактор в Артефактах, загрузка из документа и фикс ленивых экранов настроек)
 
 <!-- RU -->

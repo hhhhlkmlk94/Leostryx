@@ -1,1 +1,10 @@
-tlx environment
+Leostryx 3.2.6 (build 106) · 简体中文环境
+
+  快速开始:
+    pkg update                 刷新软件包索引
+    pkg install <package>      安装软件包
+    bash ~/web/agy_tools.sh selfheal   修复环境与桥接
+    agy-daemon start           启动后台任务守护进程（默认不常驻）
+    df -h ~                    查看可用空间
+
+  提示: Android 没有可写的 /tmp；临时文件请使用 $TMPDIR 或 $PREFIX/tmp。

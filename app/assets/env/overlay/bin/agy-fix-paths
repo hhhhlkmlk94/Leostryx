@@ -72,7 +72,6 @@ install_managed() {
 install_managed "$PREFIX/etc/profile.d/00-env.sh" 644 <<'ENVPROFILE' || failed=1
 # 00-env.sh -- core environment of the tlx prefix.
 export HOME="${HOME:-${PREFIX%/usr}/home}"
-export TMPDIR="${TMPDIR:-$PREFIX/tmp}"
 # AGY-CORE-ENV-BEGIN: shared with profile.d/00-env.sh (checked by tests).
 # AGY-P1-2: keep runtime bridges first, without discarding caller PATH entries.
 _agy_join_unique() {
@@ -104,6 +103,24 @@ _agy_join_unique "$_agy_preload"
 if [ -n "$_agy_joined" ]; then export LD_PRELOAD="$_agy_joined"; else unset LD_PRELOAD; fi
 unset _agy_rb _agy_head _agy_preload _agy_joined _agy_saved_ifs _agy_entry _agy_had_noglob
 unset -f _agy_join_unique
+# AGY-TMPDIR: honor a writable caller TMPDIR; never assume /tmp exists. The
+# app cache dir, prefix/tmp and a home cache are tried in that order.
+_agy_tmp_ok() { [ -d "$1" ] && [ -w "$1" ] && : > "$1/.agy-tmp-probe-$$" 2>/dev/null && rm -f "$1/.agy-tmp-probe-$$" 2>/dev/null; }
+_agy_tmp="${TMPDIR:-}"
+case "$_agy_tmp" in /*) ;; *) _agy_tmp="" ;; esac
+[ -n "$_agy_tmp" ] || _agy_tmp="$PREFIX/tmp"
+mkdir -p "$_agy_tmp" 2>/dev/null || true
+if ! _agy_tmp_ok "$_agy_tmp"; then
+    _agy_tmp="$PREFIX/tmp"
+    mkdir -p "$_agy_tmp" 2>/dev/null || true
+    if ! _agy_tmp_ok "$_agy_tmp"; then
+        _agy_tmp="$HOME/.cache/tmp"
+        mkdir -p "$_agy_tmp" 2>/dev/null || true
+    fi
+fi
+export TMPDIR="$_agy_tmp"
+unset _agy_tmp
+unset -f _agy_tmp_ok
 # AGY-CORE-ENV-END
 export TERMUX__PREFIX="$PREFIX"
 export TERMUX__ROOTFS="/"
@@ -130,9 +147,59 @@ export TZ="${TZ:-UTC}"
 export CFLAGS="-march=armv8-a -moutline-atomics ${CFLAGS:-}"
 export CXXFLAGS="-march=armv8-a -moutline-atomics ${CXXFLAGS:-}"
 mkdir -p "$TMPDIR" "$HOME" 2>/dev/null || true
+# AGY-TMPLINK: legacy tools still open /tmp. When it is missing (and the root
+# filesystem lets us create it), point /tmp at the writable TMPDIR. A broken
+# link left by a removed prefix is stale: clean it and relink. Existing
+# directories and foreign links are left untouched; all failures are silent.
+_agy_tmplink="/tmp"
+if [ -n "${TMPDIR:-}" ] && [ "$TMPDIR" != "/" ]; then
+    if [ ! -e "$_agy_tmplink" ] && [ ! -L "$_agy_tmplink" ]; then
+        ln -s "$TMPDIR" "$_agy_tmplink" 2>/dev/null || true
+    elif [ -L "$_agy_tmplink" ] && [ ! -e "$_agy_tmplink" ]; then
+        rm -f "$_agy_tmplink" 2>/dev/null || true
+        ln -s "$TMPDIR" "$_agy_tmplink" 2>/dev/null || true
+    fi
+fi
+unset _agy_tmplink
+# AGY-RESOLV: mirror the system DNS the app writes at run time, only when it
+# carries a nameserver line and differs from the installed file. A missing or
+# invalid source keeps the overlay fallback (never overwrite with emptiness).
+_agy_dns_src="$HOME/etc/resolv.conf"
+_agy_dns_dst="$PREFIX/etc/resolv.conf"
+if [ -r "$_agy_dns_src" ] && grep -Eq '^[[:space:]]*nameserver[[:space:]]+[^[:space:]]+' "$_agy_dns_src" 2>/dev/null; then
+    if [ ! -f "$_agy_dns_dst" ] || ! cmp -s "$_agy_dns_src" "$_agy_dns_dst" 2>/dev/null; then
+        _agy_dns_tmp="$_agy_dns_dst.agy-tmp.$$"
+        if mkdir -p "${_agy_dns_dst%/*}" 2>/dev/null && cp -f "$_agy_dns_src" "$_agy_dns_tmp" 2>/dev/null; then
+            chmod 644 "$_agy_dns_tmp" 2>/dev/null || true
+            mv -f "$_agy_dns_tmp" "$_agy_dns_dst" 2>/dev/null || rm -f "$_agy_dns_tmp" 2>/dev/null
+        fi
+    fi
+fi
+unset _agy_dns_src _agy_dns_dst _agy_dns_tmp
 # Ignore Android 16 traced_perf / profiler signals in all interactive and child shells
 trap '' 36 37 2>/dev/null || true
 ENVPROFILE
+install_managed "$PREFIX/etc/profile.d/60-agy-android.sh" 644 <<'ANDROIDPROFILE' || failed=1
+# 60-agy-android.sh — Android SDK / NDK / Java for shells and Gradle.
+# AGY-ANDROID-ENV-v1; canonical overlay template mirrored by agy-fix-paths.
+# Device paths come from $PREFIX and $HOME at run time, never from constants.
+_agy_sdk="${HOME:-}/android-sdk"
+export ANDROID_HOME="$_agy_sdk"
+export ANDROID_SDK_ROOT="$_agy_sdk"
+[ -d "$_agy_sdk/cmdline-tools/latest/bin" ] && export PATH="$PATH:$_agy_sdk/cmdline-tools/latest/bin"
+for _d in "$_agy_sdk"/ndk/*/; do [ -d "$_d" ] && export ANDROID_NDK_HOME="${_d%/}" ANDROID_NDK_ROOT="${_d%/}"; done; unset _d
+[ -n "${JAVA_HOME:-}" ] && [ ! -x "$JAVA_HOME/bin/java" ] && unset JAVA_HOME
+[ -z "${JAVA_HOME:-}" ] && [ -x "${PREFIX:-}/lib/jvm/java-21-openjdk/bin/java" ] && export JAVA_HOME="${PREFIX:-}/lib/jvm/java-21-openjdk"
+[ -z "${JAVA_HOME:-}" ] && [ -x "${PREFIX:-}/lib/jvm/java-17-openjdk/bin/java" ] && export JAVA_HOME="${PREFIX:-}/lib/jvm/java-17-openjdk"
+[ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] && export PATH="$JAVA_HOME/bin:$PATH"
+[ -d "${HOME:-}/flutter_sdk/bin" ] && export PATH="${HOME:-}/flutter_sdk/bin:$PATH" && export FLUTTER_ROOT="${HOME:-}/flutter_sdk"
+export GRADLE_USER_HOME="${HOME:-}/.gradle"
+# tesseract is built for a Termux prefix and looks for language data outside
+# this sandbox; point it at the real models instead, otherwise
+# "tesseract --list-langs" reports 0 languages and OCR runs fail.
+[ -d "${PREFIX:-}/share/tessdata" ] && export TESSDATA_PREFIX="${PREFIX:-}/share/tessdata"
+unset _agy_sdk
+ANDROIDPROFILE
 install_managed "$PREFIX/etc/profile.d/65-agy-jvm.sh" 644 <<'JVMPROFILE' || failed=1
 # 65-agy-jvm.sh — Antigravity JVM sandbox paths + truststore.
 # JVM-TRUSTSTORE-FIX-v3 — bump when the logic below changes; agy-fix-paths
@@ -271,8 +338,25 @@ _agy_join_unique "$_agy_preload"
 if [ -n "$_agy_joined" ]; then export LD_PRELOAD="$_agy_joined"; else unset LD_PRELOAD; fi
 unset _agy_rb _agy_head _agy_preload _agy_joined _agy_saved_ifs _agy_entry _agy_had_noglob
 unset -f _agy_join_unique
+# AGY-TMPDIR: honor a writable caller TMPDIR; never assume /tmp exists. The
+# app cache dir, prefix/tmp and a home cache are tried in that order.
+_agy_tmp_ok() { [ -d "$1" ] && [ -w "$1" ] && : > "$1/.agy-tmp-probe-$$" 2>/dev/null && rm -f "$1/.agy-tmp-probe-$$" 2>/dev/null; }
+_agy_tmp="${TMPDIR:-}"
+case "$_agy_tmp" in /*) ;; *) _agy_tmp="" ;; esac
+[ -n "$_agy_tmp" ] || _agy_tmp="$PREFIX/tmp"
+mkdir -p "$_agy_tmp" 2>/dev/null || true
+if ! _agy_tmp_ok "$_agy_tmp"; then
+    _agy_tmp="$PREFIX/tmp"
+    mkdir -p "$_agy_tmp" 2>/dev/null || true
+    if ! _agy_tmp_ok "$_agy_tmp"; then
+        _agy_tmp="$HOME/.cache/tmp"
+        mkdir -p "$_agy_tmp" 2>/dev/null || true
+    fi
+fi
+export TMPDIR="$_agy_tmp"
+unset _agy_tmp
+unset -f _agy_tmp_ok
 # AGY-CORE-ENV-END
-export TMPDIR="${TMPDIR:-$PREFIX/tmp}"
 case " ${JAVA_TOOL_OPTIONS:-} " in *" -Duser.home="*) ;; *) JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Duser.home=$HOME" ;; esac
 case " $JAVA_TOOL_OPTIONS " in *" -Djava.io.tmpdir="*) ;; *) JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Djava.io.tmpdir=$TMPDIR" ;; esac
 export JAVA_TOOL_OPTIONS
@@ -299,6 +383,65 @@ if [ -x "$PREFIX/bin/bash.bin" ]; then
 fi
 exec /system/bin/sh "$@"
 BASHWRAPPER
+
+# sync_current_passwd — keep the passwd record for the current uid/user
+# pointing at $HOME. Other lines and fields stay byte-for-byte identical;
+# an absent file is left absent and an unchanged file is not rewritten.
+sync_current_passwd() {
+    local file="$PREFIX/etc/passwd" tmp uid user
+    [ -f "$file" ] && [ ! -L "$file" ] || return 0
+    uid="$(id -u 2>/dev/null || true)"
+    user="$(id -un 2>/dev/null || true)"
+    [ -n "$uid" ] || return 0
+    tmp="$(mktemp "$file.agyfix.XXXXXX")" || return 0
+    if awk -F: -v uid="$uid" -v user="$user" -v home="$home" '
+        {
+            nf = split($0, f, ":")
+            if (nf >= 7 && ((uid != "" && f[3] == uid) || (user != "" && f[1] == user))) {
+                if (f[6] != home) {
+                    f[6] = home
+                    out = f[1]
+                    for (i = 2; i <= nf; i++) out = out ":" f[i]
+                    print out
+                    changed = 1
+                    next
+                }
+            }
+            print
+        }
+        END { exit (changed ? 0 : 1) }
+    ' "$file" > "$tmp"; then
+        if chmod --reference="$file" "$tmp" 2>/dev/null && mv -f "$tmp" "$file"; then
+            count=$((count + 1))
+            printf 'agy-fix-paths: passwd home updated -> %s\n' "$home"
+        else
+            rm -f "$tmp"; failed=1
+        fi
+    else
+        rm -f "$tmp"
+    fi
+}
+
+# sync_resolv_conf — mirror the runtime DNS file when it carries a nameserver
+# line; keep the overlay fallback otherwise. Atomic and only on real change.
+sync_resolv_conf() {
+    local src="$HOME/etc/resolv.conf" dst="$PREFIX/etc/resolv.conf" tmp
+    [ -f "$src" ] && [ -r "$src" ] && [ -s "$src" ] || return 0
+    grep -Eq '^[[:space:]]*nameserver[[:space:]]+[^[:space:]]+' "$src" 2>/dev/null || return 0
+    if [ -f "$dst" ] && [ ! -L "$dst" ] && cmp -s "$src" "$dst"; then return 0; fi
+    mkdir -p "${dst%/*}" 2>/dev/null || true
+    tmp="$(mktemp "$dst.agyfix.XXXXXX")" || return 0
+    if ! cat "$src" > "$tmp"; then rm -f "$tmp"; return 0; fi
+    if [ -e "$dst" ]; then chmod --reference="$dst" "$tmp" 2>/dev/null || chmod 644 "$tmp"; else chmod 644 "$tmp"; fi
+    if mv -f "$tmp" "$dst"; then
+        count=$((count + 1))
+        printf 'agy-fix-paths: resolv.conf synced from %s\n' "$src"
+    else
+        rm -f "$tmp"; failed=1
+    fi
+}
+sync_current_passwd
+sync_resolv_conf
 
 # ELF is handled exclusively by the shared equal-length-prefix helper.
 fixer="$PREFIX/libexec/agy/elf-prefix-fix.py"

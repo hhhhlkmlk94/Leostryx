@@ -1,5 +1,7 @@
 <p align="center"><img src="assets/leostryx-banner.jpg" alt="Leostryx для Android" width="600"></p>
 
+**Русский** · [简体中文](README.zh-CN.md) · English (planned)
+
 # Leostryx для Android
 
 Откройте проект на телефоне и опишите задачу в чате. Leostryx работает на базе Antigravity: агент может изменить код, запустить команду в терминале и собрать приложение прямо на Android. Выберите Gemini или подключите своего ИИ-провайдера.

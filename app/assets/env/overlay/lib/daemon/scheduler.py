@@ -22,6 +22,7 @@ from .triggers import (
     check_github_repo,
     check_file_watcher,
     check_battery_condition,
+    check_disk_condition,
     start_webhook_listener,
 )
 
@@ -195,6 +196,15 @@ def daemon_loop():
                         if check_battery_condition(trigger):
                             should_run = True
                             patches.setdefault(task_id, {})["enabled"] = False
+                        touched = True
+
+                elif ttype == "disk":
+                    interval = trigger.get("interval_sec", 300)
+                    last_check = trigger.get("last_check_ts", 0)
+                    if (now - last_check) >= interval:
+                        trigger["last_check_ts"] = now
+                        if check_disk_condition(trigger):
+                            should_run = True
                         touched = True
 
                 elif ttype == "webhook":

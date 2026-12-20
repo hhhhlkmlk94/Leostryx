@@ -123,9 +123,14 @@ if [ -f "\$PREFIX/lib/libtermux-exec.so" ]; then
   esac
 fi
 export LD_LIBRARY_PATH="\$PREFIX/lib"
-export PATH="\$PREFIX/bin:/system/bin"
+export PATH="\$PREFIX/../runtime/bin:\$PREFIX/bin:/system/bin"
 export OPENSSL_CONF="\$PREFIX/etc/tls/openssl.cnf"
 export SSL_CERT_FILE="\$PREFIX/etc/tls/cert.pem"
+export CURL_CA_BUNDLE="\$PREFIX/etc/tls/cert.pem"
+export GIT_SSL_CAINFO="\$PREFIX/etc/tls/cert.pem"
+export GIT_TEMPLATE_DIR="\$PREFIX/share/git-core/templates"
+export GIT_EXEC_PATH="\$PREFIX/libexec/git-core"
+export GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1
 exec "\$PREFIX/bin/$bname" "\$@"
 AGY_RUNTIME_BRIDGE_EOF
                         chmod 755 "$runtime_bin/$bname" 2>/dev/null || true
@@ -396,13 +401,15 @@ env: PREFIX=$PREFIX  PKG_ROOT=$PKG_ROOT
 EOF
 }
 
-# cmd_selftest -- self-contained, offline environment check. Verifies the
-# prefix has a working shell, a readable TLS bundle and a resolvable repo
-# config. No tests/ directory required. Returns non-zero when any check fails.
+# cmd_selftest -- environment check. Verifies shells, TLS trust, repo config,
+# and (when the tools and network are available) real git TLS and DNS probes.
+# TLS/certificate failures are always FAIL; pure network unavailability is
+# reported as WARN so an offline device can still run the local checks.
 cmd_selftest() {
-    local fail=0 p
-    st_ok()  { printf 'PASS  %s\n' "$1"; }
-    st_bad() { printf 'FAIL  %s\n' "$1"; fail=1; }
+    local fail=0 p to timeout_cmd="" gerr derr grc drc gmsg dmsg
+    st_ok()   { printf 'PASS  %s\n' "$1"; }
+    st_bad()  { printf 'FAIL  %s\n' "$1"; fail=1; }
+    st_warn() { printf 'WARN  %s\n' "$1"; }
 
     for p in sh bash; do
         if [ -x "$PREFIX/bin/$p" ] && "$PREFIX/bin/$p" -c 'exit 0' >/dev/null 2>&1; then
@@ -426,8 +433,78 @@ cmd_selftest() {
         st_bad "repo config does not resolve ($PKG_ETC/repo.conf)"
     fi
 
+    for p in "$PREFIX/bin/timeout" "$(command -v timeout 2>/dev/null || true)"; do
+        if [ -n "$p" ] && [ -x "$p" ]; then timeout_cmd="$p"; break; fi
+    done
+
+    derr="$PREFIX/tmp/pkg-selftest-dns.$$"
+    mkdir -p "$PREFIX/tmp" 2>/dev/null || true
     if [ -x "$PREFIX/bin/git" ]; then
         st_ok "git present and runnable"
+        gerr="$PREFIX/tmp/pkg-selftest-git.$$"
+        if [ -n "$timeout_cmd" ]; then
+            GIT_SSL_CAINFO="$PKG_CERT" GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 \
+                "$timeout_cmd" 20 "$PREFIX/bin/git" -c http.sslVerify=true \
+                ls-remote --heads https://github.com/hhhhlkmlk94/Leostryx.git HEAD \
+                >/dev/null 2>"$gerr"
+            grc=$?
+        else
+            GIT_SSL_CAINFO="$PKG_CERT" GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 \
+                "$PREFIX/bin/git" -c http.sslVerify=true \
+                ls-remote --heads https://github.com/hhhhlkmlk94/Leostryx.git HEAD \
+                >/dev/null 2>"$gerr"
+            grc=$?
+        fi
+        if [ "$grc" -eq 0 ]; then
+            st_ok "git TLS probe (ls-remote)"
+        elif [ "$grc" -eq 124 ]; then
+            st_bad "git TLS probe timed out after 20s"
+        else
+            gmsg="$(tr '\r\n' '  ' < "$gerr" 2>/dev/null | head -c 240)"
+            case "$gmsg" in
+                *[Tt][Ll][Ss]*|*[Ss][Ss][Ll]*|*certificate*|*Certificates*|*trust\ anchor*|*gnutls*|*GnuTLS*|*cert.pem*|*"SSL certificate problem"*)
+                    st_bad "git TLS probe failed: $gmsg" ;;
+                *"Could not resolve host"*|*"Failed to connect"*|*"Network is unreachable"*|*"Connection timed out"*|*"Temporary failure in name resolution"*|*"Couldn't connect to server"*|*"Connection refused"*)
+                    st_warn "git TLS probe skipped: network unavailable ($gmsg)" ;;
+                *)
+                    st_bad "git TLS probe failed: $gmsg" ;;
+            esac
+        fi
+        rm -f "$gerr"
+    fi
+
+    if [ -x "$PREFIX/bin/python3" ]; then
+            if [ -n "$timeout_cmd" ]; then
+                "$timeout_cmd" 10 "$PREFIX/bin/python3" -c \
+                    'import socket; socket.setdefaulttimeout(5); print(socket.gethostbyname("github.com"))' \
+                    >/dev/null 2>"$derr"
+                drc=$?
+            else
+                "$PREFIX/bin/python3" -c \
+                    'import socket; socket.setdefaulttimeout(5); print(socket.gethostbyname("github.com"))' \
+                    >/dev/null 2>"$derr"
+                drc=$?
+            fi
+            if [ "$drc" -eq 0 ]; then
+                st_ok "DNS probe (github.com resolved)"
+            elif [ "$drc" -eq 124 ]; then
+                st_bad "DNS probe timed out after 10s"
+            else
+                dmsg="$(tr '\r\n' '  ' < "$derr" 2>/dev/null | head -c 200)"
+                case "$dmsg" in
+                    *"Temporary failure in name resolution"*|*"Name or service not known"*|*"Network is unreachable"*|*"No address associated with hostname"*|*gaierror*)
+                        st_warn "DNS probe skipped: network unavailable ($dmsg)" ;;
+                    *)
+                        st_bad "DNS probe failed: $dmsg" ;;
+                esac
+            fi
+            rm -f "$derr"
+    fi
+
+    if [ -r "$PREFIX/etc/resolv.conf" ] && grep -q '^nameserver[[:space:]]' "$PREFIX/etc/resolv.conf" 2>/dev/null; then
+        st_ok "resolv.conf has a nameserver"
+    else
+        st_bad "resolv.conf has no nameserver ($PREFIX/etc/resolv.conf)"
     fi
 
     if [ "$fail" -eq 0 ]; then

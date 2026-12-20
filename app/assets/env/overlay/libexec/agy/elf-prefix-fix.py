@@ -2,8 +2,11 @@
 """Relocate Termux ELF path strings without changing offsets or file size.
 
 Only the two known foreign prefixes are rewritten, at path boundaries. Existing
-aliases are never replaced. Files are replaced atomically, preserving mode;
-errors are reported and produce a nonzero exit status (stdout is a count).
+aliases are never replaced. Path identity uses os.path.samefile first: Android
+bind-mounts /data/data/<pkg> and /data/user/0/<pkg> onto one directory, so
+resolve() strings differ even though both names denote the same HOME. Files are
+replaced atomically, preserving mode; errors are reported and produce a nonzero
+exit status (stdout is a count).
 """
 import argparse
 from contextlib import nullcontext
@@ -44,14 +47,71 @@ def derive_paths():
     return prefix, home, base
 
 
+# Candidate aliases: the historical f/g/h/l/x names first, then the remaining
+# letters and digits. For narrow widths, where uniform names run out quickly,
+# bounded head+tail combinations provide more slots. Every name is exactly
+# `width` bytes and the total scan is capped by ALIAS_LIMIT.
+ALIAS_CHARS = "".join(dict.fromkeys("fghlx" + "abcdefghijklmnopqrstuvwyz" + "0123456789"))
+ALIAS_LIMIT = 256
+
+
+def _same_path(a, b):
+    """Return True when a and b name the same file or directory.
+
+    os.path.samefile compares inodes and therefore unifies bind-mounted
+    spellings such as /data/data/<pkg> and /data/user/0/<pkg>. It can fail for
+    missing paths or restricted platforms; fall back to normalized real paths
+    instead of comparing unresolved path strings.
+    """
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        pass
+    return os.path.realpath(os.path.abspath(os.fspath(a))) == os.path.realpath(
+        os.path.abspath(os.fspath(b)))
+
+
+def alias_names(width, limit=ALIAS_LIMIT):
+    """Yield at most `limit` ASCII alias names of exactly `width` bytes."""
+    if width < 1 or limit < 1:
+        return
+    seen = set()
+    produced = 0
+
+    def fresh(name):
+        return len(name) == width and name not in seen
+
+    for char in ALIAS_CHARS:
+        name = char * width
+        if fresh(name):
+            seen.add(name)
+            produced += 1
+            yield name
+            if produced >= limit:
+                return
+    if width >= 2:
+        for head in ALIAS_CHARS:
+            for tail in ALIAS_CHARS:
+                name = head + tail * (width - 1)
+                if fresh(name):
+                    seen.add(name)
+                    produced += 1
+                    yield name
+                    if produced >= limit:
+                        return
+
+
 def alias_for(home, base, size, create=True):
     width = size - len(os.fsencode(base)) - 1
     if width < 1 or width > 255:
         raise ValueError("application path is too long for an equal-length ELF alias")
-    for char in "fghlx":
-        candidate = base / (char * width)
+    for name in alias_names(width):
+        candidate = base / name
         if os.path.lexists(candidate):
-            if candidate.is_symlink() and candidate.resolve() == home.resolve():
+            # Reuse an existing alias only when it is a symlink that resolves to
+            # this HOME (inode-level check, bind-mount safe). Any other entry,
+            # including a broken or foreign symlink, is left untouched.
+            if candidate.is_symlink() and _same_path(candidate, home):
                 return os.fsencode(candidate)
             continue
         if not create:
@@ -59,10 +119,16 @@ def alias_for(home, base, size, create=True):
         try:
             candidate.symlink_to("files")
         except FileExistsError:
-            # Another helper may have created the same correct alias.
-            if not candidate.is_symlink() or candidate.resolve() != home.resolve():
-                continue
-        if candidate.resolve() != home.resolve():
+            # Another helper may have created the same correct alias meanwhile.
+            if candidate.is_symlink() and _same_path(candidate, home):
+                return os.fsencode(candidate)
+            continue
+        if not _same_path(candidate, home):
+            # Remove only the symlink this call just created, then fail loudly.
+            try:
+                candidate.unlink()
+            except OSError:
+                pass
             raise ValueError("ELF alias does not resolve to application HOME")
         return os.fsencode(candidate)
     raise ValueError("all equal-length ELF alias names are already occupied")
