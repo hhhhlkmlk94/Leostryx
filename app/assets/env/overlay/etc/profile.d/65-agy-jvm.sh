@@ -3,8 +3,8 @@
 # rewrites any copy that does not carry the current marker.
 #
 # Termux-OpenJDK (bundled in AGY) hardcodes Termux locations:
-#   user.home      -> /data/data/com.termux/files/home
-#   java.io.tmpdir -> /data/user/0/com.agyru.t2/files/usr/tmp
+#   user.home      -> the original application's home
+#   java.io.tmpdir -> the original application's prefix/tmp
 # Both are inaccessible from this sandbox -> java.nio.file.AccessDeniedException
 # in jadx, apktool, d8, apksigner, jadx-gui, Gradle client/daemon, etc.
 # The JVM ignores TMPDIR for java.io.tmpdir, so the flags must be explicit.
@@ -42,7 +42,7 @@ _agy_ts_store=""
 _agy_ts_pass=""
 _agy_ts_selfsuff=""
 for _agy_c in \
-    "$JAVA_HOME/lib/security/cacerts" \
+    "${JAVA_HOME:-}/lib/security/cacerts" \
     "$PREFIX/lib/jvm/java-21-openjdk/lib/security/cacerts" \
     "$PREFIX/lib/jvm/java-17-openjdk/lib/security/cacerts" \
     "$PREFIX/etc/tls/certs/java/cacerts"

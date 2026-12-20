@@ -46,8 +46,18 @@ jobs:
           bash -n app/assets/web/agy_tools.sh
           bash -n app/assets/env/overlay/bin/agy-notify
           bash -n app/assets/env/overlay/bin/agy-selfheal
+          for f in app/assets/env/pkg/pkg app/assets/env/pkg/lib/*.sh \
+            app/assets/env/overlay/bin/agy-fix-paths app/assets/env/overlay/bin/agy-clean-shizuku \
+            app/assets/env/overlay/bin/bash app/assets/env/overlay/bin/cs \
+            app/assets/env/overlay/etc/profile.d/*.sh app/assets/web/agy_resolver.sh; do
+            bash -n "$f"
+          done
           python3 -m py_compile rebuild.py app/assets/env/overlay/lib/daemon/executor.py
-          node --test tests/unit/test_zh_cn_localization.test.mjs
+          python3 tools/test_manifest_audit.py
+          python3 tools/test_elf_prefix_fix.py
+          python3 tools/test_pkg_audit.py
+          python3 tools/gen_env_overlay_sha.py --check
+          node --test tests/unit/test_zh_cn_localization.test.mjs tests/unit/test_path_tools.test.mjs tests/unit/test_binary_compat.test.mjs
 
       - name: Applicable unit tests (portable, passing upstream baseline)
         run: |
@@ -79,6 +89,7 @@ jobs:
             exit 1
           fi
           ls -l app/assets/runtime/bin/liblanguage_server.so
+          python3 tools/gen_runtime_manifest.py --check standard
 
       - name: Restore signing keystore
         env:

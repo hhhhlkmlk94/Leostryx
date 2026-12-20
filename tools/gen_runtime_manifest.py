@@ -28,7 +28,11 @@ Usage:
     python3 tools/gen_runtime_manifest.py standard     # only the base table
     python3 tools/gen_runtime_manifest.py bypass       # only the bypass table
     python3 tools/gen_runtime_manifest.py --check      # report only, exit 1 if stale
+    python3 tools/gen_runtime_manifest.py --check --source-only
+        # CI checkout: verify source assets; explicitly omit ignored core binaries.
+        # Release CI MUST additionally run standard --check after fetching its core.
 """
+import argparse
 import hashlib
 import json
 import sys
@@ -44,6 +48,15 @@ MANIFESTS = {
 }
 # The table itself is not one of the files it covers.
 SKIP = {"manifest.json"}
+# These two variant-specific blobs are intentionally excluded from Git (173+ MB).
+# Source-only CI must never substitute the standard core for a missing bypass core.
+CORE = "bin/liblanguage_server.so"
+
+
+def shipped_file(path: Path, root: Path) -> bool:
+    rel = path.relative_to(root)
+    return (path.is_file() and rel.as_posix() not in SKIP
+            and "__pycache__" not in rel.parts and path.suffix != ".pyc")
 
 
 def sha256_file(path: Path) -> str:
@@ -58,27 +71,35 @@ def runtime_files(variant: str) -> dict:
     """rel path -> absolute path of every runtime file shipped for `variant`."""
     files = {}
     for p in BASE.rglob("*"):
-        if p.is_file():
-            rel = p.relative_to(BASE).as_posix()
-            if rel not in SKIP:
-                files[rel] = p
+        if shipped_file(p, BASE):
+            files[p.relative_to(BASE).as_posix()] = p
     if variant == "bypass":
+        # rebuild.BYPASS requires this independent artifact even if BASE has a core.
+        files.pop(CORE, None)
         for p in BYPASS.rglob("*"):
-            if p.is_file():
-                rel = p.relative_to(BYPASS).as_posix()
-                if rel not in SKIP:
-                    files[rel] = p
+            if shipped_file(p, BYPASS):
+                files[p.relative_to(BYPASS).as_posix()] = p
     return files
 
 
-def refresh(variant: str, write: bool = True) -> list:
-    """Recompute one manifest. Returns list of (rel, old, new) for stale entries."""
+def refresh(variant: str, write: bool = True, source_only: bool = False) -> list:
+    """Recompute one manifest. Source-only mode checks all files except CORE."""
+    if source_only and write:
+        raise ValueError("source-only mode is check-only; core integrity is not verified")
     manifest_path = MANIFESTS[variant]
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     listed = data.get("files", {})
     files = runtime_files(variant)
+    if not isinstance(listed, dict) or CORE not in listed:
+        raise SystemExit(f"{manifest_path}: missing required core manifest entry {CORE}")
+    if source_only:
+        print(f"{variant}: source-only check; {CORE} is NOT verified")
+        files.pop(CORE, None)
+    elif CORE not in files:
+        raise SystemExit(f"{variant}: required variant core is absent: {CORE}")
 
-    missing = sorted(rel for rel in listed if rel not in files)
+    missing = sorted(rel for rel in listed if rel not in files
+                     and not (source_only and rel == CORE))
     if missing:
         raise SystemExit(
             f"{manifest_path}: listed file(s) absent from the {variant} tree: "
@@ -118,14 +139,21 @@ def refresh(variant: str, write: bool = True) -> list:
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("-")]
-    check_only = "--check" in sys.argv
-    variants = args[0:] or ["standard", "bypass"]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("variants", nargs="*", metavar="VARIANT")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--source-only", action="store_true",
+                        help="check tracked source assets only; exclude each variant's core")
+    args = parser.parse_args()
+    if args.source_only and not args.check:
+        parser.error("--source-only requires --check (never writes partial integrity data)")
+    check_only = args.check
+    variants = args.variants or ["standard", "bypass"]
     bad = []
     for variant in variants:
         if variant not in MANIFESTS:
             raise SystemExit(f"unknown variant {variant!r}: use standard or bypass")
-        stale = refresh(variant, write=not check_only)
+        stale = refresh(variant, write=not check_only, source_only=args.source_only)
         for rel, old, new in stale:
             bad.append((variant, rel, old, new))
             print(f"  {variant}: {rel}\n    old={old}\n    new={new}")
@@ -134,7 +162,8 @@ def main() -> int:
               file=sys.stderr)
         return 1
     if not bad:
-        print("runtime manifest already matches the shipped files")
+        print("runtime source assets match (core NOT verified)" if args.source_only
+              else "runtime manifest already matches the shipped files")
     return 0
 
 

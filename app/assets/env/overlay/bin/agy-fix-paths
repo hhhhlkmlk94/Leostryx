@@ -1,75 +1,167 @@
-#!/data/user/0/com.agyru.t2/files/usr/bin/bash
-# agy-fix-paths [PATH...] -- rewrite hardcoded Android app prefixes to $PREFIX.
+#!/usr/bin/env bash
+# agy-fix-paths [PATH...] -- repair paths and the managed shell environment.
 set -uo pipefail
 
 if [ -z "${PREFIX:-}" ]; then
-    _agy_script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
-    PREFIX="$(cd -- "$_agy_script_dir/.." 2>/dev/null && pwd)"
+    _agy_script_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" 2>/dev/null && pwd -P)" || exit 1
+    PREFIX="${_agy_script_dir%/*}"
     unset _agy_script_dir
 fi
-PATTERN='/data/(data|user/[0-9]+)/[^/]*/files/usr'
-
-if [ "$#" -gt 0 ]; then
-    targets=("$@")
-else
-    targets=("$PREFIX")
-fi
-
+export PREFIX
+case "$PREFIX" in /*) ;; *) printf 'agy-fix-paths: PREFIX must be absolute\n' >&2; exit 1 ;; esac
+PREFIX="${PREFIX%/}"
+PATTERN='/data/(data|user/[0-9]+)/[^/]*/files/usr([^a-zA-Z0-9_.-]|$)'
+PATTERN_ROOT='/data/(data|user/[0-9]+)/[^/]*/files([^a-zA-Z0-9_.-]|$)'
+if [ "$#" -gt 0 ]; then targets=("$@"); else targets=("$PREFIX"); fi
+for target in "${targets[@]}"; do
+    [ -e "$target" ] || { printf 'agy-fix-paths: missing target: %s\n' "$target" >&2; exit 1; }
+done
 esc="$(printf '%s' "$PREFIX" | sed 's/[\\&@]/\\&/g')"
+home="${HOME:-${PREFIX%/usr}/home}"
+esc_root="$(printf '%s' "$home" | sed 's/[\\&@]/\\&/g')"
 count=0
+failed=0
 
-# 1. Fix app-private prefixes
+# Text only: do not alter ELF sizes, follow foreign symlinks, or flatten env -S.
+# Keep env and its complete argument string; env -S performs its own splitting.
 while IFS= read -r -d '' f; do
-    [ -n "$f" ] || continue
-    tmp="$f.agyfix.$$"
-    if sed -E "s@$PATTERN@$esc@g" "$f" > "$tmp" 2>/dev/null; then
+    [ -f "$f" ] && [ ! -L "$f" ] || continue
+    tmp="$(mktemp "$f.agyfix.XXXXXX")" || { failed=1; continue; }
+    if sed -E -e "s@$esc_root@__AGY_LOCAL_HOME__@g" \
+        -e "s@$esc@__AGY_LOCAL_PREFIX__@g" \
+        -e "s@$PATTERN@__AGY_PREFIX__\\2@g" \
+        -e "s@$PATTERN_ROOT@$esc_root\\2@g" \
+        -e "s@__AGY_LOCAL_HOME__@$esc_root@g" \
+        -e "s@__AGY_LOCAL_PREFIX__@$esc@g" \
+        -e "s@__AGY_PREFIX__@$esc@g" \
+        -e "1s@^#![[:blank:]]*/usr/bin/env([[:blank:]]|$)@#!$esc/bin/env\\1@" \
+        -e "1s@^#![[:blank:]]*/bin/(ba)?sh([[:blank:]]|$)@#!$esc/bin/\\1sh\\2@" "$f" > "$tmp"; then
         if cmp -s "$f" "$tmp"; then
             rm -f "$tmp"
-        else
-            mode="$(stat -c '%a' "$f" 2>/dev/null)" || mode=""
-            [ -n "$mode" ] && chmod "$mode" "$tmp" 2>/dev/null
-            mv -f "$tmp" "$f"
+        elif chmod --reference="$f" "$tmp" && mv -f "$tmp" "$f"; then
             count=$((count + 1))
+        else
+            rm -f "$tmp"; failed=1
         fi
     else
-        rm -f "$tmp"
+        rm -f "$tmp"; failed=1
     fi
-done < <(grep -rIlZ -E -e "$PATTERN" -- "${targets[@]}" 2>/dev/null)
+done < <(grep -rIlZ -E -e "$PATTERN_ROOT" -e "$PATTERN" -e '^#![[:blank:]]*/(usr/bin/env|bin/(ba)?sh)([[:blank:]]|$)' -- "${targets[@]}")
 
-# 2. Fix /usr/bin/env shebangs to $PREFIX/bin/
-while IFS= read -r -d '' f; do
-    [ -n "$f" ] || continue
-    tmp="$f.agyfix.$$"
-    if sed -E "1s@^#! */usr/bin/env[[:space:]]+([^[:space:]]+)@#!$esc/bin/\\1@" "$f" > "$tmp" 2>/dev/null; then
-        if cmp -s "$f" "$tmp"; then
-            rm -f "$tmp"
-        else
-            mode="$(stat -c '%a' "$f" 2>/dev/null)" || mode=""
-            [ -n "$mode" ] && chmod "$mode" "$tmp" 2>/dev/null
-            mv -f "$tmp" "$f"
-            count=$((count + 1))
-        fi
+# Canonical copies below are checked byte-for-byte against overlay sources by
+# test_path_tools.test.mjs. Updating a source requires updating its template.
+# A package upgrade can replace the wrapper with a real bash ELF; retain that
+# new executable as bash.bin before restoring the wrapper.
+install_managed() {
+    local dst="$1" mode="$2" tmp
+    mkdir -p "${dst%/*}" || return 1
+    tmp="$(mktemp "$dst.agyfix.XXXXXX")" || return 1
+    if ! cat > "$tmp"; then rm -f "$tmp"; return 1; fi
+    if [ ! -L "$dst" ] && cmp -s "$tmp" "$dst"; then rm -f "$tmp"; return 0; fi
+    if [ "$dst" = "$PREFIX/bin/bash" ] && [ -f "$dst" ] && [ ! -L "$dst" ] && \
+        [ "$(od -An -tx1 -N4 "$dst" | tr -d ' \n')" = 7f454c46 ]; then
+        mv -f "$dst" "$PREFIX/bin/bash.bin" || { rm -f "$tmp"; return 1; }
+    fi
+    if chmod "$mode" "$tmp" && mv -f "$tmp" "$dst"; then
+        count=$((count + 1))
     else
-        rm -f "$tmp"
+        rm -f "$tmp"; return 1
     fi
-done < <(grep -rIlZ -E -m 1 -e '^#! */usr/bin/env' -- "${targets[@]}" 2>/dev/null)
-
-# 3. Ensure the JVM sandbox profile exists AND carries the truststore fix.
-#    Termux-OpenJDK hardcodes /data/data/com.termux/{home,usr/tmp} into
-#    user.home / java.io.tmpdir (inaccessible here), and its bundled cacerts is
-#    a PKCS12 store protected by "changeit" while the JVM default password is
-#    empty -> the store silently loads with ZERO trust anchors -> every HTTPS
-#    call dies with "the trustAnchors parameter must be non-empty"
-#    (Gradle/AGP resolution, Maven, sdkmanager). We export both path+password.
-#    Keep in sync with assets/env/overlay/etc/profile.d/65-agy-jvm.sh.
-jvm_profile="$PREFIX/etc/profile.d/65-agy-jvm.sh"
-jvm_marker='JVM-TRUSTSTORE-FIX-v3'
-if [ ! -f "$jvm_profile" ] || ! grep -q "$jvm_marker" "$jvm_profile" 2>/dev/null; then
-    mkdir -p "$PREFIX/etc/profile.d" 2>/dev/null || true
-    if cat > "$jvm_profile.agyfix.$$" 2>/dev/null <<'JVMPROF'
-# 65-agy-jvm.sh — Antigravity JVM sandbox paths + truststore (agy-fix-paths step 3).
+}
+# AGY-MANAGED-TEMPLATES
+install_managed "$PREFIX/etc/profile.d/00-env.sh" 644 <<'ENVPROFILE' || failed=1
+# 00-env.sh -- core environment of the tlx prefix.
+export HOME="${HOME:-${PREFIX%/usr}/home}"
+export TMPDIR="${TMPDIR:-$PREFIX/tmp}"
+# AGY-CORE-ENV-BEGIN: shared with profile.d/00-env.sh (checked by tests).
+# AGY-P1-2: keep runtime bridges first, without discarding caller PATH entries.
+_agy_join_unique() {
+    _agy_joined=""
+    _agy_saved_ifs="$IFS"
+    _agy_had_noglob=0
+    case "$-" in *f*) _agy_had_noglob=1 ;; esac
+    set -f
+    IFS="${2:-:}"
+    for _agy_entry in $1; do
+        [ -n "$_agy_entry" ] || continue
+        case ":$_agy_joined:" in *":$_agy_entry:"*) ;; *) _agy_joined="${_agy_joined:+$_agy_joined:}$_agy_entry" ;; esac
+    done
+    IFS="$_agy_saved_ifs"
+    [ "$_agy_had_noglob" = 1 ] || set +f
+}
+_agy_rb="$HOME/runtime/bin"
+_agy_head="$PREFIX/bin:/system/bin"
+[ ! -d "$_agy_rb" ] || _agy_head="$_agy_rb:$_agy_head"
+_agy_join_unique "$_agy_head:${PATH:-}"
+export PATH="$_agy_joined"
+_agy_join_unique "$PREFIX/lib:${LD_LIBRARY_PATH:-}"
+export LD_LIBRARY_PATH="$_agy_joined"
+_agy_preload="${LD_PRELOAD:-}"
+# LSE compatibility must precede termux-exec, and inherited preloads survive.
+[ ! -f "$PREFIX/lib/liblse_compat.so" ] || _agy_preload="$PREFIX/lib/liblse_compat.so:$_agy_preload"
+[ ! -f "$PREFIX/lib/libtermux-exec.so" ] || _agy_preload="$_agy_preload:$PREFIX/lib/libtermux-exec.so"
+_agy_join_unique "$_agy_preload"
+if [ -n "$_agy_joined" ]; then export LD_PRELOAD="$_agy_joined"; else unset LD_PRELOAD; fi
+unset _agy_rb _agy_head _agy_preload _agy_joined _agy_saved_ifs _agy_entry _agy_had_noglob
+unset -f _agy_join_unique
+# AGY-CORE-ENV-END
+export TERMUX__PREFIX="$PREFIX"
+export TERMUX__ROOTFS="/"
+export TERMUX_APP__DATA_DIR="${PREFIX%/*}"
+# Bridges set the package id for core-launched tools; derive it for direct shells.
+if [ -z "${AGY_APPLICATION_ID:-}" ]; then
+    _agy_pkg_dir="${PREFIX%/files/usr}"
+    AGY_APPLICATION_ID="${_agy_pkg_dir##*/}"
+    unset _agy_pkg_dir
+fi
+export AGY_APPLICATION_ID
+export SSL_CERT_FILE="$PREFIX/etc/tls/cert.pem"
+export CURL_CA_BUNDLE="$PREFIX/etc/tls/cert.pem"
+export GIT_SSL_CAINFO="$PREFIX/etc/tls/cert.pem"
+export GIT_CONFIG_NOSYSTEM=1
+export GIT_ATTR_NOSYSTEM=1
+export GIT_TEMPLATE_DIR="$PREFIX/share/git-core/templates"
+export GIT_EXEC_PATH="$PREFIX/libexec/git-core"
+export PAGER="less"
+export OPENSSL_CONF="$PREFIX/etc/tls/openssl.cnf"
+export LANG="${LANG:-C.UTF-8}"
+export TZ="${TZ:-UTC}"
+# CPU & toolchain compatibility: baseline ARMv8.0-A with dynamic outline atomics
+export CFLAGS="-march=armv8-a -moutline-atomics ${CFLAGS:-}"
+export CXXFLAGS="-march=armv8-a -moutline-atomics ${CXXFLAGS:-}"
+mkdir -p "$TMPDIR" "$HOME" 2>/dev/null || true
+# Ignore Android 16 traced_perf / profiler signals in all interactive and child shells
+trap '' 36 37 2>/dev/null || true
+ENVPROFILE
+install_managed "$PREFIX/etc/profile.d/65-agy-jvm.sh" 644 <<'JVMPROFILE' || failed=1
+# 65-agy-jvm.sh — Antigravity JVM sandbox paths + truststore.
 # JVM-TRUSTSTORE-FIX-v3 — bump when the logic below changes; agy-fix-paths
 # rewrites any copy that does not carry the current marker.
+#
+# Termux-OpenJDK (bundled in AGY) hardcodes Termux locations:
+#   user.home      -> the original application's home
+#   java.io.tmpdir -> the original application's prefix/tmp
+# Both are inaccessible from this sandbox -> java.nio.file.AccessDeniedException
+# in jadx, apktool, d8, apksigner, jadx-gui, Gradle client/daemon, etc.
+# The JVM ignores TMPDIR for java.io.tmpdir, so the flags must be explicit.
+# JAVA_TOOL_OPTIONS is honored by EVERY JVM, which fixes all Java tools at once.
+#
+# Truststore: the bundled $JAVA_HOME/lib/security/cacerts is a PKCS12 store
+# protected by the password "changeit". The JVM default is an EMPTY password,
+# so loading silently fails and the store ends up with ZERO trust anchors.
+# Every HTTPS call then dies with:
+#   java.security.InvalidAlgorithmParameterException:
+#   the trustAnchors parameter must be non-empty
+# which breaks Gradle/AGP resolution, sdkmanager, Maven, etc.
+#
+# v3: flags are no longer the primary fix. agy-selfheal (`agy-selfheal`, hourly
+# from agy-daemon) installs a union CA store as an empty-password JKS at the
+# JDK default path, so ANY JVM - including the ones the app core forks with its
+# own environment, where this profile never runs - opens it with no flags at
+# all. Flags are only added as a fallback for stores that still need a password.
+#
+# Sourced by $PREFIX/etc/profile; idempotent.
+
 _agy_jvm_tmp=""
 if [ -n "${TMPDIR:-}" ] && [ -d "$TMPDIR" ] && touch "$TMPDIR/.agy_jvm_w" 2>/dev/null; then
     _agy_jvm_tmp="$TMPDIR"
@@ -79,12 +171,14 @@ fi
 [ -d "$_agy_jvm_tmp" ] || _agy_jvm_tmp="$HOME/.cache/tmp"
 mkdir -p "$_agy_jvm_tmp" 2>/dev/null || true
 
-# FEEDFEED = JKS (empty default password), 3082/3083 = PKCS12 ("changeit").
+# Pick the first cacerts that is a regular file, and derive its password from
+# the store magic:  FEEDFEED = JKS (empty default password), 3082/3083 = PKCS12
+# (Termux builds these with "changeit").
 _agy_ts_store=""
 _agy_ts_pass=""
 _agy_ts_selfsuff=""
 for _agy_c in \
-    "$JAVA_HOME/lib/security/cacerts" \
+    "${JAVA_HOME:-}/lib/security/cacerts" \
     "$PREFIX/lib/jvm/java-21-openjdk/lib/security/cacerts" \
     "$PREFIX/lib/jvm/java-17-openjdk/lib/security/cacerts" \
     "$PREFIX/etc/tls/certs/java/cacerts"
@@ -92,12 +186,13 @@ do
     [ -f "$_agy_c" ] || continue
     _agy_magic=$(od -An -tx1 -N4 "$_agy_c" 2>/dev/null | tr -d ' \n')
     case "$_agy_magic" in
-        feedfeed)        _agy_p="" ;;
-        3082*|3083*)     _agy_p="changeit" ;;
+        feedfeed)        _agy_p="" ;;         # JKS, default (empty) password
+        3082*|3083*)     _agy_p="changeit" ;; # DER/PKCS12
         *)               _agy_p="changeit" ;;
     esac
-    # agy-selfheal normalises the JDK store into an empty-password JKS, which a
-    # flag-free JVM opens with all certs intact; a password flag would break it.
+    # agy-selfheal normalises the JDK store into an empty-password JKS. Such a
+    # store is opened by a flag-free JVM with all certs intact, so forcing
+    # trustStorePassword onto it would only break the key-store MAC.
     case "$_agy_magic:$_agy_c" in
         feedfeed:*"/lib/security/cacerts") _agy_ts_selfsuff=1 ;;
     esac
@@ -107,6 +202,10 @@ do
 done
 unset _agy_c _agy_magic _agy_p
 
+# Build only the flags that are still missing, so an already-populated
+# JAVA_TOOL_OPTIONS (e.g. injected by the app) is never duplicated, and a
+# missing one (the historical bug: user.home present => truststore skipped)
+# is always added.
 _agy_add=""
 case "${JAVA_TOOL_OPTIONS:-}" in
     *-Duser.home=*) : ;;
@@ -125,94 +224,95 @@ fi
 if [ -n "$_agy_add" ]; then
     export JAVA_TOOL_OPTIONS="${_agy_add# }${JAVA_TOOL_OPTIONS:+ $JAVA_TOOL_OPTIONS}"
 fi
+
 unset _agy_jvm_tmp _agy_ts_store _agy_ts_pass _agy_ts_selfsuff _agy_add
-JVMPROF
-    then
-        if cmp -s "$jvm_profile" "$jvm_profile.agyfix.$$" 2>/dev/null; then
-            rm -f "$jvm_profile.agyfix.$$"
-        elif mv -f "$jvm_profile.agyfix.$$" "$jvm_profile" 2>/dev/null; then
-            count=$((count + 1))
-            printf 'agy-fix-paths: wrote %s\n' "$jvm_profile"
-        else
-            rm -f "$jvm_profile.agyfix.$$"
-        fi
-    else
-        rm -f "$jvm_profile.agyfix.$$"
+JVMPROFILE
+install_managed "$PREFIX/bin/bash" 755 <<'BASHWRAPPER' || failed=1
+#!/system/bin/sh
+# AGY-BASH-WRAPPER-v2; canonical source mirrored by agy-fix-paths.
+if [ -z "${PREFIX:-}" ]; then
+    _agy_self="$0"
+    case "$_agy_self" in */*) ;; *) _agy_self="$(command -v -- "$_agy_self")" ;; esac
+    PREFIX="$(CDPATH= cd -- "${_agy_self%/*}/.." 2>/dev/null && pwd -P)" || exit 1
+    unset _agy_self
+fi
+export PREFIX
+export TERMUX__PREFIX="$PREFIX"
+export TERMUX_APP__DATA_DIR="${PREFIX%/*}"
+export HOME="${HOME:-${PREFIX%/usr}/home}"
+# AGY-CORE-ENV-BEGIN: shared with profile.d/00-env.sh (checked by tests).
+# AGY-P1-2: keep runtime bridges first, without discarding caller PATH entries.
+_agy_join_unique() {
+    _agy_joined=""
+    _agy_saved_ifs="$IFS"
+    _agy_had_noglob=0
+    case "$-" in *f*) _agy_had_noglob=1 ;; esac
+    set -f
+    IFS="${2:-:}"
+    for _agy_entry in $1; do
+        [ -n "$_agy_entry" ] || continue
+        case ":$_agy_joined:" in *":$_agy_entry:"*) ;; *) _agy_joined="${_agy_joined:+$_agy_joined:}$_agy_entry" ;; esac
+    done
+    IFS="$_agy_saved_ifs"
+    [ "$_agy_had_noglob" = 1 ] || set +f
+}
+_agy_rb="$HOME/runtime/bin"
+_agy_head="$PREFIX/bin:/system/bin"
+[ ! -d "$_agy_rb" ] || _agy_head="$_agy_rb:$_agy_head"
+_agy_join_unique "$_agy_head:${PATH:-}"
+export PATH="$_agy_joined"
+_agy_join_unique "$PREFIX/lib:${LD_LIBRARY_PATH:-}"
+export LD_LIBRARY_PATH="$_agy_joined"
+_agy_preload="${LD_PRELOAD:-}"
+# LSE compatibility must precede termux-exec, and inherited preloads survive.
+[ ! -f "$PREFIX/lib/liblse_compat.so" ] || _agy_preload="$PREFIX/lib/liblse_compat.so:$_agy_preload"
+[ ! -f "$PREFIX/lib/libtermux-exec.so" ] || _agy_preload="$_agy_preload:$PREFIX/lib/libtermux-exec.so"
+_agy_join_unique "$_agy_preload"
+if [ -n "$_agy_joined" ]; then export LD_PRELOAD="$_agy_joined"; else unset LD_PRELOAD; fi
+unset _agy_rb _agy_head _agy_preload _agy_joined _agy_saved_ifs _agy_entry _agy_had_noglob
+unset -f _agy_join_unique
+# AGY-CORE-ENV-END
+export TMPDIR="${TMPDIR:-$PREFIX/tmp}"
+case " ${JAVA_TOOL_OPTIONS:-} " in *" -Duser.home="*) ;; *) JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Duser.home=$HOME" ;; esac
+case " $JAVA_TOOL_OPTIONS " in *" -Djava.io.tmpdir="*) ;; *) JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Djava.io.tmpdir=$TMPDIR" ;; esac
+export JAVA_TOOL_OPTIONS
+trap '' 36 37 2>/dev/null || true
+if [ -x "$PREFIX/bin/bash.bin" ]; then
+    # Termux's login shell was compiled with Termux's private /etc/profile.
+    # Apply the application profile for login shells, then skip that path.
+    agy_login=0
+    for agy_arg in "$@"; do
+        case "$agy_arg" in
+            --login) agy_login=1 ;;
+            --) break ;;
+            --*) ;;
+            -*) case "$agy_arg" in *l*) agy_login=1 ;; esac
+                case "$agy_arg" in *c*) break ;; esac ;;
+            *) break ;;
+        esac
+    done
+    if [ "$agy_login" = 1 ]; then
+        [ ! -r "$PREFIX/etc/profile" ] || . "$PREFIX/etc/profile"
+        exec "$PREFIX/bin/bash.bin" --noprofile "$@"
     fi
+    exec "$PREFIX/bin/bash.bin" "$@"
 fi
+exec /system/bin/sh "$@"
+BASHWRAPPER
 
-# 4. Keep the AGY bridges ($HOME/runtime/bin) first in PATH for non-login shells.
-shim="$PREFIX/bin/bash"
-if [ -f "$shim" ] && ! grep -q 'AGY-P1-2' "$shim" 2>/dev/null; then
-    tmp="$shim.agyfix.$$"
-    if "$PREFIX/bin/python3" - "$shim" "$tmp" <<'SHIMPATCH' 2>/dev/null
-import sys
-src = open(sys.argv[1], 'r', encoding='utf-8').read()
-old = 'export PATH="$PREFIX/bin:/system/bin"\n'
-new = ('# AGY-P1-2: keep $HOME/runtime/bin bridges first (JVM sandbox flags, node/java wrappers).\n'
-       '# Managed by agy-fix-paths step 4 -- do not remove.\n'
-       '_agy_rb="${HOME:-$(dirname "$PREFIX")}/runtime/bin"\n'
-       'if [ -d "$_agy_rb" ]; then\n'
-       '    export PATH="$_agy_rb:$PREFIX/bin:/system/bin"\n'
-       'else\n'
-       '    export PATH="$PREFIX/bin:/system/bin"\n'
-       'fi\n'
-       'unset _agy_rb\n')
-if src.count(old) != 1:
-    sys.exit(1)
-open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(old, new))
-SHIMPATCH
-    then
-        chmod 755 "$tmp" 2>/dev/null
-        mv -f "$tmp" "$shim"
-        count=$((count + 1))
-        printf 'agy-fix-paths: patched %s (runtime/bin first in PATH)\n' "$shim"
-    else
-        rm -f "$tmp"
-    fi
+# ELF is handled exclusively by the shared equal-length-prefix helper.
+fixer="$PREFIX/libexec/agy/elf-prefix-fix.py"
+if [ ! -f "$fixer" ] || [ ! -x "$PREFIX/bin/python3" ]; then
+    printf 'agy-fix-paths: ELF repair requires %s and %s\n' "$fixer" "$PREFIX/bin/python3" >&2
+    failed=1
+elif elf_fixed="$("$PREFIX/bin/python3" "$fixer" -- "${targets[@]}")"; then
+    case "$elf_fixed" in
+        ''|*[!0-9]*) printf 'agy-fix-paths: invalid ELF helper count: %s\n' "$elf_fixed" >&2; failed=1 ;;
+        *) count=$((count + 10#$elf_fixed)) ;;
+    esac
+else
+    printf 'agy-fix-paths: ELF repair failed\n' >&2
+    failed=1
 fi
-
-# 5. Rewrite hardcoded /data/data/com.termux/files/usr/bin/<cmd>\0 in ELF binaries
-#    to null-padded /bin/<cmd>\0 (same byte length, intercepted by libtermux-exec.so).
-if [ -x "$PREFIX/bin/python3" ]; then
-    elf_fixed="$("$PREFIX/bin/python3" - "$PREFIX/bin" "$PREFIX/libexec" <<'ELFPATCH' 2>/dev/null || echo 0
-import os, re, sys
-pat = re.compile(b"/data/data/com\\.termux/files/usr/bin/([a-zA-Z0-9_.-]+)\x00")
-def repl(m):
-    new = b"/bin/" + m.group(1) + b"\x00"
-    return new.ljust(len(m.group(0)), b"\x00") if len(new) <= len(m.group(0)) else m.group(0)
-fixed = 0
-for root_dir in sys.argv[1:]:
-    if not os.path.isdir(root_dir):
-        continue
-    for dirpath, _, files in os.walk(root_dir):
-        for fn in files:
-            p = os.path.join(dirpath, fn)
-            if os.path.islink(p) or not os.path.isfile(p):
-                continue
-            try:
-                with open(p, "rb") as f:
-                    if f.read(4) != b"\x7fELF":
-                        continue
-                    f.seek(0)
-                    data = f.read()
-                if b"/data/data/com.termux/files/usr/bin/" not in data:
-                    continue
-                new_data, n = pat.subn(repl, data)
-                if n and new_data != data:
-                    st = os.stat(p)
-                    tmp = p + ".agyelf." + str(os.getpid())
-                    with open(tmp, "wb") as f:
-                        f.write(new_data)
-                    os.chmod(tmp, st.st_mode & 0o7777)
-                    os.replace(tmp, p)
-                    fixed += 1
-            except Exception:
-                pass
-print(fixed)
-ELFPATCH
-)"
-    count=$((count + ${elf_fixed:-0}))
-fi
-
+[ "$failed" = 0 ] || { printf 'agy-fix-paths: repair incomplete\n' >&2; exit 1; }
 printf 'agy-fix-paths: rewrote %d file(s) -> %s\n' "$count" "$PREFIX"

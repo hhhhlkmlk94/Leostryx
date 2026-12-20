@@ -42,6 +42,13 @@ ENVF="$PREFIX/etc/profile.d/60-agy-android.sh"
 AGENTS="$PREFIX/etc/antigravity/AGENTS.md"
 # JVM trust store normalisation (see AgyTruststore.java for the rationale).
 AGY_SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
+# The web copy is authoritative. Old native-staged copies hand off to it so
+# every launch path runs one implementation rather than drifting snapshots.
+AGY_SELF_PATH="$(readlink -f "${BASH_SOURCE[0]:-$0}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]:-$0}")"
+if [ -f "$HOME/web/agy_tools.sh" ] && \
+   [ "$AGY_SELF_PATH" != "$(readlink -f "$HOME/web/agy_tools.sh" 2>/dev/null)" ]; then
+    exec bash "$HOME/web/agy_tools.sh" "$OP" "$ARG"
+fi
 TS_DIR="$PREFIX/etc/antigravity/truststore"
 TS_SRC="$AGY_SELF_DIR/AgyTruststore.java"
 # The native bridge stages only this shell script, not its sibling Java source.
@@ -265,81 +272,7 @@ EOF
 # which pkg surfaces as "download failed"; most installs succeed on a retry.
 pkg_retry() {
     local n=1 max=3 rc refreshed=0
-    if [ "${1:-}" = pkg ] && { [ "${2:-}" = install ] || [ "${2:-}" = upgrade ]; }; then
-        local fetch_dst="$PREFIX/libexec/pkg/lib/fetch.sh"
-        if [ -f "$fetch_dst" ]; then
-            cat > "$fetch_dst.agy-new" <<'AGY_PKG_FETCH_EOF'
-#!/data/user/0/com.agyru.t2/files/usr/bin/bash
-# fetch.sh -- download with sha256 verification and cache.
-# Requires curl, sha256sum, log, die.
-
-# human_size BYTES
-human_size() {
-    local bytes="$1"
-    if [ -z "$bytes" ] || [ "$bytes" -le 0 ] 2>/dev/null; then
-        echo ""
-    elif [ "$bytes" -ge 1048576 ]; then
-        awk -v b="$bytes" 'BEGIN { printf "%.1f MB", b / 1048576 }'
-    elif [ "$bytes" -ge 1024 ]; then
-        awk -v b="$bytes" 'BEGIN { printf "%d kB", (b + 1023) / 1024 }'
-    else
-        printf '%d B' "$bytes"
-    fi
-}
-
-# fetch URL SHA256 OUT [SIZE] [GET_INDEX]
-fetch() {
-    local url="$1" sha="$2" out="$3" size="${4:-}" idx="${5:-1}" have sz_str="" http_code curl_status
-    if [ -f "$out" ] && [ -n "$sha" ]; then
-        have="$(sha256sum "$out" | cut -d' ' -f1)"
-        if [ "$have" = "$sha" ]; then
-            return 0
-        fi
-    fi
-    mkdir -p "$(dirname "$out")"
-    if [ -n "$size" ]; then
-        sz_str=" [$(human_size "$size")]"
-    fi
-    printf 'Get:%s %s%s\n' "$idx" "$url" "$sz_str"
-    # Do not retry a permanent HTTP 404 six times. The caller can refresh
-    # repository metadata once and retry the package using the new index.
-    http_code=$(curl -# -fL --retry 3 --retry-delay 2 --retry-max-time 120 \
-        --connect-timeout 20 --speed-limit 1024 --speed-time 45 --cacert "$PKG_CERT" -o "$out.part" \
-        -w '%{http_code}' "$url") && curl_status=0 || curl_status=$?
-    # The index contains a SHA-256, so an identical package can be fetched
-    # safely from this listed Termux mirror if the primary returns 404.
-    if [ "$curl_status" -ne 0 ] && [ "$http_code" = 404 ] && [ -n "$sha" ]; then
-        case "$url" in
-            https://packages-cf.termux.dev/apt/termux-main/*|https://packages.termux.dev/apt/termux-main/*)
-                local rel mirror_url
-                rel="${url#*/apt/termux-main/}"
-                mirror_url="https://mirrors.bfsu.edu.cn/termux/apt/termux-main/$rel"
-                printf 'Primary returned 404; trying a listed Termux mirror.\n' >&2
-                rm -f "$out.part"
-                http_code=$(curl -# -fL --retry 2 --retry-delay 2 --retry-max-time 120 \
-                    --connect-timeout 20 --speed-limit 1024 --speed-time 45 --cacert "$PKG_CERT" -o "$out.part" \
-                    -w '%{http_code}' "$mirror_url") && curl_status=0 || curl_status=$?
-                ;;
-        esac
-    fi
-    if [ "$curl_status" -ne 0 ]; then
-        rm -f "$out.part"
-        if [ "$http_code" = 404 ]; then
-            printf 'pkg: error: HTTP 404: %s\n' "$url" >&2
-            exit 44
-        fi
-        die "download failed: $url (curl $curl_status, HTTP ${http_code:-unknown})"
-    fi
-    if [ -n "$sha" ]; then
-        have="$(sha256sum "$out.part" | cut -d' ' -f1)"
-        [ "$have" = "$sha" ] || { rm -f "$out.part"; die "sha256 mismatch $(basename "$out"): got $have want $sha"; }
-    fi
-    mv "$out.part" "$out"
-}
-AGY_PKG_FETCH_EOF
-            if cmp -s "$fetch_dst.agy-new" "$fetch_dst"; then rm -f "$fetch_dst.agy-new"; else mv -f "$fetch_dst.agy-new" "$fetch_dst" || return 1; fi
-        fi
-    fi
+    # fetch.sh in the packaged prefix is the single source for download logic.
     while :; do
         # Bound a stalled install in the native process, not just in the UI.
         # The next queued item starts only after this command has exited.
@@ -620,11 +553,18 @@ scan_broken() {
         if [ -x "$interp" ]; then
             # A working interpreter; `env` additionally needs its target on PATH.
             case "${h#\#!}" in
-                */env\ *)
-                    local target="${h#*env }"
-                    target="${target%% *}"
-                    command -v "$target" >/dev/null 2>&1 \
-                        || say "@@broken $n missing-interpreter $interp $target"
+                */env\ *|*/env\	*)
+                    local env_args target
+                    local -a env_words=()
+                    env_args="${h#*env}"
+                    read -r -a env_words <<< "$env_args"
+                    if [ "${env_words[0]:-}" = "-S" ]; then
+                        target="${env_words[1]:-}"
+                    else
+                        target="${env_words[0]:-}"
+                    fi
+                    [ -n "$target" ] && command -v "$target" >/dev/null 2>&1 \
+                        || say "@@broken $n missing-interpreter $interp ${target:-unknown}"
                     ;;
             esac
             continue
@@ -847,8 +787,32 @@ op_remove() {
 # AGY-P2-11：pkg 升级前预览的更新摘要 (JSON)
 op_pkgstats() {
     python3 - "$PREFIX/var/lib/pkg" <<'PSEOF'
-import os, sys, json
+import os, sys, json, re, subprocess
 base = sys.argv[1]
+
+def deb_cmp(left, right):
+    """Return -1/0/1 using Debian ordering, with a deterministic fallback."""
+    if left == right:
+        return 0
+    try:
+        if subprocess.run(["dpkg", "--compare-versions", left, "gt", right],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+            return 1
+        if subprocess.run(["dpkg", "--compare-versions", left, "lt", right],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+            return -1
+    except (OSError, ValueError):
+        pass
+    def fallback(value):
+        epoch, _, rest = value.partition(":")
+        upstream, sep, revision = rest.rpartition("-")
+        if not sep:
+            upstream, revision = rest, "0"
+        def parts(text):
+            return tuple((0, int(x)) if x.isdigit() else (1, x)
+                         for x in re.findall(r"[0-9]+|[A-Za-z]+", text))
+        return (int(epoch) if epoch.isdigit() else 0, parts(upstream), parts(revision))
+    return (fallback(left) > fallback(right)) - (fallback(left) < fallback(right))
 try:
     inst = {}
     d = os.path.join(base, "installed")
@@ -861,12 +825,27 @@ try:
                     meta[k] = v
             inst[meta.get("name", f[:-5])] = meta.get("version", "")
     avail = {}
-    for line in open(os.path.join(base, "index", "repo.1.tsv")):
-        p = line.rstrip("\n").split("\t")
-        if len(p) >= 11:
-            avail[p[0]] = (p[1], int(p[9]))
+    index_dir = os.path.join(base, "index")
+    # Merge every configured repository in numeric order; lower repo numbers
+    # retain priority when the same package appears in several repositories.
+    def repo_order(path):
+        name = os.path.basename(path)
+        suffix = name[len("repo."):-len(".tsv")]
+        return (0, int(suffix)) if suffix.isdigit() else (1, suffix)
+    for index_path in sorted((os.path.join(index_dir, f) for f in os.listdir(index_dir)
+                              if f.startswith("repo.") and f.endswith(".tsv")), key=repo_order):
+        for line in open(index_path, encoding="utf-8"):
+            p = line.rstrip("\n").split("\t")
+            if len(p) >= 11:
+                try:
+                    candidate = (p[1], int(p[9]))
+                except ValueError:
+                    continue
+                current = avail.get(p[0])
+                if current is None or deb_cmp(candidate[0], current[0]) > 0:
+                    avail[p[0]] = candidate
     upd = [(n, v, avail[n][0], avail[n][1]) for n, v in inst.items()
-           if n in avail and avail[n][0] != v]
+           if n in avail and deb_cmp(avail[n][0], v) > 0]
     print(json.dumps({"rc": "0", "count": len(upd), "bytes": sum(u[3] for u in upd)}))
 except Exception as e:
     print(json.dumps({"rc": "1", "error": str(e)}))
@@ -1671,8 +1650,32 @@ op_agp() { # ARG = AGP version(s) or "auto", space-separated, e.g. "8.7.3 9.0.0 
 # profile, the Gradle launcher symlink, the AGP state/note pair and the
 # AGENTS.md blocks. Used by Settings › Tools and by the background daemon.
 op_selfheal() {
-    local fixed=0 gl gv ga note best
-    step "Environment profile and bridges"
+    local fixed=0 gl gv ga note best paths_log paths_count sync_tmp
+    step "Environment paths, profiles and bridges"
+    if [ -x "$PREFIX/bin/agy-fix-paths" ]; then
+        if paths_log="$("$PREFIX/bin/agy-fix-paths" 2>&1)"; then
+            paths_count="$(printf '%s\n' "$paths_log" | sed -n 's/^agy-fix-paths: rewrote \([0-9][0-9]*\) file(s).*/\1/p' | tail -n1)"
+            case "$paths_count" in ''|*[!0-9]*) fail "agy-fix-paths returned an invalid count: $paths_log" ;; esac
+            [ "$paths_count" -eq 0 ] || fixed=$((fixed + paths_count))
+            say "@@selfheal paths $paths_count"
+        else
+            printf '%s\n' "$paths_log" >&2
+            fail "agy-fix-paths failed"
+        fi
+    else
+        fail "agy-fix-paths is missing"
+    fi
+    # Keep the legacy native staging location in sync from the sole web source.
+    if [ "$AGY_SELF_PATH" = "$(readlink -f "$HOME/web/agy_tools.sh" 2>/dev/null)" ]; then
+        mkdir -p "$HOME/agy-tools" || fail "create tools staging directory"
+        sync_tmp="$HOME/agy-tools/.agy_tools.sh.$$"
+        if ! cmp -s "$HOME/web/agy_tools.sh" "$HOME/agy-tools/agy-tools.sh"; then
+            cp "$HOME/web/agy_tools.sh" "$sync_tmp" && chmod 755 "$sync_tmp" && mv -f "$sync_tmp" "$HOME/agy-tools/agy-tools.sh" \
+                || { rm -f "$sync_tmp"; fail "sync staged agy_tools.sh"; }
+            fixed=$((fixed + 1))
+            say "@@selfheal tools-source-synced"
+        fi
+    fi
     write_env 2>/dev/null && fixed=$((fixed + 1))
     refresh_bridges 2>/dev/null || true
     say "@@selfheal env"

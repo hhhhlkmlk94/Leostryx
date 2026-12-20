@@ -26,17 +26,27 @@ cmd_update() {
         idx="$PKG_INDEX/repo.$i.Packages"
         local repo_url="$url/dists/$PKG_CHANNEL/$PKG_COMPONENT/binary-$PKG_ARCH/Packages.gz"
         printf 'Get:%s %s %s/%s %s Packages\n' "$i" "$url" "$PKG_CHANNEL" "$PKG_COMPONENT" "$PKG_ARCH"
+        local gz_tmp="${gz}.tmp.$$" idx_tmp="${idx}.tmp.$$"
+        rm -f "$gz_tmp" "$idx_tmp"
         if curl -# -fL --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 \
-                --connect-timeout 10 --cacert "$PKG_CERT" -o "$gz" "$repo_url"; then
-            if gzip -dc "$gz" > "$idx"; then
-                printf '%s\n' "$url" > "$PKG_INDEX/repo.$i.url"
-                got=$((got + 1))
-                break
+                --connect-timeout 10 --cacert "$PKG_CERT" -o "$gz_tmp" "$repo_url"; then
+            if gzip -dc "$gz_tmp" > "$idx_tmp"; then
+                # index_publish commits Packages, TSV and URL from one complete
+                # generation; readers never observe a partially rebuilt slot.
+                if index_publish "repo.$i" "$idx_tmp" "$url"; then
+                    mv -f "$gz_tmp" "$gz"
+                    rm -f "$idx_tmp"
+                    got=$((got + 1))
+                    break
+                fi
+                rm -f "$idx_tmp"
+                warn "index publish failed: $url"
             else
-                rm -f "$idx"
+                rm -f "$idx_tmp"
                 warn "gunzip failed: $url"
             fi
         else
+            rm -f "$gz_tmp"
             warn "unreachable: $url"
         fi
     done
@@ -50,19 +60,24 @@ cmd_update() {
 
 # ---------------------------------------------------------------- install
 install_one() {
-    local name="$1" idx="${2:-1}" entry base line ver arch fn sha sz url cache
+    local name="$1" idx="${2:-1}" entry base line ver arch provides fn sha sz url cache
     entry="$(index_lookup "$name")"
     [ -n "$entry" ] || die "unknown package: $name"
     base="${entry%%	*}"; line="${entry#*	}"
     ver="$(printf '%s' "$line" | cut -f2)"
     arch="$(printf '%s' "$line" | cut -f3)"
+    provides="$(printf '%s' "$line" | cut -f7)"
     fn="$(printf '%s' "$line" | cut -f9)"
     sz="$(printf '%s' "$line" | cut -f10)"
     sha="$(printf '%s' "$line" | cut -f11)"
     [ -n "$fn" ] || die "$name: no Filename in index"
     url="$(cat "$PKG_INDEX/$base.url")/$fn"
     cache="$PKG_CACHE/$(basename "$fn")"
-    fetch "$url" "$sha" "$cache" "$sz" "$idx"
+    if fetch "$url" "$sha" "$cache" "$sz" "$idx"; then :; else
+        local fetch_rc=$?
+        [ "$fetch_rc" -eq 44 ] && return 44
+        return "$fetch_rc"
+    fi
     local cver; cver="$(deb_field "$cache" Version)"
     [ -n "$cver" ] && ver="$cver"
     printf 'Selecting previously unselected package %s.\n' "$name"
@@ -74,11 +89,14 @@ install_one() {
     # Rewrite every Termux prefix only in the freshly extracted files (bin/helpers,
     # dpkg .list, python/npm console scripts) before recording the package.
     if [ -n "$pkg_files" ]; then
-        printf '%s\n' "$pkg_files" | sed "s|^|$PREFIX/|" | rewrite_prefix
-        printf '%s\n' "$pkg_files" | db_put "$name" "$ver" "$arch"
+        printf '%s\n' "$pkg_files" | sed "s|^|$PREFIX/|" | rewrite_prefix \
+            || die "$name: prefix/ELF rewrite failed"
+        printf '%s\n' "$pkg_files" | db_put "$name" "$ver" "$arch" "$provides" \
+            || die "$name: database commit failed"
     else
-        rewrite_prefix "$PREFIX"
-        printf '' | db_put "$name" "$ver" "$arch"
+        rewrite_prefix "$PREFIX" || die "$name: prefix/ELF rewrite failed"
+        printf '' | db_put "$name" "$ver" "$arch" "$provides" \
+            || die "$name: database commit failed"
     fi
     # Auto-generate runtime bridge only for newly installed binaries in this package
     local runtime_bin="$PREFIX/../runtime/bin"
@@ -94,21 +112,22 @@ install_one() {
                     bin_file="$PREFIX/bin/$bname"
                     [ -f "$bin_file" ] || [ -L "$bin_file" ] || continue
                     if [ ! -f "$runtime_bin/$bname" ]; then
-                        cat > "$runtime_bin/$bname" <<EOF
+                        cat > "$runtime_bin/$bname" <<AGY_RUNTIME_BRIDGE_EOF
 #!/system/bin/sh
-PREFIX='$PREFIX'
+PREFIX='${PREFIX}'
 export PREFIX
 if [ -f "\$PREFIX/lib/libtermux-exec.so" ]; then
-  export LD_PRELOAD="\$PREFIX/lib/libtermux-exec.so"
-else
-  unset LD_PRELOAD
+  case ":\${LD_PRELOAD:-}:" in
+    *":\$PREFIX/lib/libtermux-exec.so:"*) ;;
+    *) export LD_PRELOAD="\${LD_PRELOAD:+\$LD_PRELOAD:}\$PREFIX/lib/libtermux-exec.so" ;;
+  esac
 fi
 export LD_LIBRARY_PATH="\$PREFIX/lib"
 export PATH="\$PREFIX/bin:/system/bin"
 export OPENSSL_CONF="\$PREFIX/etc/tls/openssl.cnf"
 export SSL_CERT_FILE="\$PREFIX/etc/tls/cert.pem"
 exec "\$PREFIX/bin/$bname" "\$@"
-EOF
+AGY_RUNTIME_BRIDGE_EOF
                         chmod 755 "$runtime_bin/$bname" 2>/dev/null || true
                     fi
                     ;;
@@ -139,10 +158,17 @@ cmd_install() {
     printf 'Reading package lists... Done\n'
     printf 'Building dependency tree... Done\n'
 
-    local to_install=() already_installed=()
+    local to_install=() already_installed=() cur_ver repo_ver entry line
     for name in "${pkgs[@]}"; do
         if db_exists "$name"; then
-            already_installed+=("$name")
+            cur_ver="$(db_get "$name" version)"
+            entry="$(index_lookup "$name")"; line="${entry#*$'\t'}"
+            repo_ver="$(printf '%s' "$line" | cut -f2)"
+            if [ -n "$repo_ver" ] && deb_gt "$repo_ver" "$cur_ver"; then
+                to_install+=("$name")
+            else
+                already_installed+=("$name")
+            fi
         else
             [ -n "$(index_lookup "$name")" ] || [ -n "$(index_provider "$name")" ] \
                 || die "E: Unable to locate package $name"
@@ -163,30 +189,32 @@ cmd_install() {
     local order
     order="$(resolve "${to_install[@]}")" || die "dependency resolution failed; no packages were installed"
 
-    local new_pkgs=() total_bytes=0
+    local new_pkgs=() upgrade_pkgs=() total_bytes=0 entry line sz
     while IFS= read -r n; do
         [ -n "$n" ] || continue
-        if ! db_exists "$n"; then
-            new_pkgs+=("$n")
-            local entry line sz
-            entry="$(index_lookup "$n")"
-            if [ -n "$entry" ]; then
-                line="${entry#*	}"
-                sz="$(printf '%s' "$line" | cut -f10)"
-                [ -n "$sz" ] && total_bytes=$((total_bytes + sz))
-            fi
+        if db_exists "$n"; then upgrade_pkgs+=("$n"); else new_pkgs+=("$n"); fi
+        entry="$(index_lookup "$n")"
+        if [ -n "$entry" ]; then
+            line="${entry#*$'\t'}"; sz="$(printf '%s' "$line" | cut -f10)"
+            case "$sz" in ''|*[!0-9]*) ;; *) total_bytes=$((total_bytes + sz)) ;; esac
         fi
     done <<EOF
 $order
 EOF
 
-    if [ "${#new_pkgs[@]}" -eq 0 ]; then
+    if [ "${#new_pkgs[@]}" -eq 0 ] && [ "${#upgrade_pkgs[@]}" -eq 0 ]; then
         printf '0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n'
         return 0
     fi
 
-    printf 'The following NEW packages will be installed:\n'
-    printf '  %s\n' "${new_pkgs[*]}"
+    if [ "${#new_pkgs[@]}" -gt 0 ]; then
+        printf 'The following NEW packages will be installed:\n'
+        printf '  %s\n' "${new_pkgs[*]}"
+    fi
+    if [ "${#upgrade_pkgs[@]}" -gt 0 ]; then
+        printf 'The following packages will be upgraded:\n'
+        printf '  %s\n' "${upgrade_pkgs[*]}"
+    fi
     if [ "$total_bytes" -gt 0 ]; then
         printf 'Need to get %s of archives.\n' "$(human_size "$total_bytes")"
     fi
@@ -194,9 +222,16 @@ EOF
     local fetch_idx=0
     while IFS= read -r n; do
         [ -n "$n" ] || continue
-        if db_exists "$n"; then continue; fi
+        entry="$(index_lookup "$n")"; line="${entry#*$'\t'}"
+        repo_ver="$(printf '%s' "$line" | cut -f2)"
+        cur_ver="$(db_get "$n" version 2>/dev/null || true)"
+        if db_exists "$n" && ! deb_gt "$repo_ver" "$cur_ver"; then continue; fi
         fetch_idx=$((fetch_idx + 1))
-        install_one "$n" "$fetch_idx"
+        if install_one "$n" "$fetch_idx"; then :; else
+            local install_rc=$?
+            [ "$install_rc" -eq 44 ] && return 44
+            die "$n: installation failed (exit $install_rc)"
+        fi
     done <<EOF
 $order
 EOF
@@ -230,10 +265,22 @@ cmd_upgrade() {
     fi
     printf 'The following packages will be upgraded:\n'
     printf '  %s\n' "${to_upgrade[*]}"
-    local idx=0
-    for name in "${to_upgrade[@]}"; do
+    local order n entry line repo_ver cur_ver idx=0
+    order="$(resolve "${to_upgrade[@]}")" || die "dependency resolution failed; no packages were upgraded"
+    for n in $order; do
+        entry="$(index_lookup "$n")"; line="${entry#*$'\t'}"
+        [ -n "$line" ] || continue
+        repo_ver="$(printf '%s' "$line" | cut -f2)"
+        cur_ver="$(db_get "$n" version 2>/dev/null || true)"
+        # Install new dependencies and upgrades in dependency order, but never
+        # downgrade a package already newer than the selected repository.
+        if db_exists "$n" && ! deb_gt "$repo_ver" "$cur_ver"; then continue; fi
         idx=$((idx + 1))
-        install_one "$name" "$idx"
+        if install_one "$n" "$idx"; then :; else
+            local install_rc=$?
+            [ "$install_rc" -eq 44 ] && return 44
+            die "$n: upgrade failed (exit $install_rc)"
+        fi
     done
 }
 
@@ -393,6 +440,11 @@ cmd_selftest() {
 
 main() {
     local cmd="${1:-help}"; shift 2>/dev/null || true
+    pkg_locked _main_dispatch "$cmd" "$@"
+}
+
+_main_dispatch() {
+    local cmd="$1"; shift
     case "$cmd" in
         update)         cmd_update "$@" ;;
         upgrade)        cmd_upgrade "$@" ;;

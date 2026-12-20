@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
-"""gen_env_overlay_sha.py — recompute overlaySha256 for app/assets/env/manifest.json.
+"""Refresh managed environment layer tokens in app/assets/env/manifest.json.
 
-The Java EnvInstaller treats manifest.overlaySha256 as a VERSION TOKEN:
-if it differs from `overlay_sha256` in $PREFIX/.installed, the whole
-assets/env/overlay tree is re-copied into $PREFIX (merge, no wipe) and the
-marker is refreshed. The value is never recomputed from content on device,
-so ANY stable unique value works — this tool derives one from the actual
-tree so the hash stays meaningful and reproducible:
+EnvInstaller treats overlaySha256 and pkgSha256 as VERSION TOKENS, not as
+runtime content-verification digests. If either differs from its matching
+field in $PREFIX/.installed, that managed layer is copied/reinstalled and the
+marker is refreshed. This generator gives both fields reproducible content
+provenance using the files that rebuild.collect() places in the APK:
 
-    overlaySha256 = sha256( concat( "<sha256> <relpath>\n" ) for every file
-                      under app/assets/env/overlay, sorted by relpath )
+    sha256(concat("<file-sha256> <APK-entry-path>\\n"), sorted by APK path)
+
+Overlay APK paths are assets/env/overlay/<relative path>; package APK paths
+are assets/env/pkg/<relative path>. Python bytecode is excluded exactly as in
+rebuild.collect(). Updating pkgSha256 causes PkgInstaller to refresh the
+existing PREFIX managed package tree on next install/start.
 
 Usage:
-    python3 tools/gen_env_overlay_sha.py           # print new hash
-    python3 tools/gen_env_overlay_sha.py --write   # update manifest.json
+    python3 tools/gen_env_overlay_sha.py           # print current tokens
+    python3 tools/gen_env_overlay_sha.py --write   # update both manifest tokens
+    python3 tools/gen_env_overlay_sha.py --check   # fail if either is stale
 """
+import argparse
 import hashlib
 import json
 import sys
@@ -22,36 +27,65 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OVERLAY = ROOT / "app/assets/env/overlay"
+PKG = ROOT / "app/assets/env/pkg"
 MANIFEST = ROOT / "app/assets/env/manifest.json"
+APK_LAYER_PREFIX = {"overlaySha256": "assets/env/overlay/",
+                    "pkgSha256": "assets/env/pkg/"}
 
 
-def overlay_sha256() -> str:
+def layer_files(root: Path) -> list[Path]:
+    """Files shipped by rebuild.collect() for a layer, in APK entry order."""
+    return sorted(p for p in root.rglob("*")
+                  if p.is_file() and "__pycache__" not in p.relative_to(root).parts
+                  and p.suffix != ".pyc")
+
+
+def layer_sha256(root: Path, apk_prefix: str) -> str:
     h = hashlib.sha256()
-    files = sorted(p for p in OVERLAY.rglob("*") if p.is_file())
-    for p in files:
-        digest = hashlib.sha256(p.read_bytes()).hexdigest()
-        rel = p.relative_to(OVERLAY).as_posix()
-        h.update(f"{digest} {rel}\n".encode())
+    for path in layer_files(root):
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        apk_path = apk_prefix + path.relative_to(root).as_posix()
+        h.update(f"{digest} {apk_path}\n".encode())
     return h.hexdigest()
 
 
+def overlay_sha256() -> str:
+    return layer_sha256(OVERLAY, APK_LAYER_PREFIX["overlaySha256"])
+
+
+def pkg_sha256() -> str:
+    return layer_sha256(PKG, APK_LAYER_PREFIX["pkgSha256"])
+
+
+def layer_tokens() -> dict[str, str]:
+    return {"overlaySha256": overlay_sha256(), "pkgSha256": pkg_sha256()}
+
+
 def main() -> int:
-    new = overlay_sha256()
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="update manifest")
+    mode.add_argument("--check", action="store_true", help="exit 1 if stale; do not write")
+    args = parser.parse_args()
+    new_tokens = layer_tokens()
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    old = data.get("overlaySha256", "")
-    if "--write" in sys.argv:
-        if old == new:
-            print(f"manifest unchanged: {new}")
+    stale = {key: (data.get(key, ""), value)
+             for key, value in new_tokens.items() if data.get(key) != value}
+    if args.write:
+        if not stale:
+            print("manifest unchanged: overlaySha256 and pkgSha256 are current")
         else:
-            data["overlaySha256"] = new
+            data.update(new_tokens)
             MANIFEST.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-            print(f"manifest.json: overlaySha256 {old[:12]}... -> {new}")
+            for key, (old, new) in stale.items():
+                print(f"manifest.json: {key} {old[:12]}... -> {new}")
     else:
-        print(new)
-        if old != new:
-            print(f"(manifest currently has {old} — run with --write to update)",
+        for key, value in new_tokens.items():
+            print(f"{key}={value}")
+        for key, (old, new) in stale.items():
+            print(f"(manifest {key} currently has {old} — run with --write to update to {new})",
                   file=sys.stderr)
-    return 0
+    return 1 if args.check and stale else 0
 
 
 if __name__ == "__main__":

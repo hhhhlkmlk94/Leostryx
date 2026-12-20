@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 import brand  # noqa: E402  (Leostryx icon pack + display name overlay)
 import gen_runtime_manifest as runtime_manifest  # noqa: E402  (seed sha256 table)
-import gen_env_overlay_sha as env_overlay  # noqa: E402  (overlay re-copy token)
+import gen_env_overlay_sha as env_overlay  # noqa: E402  (managed env layer tokens)
 APP = ROOT / "app"
 MAP = json.loads((ROOT / "compress-map.json").read_text(encoding="utf-8"))
 BYPASS = {
@@ -340,13 +340,19 @@ def main():
     # assets/env/overlay into $PREFIX only when this value differs from the one
     # recorded on the device. Left stale after an overlay edit (3.1.12 shipped
     # a pre-edit etc/antigravity/AGENTS.md) the old copy silently survives.
-    new_overlay = env_overlay.overlay_sha256()
+    new_tokens = env_overlay.layer_tokens()
     env_data = json.loads(env_overlay.MANIFEST.read_text(encoding="utf-8"))
-    if env_data.get("overlaySha256") != new_overlay:
-        env_data["overlaySha256"] = new_overlay
+    stale_tokens = {key: (env_data.get(key, ""), value)
+                    for key, value in new_tokens.items()
+                    if env_data.get(key) != value}
+    if stale_tokens:
+        # pkgSha256 is the PkgInstaller managed-layer version token: a changed
+        # value refreshes $PREFIX/libexec/pkg from the APK assets/env/pkg tree.
+        env_data.update(new_tokens)
         env_overlay.MANIFEST.write_text(json.dumps(env_data, indent=2) + "\n",
                                         encoding="utf-8")
-        print("env overlay: overlaySha256 refreshed")
+        for key, (old, new) in stale_tokens.items():
+            print(f"env layer: {key} refreshed ({old[:12]}... -> {new})")
 
     for name, overlay in jobs:
         merged = dict(overlay)
