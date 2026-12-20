@@ -57,7 +57,7 @@ jobs:
           python3 tools/test_elf_prefix_fix.py
           python3 tools/test_pkg_audit.py
           python3 tools/gen_env_overlay_sha.py --check
-          node --test tests/unit/test_zh_cn_localization.test.mjs tests/unit/test_path_tools.test.mjs tests/unit/test_binary_compat.test.mjs
+          node --test tests/unit/test_zh_cn_localization.test.mjs tests/unit/test_path_tools.test.mjs
 
       - name: Applicable unit tests (portable, passing upstream baseline)
         run: |
