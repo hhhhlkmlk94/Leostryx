@@ -1,5 +1,6 @@
 /* Leostryx developer broadcast notices (notice.json -> Android shade + in-app card)
- * - Regular users ONLY read raw.githubusercontent.com/Leostrange/Leostryx/main/notice.json.
+ * - Regular users ONLY read raw.githubusercontent.com/hhhhlkmlk94/Leostryx/zh-cn/notice.json
+ *   (fallback: upstream Leostrange/Leostryx/main/notice.json).
  * - No GitHub token is ever bundled in the APK.
  * - Developer publisher panel is unlocked by 7 taps on the app version (About screen)
  *   or if a personal GitHub PAT (contents: write) is saved locally on this device. */
@@ -8,11 +9,12 @@
   if (window.__agyNoticeInit) return;
   window.__agyNoticeInit = true;
 
-  var OWNER_REPO = "Leostrange/Leostryx";
-  var BRANCH = "main";
+  var OWNER_REPO = "hhhhlkmlk94/Leostryx";
+  var BRANCH = "zh-cn";
   var NOTICE_PATH = "notice.json";
   var RAW_URL = "https://raw.githubusercontent.com/" + OWNER_REPO + "/" + BRANCH + "/" + NOTICE_PATH;
   var API_URL = "https://api.github.com/repos/" + OWNER_REPO + "/contents/" + NOTICE_PATH;
+  var UPSTREAM_RAW_URL = "https://raw.githubusercontent.com/Leostrange/Leostryx/main/" + NOTICE_PATH;
 
   var K_ENABLED = "agy_notice_enabled";
   var K_LAST_ID = "agy_notice_last_id";
@@ -218,14 +220,18 @@
       localStorage.setItem(K_LAST_CHECK, String(now));
     } catch (_) {}
 
-    var url = RAW_URL + "?t=" + now;
-    return fetch(url, { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (data) handleNotice(data, !!force);
-        return data;
-      })
-      .catch(function () { return null; });
+    function getJson(u) {
+      return fetch(u, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return getJson(RAW_URL + "?t=" + now).then(function (data) {
+      if (data && data.active && data.id) { handleNotice(data, !!force); return data; }
+      return getJson(UPSTREAM_RAW_URL + "?t=" + now).then(function (up) {
+        if (up) handleNotice(up, !!force);
+        return up;
+      });
+    });
   }
 
   // Toggle now lives cleanly inside the "通知与通知栏回复" card (agy_2412_popups.js).

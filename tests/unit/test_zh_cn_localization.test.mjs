@@ -121,3 +121,45 @@ test("bridge and helper scripts use zh as default language", () => {
   assert.match(sh, /case "\$AGY_LANG" in\s+zh\|en\) ;;\s+\*\) AGY_LANG="zh" ;;\s+esac/);
   assert.match(sh, /AGY_CL_ARG="\$\{ARG:-zh\}" python3/, "changelog defaults to zh");
 });
+
+test("zh dictionary values are not wrapped in literal quotes", () => {
+  const src = fs.readFileSync(path.join(WEB, "agy_i18n.js"), "utf8");
+  const start = src.indexOf("var ZH = ");
+  const end = src.indexOf(";\n", start);
+  const dict = JSON.parse(src.slice(start + "var ZH = ".length, end));
+  for (const [k, v] of Object.entries(dict)) {
+    assert.ok(!/^".*"$/s.test(v), `value wrapped in literal quotes for key: ${k}`);
+  }
+});
+
+test("zh-CN catalog gap patch fills natural-language messages", () => {
+  const en = JSON.parse(read("app/assets/web/i18n/en.json"));
+  const zh = JSON.parse(read("app/assets/web/i18n/zh-CN.json"));
+  const cjk = /[\u4e00-\u9fff]/;
+  const byMsg = new Map();
+  for (const [k, v] of Object.entries(en)) {
+    const m = v && v.message ? v.message : "";
+    if (m) byMsg.set(m, zh[k] && zh[k].message ? zh[k].message : "");
+  }
+  for (const m of ["Skill", "Copy Link", "Expand table", "Disabled by your organization"]) {
+    assert.ok(cjk.test(byMsg.get(m) || ""), `catalog message must be Chinese: ${m}`);
+  }
+  let left = 0;
+  for (const [k, v] of Object.entries(en)) {
+    const m = v && v.message ? v.message : "";
+    if (!m) continue;
+    const z = zh[k] && zh[k].message ? zh[k].message : "";
+    if (!cjk.test(z)) left++;
+  }
+  assert.ok(left <= 100, `untranslated catalog messages: ${left}`);
+  assert.ok(fs.existsSync(path.join(ROOT, "tools/zh_catalog_patch.json")));
+  assert.ok(fs.existsSync(path.join(ROOT, "tools/zh_catalog_patch.py")));
+});
+
+test("notice card carries a zh block and reads the fork notice first", () => {
+  const notice = JSON.parse(read("notice.json"));
+  assert.ok(notice.zh && notice.zh.title && notice.zh.body, "notice.json must have zh title/body");
+  const js = read("app/assets/web/agy_notice.js");
+  assert.match(js, /hhhhlkmlk94\/Leostryx/);
+  assert.match(js, /UPSTREAM_RAW_URL/);
+});
