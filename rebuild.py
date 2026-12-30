@@ -134,12 +134,38 @@ def zipalign4(path):
     print("zipalign4 ok:", path.name)
 
 
+def keystore_path():
+    env = os.environ.get("AGY_KEYSTORE")
+    return Path(env) if env else KEYSTORE
+
+
+def check_signing_keystore():
+    """Fail fast (before any expensive build step) with actionable guidance."""
+    keystore = keystore_path()
+    if keystore.is_file():
+        return keystore
+    raise SystemExit(
+        "signing keystore not found: %s\n"
+        "  Put the release keystore at %s (never commit it), or\n"
+        "  point AGY_KEYSTORE at a local .p12 or .jks keystore.\n"
+        "  Optional: AGY_KEY_ALIAS (default antigravity), "
+        "AGY_KEYSTORE_PASS, AGY_KEY_PASS (environment only, never printed).\n"
+        "  CI restores a temporary jks from repository secrets and sets AGY_KEYSTORE."
+        % (keystore, KEYSTORE))
+
+
 def sign(unsigned):
     signed_dir = ROOT / "dist/signed"
     signed_dir.mkdir(parents=True, exist_ok=True)
     out = signed_dir / (unsigned.stem.replace("-unsigned", "") + ".apk")
     if out.exists():
         out.unlink()
+
+    keystore = check_signing_keystore()
+    alias = os.environ.get("AGY_KEY_ALIAS", "antigravity")
+    env = dict(os.environ)
+    env.setdefault("AGY_KEYSTORE_PASS", "android")
+    env.setdefault("AGY_KEY_PASS", env["AGY_KEYSTORE_PASS"])
 
     # Prefer standalone apksigner binary; fall back to bundled uber-apk-signer.jar
     apksigner_bin = shutil.which("apksigner")
@@ -149,17 +175,17 @@ def sign(unsigned):
     if apksigner_bin:
         subprocess.check_call([
             apksigner_bin, "sign",
-            "--ks", str(KEYSTORE), "--ks-key-alias", "antigravity",
-            "--ks-pass", "pass:android", "--key-pass", "pass:android",
+            "--ks", str(keystore), "--ks-key-alias", alias,
+            "--ks-pass", "env:AGY_KEYSTORE_PASS", "--key-pass", "env:AGY_KEY_PASS",
             "--out", str(out), str(unsigned),
-        ])
-        subprocess.check_call([apksigner_bin, "verify", str(out)])
+        ], env=env)
+        subprocess.check_call([apksigner_bin, "verify", "--verbose", "--print-certs", str(out)], env=env)
     elif uber_jar.exists():
         subprocess.check_call([
             java_bin, "-jar", str(uber_jar),
             "--apks", str(unsigned),
-            "--ks", str(KEYSTORE), "--ksAlias", "antigravity",
-            "--ksPass", "android", "--ksKeyPass", "android",
+            "--ks", str(keystore), "--ksAlias", alias,
+            "--ksPass", env["AGY_KEYSTORE_PASS"], "--ksKeyPass", env["AGY_KEY_PASS"],
             "--out", str(signed_dir),
             "--skipZipAlign",
         ])
