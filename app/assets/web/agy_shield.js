@@ -12,7 +12,7 @@
   var SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
 
   function ru() {
-    try { if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") return window.__agyI18n.getLanguage() === "zh"; var ov = localStorage.getItem("agy_locale_override"); if (ov === "en") return false; if (ov === "zh") return true; var loc = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru"; return String(loc).toLowerCase().indexOf("ru") === 0; }
+    try { if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") return window.__agyI18n.getLanguage() === "zh"; var ov = localStorage.getItem("agy_locale_override"); if (ov === "en") return false; if (ov === "zh") return true; var loc = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "zh"; return String(loc).toLowerCase().indexOf("en") !== 0; }
     catch (e) { return true; }
   }
   function T(r, e) { return ru() ? r : e; }

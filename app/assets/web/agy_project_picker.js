@@ -142,12 +142,12 @@
       .short .loc {display:none}
     </style>
     <dialog aria-labelledby="title">
-      <header><span id="title">${text('Новый проект','New project')}</span><button id="close" aria-label="${text('Закрыть','Close')}" autofocus>×</button></header>
-      <div class="loc"><button type="button" class="chip" id="home-chip">${text('Внутреннее','Internal')}</button><div class="path"></div></div>
+      <header><span id="title">${text('新建项目', 'New project')}</span><button id="close" aria-label="${text('忽略', 'Close')}" autofocus>×</button></header>
+      <div class="loc"><button type="button" class="chip" id="home-chip">${text('内部', 'Internal')}</button><div class="path"></div></div>
       <div class="folders"></div>
-      <label><span>${text('Название проекта','Project name')}</span><input aria-label="${text('Название проекта','Project name')}" placeholder="${text('Например: Мистер Комик','Example: Mister Comic')}" autocomplete="off" maxlength="255" enterkeyhint="done"></label>
+      <label><span>${text('项目名称', 'Project name')}</span><input aria-label="${text('项目名称', 'Project name')}" placeholder="${text('例如：喜剧先生','Example: Mister Comic')}" autocomplete="off" maxlength="255" enterkeyhint="done"></label>
       <output aria-live="polite"></output>
-      <footer><button type="button" id="choose">${text('Выбрать папку','Select folder')}</button><button type="button" id="create">${text('Создать проект','Create project')}</button></footer>
+      <footer><button type="button" id="choose">${text('选择文件夹','Select folder')}</button><button type="button" id="create">${text('新建项目', 'Create project')}</button></footer>
     </dialog>`;
     const get = selector => root.querySelector(selector);
     const dialog = get('dialog'), input = get('input'), homeChip = get('#home-chip'), folders = get('.folders');

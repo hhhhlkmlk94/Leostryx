@@ -30,11 +30,11 @@
           try { if (window.Android && typeof window.Android.setDesktopMode === "function") window.Android.setDesktopMode(false); } catch (_) {}
         }
         var ov = localStorage.getItem("agy_locale_override");
-        if (ov === "ru" || ov === "en") {
+        if (ov === "zh" || ov === "en") {
           window.__APP_CONFIG__.locale = ov;
         } else if (!window.__APP_CONFIG__.locale) {
-          var navLang = (navigator.language || "ru").toLowerCase();
-          window.__APP_CONFIG__.locale = navLang.indexOf("ru") === 0 ? "ru" : (navigator.language || "en");
+          var navLang = (navigator.language || "zh").toLowerCase();
+          window.__APP_CONFIG__.locale = navLang.indexOf("en") === 0 ? "en" : "zh";
         }
       } catch (e) {}
     </script>

@@ -563,7 +563,7 @@
   function label() {
     var lang = "";
     try { lang = (window.AgyLang && window.AgyLang.getLang()) || ""; } catch (e) {}
-    if (lang === "system" || !lang) lang = !/^en\b/i.test(navigator.language || "") ? "ru" : "en";
+    if (lang === "system" || !lang) lang = !/^en\b/i.test(navigator.language || "") ? "zh" : "en";
     return lang === "zh" ? "更新中…" : "Refreshing…";
   }
 

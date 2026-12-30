@@ -375,7 +375,7 @@
       var ov = localStorage.getItem("agy_locale_override");
       if (ov === "en") return false;
       if (ov === "zh") return true;
-      var l = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru";
+      var l = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "zh";
       return String(l).toLowerCase().indexOf("en") !== 0;
     } catch (_) { return true; }
   }

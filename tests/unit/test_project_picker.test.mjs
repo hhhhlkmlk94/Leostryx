@@ -27,11 +27,11 @@ test('Создание папки с пробелом и кириллицей, �
   const root = mkdtempSync(join(tmpdir(), 'leostryx-'));
   t.after(() => rmSync(root, {recursive:true, force:true}));
   const options = {statPath: async p => {const info = statSync(p,{throwIfNoEntry:false});return {exists:!!info,isDirectory:!!info?.isDirectory()};},createDirectory:async p=>mkdirSync(p)};
-  for (const name of [' ','.','..','a/b','a\\b']) await assert.rejects(prepare(options, root, name), /Проверьте/);
+  for (const name of [' ','.','..','a/b','a\\b']) await assert.rejects(prepare(options, root, name), /请检查/);
   const path = await prepare(options, root, ' Мистер Комик ');
   assert.equal(path, root + '/Мистер Комик');
   assert.ok(statSync(path).isDirectory());
   assert.equal(await prepare(options, path, null), path);
   await assert.rejects(prepare({...options,createDirectory:async()=>{}}, root, 'Пусто'));
-  await assert.rejects(prepare(options, root + '/нет', null), /недоступна/);
+  await assert.rejects(prepare(options, root + '/нет', null), /不可访问/);
 });

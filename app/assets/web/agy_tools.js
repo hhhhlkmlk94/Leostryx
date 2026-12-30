@@ -372,7 +372,7 @@
   function syncShellLang() {
     var b = bridge();
     if (!b) return;
-    var lang = ru() ? "ru" : "en";
+    var lang = ru() ? "zh" : "en";
     if (lang === shellLangSent) return;
     shellLangSent = lang;
     try { b.start("setlang", lang); } catch (e) {}
@@ -2529,7 +2529,7 @@
         try { return new TextDecoder("utf-8").decode(bytes); } catch (e) { return bin; }
       } catch (e) { return ""; }
     }
-    function clLang() { return ru() ? "ru" : "en"; }
+    function clLang() { return ru() ? "zh" : "en"; }
     /* Распаковка payload: op_changelog отдаёт gzip+base64, разбитый на
        `@@CLGZ <i>/<n> <base64>`. Кириллица в сыром base64 занимала
        ~2.7 байта на символ и упиралась в 24 КБ хвоста лога AgyTools.read(). */

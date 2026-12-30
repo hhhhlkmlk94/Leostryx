@@ -5580,22 +5580,22 @@ op_updprogress() {
 #     <!-- RU --> ...русский текст... <!-- /RU -->
 #     <!-- EN --> ...english text... <!-- /EN -->
 # Если маркеров нет, тело считается русским (совместимость со старыми релизами).
-# ARG: "ru" | "en"  — список последних релизов (короткие тела);
+# ARG: "zh" | "en"  — список последних релизов (короткие тела);
 #      "ru-3.1.8" | "en-3.1.8" — один релиз целиком;
 #      суффикс/слово "fresh" — игнорировать локальный кеш.
 op_changelog() {
-    AGY_CL_ARG="${ARG:-ru}" python3 - <<'PYCL'
+    AGY_CL_ARG="${ARG:-zh}" python3 - <<'PYCL'
 import os, sys, re, ssl, json, base64, gzip, urllib.request
 
-arg = (os.environ.get("AGY_CL_ARG") or "ru").strip().lower()
+arg = (os.environ.get("AGY_CL_ARG") or "zh").strip().lower()
 home = os.environ.get("HOME") or "/data/user/0/com.agyru.t2/files"
 cache = os.path.join(home, ".agy_changelog.json")
 api = "https://api.github.com/repos/Leostrange/Leostryx/releases?per_page=30"
 
 force = "fresh" in arg
-arg = arg.replace("fresh", "").strip("-") or "ru"
+arg = arg.replace("fresh", "").strip("-") or "zh"
 parts = arg.split("-", 1)
-lang = "en" if parts[0].startswith("en") else "ru"
+lang = "en" if parts[0].startswith("en") else "zh"
 want = parts[1] if len(parts) > 1 else ""
 
 def load_remote():

@@ -15,7 +15,7 @@
         return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (_) {}
-    return !/^en\b/i.test((window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru");
+    return !/^en\b/i.test((window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "zh");
   }
 
   function T(ru, en) { return isRu() ? ru : en; }
