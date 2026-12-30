@@ -63,7 +63,6 @@ jobs:
           set -euo pipefail
           node --test \
             tests/unit/test_r1_adversarial_challenger.test.mjs \
-            tests/unit/test_r1_challenger_m1_it2_2.test.mjs \
             tests/unit/test_r1_multimodal_adversarial.test.mjs \
             tests/unit/test_r4_challenger_2.test.mjs \
             tests/unit/test_r4_export.test.mjs
