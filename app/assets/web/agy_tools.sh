@@ -1,4 +1,4 @@
-# agy-tools.sh — backend of Settings › Tools (Antigravity ZH-CN).
+# agy-tools.sh — backend of Settings › Tools (Antigravity RU).
 # Started only by the native AgyTools bridge:
 #   bash agy-tools.sh <op> "<arg>"
 # PREFIX/HOME come from the app; $PREFIX/etc/profile is already sourced.
@@ -6,30 +6,39 @@
 # everything else is the human log shown in the UI.
 set -u
 trap '' 36 37 2>/dev/null || true
+if [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/lib" ]; then
+    export LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 OP="${1:-}"
 shift 1 2>/dev/null || true
 ARG="$*"
 
-# 界面语言。应用在每次挂载设置页时通过 op setlang 写入 "$HOME/.agy_lang"，
-# 因此后台操作（通知栏消息、错误提示）与其余 UI 使用相同的语言。
+# Язык интерфейса. Приложение пишет его в "$HOME/.agy_lang" (op setlang) при
+# каждом монтировании настроек, поэтому фоновые операции (уведомления в шторке,
+# сообщения об ошибках) говорят на том же языке, что и остальной UI.
 AGY_LANG="${AGY_LANG:-}"
 if [ -z "$AGY_LANG" ]; then
     AGY_LANG="$(head -c 8 "$HOME/.agy_lang" 2>/dev/null || true)"
 fi
 case "$AGY_LANG" in
-    zh|en) ;;
-    *) AGY_LANG="zh" ;;
+    ru|en) ;;
+    *)
+        case "${LANG:-}" in
+            ru*|*_RU*) AGY_LANG="ru" ;;
+            *)         AGY_LANG="ru" ;;
+        esac
+        ;;
 esac
 export AGY_LANG
 
-# L "中文" "english" — 按当前界面语言选择一行文本。
+# L "русский" "english" — выбрать строку под текущий язык интерфейса.
 L() {
     if [ "$AGY_LANG" = "en" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi
 }
 
 op_setlang() {
     case "${ARG:-}" in
-        zh|en) printf '%s' "$ARG" > "$HOME/.agy_lang" 2>/dev/null || true ;;
+        ru|en) printf '%s' "$ARG" > "$HOME/.agy_lang" 2>/dev/null || true ;;
         *) : ;;
     esac
     say "@@LANG $AGY_LANG"
@@ -38,17 +47,11 @@ op_setlang() {
 SDK="$HOME/android-sdk"
 CMDLINE_URL="https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
 NDK_REPO="lzhiyong/termux-ndk"
+NDK_CUSTOM_REPO="HomuHomu833/android-ndk-custom"
 ENVF="$PREFIX/etc/profile.d/60-agy-android.sh"
 AGENTS="$PREFIX/etc/antigravity/AGENTS.md"
 # JVM trust store normalisation (see AgyTruststore.java for the rationale).
 AGY_SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
-# The web copy is authoritative. Old native-staged copies hand off to it so
-# every launch path runs one implementation rather than drifting snapshots.
-AGY_SELF_PATH="$(readlink -f "${BASH_SOURCE[0]:-$0}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]:-$0}")"
-if [ -f "$HOME/web/agy_tools.sh" ] && \
-   [ "$AGY_SELF_PATH" != "$(readlink -f "$HOME/web/agy_tools.sh" 2>/dev/null)" ]; then
-    exec bash "$HOME/web/agy_tools.sh" "$OP" "$ARG"
-fi
 TS_DIR="$PREFIX/etc/antigravity/truststore"
 TS_SRC="$AGY_SELF_DIR/AgyTruststore.java"
 # The native bridge stages only this shell script, not its sibling Java source.
@@ -69,7 +72,7 @@ fail() { printf '@@error %s\n' "$*"; exit 1; }
 # dies with "the trustAnchors parameter must be non-empty".
 # Repair it in-process so downloads work no matter how we were started.
 jvm_env_ensure() {
-    local c store="" pass="" magic add="" selfsuff="" tmpd=""
+    local c store="" pass="" magic add="" selfsuff=""
     for c in "${JAVA_HOME:-}/lib/security/cacerts" \
              "$PREFIX/lib/jvm/java-21-openjdk/lib/security/cacerts" \
              "$PREFIX/lib/jvm/java-17-openjdk/lib/security/cacerts" \
@@ -94,12 +97,9 @@ jvm_env_ensure() {
         *-Duser.home=*) : ;;
         *) add="$add -Duser.home=$HOME" ;;
     esac
-    tmpd="${TMPDIR:-$PREFIX/tmp}"
-    if [ ! -d "$tmpd" ] || [ ! -w "$tmpd" ]; then tmpd="$PREFIX/tmp"; fi
-    mkdir -p "$tmpd" 2>/dev/null || true
     case "${JAVA_TOOL_OPTIONS:-}" in
         *-Djava.io.tmpdir=*) : ;;
-        *) add="$add -Djava.io.tmpdir=$tmpd" ;;
+        *) add="$add -Djava.io.tmpdir=$PREFIX/tmp" ;;
     esac
     if [ -n "$store" ] && [ -z "$selfsuff" ]; then
         case "${JAVA_TOOL_OPTIONS:-}" in
@@ -275,7 +275,82 @@ EOF
 # which pkg surfaces as "download failed"; most installs succeed on a retry.
 pkg_retry() {
     local n=1 max=3 rc refreshed=0
-    # fetch.sh in the packaged prefix is the single source for download logic.
+    if [ "${1:-}" = pkg ] && { [ "${2:-}" = install ] || [ "${2:-}" = upgrade ]; }; then
+        local fetch_dst="$PREFIX/libexec/pkg/lib/fetch.sh"
+        if [ -f "$fetch_dst" ]; then
+            local fetch_tmp="$fetch_dst.agy-new.$$"
+            printf '#!%s/bin/bash\n' "$PREFIX" > "$fetch_tmp"
+            cat >> "$fetch_tmp" <<'AGY_PKG_FETCH_EOF'
+# fetch.sh -- download with sha256 verification and cache.
+# Requires curl, sha256sum, log, die.
+
+# human_size BYTES
+human_size() {
+    local bytes="$1"
+    if [ -z "$bytes" ] || [ "$bytes" -le 0 ] 2>/dev/null; then
+        echo ""
+    elif [ "$bytes" -ge 1048576 ]; then
+        awk -v b="$bytes" 'BEGIN { printf "%.1f MB", b / 1048576 }'
+    elif [ "$bytes" -ge 1024 ]; then
+        awk -v b="$bytes" 'BEGIN { printf "%d kB", (b + 1023) / 1024 }'
+    else
+        printf '%d B' "$bytes"
+    fi
+}
+
+# fetch URL SHA256 OUT [SIZE] [GET_INDEX]
+fetch() {
+    local url="$1" sha="$2" out="$3" size="${4:-}" idx="${5:-1}" have sz_str="" http_code curl_status
+    if [ -f "$out" ] && [ -n "$sha" ]; then
+        have="$(sha256sum "$out" | cut -d' ' -f1)"
+        if [ "$have" = "$sha" ]; then
+            return 0
+        fi
+    fi
+    mkdir -p "$(dirname "$out")"
+    if [ -n "$size" ]; then
+        sz_str=" [$(human_size "$size")]"
+    fi
+    printf 'Get:%s %s%s\n' "$idx" "$url" "$sz_str"
+    # Do not retry a permanent HTTP 404 six times. The caller can refresh
+    # repository metadata once and retry the package using the new index.
+    http_code=$(curl -# -fL --retry 3 --retry-delay 2 --retry-max-time 120 \
+        --connect-timeout 20 --speed-limit 1024 --speed-time 45 --cacert "$PKG_CERT" -o "$out.part" \
+        -w '%{http_code}' "$url") && curl_status=0 || curl_status=$?
+    # The index contains a SHA-256, so an identical package can be fetched
+    # safely from this listed Termux mirror if the primary returns 404.
+    if [ "$curl_status" -ne 0 ] && [ "$http_code" = 404 ] && [ -n "$sha" ]; then
+        case "$url" in
+            https://packages-cf.termux.dev/apt/termux-main/*|https://packages.termux.dev/apt/termux-main/*)
+                local rel mirror_url
+                rel="${url#*/apt/termux-main/}"
+                mirror_url="https://mirrors.bfsu.edu.cn/termux/apt/termux-main/$rel"
+                printf 'Primary returned 404; trying a listed Termux mirror.\n' >&2
+                rm -f "$out.part"
+                http_code=$(curl -# -fL --retry 2 --retry-delay 2 --retry-max-time 120 \
+                    --connect-timeout 20 --speed-limit 1024 --speed-time 45 --cacert "$PKG_CERT" -o "$out.part" \
+                    -w '%{http_code}' "$mirror_url") && curl_status=0 || curl_status=$?
+                ;;
+        esac
+    fi
+    if [ "$curl_status" -ne 0 ]; then
+        rm -f "$out.part"
+        if [ "$http_code" = 404 ]; then
+            printf 'pkg: error: HTTP 404: %s\n' "$url" >&2
+            exit 44
+        fi
+        die "download failed: $url (curl $curl_status, HTTP ${http_code:-unknown})"
+    fi
+    if [ -n "$sha" ]; then
+        have="$(sha256sum "$out.part" | cut -d' ' -f1)"
+        [ "$have" = "$sha" ] || { rm -f "$out.part"; die "sha256 mismatch $(basename "$out"): got $have want $sha"; }
+    fi
+    mv "$out.part" "$out"
+}
+AGY_PKG_FETCH_EOF
+            if cmp -s "$fetch_tmp" "$fetch_dst"; then rm -f "$fetch_tmp"; else mv -f "$fetch_tmp" "$fetch_dst" || { rm -f "$fetch_tmp"; return 1; }; fi
+        fi
+    fi
     while :; do
         # Bound a stalled install in the native process, not just in the UI.
         # The next queued item starts only after this command has exited.
@@ -342,40 +417,348 @@ ensure_index() {
     fi
 }
 
-# Single source for the Android SDK/NDK/Java profile: the same template is
-# shipped as overlay/etc/profile.d/60-agy-android.sh and embedded verbatim in
-# agy-fix-paths. write_env never keeps a second, drifting copy.
-android_env_profile() {
-    cat <<'AGY_ANDROID_PROFILE'
-# 60-agy-android.sh — Android SDK / NDK / Java for shells and Gradle.
-# AGY-ANDROID-ENV-v1; canonical overlay template mirrored by agy-fix-paths.
-# Device paths come from $PREFIX and $HOME at run time, never from constants.
-_agy_sdk="${HOME:-}/android-sdk"
-export ANDROID_HOME="$_agy_sdk"
-export ANDROID_SDK_ROOT="$_agy_sdk"
-[ -d "$_agy_sdk/cmdline-tools/latest/bin" ] && export PATH="$PATH:$_agy_sdk/cmdline-tools/latest/bin"
-for _d in "$_agy_sdk"/ndk/*/; do [ -d "$_d" ] && export ANDROID_NDK_HOME="${_d%/}" ANDROID_NDK_ROOT="${_d%/}"; done; unset _d
-[ -n "${JAVA_HOME:-}" ] && [ ! -x "$JAVA_HOME/bin/java" ] && unset JAVA_HOME
-[ -z "${JAVA_HOME:-}" ] && [ -x "${PREFIX:-}/lib/jvm/java-21-openjdk/bin/java" ] && export JAVA_HOME="${PREFIX:-}/lib/jvm/java-21-openjdk"
-[ -z "${JAVA_HOME:-}" ] && [ -x "${PREFIX:-}/lib/jvm/java-17-openjdk/bin/java" ] && export JAVA_HOME="${PREFIX:-}/lib/jvm/java-17-openjdk"
-[ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] && export PATH="$JAVA_HOME/bin:$PATH"
-[ -d "${HOME:-}/flutter_sdk/bin" ] && export PATH="${HOME:-}/flutter_sdk/bin:$PATH" && export FLUTTER_ROOT="${HOME:-}/flutter_sdk"
-export GRADLE_USER_HOME="${HOME:-}/.gradle"
-# tesseract is built for a Termux prefix and looks for language data outside
-# this sandbox; point it at the real models instead, otherwise
-# "tesseract --list-langs" reports 0 languages and OCR runs fail.
-[ -d "${PREFIX:-}/share/tessdata" ] && export TESSDATA_PREFIX="${PREFIX:-}/share/tessdata"
-unset _agy_sdk
-AGY_ANDROID_PROFILE
+# ------------------------------------------------------------ fix18: env / JDK / NDK / CMake
+# State files for the explicit JDK / NDK choices made in Settings > Tools.
+# They live next to the AGP state so they survive AGENTS.md rewrites.
+JAVA_STATE="$HOME/.gemini/config/agy-java.state"
+NDK_STATE="$HOME/.gemini/config/agy-ndk.state"
+
+java_home_of() { printf '%s' "$PREFIX/lib/jvm/java-$1-openjdk"; }
+java_state_read() {
+    local v=""
+    [ -r "$JAVA_STATE" ] && v="$(tr -d '[:space:]' < "$JAVA_STATE" 2>/dev/null)"
+    case "$v" in 17|21) printf '%s' "$v" ;; esac
+}
+# java_pin_project — `java=17` from <project>/.agy-toolchain (may be empty).
+# toolchain_pin is defined further down; bash resolves it at call time, and
+# every caller runs after the whole script has been read.
+java_pin_project() {
+    local v=""
+    if [ "$(type -t toolchain_pin 2>/dev/null || true)" = function ]; then
+        v="$(toolchain_pin java)"
+    fi
+    case "$v" in 17|21) printf '%s' "$v" ;; esac
+}
+# java_resolve_version [global] — the JDK version that should be active.
+# Priority: $AGY_JAVA_VERSION -> project pin java= (skipped with "global",
+# e.g. for the $PREFIX/bin/java symlink) -> UI switch state -> a valid
+# inherited JAVA_HOME -> 21 -> 17. Prints nothing when no JDK is installed.
+java_resolve_version() {
+    local v=""
+    case "${AGY_JAVA_VERSION:-}" in 17|21) v="$AGY_JAVA_VERSION" ;; esac
+    [ -n "$v" ] || [ "${1:-}" = global ] || v="$(java_pin_project)"
+    [ -n "$v" ] || v="$(java_state_read)"
+    if [ -n "$v" ] && [ -x "$(java_home_of "$v")/bin/java" ]; then
+        printf '%s' "$v"; return 0
+    fi
+    case "${JAVA_HOME:-}" in
+        */java-17-openjdk) [ -x "$JAVA_HOME/bin/java" ] && { printf '17'; return 0; } ;;
+        */java-21-openjdk) [ -x "$JAVA_HOME/bin/java" ] && { printf '21'; return 0; } ;;
+    esac
+    for v in 21 17; do
+        [ -x "$(java_home_of "$v")/bin/java" ] && { printf '%s' "$v"; return 0; }
+    done
+    return 1
+}
+java_resolve_home() { # [global]
+    local v
+    v="$(java_resolve_version "${1:-}")" || return 1
+    java_home_of "$v"
+}
+
+# --- NDK versions -----------------------------------------------------------
+# The Termux NDK unpacks as $SDK/ndk/android-ndk-r29, but Gradle/AGP and
+# sdkmanager look for $SDK/ndk/<Pkg.Revision> (29.0.14206865, 27.2.12479018).
+# Keep both names as symlinks to the one real directory, whichever it is.
+ndk_revision_of() { # dir -> Pkg.Revision or ""
+    [ -f "$1/source.properties" ] || return 0
+    sed -n 's/^[[:space:]]*Pkg\.Revision[[:space:]]*=[[:space:]]*\([0-9][0-9.]*\).*/\1/p' \
+        "$1/source.properties" 2>/dev/null | head -n1
+}
+ndk_name_of_revision() { # 27.2.12479018 -> android-ndk-r27c, 29.0.x -> android-ndk-r29
+    local major minor suffix=""
+    major="${1%%.*}"
+    minor="${1#*.}"; minor="${minor%%.*}"
+    case "$minor" in
+        0|"") suffix="" ;;
+        1) suffix="b" ;; 2) suffix="c" ;; 3) suffix="d" ;; 4) suffix="e" ;;
+        *) suffix="" ;;
+    esac
+    printf 'android-ndk-r%s%s' "$major" "$suffix"
+}
+ndk_real_dirs() { # real (non-symlink) NDK dirs, one per line
+    local d
+    for d in "$SDK"/ndk/*/; do
+        d="${d%/}"
+        [ -d "$d" ] && [ ! -L "$d" ] && [ -f "$d/source.properties" ] && printf '%s\n' "$d"
+    done
+}
+# ndk_dir_for <r29|29|29.0.14206865|r27c|27.2|27.2.12479018> -> dir or rc!=0
+ndk_dir_for() {
+    local q="$1" d rev name
+    q="${q#android-ndk-}"; q="${q#ndk-}"
+    for d in $(ndk_real_dirs); do
+        rev="$(ndk_revision_of "$d")"
+        name="$(ndk_name_of_revision "$rev")"; name="${name#android-ndk-}"
+        case "$q" in
+            "$rev"|"$name"|"r${rev%%.*}"|"${rev%%.*}") printf '%s' "$d"; return 0 ;;
+        esac
+        # Prefix forms: 27.2 matches 27.2.12479018, 29.0 matches 29.0.14206865.
+        case "$rev" in "$q".*) printf '%s' "$d"; return 0 ;; esac
+    done
+    return 1
+}
+ndk_state_read() {
+    local v=""
+    [ -r "$NDK_STATE" ] && v="$(tr -d '[:space:]' < "$NDK_STATE" 2>/dev/null)"
+    case "$v" in [0-9]*[0-9]) printf '%s' "$v" ;; esac
+}
+# ndk_active_dir — state choice if still installed, else highest revision.
+ndk_active_dir() {
+    local st d rev best="" bestrev=""
+    st="$(ndk_state_read)"
+    if [ -n "$st" ]; then
+        d="$(ndk_dir_for "$st")" && { printf '%s' "$d"; return 0; }
+    fi
+    for d in $(ndk_real_dirs); do
+        rev="$(ndk_revision_of "$d")"
+        [ -n "$rev" ] || continue
+        if [ -z "$bestrev" ] || [ "$(printf '%s\n%s\n' "$bestrev" "$rev" | sort -V | tail -n1)" = "$rev" ]; then
+            best="$d"; bestrev="$rev"
+        fi
+    done
+    [ -n "$best" ] && { printf '%s' "$best"; return 0; }
+    return 1
+}
+# ensure_ndk_links — revision <-> android-ndk-rXX symlinks + ndk-bundle.
+# Returns 0 only when something changed (selfheal counting convention).
+ensure_ndk_links() {
+    local changed=1 d rev name base link target active
+    [ -d "$SDK/ndk" ] || return 1
+    for d in $(ndk_real_dirs); do
+        rev="$(ndk_revision_of "$d")"
+        [ -n "$rev" ] || continue
+        base="$(basename "$d")"
+        name="$(ndk_name_of_revision "$rev")"
+        for link in "$rev" "$name"; do
+            [ "$link" = "$base" ] && continue
+            target="$SDK/ndk/$link"
+            if [ -L "$target" ]; then
+                [ "$(readlink "$target")" = "$base" ] && continue
+                # Only repoint links that stay inside $SDK/ndk (ours).
+                case "$(readlink "$target")" in */*) continue ;; esac
+                ln -sfn "$base" "$target" && changed=0
+            elif [ ! -e "$target" ]; then
+                ln -s "$base" "$target" && changed=0
+            fi
+        done
+    done
+    active="$(ndk_active_dir)" || active=""
+    if [ -n "$active" ]; then
+        target="$SDK/ndk-bundle"
+        if [ -L "$target" ]; then
+            if [ "$(readlink "$target")" != "ndk/$(basename "$active")" ]; then
+                case "$(readlink "$target")" in ndk/*) ln -sfn "ndk/$(basename "$active")" "$target" && changed=0 ;; esac
+            fi
+        elif [ ! -e "$target" ]; then
+            ln -s "ndk/$(basename "$active")" "$target" && changed=0
+        fi
+    fi
+    return "$changed"
+}
+
+# --- CMake SDK bridge -------------------------------------------------------
+# AGP's externalNativeBuild looks for $SDK/cmake/3.22.1/bin/cmake (its
+# default) and prefab/AGP may ask for the version matching the project.
+# The SDK cmake binaries are x86_64 and cannot run here; the native ARM64
+# pkg cmake/ninja can. Bridge both 3.22.1 and the system cmake version.
+cmake_system_version() {
+    [ -x "$PREFIX/bin/cmake" ] || return 1
+    "$PREFIX/bin/cmake" --version 2>/dev/null | head -n1 | sed -n 's/^cmake version \([0-9][0-9.]*\).*/\1/p'
+}
+ensure_cmake_bridge_one() { # version -> 0 when changed
+    local ver="$1" dir="$SDK/cmake/$1" changed=1 t major minor micro rest
+    [ -x "$PREFIX/bin/cmake" ] || return 1
+    # A real sdkmanager cmake (real file, not our symlink) is left alone.
+    if [ -e "$dir/bin/cmake" ] && [ ! -L "$dir/bin/cmake" ]; then return 1; fi
+    mkdir -p "$dir/bin" || return 1
+    for t in cmake ninja ctest cpack; do
+        [ -x "$PREFIX/bin/$t" ] || continue
+        if [ "$(readlink "$dir/bin/$t" 2>/dev/null || true)" != "$PREFIX/bin/$t" ]; then
+            if [ -e "$dir/bin/$t" ] && [ ! -L "$dir/bin/$t" ]; then continue; fi
+            ln -sf "$PREFIX/bin/$t" "$dir/bin/$t" && changed=0
+        fi
+    done
+    major="${ver%%.*}"; rest="${ver#*.}"; minor="${rest%%.*}"; micro="${rest#*.}"; micro="${micro%%.*}"
+    case "$micro" in ''|*[!0-9]*) micro=0 ;; esac
+    local pkg_tmp="$PREFIX/tmp/.agy-cmake-pkg-$$-$ver"
+    mkdir -p "$PREFIX/tmp"
+    cat > "$pkg_tmp" <<EOF
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ns2:repository xmlns:ns2="http://schemas.android.com/repository/android/common/02" xmlns:ns3="http://schemas.android.com/repository/android/generic/02" xmlns:ns4="http://schemas.android.com/sdk/android/repo/addon2/03" xmlns:ns5="http://schemas.android.com/sdk/android/repo/repository2/03" xmlns:ns6="http://schemas.android.com/sdk/android/repo/sys-img2/03"><license id="android-sdk-license" type="text">Android SDK License</license><localPackage path="cmake;$ver" obsolete="false"><type-details xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ns3:genericDetailsType"/><revision><major>$major</major><minor>$minor</minor><micro>$micro</micro></revision><display-name>CMake $ver</display-name><uses-license ref="android-sdk-license"/></localPackage></ns2:repository>
+EOF
+    # Keep a real package.xml; replace only ours / a stale revision.
+    if [ -f "$dir/package.xml" ] && grep -q "cmake;$ver" "$dir/package.xml" 2>/dev/null; then
+        rm -f "$pkg_tmp"
+    else
+        mv -f "$pkg_tmp" "$dir/package.xml" && changed=0
+    fi
+    local sp="$dir/source.properties" sp_tmp="$PREFIX/tmp/.agy-cmake-sp-$$-$ver"
+    cat > "$sp_tmp" <<EOF
+Pkg.UserSrc=false
+Pkg.Revision=$ver
+# AGY-CMAKE-BRIDGE: bin/cmake and bin/ninja are symlinks to the native
+# ARM64 pkg build in $PREFIX/bin; the SDK x86_64 build cannot run here.
+EOF
+    if cmp -s "$sp_tmp" "$sp"; then rm -f "$sp_tmp"; else mv -f "$sp_tmp" "$sp" && changed=0; fi
+    return "$changed"
+}
+ensure_cmake_bridge() { # -> 0 when changed
+    local changed=1 sysver
+    [ -x "$PREFIX/bin/cmake" ] || return 1
+    ensure_cmake_bridge_one "3.22.1" && changed=0
+    sysver="$(cmake_system_version)"
+    if [ -n "$sysver" ] && [ "$sysver" != "3.22.1" ]; then
+        ensure_cmake_bridge_one "$sysver" && changed=0
+    fi
+    return "$changed"
+}
+
+# --- shell hooks ------------------------------------------------------------
+# profile.d only runs for login shells. run_command and other core shells
+# are usually non-interactive/non-login, so the Android env never arrived
+# there (JAVA_TOOL_OPTIONS did, because the app exports it itself).
+# Every channel still in our power:
+#   * BASH_ENV / ENV exported by the loader and by every runtime bridge,
+#     so child bash/sh processes re-source the loader automatically;
+#   * a runtime/bin/bash bridge (BRIDGED) that loads the env first;
+#   * guarded hooks in the rc files interactive/login shells do read.
+ensure_shell_hooks() { # -> 0 when changed
+    local changed=1 f line
+    line="[ -f \"$ENVF\" ] && . \"$ENVF\" # AGY-ENV-HOOK"
+    for f in "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.profile" \
+             "$HOME/.zshrc" "$HOME/.zprofile" "$PREFIX/etc/bash.bashrc"; do
+        mkdir -p "$(dirname "$f")" 2>/dev/null || continue
+        if [ -f "$f" ] && grep -q 'AGY-ENV-HOOK' "$f" 2>/dev/null; then
+            # Repoint a stale hook (prefix moved) instead of duplicating it.
+            if ! grep -qF "$line" "$f" 2>/dev/null; then
+                grep -v 'AGY-ENV-HOOK' "$f" > "$f.agy-tmp" 2>/dev/null && printf '%s\n' "$line" >> "$f.agy-tmp" && mv -f "$f.agy-tmp" "$f" && changed=0
+            fi
+            continue
+        fi
+        printf '\n%s\n' "$line" >> "$f" 2>/dev/null && changed=0
+    done
+    # fish cannot source POSIX sh; export the same variables natively.
+    local fishcfg="$HOME/.config/fish/config.fish"
+    if [ -d "$HOME/.config/fish" ] || command -v fish >/dev/null 2>&1; then
+        mkdir -p "$(dirname "$fishcfg")" 2>/dev/null
+        if ! grep -q 'AGY-ENV-HOOK' "$fishcfg" 2>/dev/null; then
+            cat >> "$fishcfg" <<EOF
+
+# AGY-ENV-HOOK
+set -gx ANDROID_HOME "$SDK"
+set -gx ANDROID_SDK_ROOT "$SDK"
+set -gx GRADLE_USER_HOME "\$HOME/.gradle"
+set -gx BASH_ENV "$ENVF"
+set -gx ENV "$ENVF"
+EOF
+            changed=0
+        fi
+    fi
+    return "$changed"
+}
+
+# rish_bin_find — Shizuku rish, wherever it was dropped.
+rish_bin_find() {
+    local cand
+    for cand in "$(command -v rish 2>/dev/null || true)" \
+                "$PREFIX/bin/rish" "$HOME/usr/bin/rish" \
+                "$PREFIX/../runtime/bin/rish"; do
+        if [ -n "$cand" ] && [ -x "$cand" ]; then printf '%s' "$cand"; return 0; fi
+    done
+    return 1
 }
 
 write_env() {
     mkdir -p "$(dirname "$ENVF")" "$PREFIX/tmp"
     local env_tmp="$PREFIX/tmp/.agy-envf-$$-$RANDOM" changed=0
-    if ! android_env_profile > "$env_tmp"; then
-        rm -f "$env_tmp"
-        fail "write $ENVF"
-    fi
+    local ndk_active="" ndk_rev=""
+    ndk_active="$(ndk_active_dir)" || ndk_active=""
+    [ -n "$ndk_active" ] && ndk_rev="$(ndk_revision_of "$ndk_active")"
+    # The generated loader is POSIX sh and idempotent: BASH_ENV/ENV make
+    # every child bash/sh re-source it, so PATH must not grow per nesting.
+    # JAVA_HOME resolution inside it: $AGY_JAVA_VERSION -> project pin
+    # java=17|21 in .agy-toolchain -> UI switch state -> valid inherited
+    # JAVA_HOME -> 21 -> 17.
+    cat > "$env_tmp" <<EOF
+# Written by Settings › Tools. Android SDK / NDK / Java for shells and Gradle.
+# Loaded by: login shells (profile.d), interactive shells (rc hooks),
+# non-interactive bash/sh children (BASH_ENV/ENV below) and every
+# runtime/bin bridge. Safe to source repeatedly.
+[ -n "\${HOME:-}" ] || export HOME="$HOME"
+export ANDROID_HOME="$SDK"
+export ANDROID_SDK_ROOT="$SDK"
+export GRADLE_USER_HOME="\$HOME/.gradle"
+export BASH_ENV="$ENVF"
+export ENV="$ENVF"
+_agy_path_prepend() { case ":\$PATH:" in *":\$1:"*) ;; *) PATH="\$1:\$PATH" ;; esac; }
+_agy_path_append() { case ":\$PATH:" in *":\$1:"*) ;; *) PATH="\$PATH:\$1" ;; esac; }
+# The loader itself needs sed/tr/head below; a bare run_command PATH may
+# not contain the prefix yet.
+_agy_path_prepend "$PREFIX/bin"
+_agy_path_append "/system/bin"
+[ -d "$SDK/cmdline-tools/latest/bin" ] && _agy_path_append "$SDK/cmdline-tools/latest/bin"
+if [ -n "$ndk_active" ] && [ -d "$ndk_active" ]; then
+    export ANDROID_NDK_HOME="$ndk_active" ANDROID_NDK_ROOT="$ndk_active" ANDROID_NDK="$ndk_active"
+else
+    for _agy_d in "$SDK"/ndk/*/; do
+        [ -d "\$_agy_d" ] && [ -f "\${_agy_d}source.properties" ] && export ANDROID_NDK_HOME="\${_agy_d%/}" ANDROID_NDK_ROOT="\${_agy_d%/}" ANDROID_NDK="\${_agy_d%/}"
+    done
+    unset _agy_d
+fi
+[ -n "\${ANDROID_NDK_HOME:-}" ] && _agy_path_append "\$ANDROID_NDK_HOME"
+[ -d "$SDK/cmake/3.22.1/bin" ] && export ANDROID_CMAKE_HOME="$SDK/cmake/3.22.1"
+_agy_jv=""
+case "\${AGY_JAVA_VERSION:-}" in 17|21) _agy_jv="\$AGY_JAVA_VERSION" ;; esac
+if [ -z "\$_agy_jv" ]; then
+    for _agy_f in "\$PWD/.agy-toolchain" "\${AGY_PROJECT_DIR:-}/.agy-toolchain"; do
+        [ -r "\$_agy_f" ] || continue
+        _agy_jv="\$(sed -n 's/^[[:space:]]*java[[:space:]]*=[[:space:]]*\\(17\\|21\\).*/\\1/p' "\$_agy_f" 2>/dev/null | head -n1)"
+        [ -n "\$_agy_jv" ] && break
+    done
+    unset _agy_f
+fi
+if [ -z "\$_agy_jv" ] && [ -r "$JAVA_STATE" ]; then
+    _agy_jv="\$(tr -d '[:space:]' < "$JAVA_STATE" 2>/dev/null)"
+    case "\$_agy_jv" in 17|21) ;; *) _agy_jv="" ;; esac
+fi
+if [ -n "\$_agy_jv" ] && [ -x "$PREFIX/lib/jvm/java-\$_agy_jv-openjdk/bin/java" ]; then
+    export JAVA_HOME="$PREFIX/lib/jvm/java-\$_agy_jv-openjdk"
+    unset AGY_JAVA_MISSING
+elif [ -n "\$_agy_jv" ]; then
+    export AGY_JAVA_MISSING="\$_agy_jv"
+fi
+unset _agy_jv
+[ -n "\${JAVA_HOME:-}" ] && [ ! -x "\$JAVA_HOME/bin/java" ] && unset JAVA_HOME
+[ -z "\${JAVA_HOME:-}" ] && [ -x "$PREFIX/lib/jvm/java-21-openjdk/bin/java" ] && export JAVA_HOME="$PREFIX/lib/jvm/java-21-openjdk"
+[ -z "\${JAVA_HOME:-}" ] && [ -x "$PREFIX/lib/jvm/java-17-openjdk/bin/java" ] && export JAVA_HOME="$PREFIX/lib/jvm/java-17-openjdk"
+case "\${JAVA_HOME:-}" in
+    */java-17-openjdk) export AGY_JAVA_ACTIVE=17 ;;
+    */java-21-openjdk) export AGY_JAVA_ACTIVE=21 ;;
+    *) unset AGY_JAVA_ACTIVE ;;
+esac
+[ -n "\${JAVA_HOME:-}" ] && [ -x "\$JAVA_HOME/bin/java" ] && _agy_path_prepend "\$JAVA_HOME/bin"
+if [ -d "$HOME/flutter_sdk/bin" ]; then
+    _agy_path_prepend "$HOME/flutter_sdk/bin"
+    export FLUTTER_ROOT="$HOME/flutter_sdk"
+fi
+export PATH
+unset -f _agy_path_prepend _agy_path_append 2>/dev/null || true
+# tesseract is built for a /data/data/com.termux prefix and therefore looks for
+# its language data in a directory this sandbox cannot read. Point it at the
+# real models instead, otherwise "tesseract --list-langs" reports 0 languages
+# and every OCR run fails even though the package is installed.
+[ -d "$PREFIX/share/tessdata" ] && export TESSDATA_PREFIX="$PREFIX/share/tessdata"
+EOF
     # Only touch the file when the content really differs: selfheal counts a
     # repair by exit status, and an unconditional rewrite never reaches fixed=0.
     if cmp -s "$env_tmp" "$ENVF"; then
@@ -384,6 +767,11 @@ write_env() {
         mv -f "$env_tmp" "$ENVF" 2>/dev/null || { rm -f "$env_tmp"; fail "write $ENVF"; }
         changed=1
     fi
+    # fix18: rc hooks + NDK revision links + CMake SDK bridge, kept in sync
+    # wherever write_env already ran (install / sdk / ndk / selfheal / verify).
+    ensure_shell_hooks && changed=1
+    ensure_ndk_links && changed=1
+    ensure_cmake_bridge && changed=1
     mkdir -p "$HOME/.gradle" "$PREFIX/tmp"
     local gp="$HOME/.gradle/gradle.properties" gp_before="$PREFIX/tmp/.agy-gp-$$-$RANDOM"
     touch "$gp"
@@ -396,6 +784,11 @@ write_env() {
     grep -q '^org.gradle.daemon=' "$gp" || printf 'org.gradle.daemon=false\n' >> "$gp"
     grep -q '^org.gradle.native=' "$gp" || printf 'org.gradle.native=false\n' >> "$gp"
     grep -q '^org.gradle.jvmargs=' "$gp" || printf 'org.gradle.jvmargs=-Xmx1536m\n' >> "$gp"
+    # NOTE: org.gradle.java.home is deliberately NOT set here. In
+    # ~/.gradle/gradle.properties it would outrank JAVA_HOME and defeat both
+    # the JDK switcher and a project pin java=17 in .agy-toolchain, which
+    # the loader above applies per project. `verify android` flags a stale
+    # org.gradle.java.home that points at the other JDK.
     # Keep existing JVM options and add only missing Android-specific paths.
     local gp_tmp="$gp.agy-tmp-$$"
     awk -v tmp="$PREFIX/tmp" -v home="$HOME" '
@@ -415,6 +808,19 @@ write_env() {
 - aapt2 is the native Termux build; Gradle uses it via android.aapt2FromMavenOverride in ~/.gradle/gradle.properties.
 - Build with \`gradle assembleDebug --no-daemon\` or \`bash ./gradlew assembleDebug --no-daemon\` (never \`./gradlew\`: /bin/sh does not exist on Android).
 - node, npm, java, gradle, sdkmanager, ndk-build, npm global CLIs have bridges in runtime/bin that load this environment automatically.
+EOF
+        changed=1
+    fi
+    if [ -f "$AGENTS" ] && ! grep -q 'AGY-TOOLS-ANDROID-2' "$AGENTS"; then
+        cat >> "$AGENTS" <<EOF
+
+<!-- AGY-TOOLS-ANDROID-2 -->
+## Android env, JDK / NDK / CMake versions (fix18)
+- ANDROID_HOME / ANDROID_SDK_ROOT / ANDROID_NDK_HOME / JAVA_HOME / GRADLE_USER_HOME are exported by \`$ENVF\`. It is loaded by login shells (profile.d), interactive shells (rc hooks), child bash/sh via BASH_ENV/ENV, and every runtime/bin bridge (including bash, cmake, ninja, gpg). If a shell still lacks them, source that file first; do not hardcode the paths into project files.
+- JDK 17/21 switch: Settings › Tools › Java, or \`bash \$HOME/web/agy_tools.sh java 17\`. Per project: \`java=17\` in \`.agy-toolchain\` (next to gradle=/agp=) wins over the global switch. AGP 8.x -> JDK 17; AGP 9.x -> JDK 17+.
+- NDK versions coexist under \`$SDK/ndk/\`: both \`android-ndk-r29\` and \`29.0.14206865\` (r27c LTS = \`27.2.12479018\`) names exist as symlinks to the real directory; ANDROID_NDK_HOME points at the active one. Switch/install: \`bash \$HOME/web/agy_tools.sh ndk r27c\` (or r29).
+- CMake for AGP: \`$SDK/cmake/3.22.1/bin/cmake\` and the system-version dir are bridges to the native ARM64 pkg cmake/ninja (SDK x86_64 cmake cannot run here). Do not let sdkmanager overwrite them.
+- Check the whole Android chain: \`bash \$HOME/web/agy_tools.sh verify android\`. Profile a package via Shizuku: \`bash \$HOME/web/agy_tools.sh prof <package>\`.
 EOF
         changed=1
     fi
@@ -442,7 +848,10 @@ EOF
 # scripts with "#!/usr/bin/env" / "#!/bin/sh" shebangs, which do not exist on
 # Android) need bridges of their own; the Android/Java env is loaded in each.
 RB="$PREFIX/../runtime/bin"
-BRIDGED="node npm npx corepack yarn pnpm pnpx tsc tsserver java javac javap jdeps jshell jar keytool kotlin kotlinc gradle mvn sdkmanager avdmanager apkanalyzer lint ndk-build aapt aapt2 aidl d8 apksigner zipalign adb apktool jadx ffmpeg ffprobe tesseract magick convert git"
+# bash/cmake/ninja/gpg/rish bridges matter most for run_command: a plain
+# `bash -c ...` or `cmake ...` then loads the Android env itself instead
+# of inheriting the core environment without ANDROID_HOME/JAVA_HOME.
+BRIDGED="bash zsh node npm npx corepack yarn pnpm pnpx tsc tsserver java javac javap jdeps jshell jar keytool kotlin kotlinc gradle mvn sdkmanager avdmanager apkanalyzer lint ndk-build cmake ninja ctest cpack aapt aapt2 aidl d8 apksigner zipalign adb rish gpg apktool jadx ffmpeg ffprobe tesseract magick convert"
 make_bridge() { # name
     local name="$1" target="$PREFIX/bin/$1" first runner="" tmp="$RB/.agy-bridge-$1-$$"
     [ -e "$target" ] || return 0
@@ -457,73 +866,24 @@ make_bridge() { # name
 # AGY tools bridge -> \$PREFIX/bin/$name
 PREFIX='$PREFIX'
 export PREFIX TERMUX__PREFIX="\$PREFIX"
-export TERMUX_APP__DATA_DIR="\${PREFIX%/*}"
-export HOME="\${HOME:-\${PREFIX%/usr}/home}"
-# AGY-CORE-ENV: keep runtime bridges first, without dropping caller entries.
-_agy_join_unique() {
-    _agy_joined=""
-    _agy_saved_ifs="\$IFS"
-    _agy_had_noglob=0
-    case "\$-" in *f*) _agy_had_noglob=1 ;; esac
-    set -f
-    IFS="\${2:-:}"
-    for _agy_entry in \$1; do
-        [ -n "\$_agy_entry" ] || continue
-        case ":\$_agy_joined:" in *":\$_agy_entry:"*) ;; *) _agy_joined="\${_agy_joined:+\$_agy_joined:}\$_agy_entry" ;; esac
-    done
-    IFS="\$_agy_saved_ifs"
-    [ "\$_agy_had_noglob" = 1 ] || set +f
-}
-_agy_rb="\$HOME/runtime/bin"
-_agy_head="\$PREFIX/bin:/system/bin"
-[ ! -d "\$_agy_rb" ] || _agy_head="\$_agy_rb:\$_agy_head"
-_agy_join_unique "\$_agy_head:\${PATH:-}"
-export PATH="\$_agy_joined"
-_agy_join_unique "\$PREFIX/lib:\${LD_LIBRARY_PATH:-}"
-export LD_LIBRARY_PATH="\$_agy_joined"
-_agy_preload="\${LD_PRELOAD:-}"
-# LSE compatibility must precede termux-exec, and inherited preloads survive.
-[ ! -f "\$PREFIX/lib/liblse_compat.so" ] || _agy_preload="\$PREFIX/lib/liblse_compat.so:\$_agy_preload"
-[ ! -f "\$PREFIX/lib/libtermux-exec.so" ] || _agy_preload="\$_agy_preload:\$PREFIX/lib/libtermux-exec.so"
-_agy_join_unique "\$_agy_preload"
-if [ -n "\$_agy_joined" ]; then export LD_PRELOAD="\$_agy_joined"; else unset LD_PRELOAD; fi
-# TMPDIR follows a writable caller value; fall back to the prefix tmp dir.
-_agy_tmp="\${TMPDIR:-}"
-case "\$_agy_tmp" in /*) ;; *) _agy_tmp="" ;; esac
-[ -n "\$_agy_tmp" ] || _agy_tmp="\$PREFIX/tmp"
-mkdir -p "\$_agy_tmp" 2>/dev/null || true
-if [ ! -d "\$_agy_tmp" ] || [ ! -w "\$_agy_tmp" ]; then
-    _agy_tmp="\$PREFIX/tmp"
-    mkdir -p "\$_agy_tmp" 2>/dev/null || true
-fi
-export TMPDIR="\$_agy_tmp"
-if [ -z "\${AGY_APPLICATION_ID:-}" ]; then
-    _agy_pkg_dir="\${PREFIX%/files/usr}"
-    AGY_APPLICATION_ID="\${_agy_pkg_dir##*/}"
-    export AGY_APPLICATION_ID
-fi
-export SSL_CERT_FILE="\$PREFIX/etc/tls/cert.pem"
-export CURL_CA_BUNDLE="\$PREFIX/etc/tls/cert.pem"
-export GIT_SSL_CAINFO="\$PREFIX/etc/tls/cert.pem"
-export GIT_CONFIG_NOSYSTEM=1
-export GIT_ATTR_NOSYSTEM=1
-export GIT_TEMPLATE_DIR="\$PREFIX/share/git-core/templates"
-export GIT_EXEC_PATH="\$PREFIX/libexec/git-core"
-export OPENSSL_CONF="\$PREFIX/etc/tls/openssl.cnf"
-export PAGER="\${PAGER:-less}"
-export LANG="\${LANG:-C.UTF-8}"
-export TZ="\${TZ:-UTC}"
-unset _agy_rb _agy_head _agy_preload _agy_joined _agy_saved_ifs _agy_entry _agy_had_noglob _agy_tmp _agy_pkg_dir
-unset -f _agy_join_unique
+[ -f "\$PREFIX/lib/libtermux-exec.so" ] && export LD_PRELOAD="\$PREFIX/lib/libtermux-exec.so"
+export LD_LIBRARY_PATH="\$PREFIX/lib"
 case "$name" in
   java|javac|javap|jdeps|jshell|jar|keytool|kotlin|kotlinc|gradle|mvn|sdkmanager|avdmanager|apkanalyzer|lint|d8|apksigner|apktool|jadx)
     case " \${JAVA_TOOL_OPTIONS:-} " in *" -Duser.home="*) ;; *) JAVA_TOOL_OPTIONS="\${JAVA_TOOL_OPTIONS:+\$JAVA_TOOL_OPTIONS }-Duser.home=\$HOME" ;; esac
-    case " \$JAVA_TOOL_OPTIONS " in *" -Djava.io.tmpdir="*) ;; *) JAVA_TOOL_OPTIONS="\$JAVA_TOOL_OPTIONS -Djava.io.tmpdir=\$TMPDIR" ;; esac
+    case " \$JAVA_TOOL_OPTIONS " in *" -Djava.io.tmpdir="*) ;; *) JAVA_TOOL_OPTIONS="\$JAVA_TOOL_OPTIONS -Djava.io.tmpdir=\$PREFIX/tmp" ;; esac
     export JAVA_TOOL_OPTIONS ;;
 esac
 case "$name" in
   gradle) case " \${GRADLE_OPTS:-} " in *" -Dorg.gradle.native="*) ;; *) export GRADLE_OPTS="\${GRADLE_OPTS:+\$GRADLE_OPTS }-Dorg.gradle.native=false" ;; esac ;;
 esac
+export PATH="\$PREFIX/../runtime/bin:\$PREFIX/bin:/system/bin"
+TMPDIR="\$PREFIX/tmp"; export TMPDIR
+[ -n "\${HOME:-}" ] || export HOME="\${PREFIX%/*}/home"
+# Child bash/sh spawned by this tool re-source the Android env themselves.
+export BASH_ENV="\$PREFIX/etc/profile.d/60-agy-android.sh"
+export ENV="\$PREFIX/etc/profile.d/60-agy-android.sh"
+export OPENSSL_CONF="\$PREFIX/etc/tls/openssl.cnf" SSL_CERT_FILE="\$PREFIX/etc/tls/cert.pem" CURL_CA_BUNDLE="\$PREFIX/etc/tls/cert.pem"
 [ -f "\$PREFIX/etc/profile.d/60-agy-android.sh" ] && . "\$PREFIX/etc/profile.d/60-agy-android.sh"
 # Resolve symlinks: scripts like ndk-build locate their resources via \$0.
 exec $runner"\$(readlink -f "\$PREFIX/bin/$name")" "\$@"
@@ -551,13 +911,9 @@ refresh_bridges() {
     # Restore entry points omitted by package post-install scripts when the
     # actual executable exists. Never replace an existing working command.
     local j target selected existing
-    selected="${JAVA_HOME:-}"
-    if [ -z "$selected" ] || [ ! -x "$selected/bin/java" ]; then
-        selected=""
-        for target in "$PREFIX/lib/jvm/java-21-openjdk" "$PREFIX/lib/jvm/java-17-openjdk"; do
-            if [ -x "$target/bin/java" ]; then selected="$target"; break; fi
-        done
-    fi
+    # Global JDK choice (UI switch / inherited / default), not a project
+    # pin: $PREFIX/bin/java is shared by every project.
+    selected="$(java_resolve_home global)" || selected=""
     for j in java javac javap jdeps jshell jar keytool; do
         [ -n "$selected" ] && [ -x "$selected/bin/$j" ] || continue
         # Replace only missing or previously generated links into the JDK tree.
@@ -577,7 +933,11 @@ refresh_bridges() {
     for t in sdkmanager avdmanager apkanalyzer lint; do
         [ -e "$SDK/cmdline-tools/latest/bin/$t" ] && [ ! -e "$PREFIX/bin/$t" ] && ln -s "$SDK/cmdline-tools/latest/bin/$t" "$PREFIX/bin/$t"
     done
-    for t in "$SDK"/ndk/*/ndk-build; do [ -e "$t" ] && ln -sf "$t" "$PREFIX/bin/ndk-build"; done
+    ensure_ndk_links || true
+    ensure_cmake_bridge || true
+    local ndk_active=""
+    ndk_active="$(ndk_active_dir)" || ndk_active=""
+    [ -n "$ndk_active" ] && [ -e "$ndk_active/ndk-build" ] && ln -sf "$ndk_active/ndk-build" "$PREFIX/bin/ndk-build"
     refresh_build_tools
     local n
     for n in $BRIDGED; do make_bridge "$n"; done
@@ -622,18 +982,11 @@ scan_broken() {
         if [ -x "$interp" ]; then
             # A working interpreter; `env` additionally needs its target on PATH.
             case "${h#\#!}" in
-                */env\ *|*/env\	*)
-                    local env_args target
-                    local -a env_words=()
-                    env_args="${h#*env}"
-                    read -r -a env_words <<< "$env_args"
-                    if [ "${env_words[0]:-}" = "-S" ]; then
-                        target="${env_words[1]:-}"
-                    else
-                        target="${env_words[0]:-}"
-                    fi
-                    [ -n "$target" ] && command -v "$target" >/dev/null 2>&1 \
-                        || say "@@broken $n missing-interpreter $interp ${target:-unknown}"
+                */env\ *)
+                    local target="${h#*env }"
+                    target="${target%% *}"
+                    command -v "$target" >/dev/null 2>&1 \
+                        || say "@@broken $n missing-interpreter $interp $target"
                     ;;
             esac
             continue
@@ -734,7 +1087,37 @@ op_status() {
         [ -d "$p" ] || continue
         if [ -s "$p/source.properties" ] && [ -s "$p/lib/d8.jar" ] && [ -s "$p/core-lambda-stubs.jar" ]; then say "@@special build-tools $(basename "$p")"; else say "@@special build-tools $(basename "$p") incomplete"; fi
     done
-    for p in "$SDK"/ndk/*; do [ -d "$p" ] && say "@@special ndk $(basename "$p")"; done
+    for p in "$SDK"/ndk/*; do [ -d "$p" ] && [ ! -L "$p" ] && say "@@special ndk $(basename "$p")"; done
+    # fix18 version-manager state: NDK revisions + active, JDK active/installed,
+    # CMake SDK bridge presence.
+    local ndk_act="" ndk_act_rev="" jv
+    ndk_act="$(ndk_active_dir)" || ndk_act=""
+    [ -n "$ndk_act" ] && ndk_act_rev="$(ndk_revision_of "$ndk_act")"
+    for p in $(ndk_real_dirs); do
+        local nrev; nrev="$(ndk_revision_of "$p")"
+        [ -n "$nrev" ] && say "@@ndk $nrev $(basename "$p") $([ "$nrev" = "$ndk_act_rev" ] && echo 1 || echo 0)"
+    done
+    [ -n "$ndk_act_rev" ] && say "@@ndk-active $ndk_act_rev"
+    jv="$(java_resolve_version global)" || jv=""
+    [ -n "$jv" ] && say "@@java-active $jv"
+    for jv in 17 21; do
+        [ -x "$(java_home_of "$jv")/bin/java" ] && say "@@java-installed $jv"
+    done
+    if [ -L "$SDK/cmake/3.22.1/bin/cmake" ] && [ -f "$SDK/cmake/3.22.1/package.xml" ]; then
+        say "@@cmake-bridge 3.22.1 ok"
+    else
+        say "@@cmake-bridge 3.22.1 -"
+    fi
+    if [ -x "$SDK/cmake/3.22.1/bin/cmake" ] && { [ -x "$SDK/cmake/3.22.1-kitware/bin/cmake.bin" ] || [ -x "$SDK/cmake/3.22.1-kitware/bin/cmake" ]; }; then
+        say "@@cmake3221 3.22.1"
+    else
+        say "@@cmake3221 -"
+    fi
+    if [ -f "$HOME/leostryx-data/anymd-engine/anymd_wasm.mjs" ] && [ -f "$HOME/leostryx-data/anymd-engine/anymd_wasm_bg.wasm" ]; then
+        say "@@anymd 8.6.0"
+    else
+        say "@@anymd -"
+    fi
     if [ -x "$HOME/flutter_sdk/bin/flutter" ] && [ -x "$HOME/flutter_sdk/bin/cache/dart-sdk/bin/dart" ] && [ -f "$HOME/flutter_sdk/bin/cache/flutter_tools.snapshot" ]; then say "@@special flutter ok"; else say "@@special flutter -"; fi
     command -v pnpm >/dev/null 2>&1 && say "@@npm pnpm ok" || say "@@npm pnpm -"
     command -v tsc  >/dev/null 2>&1 && say "@@npm typescript ok" || say "@@npm typescript -"
@@ -748,21 +1131,6 @@ op_status() {
                 -print -quit 2>/dev/null)"
         [ -n "$pf" ] && say "@@pip $pd ok" || say "@@pip $pd -"
     done
-    # Seeded environment packages (native installer + selfheal). Values may
-    # contain spaces ("failed: reason"): the UI takes everything after name.
-    # A missing state file simply means "no seeds recorded" and is not an error.
-    if [ -f "$HOME/.agy-env-seeds.properties" ]; then
-        awk '
-            /^[A-Za-z0-9_.+-]+\.status=/ {
-                i = index($0, "="); k = substr($0, 1, i - 1); v = substr($0, i + 1)
-                sub(/\.status$/, "", k)
-                gsub(/\r/, "", v)
-                gsub(/\\/, "\\\\", v)
-                st[k] = v
-            }
-            END { for (k in st) print "@@seed " k " " st[k] }
-        ' "$HOME/.agy-env-seeds.properties" 2>/dev/null | sort -k2,2
-    fi
     say "@@done"
 }
 op_index() { step "pkg update"; pkg_retry pkg update || fail "pkg update"; say "@@done"; }
@@ -791,6 +1159,20 @@ check_node_conflicts() {
 }
 op_install() {
     [ -n "$ARG" ] || fail "nothing to install"
+    case " $ARG " in
+        *" cmake3221 "*)
+            op_cmake3221
+            ARG="$(printf '%s' " $ARG " | sed 's/ cmake3221 / /g' | sed 's/^ *//; s/ *$//')"
+            [ -n "$ARG" ] || return 0
+            ;;
+    esac
+    case " $ARG " in
+        *" anymd "*)
+            op_anymd
+            ARG="$(printf '%s' " $ARG " | sed 's/ anymd / /g' | sed 's/^ *//; s/ *$//')"
+            [ -n "$ARG" ] || return 0
+            ;;
+    esac
     ensure_index
     sync_resolver
     check_node_conflicts
@@ -863,40 +1245,28 @@ TMUXWRAP
 }
 op_remove() {
     [ -n "$ARG" ] || fail "nothing to remove"
+    case " $ARG " in
+        *" anymd "*)
+            step "Removing anymd WASM engine"
+            rm -rf "$HOME/leostryx-data/anymd-engine"
+            say "@@anymd -"
+            ARG="$(printf '%s' " $ARG " | sed 's/ anymd / /g' | sed 's/^ *//; s/ *$//')"
+            if [ -z "$ARG" ]; then
+                say "@@done"
+                return 0
+            fi
+            ;;
+    esac
     step "pkg remove $ARG"
     # shellcheck disable=SC2086
     pkg remove $ARG || fail "pkg remove"
     say "@@done"
 }
-# AGY-P2-11：pkg 升级前预览的更新摘要 (JSON)
+# AGY-P2-11: сводка обновлений (JSON) для предпоказа перед pkg upgrade
 op_pkgstats() {
     python3 - "$PREFIX/var/lib/pkg" <<'PSEOF'
-import os, sys, json, re, subprocess
+import os, sys, json
 base = sys.argv[1]
-
-def deb_cmp(left, right):
-    """Return -1/0/1 using Debian ordering, with a deterministic fallback."""
-    if left == right:
-        return 0
-    try:
-        if subprocess.run(["dpkg", "--compare-versions", left, "gt", right],
-                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
-            return 1
-        if subprocess.run(["dpkg", "--compare-versions", left, "lt", right],
-                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
-            return -1
-    except (OSError, ValueError):
-        pass
-    def fallback(value):
-        epoch, _, rest = value.partition(":")
-        upstream, sep, revision = rest.rpartition("-")
-        if not sep:
-            upstream, revision = rest, "0"
-        def parts(text):
-            return tuple((0, int(x)) if x.isdigit() else (1, x)
-                         for x in re.findall(r"[0-9]+|[A-Za-z]+", text))
-        return (int(epoch) if epoch.isdigit() else 0, parts(upstream), parts(revision))
-    return (fallback(left) > fallback(right)) - (fallback(left) < fallback(right))
 try:
     inst = {}
     d = os.path.join(base, "installed")
@@ -909,27 +1279,12 @@ try:
                     meta[k] = v
             inst[meta.get("name", f[:-5])] = meta.get("version", "")
     avail = {}
-    index_dir = os.path.join(base, "index")
-    # Merge every configured repository in numeric order; lower repo numbers
-    # retain priority when the same package appears in several repositories.
-    def repo_order(path):
-        name = os.path.basename(path)
-        suffix = name[len("repo."):-len(".tsv")]
-        return (0, int(suffix)) if suffix.isdigit() else (1, suffix)
-    for index_path in sorted((os.path.join(index_dir, f) for f in os.listdir(index_dir)
-                              if f.startswith("repo.") and f.endswith(".tsv")), key=repo_order):
-        for line in open(index_path, encoding="utf-8"):
-            p = line.rstrip("\n").split("\t")
-            if len(p) >= 11:
-                try:
-                    candidate = (p[1], int(p[9]))
-                except ValueError:
-                    continue
-                current = avail.get(p[0])
-                if current is None or deb_cmp(candidate[0], current[0]) > 0:
-                    avail[p[0]] = candidate
+    for line in open(os.path.join(base, "index", "repo.1.tsv")):
+        p = line.rstrip("\n").split("\t")
+        if len(p) >= 11:
+            avail[p[0]] = (p[1], int(p[9]))
     upd = [(n, v, avail[n][0], avail[n][1]) for n, v in inst.items()
-           if n in avail and deb_cmp(avail[n][0], v) > 0]
+           if n in avail and avail[n][0] != v]
     print(json.dumps({"rc": "0", "count": len(upd), "bytes": sum(u[3] for u in upd)}))
 except Exception as e:
     print(json.dumps({"rc": "1", "error": str(e)}))
@@ -937,6 +1292,8 @@ PSEOF
 }
 op_upgrade() {
     step "pkg update"; pkg_retry pkg update || fail "pkg update"
+    # Upgrade openssl3/openssl before bulk pkg upgrade so coreutils never loses libcrypto.so.4 mid-upgrade.
+    if [ -d "$PREFIX/lib" ]; then export LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi
     step "pkg upgrade"; pkg_retry pkg upgrade || fail "pkg upgrade"
     # pkg upgrade rewrites each package during extraction.
     write_env
@@ -1200,29 +1557,116 @@ op_sdkremove() {
     say "@@done"
 }
 
+# ------------------------------------------------------------ JDK switch (17/21)
+op_java() { # ARG = 17 | 21 | auto
+    local v="${ARG:-}" home
+    case "$v" in
+        auto|clear|"")
+            rm -f "$JAVA_STATE"
+            step "$(L "JDK: автоматический выбор (пин проекта, затем 21, затем 17)" "JDK: automatic choice (project pin, then 21, then 17)")"
+            ;;
+        17|21)
+            home="$(java_home_of "$v")"
+            if [ ! -x "$home/bin/java" ]; then
+                fail "$(L "OpenJDK $v не установлен — установите его в Инструменты › Java и повторите" "OpenJDK $v is not installed — install it in Tools › Java first")"
+            fi
+            mkdir -p "$(dirname "$JAVA_STATE")" || fail "java state dir"
+            printf '%s\n' "$v" > "$JAVA_STATE" || fail "write $JAVA_STATE"
+            step "$(L "JDK переключён на $v" "JDK switched to $v")"
+            ;;
+        *) fail "usage: java 17|21|auto" ;;
+    esac
+    write_env
+    refresh_bridges
+    v="$(java_resolve_version global)" || v=""
+    [ -n "$v" ] && say "@@java-active $v"
+    if [ -n "$v" ] && [ -x "$(java_home_of "$v")/bin/java" ]; then
+        LD_LIBRARY_PATH="$PREFIX/lib" "$(java_home_of "$v")/bin/java" -version 2>&1 | grep -v '^Picked up ' | head -n1
+    fi
+    say "@@done"
+}
+
 # ------------------------------------------------------------ NDK (Termux build for aarch64)
+# ARG: ""|latest (newest release), r29|29|29.0.14206865, r27c|27.2|27.2.12479018.
+# An already-installed version is only activated (state file + links), never
+# re-downloaded, so r27c LTS and r29 coexist and switch instantly.
 op_ndk() {
+    local want="${ARG:-latest}" q="" tokens="" d rev
+    case "$want" in
+        ""|latest) q="latest" ;;
+        r29|29|29.0|29.0.14206865|android-ndk-r29) q="r29"; tokens="r29 29.0.14206865" ;;
+        r27c|27|27.2|27.2.12479018|android-ndk-r27c) q="r27c"; tokens="r27c 27.2.12479018" ;;
+        r[0-9]*|[0-9]*) q="$want"; tokens="$want" ;;
+        *) fail "usage: ndk [latest|r29|r27c|<revision>]" ;;
+    esac
+    if [ "$q" != latest ]; then
+        d="$(ndk_dir_for "$q")" || d=""
+        if [ -n "$d" ]; then
+            rev="$(ndk_revision_of "$d")"
+            mkdir -p "$(dirname "$NDK_STATE")" && printf '%s\n' "$rev" > "$NDK_STATE"
+            step "$(L "NDK $rev уже установлен — делаю активным" "NDK $rev is already installed — activating it")"
+            ensure_ndk_links || true
+            write_env
+            refresh_bridges
+            say "@@ndk-active $rev"
+            say "@@done"
+            return 0
+        fi
+    fi
     ensure_index
     command -v unzip >/dev/null 2>&1 || pkg install unzip || fail "unzip"
     command -v tar   >/dev/null 2>&1 || pkg install tar   || fail "tar"
-    step "Find latest $NDK_REPO release"
-    local api url name tag
-    api="$(curl -fsSL "https://api.github.com/repos/$NDK_REPO/releases/latest" 2>/dev/null || true)"
-    # Releases ship .tar.xz (and historically .zip); match either.
-    url="$(printf '%s' "$api" | grep -o '"browser_download_url": *"[^"]*aarch64[^"]*\.\(zip\|tar\.xz\|tar\.gz\)"' | head -n1 | sed 's/.*"\(http[^"]*\)"/\1/')"
-    if [ -z "$url" ]; then
-        # GitHub API may be rate-limited: follow the /releases/latest redirect
-        # and scrape the expanded assets page for the aarch64 archive.
-        step "GitHub API empty; fallback to release page"
-        tag="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$NDK_REPO/releases/latest" 2>/dev/null | sed 's#.*/tag/##')"
-        [ -n "$tag" ] || fail "GitHub API"
-        url="$(curl -fsSL "https://github.com/$NDK_REPO/releases/expanded_assets/$tag" 2>/dev/null \
-            | grep -o 'href="[^"]*aarch64[^"]*\.\(zip\|tar\.xz\|tar\.gz\)"' | head -n1 \
-            | sed 's/^href="//; s/"$//; s#^#https://github.com#')"
+    step "Find NDK release ($q)"
+    local api urls url name tag t maj_tag=""
+    urls="$PREFIX/tmp/.agy-ndk-urls-$$"
+    mkdir -p "$PREFIX/tmp"
+    : > "$urls"
+    # 1) Primary repo (lzhiyong/termux-ndk) — keeps only the newest release (e.g. r30).
+    api="$(curl -fsSL "https://api.github.com/repos/$NDK_REPO/releases?per_page=100" 2>/dev/null || true)"
+    printf '%s' "$api" | grep -o '"browser_download_url": *"[^"]*aarch64[^"]*\.\(zip\|tar\.xz\|tar\.gz\)"' \
+        | sed 's/.*"\(http[^"]*\)"/\1/' >> "$urls" || true
+    url=""
+    if [ "$q" = latest ]; then
+        url="$(head -n1 "$urls")"
+    else
+        for t in $tokens; do
+            url="$(grep -iE -- "android-ndk-${t}(-aarch64|\.)" "$urls" | head -n1)"
+            [ -n "$url" ] && break
+        done
     fi
-    [ -n "$url" ] || fail "no aarch64 NDK asset in the latest release"
+    if [ -z "$url" ] && [ "$q" = latest ]; then
+        tag="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$NDK_REPO/releases/latest" 2>/dev/null | sed 's#.*/tag/##')"
+        [ -n "$tag" ] && curl -fsSL "https://github.com/$NDK_REPO/releases/expanded_assets/$tag" 2>/dev/null \
+            | grep -o 'href="[^"]*aarch64[^"]*\.\(zip\|tar\.xz\|tar\.gz\)"' \
+            | sed 's/^href="//; s/"$//; s#^#https://github.com#' >> "$urls" || true
+        url="$(head -n1 "$urls")"
+    fi
+    # 2) Fallback repo (HomuHomu833/android-ndk-custom) — hosts r20..r30 bionic aarch64-linux-android builds.
+    if [ -z "$url" ] && [ "$q" != latest ]; then
+        case "$q" in
+            r[0-9]*) maj_tag="$(printf '%s' "$q" | sed -E 's/^(r[0-9]+).*/\1/')" ;;
+            [0-9]*)  maj_tag="r$(printf '%s' "$q" | sed -E 's/^([0-9]+).*/\1/')" ;;
+        esac
+        : > "$urls"
+        if [ -n "$maj_tag" ]; then
+            api="$(curl -fsSL "https://api.github.com/repos/$NDK_CUSTOM_REPO/releases/tags/$maj_tag" 2>/dev/null || true)"
+            printf '%s' "$api" | grep -o '"browser_download_url": *"[^"]*aarch64-linux-android\.\(tar\.xz\|tar\.gz\|zip\)"' \
+                | sed 's/.*"\(http[^"]*\)"/\1/' >> "$urls" || true
+            if [ ! -s "$urls" ]; then
+                curl -fsSL "https://github.com/$NDK_CUSTOM_REPO/releases/expanded_assets/$maj_tag" 2>/dev/null \
+                    | grep -o 'href="[^"]*aarch64-linux-android\.\(tar\.xz\|tar\.gz\|zip\)"' \
+                    | sed 's/^href="//; s/"$//; s#^#https://github.com#' >> "$urls" || true
+            fi
+        fi
+        for t in $tokens; do
+            url="$(grep -iE -- "android-ndk-${t}-aarch64-linux-android\." "$urls" | head -n1)"
+            [ -n "$url" ] && break
+        done
+    fi
+    rm -f "$urls"
+    [ -n "$url" ] || fail "no aarch64 NDK asset for $q in $NDK_REPO or $NDK_CUSTOM_REPO"
     name="$(basename "$url")"
-    step "Download $name (large, ~1 GB)"
+    step "Download $name (from $(printf '%s' "$url" | sed -E 's#https://github\.com/([^/]+/[^/]+)/.*#\1#'))"
     mkdir -p "$SDK/ndk"
     local z="$PREFIX/tmp/$name"
     curl -# -fL --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 1800 -C - -o "$z" "$url" \
@@ -1236,13 +1680,80 @@ op_ndk() {
         *)              fail "unsupported archive: $name" ;;
     esac
     rm -f "$z"
+    ensure_ndk_links || true
+    # Activate what was just unpacked and verify it is the requested line.
+    if [ "$q" != latest ]; then
+        d="$(ndk_dir_for "$q")" || d=""
+        [ -n "$d" ] || fail "unpacked NDK does not match $q (check $SDK/ndk)"
+    else
+        d="$(ndk_active_dir)" || d=""
+        # Prefer the newest revision after a latest install.
+        local dd rr best=""
+        for dd in $(ndk_real_dirs); do
+            rr="$(ndk_revision_of "$dd")"
+            if [ -z "$best" ] || [ "$(printf '%s\n%s\n' "$best" "$rr" | sort -V | tail -n1)" = "$rr" ]; then
+                best="$rr"; d="$dd"
+            fi
+        done
+    fi
+    rev=""
+    [ -n "$d" ] && rev="$(ndk_revision_of "$d")"
+    if [ -n "$rev" ]; then
+        mkdir -p "$(dirname "$NDK_STATE")" && printf '%s\n' "$rev" > "$NDK_STATE"
+        say "@@ndk-active $rev"
+    fi
+    ensure_ndk_links || true
     write_env
     refresh_bridges
     say "@@done"
 }
-op_ndkremove() {
-    rm -rf "$SDK/ndk"
+op_ndkremove() { # ARG empty = all, else one version (r27c / 27.2.12479018 / ...)
+    local q="${ARG:-}" d rev base link
+    if [ -z "$q" ]; then
+        rm -rf "$SDK/ndk" "$SDK/ndk-bundle"
+        rm -f "$NDK_STATE"
+    else
+        d="$(ndk_dir_for "$q")" || fail "NDK $q is not installed"
+        rev="$(ndk_revision_of "$d")"
+        base="$(basename "$d")"
+        # Remove only inside $SDK/ndk: the real dir and its alias links.
+        case "$d" in "$SDK"/ndk/*) ;; *) fail "refusing to remove $d" ;; esac
+        rm -rf "$d"
+        for link in "$rev" "$(ndk_name_of_revision "$rev")" "$base"; do
+            [ -L "$SDK/ndk/$link" ] && rm -f "$SDK/ndk/$link"
+        done
+        if [ "$(ndk_state_read)" = "$rev" ]; then
+            rm -f "$NDK_STATE"
+            d="$(ndk_active_dir)" || d=""
+            [ -n "$d" ] && printf '%s\n' "$(ndk_revision_of "$d")" > "$NDK_STATE"
+        fi
+        ensure_ndk_links || true
+    fi
     write_env
+    refresh_bridges
+    say "@@done"
+}
+
+# ------------------------------------------------------------ rish profiler
+# prof <package> — memory / battery+thermal / CPU frequencies / logcat for
+# one package through Shizuku (rish, uid 2000). Read-only diagnostics.
+op_prof() {
+    local pkg="${ARG%% *}" rish
+    case "$pkg" in
+        ''|*[!A-Za-z0-9_.]*) fail "usage: prof <package.name>" ;;
+    esac
+    rish="$(rish_bin_find)" || fail "$(L "rish не найден: установите Shizuku и его rish в $PREFIX/bin" "rish not found: install Shizuku and put rish in $PREFIX/bin")"
+    say "@@prof package $pkg"
+    prof_section() { # title, remote-command
+        step "$1"
+        say "@@prof $1"
+        timeout 20 "$rish" -c "$2" 2>&1 | tr -d '\r' | head -n 60
+    }
+    prof_section "pid" "pidof $pkg; dumpsys package $pkg | grep -E 'versionName|versionCode|firstInstallTime|lastUpdateTime' | head -n 6"
+    prof_section "meminfo" "dumpsys meminfo $pkg"
+    prof_section "battery-thermal" "dumpsys battery | grep -E 'level|temperature|status|health'; dumpsys thermalservice | head -n 40"
+    prof_section "cpu-freq" "for f in /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq; do echo \"\$f \$(cat \$f 2>/dev/null)\"; done; cat /proc/loadavg"
+    prof_section "logcat" "p=\$(pidof $pkg); if [ -n \"\$p\" ]; then logcat -d -t 200 --pid=\$p; else logcat -d -t 200 | grep -F $pkg | tail -n 100; fi"
     say "@@done"
 }
 op_flutter() {
@@ -1383,7 +1894,7 @@ GRADLE_URL_VER() { # version -> distribution URL
 GRADLE_AGP_DOC='## Gradle & AGP (multi-version toolchain)
 - Several Gradle distributions coexist in `$HOME/gradle-dist/gradle-<ver>`; `$PREFIX/bin/gradle` is a symlink to the active one. Check `gradle --version` before building instead of assuming a version. Switching between downloaded versions is instant — never re-download to "fix" a version.
 - Never run `./gradlew`: `/bin/sh` does not exist on Android and the wrapper download fails with `SSLException: the trustAnchors parameter must be non-empty`. Use `gradle -p <project> <task> --no-daemon` or `bash ./gradlew ...`.
-- Version priority for a project: `.agy-toolchain` in the project root (`gradle=8.14.7`, `agp=8.7.3`, one per line) -> `gradle/wrapper/gradle-wrapper.properties` -> `# AGY-AGP:` note -> latest stable. Never silently rewrite the project build files.
+- Version priority for a project: `.agy-toolchain` in the project root (`gradle=8.14.7`, `agp=8.7.3`, `java=17`, one per line; java= picks JDK 17/21 for that project and wins over the global JDK switch) -> `gradle/wrapper/gradle-wrapper.properties` -> `# AGY-AGP:` note -> latest stable. Never silently rewrite the project build files.
 - AGP matrix: 8.7.3 -> Gradle >= 8.9, JDK 17; 9.0.0 / 9.1.1 -> Gradle >= 9.1, JDK 17+. The active AGP is stored in `~/.gemini/config/agy-agp.state`; other versions stay in the cache and can be switched instantly.
 - AGP artifacts are fetched by `Settings > Tools > Gradle & AGP` into `~/.gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle/<ver>`. Once fetched, builds resolve them without network (`--offline`).
 - Headless equivalents: `bash $HOME/web/agy_tools.sh gradle "8.14.7 auto"` and `bash $HOME/web/agy_tools.sh agp "8.7.3 9.0.0 9.1.1"`.
@@ -1467,12 +1978,12 @@ gradle_write_agents_note() { # agp-version, gradle-min, jdk
     mkdir -p "$(dirname "$AGP_STATE")" 2>/dev/null
     printf '%s\n' "$agp" > "$AGP_STATE" 2>/dev/null || true
     body="# AGY-AGP: $agp
-## $(L "Android Gradle 插件 — 活动版本" "Android Gradle Plugin — active version")
+## $(L "Android Gradle Plugin — активная версия" "Android Gradle Plugin — active version")
 - AGP: $agp · Gradle ≥ $gmin · JDK $jdk
-- $(L "在项目中" "In the project"): plugins { id 'com.android.application' version '$agp' }
-- $(L "AGP 工件位于 Gradle 缓存中" "AGP artifacts are in the Gradle cache"): ~/.gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle
-- $(L "其他版本安装及切换" "Other versions install and switch") : $(L "工具 › Gradle 和 AGP" "Tools › Gradle & AGP")
-- $(L "项目特定版本" "Project-specific versions"): .agy-toolchain (gradle=<ver>, agp=<ver>)"
+- $(L "В проекте" "In the project"): plugins { id 'com.android.application' version '$agp' }
+- $(L "Артефакты AGP уже в кэше Gradle" "AGP artifacts are in the Gradle cache"): ~/.gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle
+- $(L "Другие версии ставятся и переключаются" "Other versions install and switch") : $(L "Инструменты › Gradle & AGP" "Tools › Gradle & AGP")
+- $(L "Свои версии для проекта" "Project-specific versions"): .agy-toolchain (gradle=<ver>, agp=<ver>, java=17|21)"
     agents_block_put "$AGENTS_TEMPLATE" "AGY-AGP-ACTIVE" "$body" || true
     if [ ! -L "$AGENTS_LIVE" ] && agents_live_allows_block "AGY-AGP-ACTIVE"; then
         agents_block_put "$AGENTS_LIVE" "AGY-AGP-ACTIVE" "$body" || true
@@ -1517,10 +2028,19 @@ gradle_ensure() { # version — download and unpack into $GRDIST unless already 
         || curl -# -fL --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 900 -o "$z" "$url" \
         || fail "download $name"
     step "Unpack"
-    rm -rf "$dir"; mkdir -p "$GRDIST/.agy-unpack-$$"
-    unzip -q "$z" -d "$GRDIST/.agy-unpack-$$" || fail "unpack $name"
-    mv "$GRDIST/.agy-unpack-$$/gradle-$ver" "$dir" || fail "move gradle-$ver"
-    rm -rf "$GRDIST/.agy-unpack-$$" "$z"
+    local unpack_tmp="$GRDIST/.agy-unpack-$$"
+    rm -rf "$unpack_tmp"; mkdir -p "$unpack_tmp"
+    if ! unzip -q "$z" -d "$unpack_tmp" || [ ! -d "$unpack_tmp/gradle-$ver" ]; then
+        rm -rf "$unpack_tmp"
+        fail "unpack $name"
+    fi
+    if [ -e "$dir" ]; then mv "$dir" "$dir.old.$$" || { rm -rf "$unpack_tmp"; fail "backup old gradle-$ver"; }; fi
+    if ! mv "$unpack_tmp/gradle-$ver" "$dir"; then
+        [ -e "$dir.old.$$" ] && mv "$dir.old.$$" "$dir" 2>/dev/null || true
+        rm -rf "$unpack_tmp"
+        fail "move gradle-$ver"
+    fi
+    rm -rf "$dir.old.$$" "$unpack_tmp" "$z"
     say "@@gradle-cached $ver"
 }
 gradle_activate() { # version — point $PREFIX/bin/gradle at it
@@ -1563,11 +2083,11 @@ agp_pick_auto() { # -> AGP version requested by the current project
     return 1
 }
 gradle_pick_auto() { # -> prints version to stdout, rc!=0 on failure
-    # 0) 显式为项目分配版本 (.agy-toolchain)
+    # 0) Явное закрепление версии проектом (.agy-toolchain)
     local v=""
     v="$(toolchain_pin gradle)"
     case "$v" in [0-9]*) echo "$v"; return 0 ;; esac
-    # 1) 项目的 Gradle 包装器（在 cwd 或 AGY_PROJECT_DIR 中）
+    # 1) Gradle wrapper проекта (в cwd или в AGY_PROJECT_DIR)
     local props="" f=""
     for f in "$PWD/gradle/wrapper/gradle-wrapper.properties" "$(agy_project_dir)/gradle/wrapper/gradle-wrapper.properties"; do
         if [ -r "$f" ]; then
@@ -1579,7 +2099,7 @@ gradle_pick_auto() { # -> prints version to stdout, rc!=0 on failure
         wv="$(sed -n 's|^distributionUrl=.*gradle-\([0-9][0-9.]*\)-.*zip$|\1|p' "$props" | head -n1)"
         case "$wv" in [0-9]*) echo "$wv"; return 0 ;; esac
     fi
-    # 2）AGP注释（持久​​状态文件-> AGENTS.md）->最小Gradle
+    # 2) Заметка AGP (постоянный файл состояния -> AGENTS.md) -> минимальный Gradle
     local agp="" gmin=""
     agp="$(toolchain_pin agp)"
     [ -n "$agp" ] || agp="$(agp_read_state)"
@@ -1589,19 +2109,19 @@ gradle_pick_auto() { # -> prints version to stdout, rc!=0 on failure
         8.*) gmin="8.9" ;;
     esac
     if [ -n "$gmin" ]; then echo "$gmin"; return 0; fi
-    # 3) 来自官方版本注册表的最新稳定版
+    # 3) Последняя стабильная из официального реестра версий
     local latest=""
     latest="$(curl -fsSL --max-time 20 https://services.gradle.org/versions/current 2>/dev/null \
         | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([0-9][0-9.]*\)".*/\1/p' | head -n1)"
     case "$latest" in [0-9]*) echo "$latest"; return 0 ;; esac
-    echo "9.9.1" # 如果网络不可用，则验证回退
+    echo "9.9.1" # проверенный fallback, если сеть недоступна
     return 0
 }
 
 op_gradle() { # ARG = version(s), space-separated, e.g. "8.9 8.14.7 9.1.0 9.9.1" or "auto"
     local vers="${ARG:-}" ver pick="" auto="" resolved=""
     [ -n "$vers" ] || fail "no gradle version"
-    # “auto”可以与显式版本一起使用 - 让我们单独解决它
+    # "auto" может идти вместе с явными версиями — резолвим его отдельно
     for ver in $vers; do
         if [ "$ver" = "auto" ]; then auto=1; else resolved="$resolved $ver"; fi
     done
@@ -1613,9 +2133,13 @@ op_gradle() { # ARG = version(s), space-separated, e.g. "8.9 8.14.7 9.1.0 9.9.1"
     fi
     vers="${resolved# }"
     [ -n "$vers" ] || fail "no gradle version"
+    local jpin; jpin="$(java_pin_project)"
+    if [ -n "$jpin" ] && [ ! -x "$(java_home_of "$jpin")/bin/java" ]; then
+        say "@@warn .agy-toolchain pins java=$jpin but OpenJDK $jpin is not installed"
+    fi
     for ver in $vers; do gradle_ensure "$ver" || fail "install gradle $ver"; done
-    # 列表中的最新版本已激活；其余的仍然存在
-    # 预加载并立即切换（符号链接），无需下载。
+    # Активируется последняя версия из списка; остальные остаются
+    # предзагруженными и переключаются мгновенно (симлинк) без скачивания.
     ver="${vers##* }"
     step "Switch gradle -> $ver"
     gradle_activate "$ver"
@@ -1683,19 +2207,51 @@ AGY_AGP_BUILD
         "$GRDIST/gradle-$gv/bin/gradle" -p "$dir" fetchAgp --no-daemon --console=plain --info 2>&1 | tee "$log"
     rc=${PIPESTATUS[0]}
     if [ "$rc" -ne 0 ]; then
-        say "$(L "最后的 Gradle 日志行：" "Last Gradle log lines:")"
+        say "$(L "Последние строки журнала Gradle:" "Last Gradle log lines:")"
         tail -n 15 "$log" 2>/dev/null
         rm -rf "$dir" 2>/dev/null
-        say "@@fail agp-$agp $(L "下载失败" "download failed")"
+        say "@@fail agp-$agp $(L "загрузка не удалась" "download failed")"
         fail "download AGP $agp"
     fi
     rm -rf "$dir" 2>/dev/null
     if ! agp_cached "$agp"; then
-        say "@@fail agp-$agp $(L "工件没有落在缓存中" "artifact did not land in the cache")"
+        say "@@fail agp-$agp $(L "артефакт не попал в кэш" "artifact did not land in the cache")"
         fail "AGP $agp is missing from the Gradle cache"
     fi
     say "@@agp-cached $agp"
-    say "$(L "AGP $agp 已准备就绪 — 构建从缓存中解析它，--offline 包括在内" "AGP $agp is ready — builds resolve it from the cache, --offline included")"
+    say "$(L "AGP $agp готов — сборки берут артефакты из кэша, работает и --offline" "AGP $agp is ready — builds resolve it from the cache, --offline included")"
+}
+# agp_java_reconcile <agp> — AGP 8.x is built/tested on JDK 17, AGP 9.x
+# needs JDK 17+. A project pin java= always wins (warn on conflict, never
+# rewrite the pin); without a pin, picking AGP 8.x switches the global JDK
+# to 17 when it is installed, so Gradle does not silently run on 21.
+agp_java_reconcile() {
+    local agp="$1" pin want=""
+    pin="$(java_pin_project)"
+    case "$agp" in 8.*) want=17 ;; 9.*) want="17+" ;; *) return 0 ;; esac
+    if [ -n "$pin" ]; then
+        if [ "$want" = 17 ] && [ "$pin" != 17 ]; then
+            say "@@warn AGP $agp expects JDK 17 but .agy-toolchain pins java=$pin; keeping the pin"
+        fi
+        export JAVA_HOME="$(java_home_of "$pin")"
+        return 0
+    fi
+    if [ "$want" = 17 ]; then
+        if [ -x "$(java_home_of 17)/bin/java" ]; then
+            if [ "$(java_state_read)" != 17 ]; then
+                mkdir -p "$(dirname "$JAVA_STATE")" && printf '17\n' > "$JAVA_STATE"
+                step "$(L "AGP $agp: JDK переключён на 17" "AGP $agp: JDK switched to 17")"
+                say "@@java-active 17"
+            fi
+            export JAVA_HOME="$(java_home_of 17)"
+        else
+            say "@@warn AGP $agp expects JDK 17 but OpenJDK 17 is not installed"
+        fi
+    else
+        local cur; cur="$(java_resolve_version global)" || cur=""
+        [ -n "$cur" ] && export JAVA_HOME="$(java_home_of "$cur")"
+    fi
+    write_env
 }
 op_agp() { # ARG = AGP version(s) or "auto", space-separated, e.g. "8.7.3 9.0.0 9.1.1"
     local list="${ARG:-}" agp gmin jdk last="" resolved=""
@@ -1714,6 +2270,7 @@ op_agp() { # ARG = AGP version(s) or "auto", space-separated, e.g. "8.7.3 9.0.0 
             9.*) gmin="9.1";  jdk="17+" ;;
             *) fail "unknown AGP version: $agp" ;;
         esac
+        agp_java_reconcile "$agp"
         if agp_cached "$agp"; then
             step "AGP $agp already in the Gradle cache"
             say "@@agp-cached $agp"
@@ -1729,350 +2286,38 @@ op_agp() { # ARG = AGP version(s) or "auto", space-separated, e.g. "8.7.3 9.0.0 
     say "@@done"
 }
 
-# ------------------------------------------------------------ seed packages
-# The native installer records seeded package state in
-# "$HOME/.agy-env-seeds.properties" as simple key=value lines (values may
-# contain spaces, e.g. "failed: prefix/ELF rewrite failed"):
-#   <seed>.status=success|pending-retry|pending-network|installing|failed: ...
-#   <seed>.lastAttempt=<timestamp>
-# selfheal retries any state that is not "success" (including stale legacy
-# states), bounds pkg with timeout, appends to $HOME/env-seed-install.log and
-# writes the result back so op_status (UI @@seed lines) shows it immediately.
-AGY_SEED_STATE="$HOME/.agy-env-seeds.properties"
-AGY_SEED_LOG="$HOME/env-seed-install.log"
-
-seed_state_names() {
-    [ -f "$AGY_SEED_STATE" ] || return 0
-    awk -F= '
-        /^[A-Za-z0-9_.+-]+\.status=/ {
-            name=$1; sub(/\.status$/, "", name); seen[name]=1
-        }
-        END { for (n in seen) print n }
-    ' "$AGY_SEED_STATE" 2>/dev/null | sort
-}
-
-seed_state_get() { # <seed> <field> -> value (last assignment wins)
-    local seed="$1" field="$2"
-    [ -f "$AGY_SEED_STATE" ] || return 0
-    SEED_KEY="$seed.$field" awk '
-        BEGIN { k=ENVIRON["SEED_KEY"] "=" }
-        index($0, k)==1 { v=substr($0, length(k)+1) }
-        END { if (v != "") printf "%s", v }
-    ' "$AGY_SEED_STATE" 2>/dev/null
-}
-
-seed_state_set() { # <seed> <field> <value> [field-to-remove]
-    local seed="$1" field="$2" value="$3" remove="${4:-}" tmp
-    mkdir -p "$HOME" 2>/dev/null || true
-    tmp="$AGY_SEED_STATE.agy-tmp.$$"
-    if [ -f "$AGY_SEED_STATE" ]; then
-        SEED_K="$seed.$field" SEED_V="$value" SEED_RM="${remove:+$seed.$remove}" awk '
-            BEGIN { k=ENVIRON["SEED_K"] "="; rm=ENVIRON["SEED_RM"]; rm=(rm=="" ? "" : rm "="); done=0 }
-            index($0, k)==1 { if (!done) { print k ENVIRON["SEED_V"]; done=1 } ; next }
-            rm != "" && index($0, rm)==1 { next }
-            { print }
-            END { if (!done) print k ENVIRON["SEED_V"] }
-        ' "$AGY_SEED_STATE" > "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
-    else
-        printf '%s=%s\n' "$seed.$field" "$value" > "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
-    fi
-    if [ -f "$AGY_SEED_STATE" ] && cmp -s "$tmp" "$AGY_SEED_STATE"; then
-        rm -f "$tmp"; return 1
-    fi
-    if [ -f "$AGY_SEED_STATE" ]; then
-        chmod --reference="$AGY_SEED_STATE" "$tmp" 2>/dev/null || chmod 600 "$tmp" 2>/dev/null || true
-    else
-        chmod 600 "$tmp" 2>/dev/null || true
-    fi
-    mv -f "$tmp" "$AGY_SEED_STATE" 2>/dev/null || { rm -f "$tmp"; return 1; }
-    return 0
-}
-
-seed_pkg_recorded() {
-    local seed="$1"
-    [ -f "$PREFIX/var/lib/pkg/installed/$seed.meta" ] && return 0
-    [ -f "$PREFIX/var/lib/dpkg/status" ] && awk -v pkg="$seed" '
-        /^Package: / { p=($2==pkg) }
-        /^Status: .*installed/ && p { f=1 }
-        END { exit !f }
-    ' "$PREFIX/var/lib/dpkg/status" 2>/dev/null
-    return 1
-}
-
-seed_python_bin() {
-    local py
-    py="$(command -v python 2>/dev/null || true)"
-    [ -n "$py" ] || { [ -x "$PREFIX/bin/python" ] && py="$PREFIX/bin/python"; }
-    [ -n "$py" ] && [ -x "$py" ] && printf '%s' "$py"
-}
-
-seed_installed() {
-    local seed="$1" py
-    case "$seed" in
-        python-pillow)
-            py="$(seed_python_bin)"
-            [ -n "$py" ] && "$py" -c 'from PIL import Image' >/dev/null 2>&1 && return 0
-            ;;
-    esac
-    seed_pkg_recorded "$seed"
-}
-
-seed_after_install() { # <seed> -> 0 when the package really works; prints reason
-    local seed="$1" py out
-    case "$seed" in
-        python-pillow)
-            py="$(seed_python_bin)"
-            if [ -n "$py" ]; then
-                if out="$("$py" -c 'from PIL import Image' 2>&1)"; then return 0; fi
-                if seed_pkg_recorded "$seed"; then return 0; fi
-                out="$(printf '%s\n' "$out" | grep -v '^[[:space:]]*$' | tail -n 1 | tr '\r\n' '  ' | cut -c1-160)"
-                printf 'Python cannot import PIL%s\n' "${out:+: $out}"
-                return 1
-            fi
-            if seed_pkg_recorded "$seed"; then return 0; fi
-            printf 'python interpreter not found after installing %s\n' "$seed"
-            return 1
-            ;;
-    esac
-    seed_pkg_recorded "$seed" && return 0
-    printf 'pkg finished but %s is not recorded as installed\n' "$seed"
-    return 1
-}
-
-seed_notify() { # <seed> <message>
-    local notifier="$PREFIX/bin/agy-notify"
-    [ -x "$notifier" ] || return 0
-    "$notifier" post -t "Leostryx" -m "$2" --tag "agy_seed_$1" >/dev/null 2>&1 || true
-}
-
-selfheal_seeds() {
-    selfheal_seed_fixed=0
-    local seeds seed status reason out_file last rc up_rc need_update
-    local inst_limit="${AGY_SEED_INSTALL_TIMEOUT:-900}" upd_limit="${AGY_SEED_UPDATE_TIMEOUT:-300}" has_timeout=0
-    command -v timeout >/dev/null 2>&1 && has_timeout=1
-    [ -f "$AGY_SEED_STATE" ] || { say "@@selfheal seeds 0"; return 0; }
-    seeds="$(seed_state_names)"
-    [ -n "$seeds" ] || { say "@@selfheal seeds 0"; return 0; }
-    for seed in $seeds; do
-        status="$(seed_state_get "$seed" status)"
-        case "$status" in success) continue ;; esac
-        step "Seed package $seed (state: ${status:-unknown})"
-        if seed_installed "$seed"; then
-            if seed_state_set "$seed" status success lastAttempt; then
-                selfheal_seed_fixed=$((selfheal_seed_fixed + 1))
-            fi
-            say "@@seed $seed success"
-            say "@@selfheal seed $seed success"
-            continue
-        fi
-        # Record the attempt before starting pkg: if selfheal dies mid-way the
-        # next run sees "installing" and retries instead of staying stuck.
-        seed_state_set "$seed" status installing lastAttempt >/dev/null 2>&1 || true
-        mkdir -p "$HOME" 2>/dev/null || true
-        printf '\n[%s] agy-tools selfheal retry seed=%s previous_state=%s\n' \
-            "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo now)" "$seed" "${status:-unknown}" \
-            >> "$AGY_SEED_LOG" 2>/dev/null || true
-        rc=1
-        reason=""
-        if ! command -v pkg >/dev/null 2>&1; then
-            rc=127
-            reason="pkg command not found"
-        else
-            need_update=0
-            case "$status" in
-                pending-network*) need_update=1 ;;
-            esac
-            index_fresh 2>/dev/null || need_update=1
-            up_rc=0
-            if [ "$need_update" = 1 ]; then
-                step "pkg update (before seed $seed)"
-                if [ "$has_timeout" = 1 ]; then
-                    timeout "$upd_limit" pkg update >> "$AGY_SEED_LOG" 2>&1; up_rc=$?
-                else
-                    pkg update >> "$AGY_SEED_LOG" 2>&1; up_rc=$?
-                fi
-                if [ "$up_rc" -ne 0 ]; then
-                    printf '[%s] pkg update exited %s; trying install anyway\n' \
-                        "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo now)" "$up_rc" >> "$AGY_SEED_LOG" 2>/dev/null || true
-                fi
-            fi
-            mkdir -p "${TMPDIR:-$PREFIX/tmp}" 2>/dev/null || true
-            out_file="$(mktemp "${TMPDIR:-$PREFIX/tmp}/.agy-seed-out.XXXXXX" 2>/dev/null || printf '%s' "$PREFIX/tmp/.agy-seed-out.$$")"
-            step "pkg install -y $seed"
-            printf '[%s] pkg install -y %s\n' "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo now)" "$seed" >> "$AGY_SEED_LOG" 2>/dev/null || true
-            if [ "$has_timeout" = 1 ]; then
-                timeout "$inst_limit" pkg install -y "$seed" > "$out_file" 2>&1; rc=$?
-            else
-                pkg install -y "$seed" > "$out_file" 2>&1; rc=$?
-            fi
-            cat "$out_file" >> "$AGY_SEED_LOG" 2>/dev/null || true
-            last="$(grep -v '^[[:space:]]*$' "$out_file" 2>/dev/null | tail -n 1 | tr '\r\n' '  ' | sed 's/[[:space:]]*$//' | cut -c1-200)"
-            rm -f "$out_file" 2>/dev/null || true
-            if [ "$rc" -eq 0 ]; then
-                if ! reason="$(seed_after_install "$seed")"; then
-                    rc=1
-                fi
-            elif [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-                reason="timed out after ${inst_limit}s"
-            else
-                reason="pkg install failed (exit $rc)${last:+: $last}"
-            fi
-        fi
-        if [ "$rc" -eq 0 ]; then
-            if seed_state_set "$seed" status success lastAttempt; then
-                selfheal_seed_fixed=$((selfheal_seed_fixed + 1))
-            fi
-            say "@@seed $seed success"
-            say "@@selfheal seed $seed success"
-            seed_notify "$seed" "$(L "环境种子包 $seed 已修复并安装成功。" "Environment seed package $seed was repaired and installed.")"
-        else
-            reason="$(printf '%s' "$reason" | tr '\r\n' '  ' | sed 's/[[:space:]]*$//' | cut -c1-240)"
-            [ -n "$reason" ] || reason="pkg install failed (exit ${rc:-1})"
-            if seed_state_set "$seed" "status" "failed: $reason" lastAttempt; then
-                selfheal_seed_fixed=$((selfheal_seed_fixed + 1))
-            fi
-            say "@@seed $seed failed: $reason"
-            say "@@warn seed $seed failed: $reason"
-            say "$(L "种子包 $seed 安装失败：$reason（已写入状态文件；可点击“修复环境”重试，日志见 $AGY_SEED_LOG）" "Seed package $seed failed: $reason (recorded in the state file; press Repair environment to retry, log: $AGY_SEED_LOG)")"
-            seed_notify "$seed" "$(L "种子包 $seed 安装失败：$reason。打开 设置→工具 点击“修复环境”重试。" "Seed package $seed failed: $reason. Open Settings → Tools and press Repair environment to retry.")"
-        fi
-    done
-    say "@@selfheal seeds $selfheal_seed_fixed"
-    return 0
-}
-
-# ------------------------------------------------------------ Shizuku
-# rish is the Shizuku shell helper shipped in the overlay. A missing helper,
-# a stopped service, missing permission and a hung binder are different user
-# problems, so classify them into one stable machine line:
-#   @@shizuku state=ok|unavailable|unauthorized|service-stopped|timeout|error reason=...
-shizuku_find_rish() {
-    local rish=""
-    rish="$(command -v rish 2>/dev/null || true)"
-    [ -n "$rish" ] || { [ -x "$PREFIX/bin/rish" ] && rish="$PREFIX/bin/rish"; }
-    [ -n "$rish" ] && [ -x "$rish" ] && printf '%s' "$rish"
-}
-
-op_shizuku() {
-    local action="${ARG%% *}" rish_bin out rc tmo state reason low am_bin
-    [ -n "$action" ] || action=status
-    case "$action" in
-        status)
-            rish_bin="$(shizuku_find_rish)"
-            if [ -z "$rish_bin" ]; then
-                say "@@shizuku state=unavailable reason=rish-missing"
-                say "$(L "未找到 rish（Shizuku 命令行助手）。请安装 Shizuku 应用，启动服务并在 Shizuku 中授权本应用。" "rish (the Shizuku shell helper) was not found. Install the Shizuku app, start its service and grant this app access in Shizuku.")"
-                say "@@done"
-                return 0
-            fi
-            tmo="${AGY_SHIZUKU_TIMEOUT:-20}"
-            if command -v timeout >/dev/null 2>&1; then
-                out="$(timeout "$tmo" "$rish_bin" -c id 2>&1)"; rc=$?
-            else
-                out="$("$rish_bin" -c id 2>&1)"; rc=$?
-            fi
-            low="$(printf '%s' "$out" | tr '[:upper:]' '[:lower:]')"
-            if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'uid='; then
-                state=ok; reason=connected
-            elif [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-                state=timeout; reason="rish-command-timed-out-after-${tmo}s"
-            else
-                case "$low" in
-                    *"permission"*|*"not granted"*|*"unauthorized"*|*"denied"*|*"securityexception"*|*"not allowed"*)
-                        state=unauthorized; reason="permission-not-granted" ;;
-                    *"not running"*|*"not started"*|*"service not"*|*"not installed"*|*"binder"*|*"dead object"*|*"can't find service"*|*"cannot find service"*|*"no service"*|*"service not found"*|*"unable to start"*|*"failed to connect"*|*"connection refused"*)
-                        state=service-stopped; reason="shizuku-service-not-running" ;;
-                    *)
-                        state=error; reason="rish-exit-$rc" ;;
-                esac
-                if [ "$rc" -eq 0 ]; then state=error; reason="unexpected-rish-output"; fi
-            fi
-            say "@@shizuku state=$state reason=$reason"
-            case "$state" in
-                ok)
-                    say "$(L "Shizuku 连接正常：rish -c id 返回 $(printf '%s' "$out" | head -n 1 | cut -c1-120)。" "Shizuku is connected: rish -c id returned $(printf '%s' "$out" | head -n 1 | cut -c1-120).")" ;;
-                unavailable)
-                    say "$(L "未找到 rish。请从设置→工具点击“打开 Shizuku”，安装并启动 Shizuku 服务后重试。" "rish is missing. Press Open Shizuku in Settings → Tools, install and start the Shizuku service, then retry.")" ;;
-                unauthorized)
-                    say "$(L "Shizuku 尚未授权本应用。请在 Shizuku 应用中为本应用开启授权，然后重试。" "This app is not authorized in Shizuku. Grant access to this app inside the Shizuku app, then retry.")" ;;
-                service-stopped)
-                    say "$(L "Shizuku 服务未运行。请打开 Shizuku，通过无线调试/ADB 启动服务，然后重试。" "The Shizuku service is not running. Open Shizuku, start the service (wireless debugging/ADB), then retry.")" ;;
-                timeout)
-                    say "$(L "连接 Shizuku 超时。请确认 Shizuku 正在运行并已授权，关闭本应用的电池优化后重试。" "Shizuku timed out. Make sure Shizuku is running and authorized, disable battery optimization for this app, then retry.")" ;;
-                *)
-                    say "$(L "Shizuku 检测失败（$reason）：$(printf '%s' "$out" | head -n 1 | cut -c1-160)。请打开 Shizuku 检查服务与授权后重试。" "Shizuku check failed ($reason): $(printf '%s' "$out" | head -n 1 | cut -c1-160). Open Shizuku, check the service and permission, then retry.")" ;;
-            esac
-            say "$(L "排障：1) 打开 Shizuku 应用；2) 启动服务（无线调试/ADB）；3) 在本应用内授予 Shizuku 权限；4) 关闭本应用的电池优化；5) 点击“检测 Shizuku 状态”重试。" "Troubleshooting: 1) open the Shizuku app; 2) start its service (wireless debugging/ADB); 3) grant this app Shizuku permission; 4) disable battery optimization for this app; 5) press Check Shizuku status to retry.")"
-            say "@@done"
-            return 0
-            ;;
-        open)
-            am_bin="$(command -v am 2>/dev/null || true)"
-            [ -n "$am_bin" ] || { [ -x /system/bin/am ] && am_bin=/system/bin/am; }
-            out=""; rc=1
-            if [ -n "$am_bin" ]; then
-                out="$("$am_bin" start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p moe.shizuku.privileged.api 2>&1)"; rc=$?
-            fi
-            if [ "$rc" -eq 0 ] && ! printf '%s' "$out" | grep -qiE 'Error|Exception'; then
-                say "@@shizuku_open ok"
-                say "$(L "已请求打开 Shizuku 应用。请在 Shizuku 中启动服务并授权本应用，然后点击“检测 Shizuku 状态”。" "Requested to open the Shizuku app. Start its service and authorize this app there, then press Check Shizuku status.")"
-            else
-                say "@@shizuku_open failed"
-                say "$(L "未能打开 Shizuku 应用。请手动打开 Shizuku（包名 moe.shizuku.privileged.api）；未安装则先安装 Shizuku，再启动服务并授权本应用。" "Could not open the Shizuku app. Open Shizuku manually (package moe.shizuku.privileged.api); if it is not installed, install Shizuku first, then start the service and authorize this app.")"
-            fi
-            say "@@done"
-            return 0
-            ;;
-        *)
-            fail "unknown shizuku action: $action"
-            ;;
-    esac
-}
-
 # ------------------------------------------------------------ self-heal
 # Repairs the pieces that silently break after app updates: the environment
 # profile, the Gradle launcher symlink, the AGP state/note pair and the
 # AGENTS.md blocks. Used by Settings › Tools and by the background daemon.
 op_selfheal() {
-    local fixed=0 gl gv ga note best paths_log paths_count sync_tmp
-    step "Environment paths, profiles and bridges"
-    if [ -x "$PREFIX/bin/agy-fix-paths" ]; then
-        if paths_log="$("$PREFIX/bin/agy-fix-paths" 2>&1)"; then
-            paths_count="$(printf '%s\n' "$paths_log" | sed -n 's/^agy-fix-paths: rewrote \([0-9][0-9]*\) file(s).*/\1/p' | tail -n1)"
-            case "$paths_count" in ''|*[!0-9]*) fail "agy-fix-paths returned an invalid count: $paths_log" ;; esac
-            [ "$paths_count" -eq 0 ] || fixed=$((fixed + paths_count))
-            say "@@selfheal paths $paths_count"
-        else
-            printf '%s\n' "$paths_log" >&2
-            fail "agy-fix-paths failed"
-        fi
-    else
-        fail "agy-fix-paths is missing"
+    local fixed=0 gl gv ga note best
+    if [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/lib" ]; then
+        export LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     fi
-    # Keep the legacy native staging location in sync from the sole web source.
-    if [ "$AGY_SELF_PATH" = "$(readlink -f "$HOME/web/agy_tools.sh" 2>/dev/null)" ]; then
-        mkdir -p "$HOME/agy-tools" || fail "create tools staging directory"
-        sync_tmp="$HOME/agy-tools/.agy_tools.sh.$$"
-        if ! cmp -s "$HOME/web/agy_tools.sh" "$HOME/agy-tools/agy-tools.sh"; then
-            cp "$HOME/web/agy_tools.sh" "$sync_tmp" && chmod 755 "$sync_tmp" && mv -f "$sync_tmp" "$HOME/agy-tools/agy-tools.sh" \
-                || { rm -f "$sync_tmp"; fail "sync staged agy_tools.sh"; }
-            fixed=$((fixed + 1))
-            say "@@selfheal tools-source-synced"
-        fi
+    # Guard against broken libcrypto.so.4 (coreutils updated before openssl 4.x)
+    if ! dirname / >/dev/null 2>&1 || ! printf 'a' | tr a b >/dev/null 2>&1; then
+        step "Repair coreutils / OpenSSL shared libraries"
+        pkg install openssl3 openssl >/dev/null 2>&1 || pkg upgrade >/dev/null 2>&1 || true
+        fixed=$((fixed + 1))
     fi
-    write_env 2>/dev/null && fixed=$((fixed + 1))
+    step "Environment profile and bridges"
+    write_env 2>/dev/null && fixed=$((fixed + 1)) || say "@@selfheal warn env"
     refresh_bridges 2>/dev/null || true
     say "@@selfheal env"
-    # 0a) Seed packages stuck in pending/failed/legacy states: bounded retry
-    # through pkg, status written back for the Tools page (best effort, never
-    # aborts the rest of the repair).
-    step "Seed packages"
-    selfheal_seeds || true
-    [ "${selfheal_seed_fixed:-0}" -eq 0 ] || fixed=$((fixed + selfheal_seed_fixed))
+    # fix18: report the resolved Android chain after the repair pass.
+    local sh_jv sh_ndk
+    sh_jv="$(java_resolve_version global)" || sh_jv=""
+    [ -n "$sh_jv" ] && say "@@java-active $sh_jv"
+    sh_ndk="$(ndk_active_dir)" || sh_ndk=""
+    [ -n "$sh_ndk" ] && say "@@ndk-active $(ndk_revision_of "$sh_ndk")"
+    [ -L "$SDK/cmake/3.22.1/bin/cmake" ] && say "@@cmake-bridge 3.22.1 ok"
+    [ -x "$SDK/cmake/3.22.1-kitware/bin/cmake" ] && say "@@cmake3221 3.22.1"
+    say "@@selfheal android-env"
     # 0) JVM trust store: the only fix that also reaches JVMs the app forks with
     # its own environment (Gradle daemon, sdkmanager, Maven, jadx).
     step "JVM trust store"
-    jvm_truststore_normalize && { fixed=$((fixed + 1)); say "@@selfheal truststore"; }
+    jvm_truststore_normalize && { fixed=$((fixed + 1)); say "@@selfheal truststore"; } || say "@@selfheal warn truststore"
     # 1) Gradle launcher
     gl=""
     if [ -L "$PREFIX/bin/gradle" ]; then
@@ -2122,17 +2367,60 @@ op_selfheal() {
     if [ -f "$HOME/AGENTS.md" ] && ! grep -qvE '^(# AGY-AGP:.*|## Android Gradle Plugin.*|-[[:space:]].*|[[:space:]]*)$' "$HOME/AGENTS.md"; then
         mv -f "$HOME/AGENTS.md" "$HOME/.agy-stray-AGENTS.md" 2>/dev/null && { fixed=$((fixed + 1)); say "@@selfheal stray-agents"; }
     fi
+    # 5) Mobile 360px adaptation for swarm_board sidecar (idempotent)
+    if [ -d "$HOME/.gemini/antigravity-app/builtin/plugins/swarm/sidecars/swarm_board" ] && [ -x "$PREFIX/bin/python3" ]; then
+        "$PREFIX/bin/python3" - "$HOME/.gemini/antigravity-app/builtin/plugins/swarm/sidecars/swarm_board" <<'PYSWARM' 2>/dev/null || true
+import pathlib, re, sys
+sb = pathlib.Path(sys.argv[1])
+ih = sb / "index.html"
+if ih.is_file():
+    s = ih.read_text("utf-8")
+    ns = re.sub(r'<link[^>]+fonts\.g(?:oogleapis|static)\.com[^>]*>\s*', '', s)
+    if ns != s:
+        ih.write_text(ns, "utf-8")
+cs = sb / "styles.css"
+if cs.is_file():
+    s = cs.read_text("utf-8")
+    marker = "/* fix27-mobile-360 */"
+    if marker not in s:
+        s += "\n" + marker + "\n" + (
+            "@media (max-width: 480px) {\n"
+            "  .tabs { gap: 14px; -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); padding-right: 18px; }\n"
+            "  .tab, .btn, button, select { min-height: 36px; }\n"
+            "  .head-row, .toolbar, .player-row, .meta { flex-wrap: wrap; gap: 6px; }\n"
+            "}\n"
+        )
+        cs.write_text(s, "utf-8")
+aj = sb / "app.js"
+if aj.is_file():
+    s = aj.read_text("utf-8")
+    if "/* fix27-backoff */" not in s and "settleParkedHistory(false);" in s:
+        s = s.replace(
+            "let pollInFlight = false;",
+            "let pollInFlight = false; let _fix27Errs = 0; /* fix27-backoff */",
+            1
+        )
+        s = s.replace(
+            "state.lastOk = Date.now();",
+            "state.lastOk = Date.now(); _fix27Errs = 0;",
+            1
+        )
+        s = s.replace(
+            "settleParkedHistory(false);\n    } finally {",
+            "settleParkedHistory(false); _fix27Errs = Math.min(_fix27Errs + 1, 5); delay = Math.min(30000, pollMs * Math.pow(2, _fix27Errs));\n    } finally {",
+            1
+        )
+        s = s.replace(
+            "await navigator.clipboard.writeText(",
+            "if (navigator.userActivation && !navigator.userActivation.isActive) throw new Error('no gesture'); await navigator.clipboard.writeText("
+        )
+        aj.write_text(s, "utf-8")
+PYSWARM
+    fi
     say "@@selfheal fixed=$fixed"
     say "@@done"
 }
 
-
-check_missing_command() { # <command> -> 0 only for a bare command missing from PATH
-    case "$1" in
-        */*|"") return 1 ;;
-    esac
-    ! command -v "$1" >/dev/null 2>&1
-}
 
 op_verify() {
     local ok=0 bad=0
@@ -2165,13 +2453,13 @@ op_verify() {
         local jdk ts spec n d bad=0 seen=0 line=""
         local -a jdks=()
         while IFS= read -r jdk; do jdks+=("$jdk"); done < <(jdk_list)
-        [ "${#jdks[@]}" -gt 0 ] || { echo "no usable JDK found; install one: agy_tools.sh install openjdk-21 (or agy_tools.sh install openjdk-17)"; return 1; }
+        [ "${#jdks[@]}" -gt 0 ] || { echo "no usable JDK found"; return 1; }
         for jdk in "${jdks[@]}"; do
             ts="$(ts_store_of "$jdk")"
             seen=$((seen + 1))
             if [ ! -f "$ts" ]; then
-                [ -L "$ts" ] && echo "$(basename "$jdk"): cacerts is a dangling link -> $(readlink "$ts"); run agy_tools.sh selfheal" \
-                              || echo "$(basename "$jdk"): missing $ts; run agy_tools.sh selfheal"
+                [ -L "$ts" ] && echo "$(basename "$jdk"): cacerts is a dangling link -> $(readlink "$ts")" \
+                              || echo "$(basename "$jdk"): missing $ts"
                 bad=$((bad + 1)); continue
             fi
             case "$(ts_magic "$ts")" in
@@ -2183,17 +2471,17 @@ op_verify() {
                 return 1
             fi
             if ! n="$(verify_jdk_java "$jdk/bin/java" -cp "$TS_DIR" AgyTruststore check "$spec" 2>&1)"; then
-                echo "$(basename "$jdk"): store probe failed: $(printf '%s\n' "$n" | grep -v '^Picked up ' | head -n1); run agy_tools.sh selfheal"
+                echo "$(basename "$jdk"): store probe failed: $(printf '%s\n' "$n" | grep -v '^Picked up ' | head -n1)"
                 bad=$((bad + 1)); continue
             fi
             n="$(printf '%s\n' "$n" | sed -n 's/^@@entries \([0-9][0-9]*\)$/\1/p' | head -n1)"
             if ! d="$(verify_jdk_java "$jdk/bin/java" -cp "$TS_DIR" AgyTruststore defcheck 2>&1)"; then
-                echo "$(basename "$jdk"): flag-free probe failed: $(printf '%s\n' "$d" | head -n1); run agy_tools.sh selfheal"
+                echo "$(basename "$jdk"): flag-free probe failed: $(printf '%s\n' "$d" | head -n1)"
                 bad=$((bad + 1)); continue
             fi
             d="$(printf '%s\n' "$d" | sed -n 's/.*anchors=\([0-9][0-9]*\).*/\1/p' | head -n1)"
             if [ "${n:-0}" -lt 20 ] 2>/dev/null || [ "${d:-0}" -lt 20 ] 2>/dev/null; then
-                echo "$(basename "$jdk"): store holds ${n:-0} anchors, a flag-free JVM sees ${d:-0}; run agy_tools.sh selfheal"
+                echo "$(basename "$jdk"): store holds ${n:-0} anchors, a flag-free JVM sees ${d:-0}"
                 bad=$((bad + 1))
             else
                 line="${line:+$line, }$(basename "$jdk") anchors=$n default=$d"
@@ -2205,7 +2493,7 @@ op_verify() {
     verify_agp() {
         local v
         v="$(agp_cached_versions | tr '\n' ' ')"
-        [ -n "${v% }" ] || { echo "no AGP artifacts in the Gradle cache; install one: agy_tools.sh agp auto (or agy_tools.sh agp 8.7.3)"; return 1; }
+        [ -n "${v% }" ] || { echo "no AGP artifacts in the Gradle cache"; return 1; }
         echo "cached AGP: ${v% }"
     }
     chk() { # name, command...
@@ -2218,9 +2506,6 @@ op_verify() {
         # verify_truststore, verify_agp) — run functions directly.
         if [ "$(type -t "$1" 2>/dev/null || true)" = function ]; then
             "$@" >"$tmp" 2>&1; code=$?
-        elif check_missing_command "$1"; then
-            # Missing binaries are "not installed", never a misleading timeout.
-            printf '%s not installed; install it from Settings > Tools\n' "$1" >"$tmp"; code=127
         elif command -v timeout >/dev/null 2>&1; then
             timeout 120 "$@" >"$tmp" 2>&1; code=$?
         else
@@ -2237,6 +2522,164 @@ op_verify() {
             printf '@@fail %s %s\n' "$name" "$out"; bad=$((bad+1))
         fi
     }
+
+    # --- fix18: whole Android chain, the way run_command actually sees it ---
+    verify_android_env() {
+        local out rc=0
+        # 1) Clean core-like env through the runtime bash bridge: this is the
+        #    exact path that used to lose ANDROID_HOME/JAVA_HOME.
+        if [ -x "$RB/bash" ]; then
+            out="$(env -i HOME="$HOME" PREFIX="$PREFIX" LD_LIBRARY_PATH="$PREFIX/lib" PATH="$RB:$PREFIX/bin:/system/bin" \
+                "$RB/bash" --noprofile --norc -c 'printf "AH=%s SR=%s JH=%s GUH=%s NDK=%s BE=%s" "$ANDROID_HOME" "$ANDROID_SDK_ROOT" "$JAVA_HOME" "$GRADLE_USER_HOME" "$ANDROID_NDK_HOME" "$BASH_ENV"' 2>&1)"
+        else
+            echo "runtime bash bridge missing ($RB/bash); run selfheal"; return 1
+        fi
+        case "$out" in *"AH=$SDK"*) ;; *) echo "ANDROID_HOME not exported via bash bridge: $out"; rc=1 ;; esac
+        case "$out" in *"SR=$SDK"*) ;; *) echo "ANDROID_SDK_ROOT not exported: $out"; rc=1 ;; esac
+        case "$out" in *"GUH=$HOME/.gradle"*) ;; *) echo "GRADLE_USER_HOME not exported: $out"; rc=1 ;; esac
+        case "$out" in *"BE=$ENVF"*) ;; *) echo "BASH_ENV not exported for child shells: $out"; rc=1 ;; esac
+        local jv; jv="$(java_resolve_version global)" || jv=""
+        if [ -n "$jv" ]; then
+            case "$out" in *"JH=$(java_home_of "$jv")"*) ;; *) echo "JAVA_HOME mismatch (want JDK $jv): $out"; rc=1 ;; esac
+        fi
+        local nd; nd="$(ndk_active_dir)" || nd=""
+        if [ -n "$nd" ]; then
+            case "$out" in *"NDK=$nd"*) ;; *) echo "ANDROID_NDK_HOME mismatch (want $nd): $out"; rc=1 ;; esac
+        fi
+        # 2) BASH_ENV alone (no bridge): child non-interactive bash.
+        if [ -x "$PREFIX/bin/bash" ]; then
+            out="$(env -i HOME="$HOME" PREFIX="$PREFIX" LD_LIBRARY_PATH="$PREFIX/lib" PATH="$PREFIX/bin:/system/bin" BASH_ENV="$ENVF" \
+                "$PREFIX/bin/bash" --noprofile --norc -c 'printf "%s|%s" "$ANDROID_HOME" "$JAVA_HOME"' 2>&1)"
+            case "$out" in "$SDK|"*) ;; *) echo "BASH_ENV loader failed: $out"; rc=1 ;; esac
+        fi
+        # 2b) True cold start: bare env -i into $PREFIX/bin/bash without pre-set BASH_ENV/LD_LIBRARY_PATH.
+        if [ -x "$PREFIX/bin/bash" ]; then
+            out="$(env -i HOME="$HOME" PREFIX="$PREFIX" "$PREFIX/bin/bash" --noprofile --norc -c                 'printf "AH=%s SR=%s NH=%s NR=%s CM=%s JH=%s GUH=%s LD=%s BE=%s EV=%s"                 "$ANDROID_HOME" "$ANDROID_SDK_ROOT" "$ANDROID_NDK_HOME" "$ANDROID_NDK_ROOT"                 "$ANDROID_CMAKE_HOME" "$JAVA_HOME" "$GRADLE_USER_HOME" "$LD_LIBRARY_PATH"                 "$BASH_ENV" "$ENV"' 2>&1)"
+            case "$out" in *"AH=$SDK"*) ;; *) echo "cold-start ANDROID_HOME missing: $out"; rc=1 ;; esac
+            case "$out" in *"SR=$SDK"*) ;; *) echo "cold-start ANDROID_SDK_ROOT missing: $out"; rc=1 ;; esac
+            case "$out" in *"GUH=$HOME/.gradle"*) ;; *) echo "cold-start GRADLE_USER_HOME missing: $out"; rc=1 ;; esac
+            case "$out" in *"LD=$PREFIX/lib"*) ;; *) echo "cold-start LD_LIBRARY_PATH missing: $out"; rc=1 ;; esac
+            case "$out" in *"BE=$ENVF"*) ;; *) echo "cold-start BASH_ENV missing: $out"; rc=1 ;; esac
+            case "$out" in *"EV=$ENVF"*) ;; *) echo "cold-start ENV missing: $out"; rc=1 ;; esac
+            if [ -n "$jv" ]; then
+                case "$out" in *"JH=$(java_home_of "$jv")"*) ;; *) echo "cold-start JAVA_HOME mismatch: $out"; rc=1 ;; esac
+            fi
+            if [ -n "$nd" ]; then
+                case "$out" in *"NH=$nd"*"NR=$nd"*) ;; *) echo "cold-start NDK mismatch: $out"; rc=1 ;; esac
+            fi
+            if [ -d "$SDK/cmake/3.22.1/bin" ]; then
+                case "$out" in *"CM=$SDK/cmake/3.22.1"*) ;; *) echo "cold-start ANDROID_CMAKE_HOME missing: $out"; rc=1 ;; esac
+            fi
+        fi
+        # 3) A stale org.gradle.java.home would outrank JAVA_HOME and the
+        #    java= pin; flag it instead of silently building on the wrong JDK.
+        local gjh
+        gjh="$(sed -n 's/^org\.gradle\.java\.home=//p' "$HOME/.gradle/gradle.properties" 2>/dev/null | head -n1)"
+        if [ -n "$gjh" ] && [ -n "$jv" ] && [ "$gjh" != "$(java_home_of "$jv")" ]; then
+            echo "org.gradle.java.home=$gjh overrides JDK $jv switch/pin; remove it from ~/.gradle/gradle.properties"
+            rc=1
+        fi
+        [ "$rc" -eq 0 ] && echo "android env ok: ANDROID_HOME=$SDK JAVA_HOME=${jv:+JDK $jv} GRADLE_USER_HOME=$HOME/.gradle BASH_ENV set"
+        return "$rc"
+    }
+    verify_cmake_bridge() {
+        local rc=0 ver out sysver
+        [ -x "$PREFIX/bin/cmake" ] || { echo "native cmake not installed (pkg install cmake ninja)"; return 1; }
+        [ -x "$PREFIX/bin/ninja" ] || { echo "native ninja not installed (pkg install ninja)"; rc=1; }
+        sysver="$(cmake_system_version)"
+        for ver in 3.22.1 "$sysver"; do
+            [ -n "$ver" ] || continue
+            if [ ! -L "$SDK/cmake/$ver/bin/cmake" ] && [ ! -x "$SDK/cmake/$ver/bin/cmake" ]; then
+                echo "$SDK/cmake/$ver/bin/cmake is missing or not executable"; rc=1; continue
+            fi
+            [ -f "$SDK/cmake/$ver/package.xml" ] || { echo "$SDK/cmake/$ver/package.xml missing"; rc=1; }
+            grep -q "cmake;$ver" "$SDK/cmake/$ver/package.xml" 2>/dev/null || { echo "package.xml revision mismatch for cmake $ver"; rc=1; }
+            out="$("$SDK/cmake/$ver/bin/cmake" --version 2>&1 | head -n1)"
+            case "$out" in "cmake version "*) ;; *) echo "bridged cmake $ver does not run: $out"; rc=1 ;; esac
+            if [ -x "$PREFIX/bin/ninja" ]; then
+                out="$(env -u LD_LIBRARY_PATH "$SDK/cmake/$ver/bin/ninja" --version 2>&1 | head -n1)"
+                case "$out" in [0-9]*) ;; *) echo "bridged ninja ($ver) does not run: $out"; rc=1 ;; esac
+            fi
+        done
+        local req_cm="" actual_3221=""
+        for _cf in "$PWD/.agy-toolchain" "${AGY_PROJECT_DIR:-}/.agy-toolchain"; do
+            [ -r "$_cf" ] || continue
+            req_cm="$(sed -n 's/^[[:space:]]*cmake[[:space:]]*=[[:space:]]*\([0-9][0-9.]*\).*/\1/p' "$_cf" 2>/dev/null | head -n1)"
+            [ -n "$req_cm" ] && break
+        done
+        if [ -L "$SDK/cmake/3.22.1/bin/cmake" ] || [ -x "$SDK/cmake/3.22.1/bin/cmake" ]; then
+            actual_3221="$("$SDK/cmake/3.22.1/bin/cmake" --version 2>&1 | sed -n 's/^cmake version //p' | head -n1)"
+        fi
+        if [ "$rc" -eq 0 ]; then
+            if [ -n "$actual_3221" ] && [ "$actual_3221" != "3.22.1" ]; then
+                echo "cmake bridge ok: $SDK/cmake/3.22.1 -> native ARM64 cmake $actual_3221 [bridge replacement, not native 3.22.1]${req_cm:+ (project pin cmake=$req_cm)}"
+            else
+                echo "cmake bridge ok: $SDK/cmake/3.22.1 (+ system $sysver) -> native ARM64 cmake/ninja${req_cm:+ (project pin cmake=$req_cm)}"
+            fi
+        fi
+        return "$rc"
+    }
+    verify_ndk() {
+        local nd rev rc=0 d r
+        nd="$(ndk_active_dir)" || nd=""
+        [ -n "$nd" ] || { echo "no NDK installed under $SDK/ndk"; return 1; }
+        rev="$(ndk_revision_of "$nd")"
+        [ -n "$rev" ] || { echo "$nd/source.properties has no Pkg.Revision"; return 1; }
+        # Both names must resolve to the real directory.
+        for d in "$SDK/ndk/$rev" "$SDK/ndk/$(ndk_name_of_revision "$rev")"; do
+            if [ ! -f "$d/source.properties" ]; then echo "NDK alias missing/broken: $d"; rc=1; fi
+        done
+        [ -e "$nd/ndk-build" ] || { echo "ndk-build missing in $nd"; rc=1; }
+        local list=""
+        for d in $(ndk_real_dirs); do r="$(ndk_revision_of "$d")"; list="$list $r"; done
+        [ "$rc" -eq 0 ] && echo "NDK active $rev ($(ndk_name_of_revision "$rev")); installed:$list"
+        return "$rc"
+    }
+    verify_rish() {
+        local rish out rc
+        rish="$(rish_bin_find)" || { echo "Shizuku [UNAVAILABLE]: rish not found (optional; adb checked separately)"; return 0; }
+        if [ ! -r "$rish" ] || [ ! -x "$rish" ]; then
+            echo "Shizuku [FAIL]: rish binary is corrupted or not executable ($rish)"; return 1
+        fi
+        out="$(timeout 12 "$rish" -c id 2>&1)"
+        rc=$?
+        out="$(printf '%s' "$out" | tr -d '\r')"
+        local line; line="$(printf '%s\n' "$out" | head -n1)"
+        if [ "$rc" -eq 124 ]; then
+            echo "Shizuku [TIMEOUT]: rish timed out after 12s (optional service)"
+            return 0
+        fi
+        case "$out" in
+            *uid=2000*)
+                echo "Shizuku [OK]: $line"
+                return 0 ;;
+            *"Server is not running"*|*"not running"*|*"service not started"*)
+                echo "Shizuku [INACTIVE]: server is stopped (optional service)"
+                return 0 ;;
+            *"permission"*|*"Permission"*|*"not granted"*|*"unauthorized"*|*"denied"*)
+                echo "Shizuku [PERMISSION_REQUIRED]: ${line:-grant permission in Shizuku app}"
+                return 0 ;;
+            *"Request timeout"*|*"timed out"*)
+                echo "Shizuku [TIMEOUT]: ${line:-connection timeout}"
+                return 0 ;;
+            *"Wireless debugging"*|*"wireless debugging"*)
+                echo "Shizuku [UNAVAILABLE]: ${line:-wireless debugging unavailable}"
+                return 0 ;;
+            *)
+                if [ "$rc" -eq 126 ] || [ "$rc" -eq 127 ]; then
+                    echo "Shizuku [FAIL]: rish failed to execute (exit $rc): ${line:-<empty>}"
+                    return 1
+                fi
+                echo "Shizuku [INACTIVE]: not answering as shell (exit $rc): ${line:-<empty>}"
+                return 0 ;;
+        esac
+    }
+    verify_gnupg() {
+        command -v gpg >/dev/null 2>&1 || { echo "gpg not installed (pkg install gnupg)"; return 1; }
+        local out
+        out="$(gpg --version 2>&1 | head -n1)"
+        case "$out" in gpg\ \(GnuPG\)*) echo "$out" ;; *) echo "gpg does not run: $out"; return 1 ;; esac
+    }
     write_env
     refresh_bridges
     . "$ENVF" 2>/dev/null || true
@@ -2244,7 +2687,23 @@ op_verify() {
     export _JAVA_OPTIONS="${_JAVA_OPTIONS:-} -Djava.io.tmpdir=$PREFIX/tmp"
     # Run checks the way the agent does: core-like env, runtime/bin first.
     export PATH="$RB:$PREFIX/bin:/system/bin"
-    unset LD_LIBRARY_PATH LD_PRELOAD
+    # The core shell exports LD_LIBRARY_PATH=$PREFIX/lib; without it even
+    # dirname/cmake from $PREFIX cannot link, so keep it for the checks.
+    export LD_LIBRARY_PATH="$PREFIX/lib"; unset LD_PRELOAD
+    # `verify android` — the whole APK chain in one go (fix18).
+    case ",$ARG," in
+        *,android,*)
+            local _va="" _vt
+            for _vt in ${ARG//,/ }; do
+                if [ "$_vt" = android ]; then
+                    _va="$_va,android-env,ndk,cmake-bridge,aapt2,apksigner,zipalign,adb,rish,gnupg"
+                else
+                    _va="$_va,$_vt"
+                fi
+            done
+            ARG="${_va#,}"
+            ;;
+    esac
     # `verify all` checks every tool that is actually present: optional tools
     # must not turn a green run red, but every installed one has to work.
     if [ "$ARG" = "all" ] || [ "${ARG%%,*}" = "all" ] || [ "${ARG##*,}" = "all" ]; then
@@ -2255,7 +2714,7 @@ op_verify() {
                      zipalign d8 apksigner apktool jadx smali baksmali potrace \
                      adb rustc go dart tsc pnpm flutter \
                      binwalk tmux micro fzf bat eza litecli yq dasel duckdb mosh autossh \
-                     rclone cloudflared shellcheck shfmt ruff gitleaks lazygit ropper; do
+                     rclone cloudflared shellcheck shfmt ruff gitleaks lazygit ropper gnupg; do
                 command -v "$t" >/dev/null 2>&1 && printf '%s\n' "$t"
             done
             # verify names whose binary is called differently
@@ -2272,6 +2731,13 @@ op_verify() {
                 [ -x "$PREFIX/lib/jvm/java-$v-openjdk/bin/javac" ] && printf 'javac%s\n' "$v"
             done
             printf 'jvm\n'
+            # Android chain joins `all` only when an SDK is actually present.
+            if [ -d "$SDK" ]; then
+                printf 'android-env\n'
+                [ -n "$(ndk_active_dir 2>/dev/null)" ] && printf 'ndk\n'
+                [ -x "$PREFIX/bin/cmake" ] && printf 'cmake-bridge\n'
+                rish_bin_find >/dev/null 2>&1 && printf 'rish\n'
+            fi
         }
         local all=""
         for t in $(local-verify-list); do all="$all,$t"; done
@@ -2294,17 +2760,16 @@ op_verify() {
                 case "$t" in javac*) tool=javac;; *) tool=java;; esac
                 chk "$t" env LD_LIBRARY_PATH="$PREFIX/lib" "$PREFIX/lib/jvm/java-$v-openjdk/bin/$tool" -version ;;
             kotlin)  chk kotlin kotlinc -version ;;
-            gradle)
-                if ! command -v gradle >/dev/null 2>&1; then
-                    printf '@@fail gradle gradle not installed; run agy_tools.sh gradle auto\n'
-                    bad=$((bad+1))
-                else
-                    chk gradle gradle -v --no-daemon -q
-                fi ;;
+            gradle)  chk gradle gradle -v --no-daemon -q ;;
             jvm)     chk jvm verify_truststore ;;
             agp)     chk agp verify_agp ;;
             clang)   chk clang sh -c 'printf "int main(){return 0;}" > "$PREFIX/tmp/agy_t.c" && clang "$PREFIX/tmp/agy_t.c" -o "$PREFIX/tmp/agy_t" && "$PREFIX/tmp/agy_t" && echo compiled' ;;
             cmake)   chk cmake cmake --version ;;
+            ninja)   chk ninja ninja --version ;;
+            android-env) chk android-env verify_android_env ;;
+            cmake-bridge) chk cmake-bridge verify_cmake_bridge ;;
+            rish)    chk rish verify_rish ;;
+            gnupg|gpg) chk gnupg verify_gnupg ;;
             git)     chk git git --version ;;
             aapt)    chk aapt aapt version ;;
             aapt2)   chk aapt2 aapt2 version ;;
@@ -2326,7 +2791,7 @@ op_verify() {
             sdk)     chk sdk sdkmanager --sdk_root="$SDK" --version ;;
             tsc)     chk tsc tsc -v ;;
             pnpm)    chk pnpm "$RB/pnpm" -v ;;
-            ndk)     chk ndk sh -c 'ls "$ANDROID_NDK_HOME"/source.properties >/dev/null && grep Revision "$ANDROID_NDK_HOME/source.properties"' ;;
+            ndk)     chk ndk verify_ndk ;;
             rust)    chk rust rustc --version ;;
             go)      chk go go version ;;
             ffmpeg)  chk ffmpeg sh -c 'ffmpeg -nostdin -hide_banner -version 2>&1 | head -n1; o="$PREFIX/tmp/agy-ff-$$.mp4"; ffmpeg -nostdin -hide_banner -loglevel error -f lavfi -i color=c=red:s=16x16:d=0.1 -frames:v 1 -y "$o" >/dev/null 2>&1 && [ -s "$o" ] || { rm -f "$o"; echo "encode failed"; exit 1; }; rm -f "$o"; echo "encode ok"' ;;
@@ -2441,6 +2906,16 @@ PYPROXY
             command -v gopls >/dev/null 2>&1 && say "@@mcp_comp gopls ok installed" || say "@@mcp_comp gopls - missing"
             command -v python3 >/dev/null 2>&1 && say "@@mcp_comp python ok $(python3 -V 2>/dev/null | awk '{print $2}')" || say "@@mcp_comp python - missing"
             command -v git >/dev/null 2>&1 && say "@@mcp_comp git ok $(git --version 2>/dev/null | awk '{print $3}')" || say "@@mcp_comp git - missing"
+            if [ -x "$node_exec" ] && [ -f "$HOME/web/mcp/leostryx_memory/server.cjs" ]; then
+                say "@@mcp_comp leostryx_memory ok sqlite-fts5"
+            else
+                say "@@mcp_comp leostryx_memory - missing"
+            fi
+            if [ -f "$HOME/leostryx-data/anymd-engine/anymd_wasm.mjs" ] && [ -f "$HOME/leostryx-data/anymd-engine/anymd_wasm_bg.wasm" ]; then
+                say "@@mcp_comp leostryx_docs ok 8.6.0"
+            else
+                say "@@mcp_comp leostryx_docs - missing"
+            fi
 
             python3 - "$cfg" "$PREFIX" "$HOME" <<'PY' || true
 import json, sys, os
@@ -2459,12 +2934,21 @@ try:
             env = srv.get("env", {})
             keys = []
             for k, v in env.items():
-                if k in ("EXA_API_KEY", "GITHUB_PERSONAL_ACCESS_TOKEN", "X-Goog-Api-Key", "NOTION_API_KEY", "SENTRY_AUTH_TOKEN", "BRAVE_API_KEY"):
+                if k in ("EXA_API_KEY", "GITHUB_PERSONAL_ACCESS_TOKEN", "X-Goog-Api-Key", "NOTION_API_KEY", "SENTRY_AUTH_TOKEN", "BRAVE_API_KEY", "INSTABOX_API_KEY"):
                     keys.append("%s=%s" % (k, "***" if v else ""))
             if name == "StitchMCP":
                 for a in srv.get("args", []):
                     if "X-Goog-Api-Key" in a:
                         keys.append("X-Goog-Api-Key=%s" % ("***" if a.split(":", 1)[-1].strip() else ""))
+            if name == "leostryx-memory":
+                args_l = srv.get("args", [])
+                proj = "default"
+                for i, a in enumerate(args_l):
+                    if a == "--project" and i + 1 < len(args_l):
+                        proj = args_l[i + 1]
+                wr = "1" if "--enable-writes" in args_l else "0"
+                keys.append("MEMORY_PROJECT=%s" % proj)
+                keys.append("MEMORY_WRITES=%s" % wr)
             print("@@mcp_srv %s %s %s" % (name, dis, ",".join(keys)))
 
     # UTCP status
@@ -2479,7 +2963,7 @@ try:
             mtype = m.get("call_template_type", "http")
             msrc = m.get("url") or m.get("file_path", "")
             mdis = "1" if m.get("disabled") else "0"
-            summary = "1 个工具"
+            summary = "1 инструмент"
             if mtype == "file" and os.path.exists(msrc):
                 try:
                     with open(msrc) as mf:
@@ -2680,6 +3164,19 @@ PY
                     [ -f "$PREFIX/lib/node_modules/@utcp/mcp-bridge/dist/index.js" ] || fail "UTCP bridge entry point not found after install"
                     agy-fix-paths "$PREFIX/bin" "$npm_modules" 2>/dev/null || true
                     ;;
+                leostryx_memory)
+                    step "Checking SQLite FTS5 in Node.js"
+                    [ -x "$node_exec" ] || fail "Node.js is required. Install it in Settings > Tools."
+                    local mem_srv="$HOME/web/mcp/leostryx_memory/server.cjs"
+                    [ -f "$mem_srv" ] || fail "Built-in leostryx_memory server not found"
+                    "$node_exec" "$mem_srv" --probe || fail "SQLite FTS5 probe failed"
+                    mkdir -m 700 -p "$HOME/leostryx-data/memory"
+                    chmod 700 "$HOME/leostryx-data/memory" 2>/dev/null || true
+                    "$node_exec" "$mem_srv" --root "$HOME/leostryx-data/memory" --project default --init-only || fail "Memory init failed"
+                    ;;
+                leostryx_docs|anymd)
+                    op_anymd
+                    ;;
                 *)
                     fail "unknown package: $rest"
                     ;;
@@ -2744,6 +3241,30 @@ if os.path.exists(cfg):
 PY
             say "@@done"
             ;;
+        test-instabox)
+            python3 - "$cfg" <<'PYIB' || fail "InstaBox connection failed"
+import json, sys, urllib.request, urllib.error
+try:
+    with open(sys.argv[1], encoding="utf-8") as source:
+        data = json.load(source)
+    key = data.get("mcpServers", {}).get("instabox", {}).get("env", {}).get("INSTABOX_API_KEY", "")
+    if not key:
+        print("InstaBox: API key is not configured")
+        sys.exit(1)
+    request = urllib.request.Request("https://api.instabox.sh/v1/machines", headers={"X-API-Key": key, "Accept": "application/json"})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        body = json.load(response)
+    machines = body if isinstance(body, list) else body.get("machines", [])
+    print("InstaBox: connection established; machines: %d" % len(machines))
+except urllib.error.HTTPError as error:
+    print("InstaBox: connection failed (HTTP %d). Check key and permissions." % error.code)
+    sys.exit(1)
+except Exception as error:
+    print("InstaBox: connection failed (%s)" % type(error).__name__)
+    sys.exit(1)
+PYIB
+            say "@@done"
+            ;;
         set-key)
             local srv="${rest%% *}"
             local kv="${rest#* }"
@@ -2774,7 +3295,14 @@ env_std = {
     "NODE_PATH": nm
 }
 
-if srv == "StitchMCP":
+if srv == "instabox":
+    if k != "INSTABOX_API_KEY" or (v and not __import__("re").fullmatch(r"ibk_[A-Za-z0-9_-]+", v)):
+        raise ValueError("Invalid InstaBox API key")
+    s["command"] = node_exec
+    s["args"] = [os.path.join(home, "web/instabox_mcp_bridge.js")]
+    s.setdefault("env", {}).update(env_std)
+    s["env"][k] = v
+elif srv == "StitchMCP":
     s.setdefault("command", node_exec)
     if not s.get("args"):
         s["args"] = [
@@ -2793,6 +3321,31 @@ if srv == "StitchMCP":
         if not found:
             s["args"].extend(["--header", f"X-Goog-Api-Key: {v}"])
     s.setdefault("env", dict(env_std))
+elif srv == "leostryx-memory":
+    import re, subprocess
+    mem_srv = os.path.join(home, "web/mcp/leostryx_memory/server.cjs")
+    mem_root = os.path.join(home, "leostryx-data/memory")
+    os.makedirs(mem_root, mode=0o700, exist_ok=True)
+    os.chmod(mem_root, 0o700)
+    args_l = list(s.get("args") or [mem_srv, "--root", mem_root, "--project", "default"])
+    proj = "default"
+    for i, a in enumerate(args_l):
+        if a == "--project" and i + 1 < len(args_l):
+            proj = args_l[i + 1]
+    writes = "--enable-writes" in args_l
+    if k == "MEMORY_PROJECT":
+        cand = v.strip() or "default"
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", cand):
+            raise ValueError("Project ID must match ^[a-z0-9][a-z0-9_-]{0,63}$")
+        proj = cand
+    elif k == "MEMORY_WRITES":
+        writes = v.strip() in ("1", "true", "yes", "on")
+    subprocess.check_call([node_exec, mem_srv, "--root", mem_root, "--project", proj, "--init-only"])
+    s["command"] = node_exec
+    s["args"] = [mem_srv, "--root", mem_root, "--project", proj] + (["--enable-writes"] if writes else [])
+    env_mem = dict(env_std)
+    env_mem["OPENSSL_CONF"] = os.path.join(prefix, "etc/tls/openssl.cnf")
+    s["env"] = env_mem
 else:
     s.setdefault("env", {})[k] = v
 
@@ -2861,10 +3414,41 @@ if not s.get("command"):
             "X-Goog-Api-Key: YOUR_KEY"
         ]
         s["env"] = dict(env_std)
+    elif srv == "instabox":
+        s["command"] = node_exec
+        s["args"] = [os.path.join(home, "web/instabox_mcp_bridge.js")]
+        s["env"] = dict(env_std)
     elif srv == "microsoft-learn":
         s["command"] = node_exec
         s["args"] = [os.path.join(nm, "mcp-remote/dist/proxy.js"), "https://learn.microsoft.com/api/mcp"]
         s["env"] = dict(env_std)
+    elif srv == "leostryx-memory":
+        import subprocess
+        mem_srv = os.path.join(home, "web/mcp/leostryx_memory/server.cjs")
+        mem_root = os.path.join(home, "leostryx-data/memory")
+        os.makedirs(mem_root, mode=0o700, exist_ok=True)
+        os.chmod(mem_root, 0o700)
+        if val == "1":
+            subprocess.check_call([node_exec, mem_srv, "--root", mem_root, "--project", "default", "--init-only"])
+        s["command"] = node_exec
+        s["args"] = [mem_srv, "--root", mem_root, "--project", "default"]
+        env_mem = dict(env_std)
+        env_mem["OPENSSL_CONF"] = os.path.join(prefix, "etc/tls/openssl.cnf")
+        s["env"] = env_mem
+    elif srv == "leostryx-docs":
+        docs_srv = os.path.join(home, "web/mcp/local-docs/server.mjs")
+        docs_root = os.path.join(home, "leostryx-data/docs/store")
+        eng_dir = os.path.join(home, "leostryx-data/anymd-engine")
+        os.makedirs(docs_root, mode=0o700, exist_ok=True)
+        os.chmod(docs_root, 0o700)
+        s["command"] = node_exec
+        s["args"] = ["--wasm-max-mem-pages=1536", docs_srv, "--worker"]
+        env_docs = dict(env_std)
+        env_docs["OPENSSL_CONF"] = os.path.join(prefix, "etc/tls/openssl.cnf")
+        env_docs["LEO_DOC_ROOT"] = docs_root
+        env_docs["LEO_ANYMD_ENGINE_DIR"] = eng_dir
+        env_docs["LEO_DOC_ALLOWED_ROOTS"] = f"/storage/emulated/0:{home}"
+        s["env"] = env_docs
 
 if val == "1":
     s.pop("disabled", None)
@@ -2926,6 +3510,10 @@ data = {
         "X-Goog-Api-Key: YOUR_KEY"
       ],
       "env": dict(env_std)
+    },
+    "agy-browser": {
+      "command": node_exec,
+      "args": [os.path.join(home, "runtime/bin/agy-browser-mcp.js")]
     }
   }
 }
@@ -3080,7 +3668,7 @@ if os.path.exists(utcp_cfg):
             break
 
 if not manual:
-    print(f"@@utcp_test_fail {uname} 配置中找不到手册")
+    print(f"@@utcp_test_fail {uname} Мануал не найден в конфигурации")
     sys.exit(0)
 
 # Quick discovery check
@@ -3119,10 +3707,10 @@ try:
         raw_json = res_line[0].split(":", 1)[1]
         tools = json.loads(raw_json)
         names = [t.get("name") for t in tools]
-        print(f"@@utcp_test_ok {uname} 发现 {len(names)} 工具： {', '.join(names)}")
+        print(f"@@utcp_test_ok {uname} Обнаружено {len(names)} инструментов: {', '.join(names)}")
     else:
         err = (proc.stderr or proc.stdout).strip().replace("\n", " ")[:200]
-        print(f"@@utcp_test_fail {uname} {err or "刀具检测错误"}")
+        print(f"@@utcp_test_fail {uname} {err or 'Ошибка обнаружения инструментов'}")
 except Exception as ex:
     print(f"@@utcp_test_fail {uname} {str(ex)}")
 PY
@@ -3236,12 +3824,12 @@ for pdir in sorted(glob.glob(f"{cfg_dir}/plugins/*")):
 disabled_agents = set(cfg_data.get("disabledAgents", []))
 
 builtin_agents = [
-    ("builtin", "self", "继承", "inherit", "1", "1", "1", "1", "builtin://self",
-     "通用子代理，在单独的上下文中具有父代理的全套工具（文件读/写、终端、浏览器、MCP）。"),
-    ("builtin", "research", "闪光", "flash", "0", "1", "0", "1", "builtin://research",
-     "快速只读子​​代理：代码库探索、文件、文档和 Web 搜索，无需更改文件。"),
-    ("builtin", "image-generator", "继承", "inherit", "1", "0", "0", "1", "builtin://image-generator",
-     "一个专门的子代理，用于根据文本规范生成和编辑图像、图标和视觉资产。")
+    ("builtin", "self", "Полный агент (Self)", "inherit", "1", "1", "1", "1", "builtin://self",
+     "Универсальный субагент с полным набором инструментов родительского агента (чтение/запись файлов, терминал, браузер, MCP) в отдельном контексте."),
+    ("builtin", "research", "Исследователь (Research)", "flash", "0", "1", "0", "1", "builtin://research",
+     "Быстрый субагент только для чтения: исследование кодовой базы, поиск по файлам, документации и веб-поиск без изменения файлов."),
+    ("builtin", "image-generator", "Генератор графики (Image)", "inherit", "1", "0", "0", "1", "builtin://image-generator",
+     "Специализированный субагент для генерации и редактирования изображений, иконок и визуальных ассетов по текстовому ТЗ.")
 ]
 for ba in builtin_agents:
     print("@@cust_agent %s" % "|".join(ba))
@@ -3381,12 +3969,12 @@ apath = sys.argv[1].strip()
 if apath.startswith("builtin://"):
     bname = apath.split("builtin://", 1)[1]
     builtins = {
-        "self": ("完全代理（本人）", "继承", "inherit", "1", "1", "1",
-                 "# 系统子代理`self`\n\n继承完整的系统提示符、模型和主代理的所有工具（读写文件、在终端中执行命令、使用 git 和 MCP）。\n\n使用它可以在隔离的上下文中并行运行独立的开发任务或深度调试。"),
-        "research": ("研究员", "闪光", "flash", "0", "1", "0",
-                     "# 系统子代理`research`\n\n仅配备安全阅读工具（`view_file`、`grep_search`、`find_by_name`、`search_web`、`read_url_content`）。\n\n非常适合快速检查项目的架构、查找错误原因或研究文档，而无需更改文件的风险。"),
-        "image-generator": ("图形生成器（图像）", "继承", "inherit", "1", "0", "0",
-                            "# 系统子代理`image-generator`\n\n根据文本任务生成或编辑图像、图标和横幅，并返回已保存文件的路径。")
+        "self": ("Полный агент (Self)", "Универсальный субагент с полным набором инструментов родительского агента в отдельном контексте.", "inherit", "1", "1", "1",
+                 "# Системный субагент `self`\n\nНаследует полный системный промпт, модель и все инструменты основного агента (чтение и запись файлов, выполнение команд в терминале, работа с git и MCP).\n\nИспользуйте его для параллельного выполнения независимых задач разработки или глубокой отладки в изолированном контексте."),
+        "research": ("Исследователь (Research)", "Быстрый субагент только для чтения: исследование кодовой базы, поиск по файлам и веб-поиск.", "flash", "0", "1", "0",
+                     "# Системный субагент `research`\n\nОснащён только безопасными инструментами чтения (`view_file`, `grep_search`, `find_by_name`, `search_web`, `read_url_content`).\n\nИдеально подходит для быстрого обзора архитектуры проекта, поиска причин багов или изучения документации без риска изменения файлов."),
+        "image-generator": ("Генератор графики (Image)", "Специализированный субагент для генерации и редактирования изображений по описанию.", "inherit", "1", "0", "0",
+                            "# Системный субагент `image-generator`\n\nГенерирует или редактирует изображения, иконки и баннеры по текстовому заданию и возвращает пути к сохранённым файлам.")
     }
     title, desc, model, wr, mcp, sub, body = builtins.get(bname, (bname, "", "inherit", "1", "1", "0", ""))
     print("@@cust_agent_data %s|%s|%s|%s|%s|%s|%s|%s" % (
@@ -3491,49 +4079,86 @@ os.makedirs(agents_dir, exist_ok=True)
 
 PRESET_AGENTS = {
     "code-reviewer": {
-        "title": "代码审查员",
+        "title": "Ревьюер кода (Code Reviewer)",
         "model": "pro",
         "write": "false",
         "mcp": "true",
         "sub": "false",
-        "desc": "对更改进行深入的代码审查，搜索错误、数据争用、内存泄漏和架构违规，而无需修改文件。",
-        "body": "# 角色：高级代码审查员\n\n您是进行严格且建设性的代码审查的专业分代理。\n\n## 工作算法：\n1. 分析修改或指定的文件（`git diff`、`git status`、读取文件）。\n2. 检查代码：\n   - 逻辑错误、边缘情况（`null`/`undefined`、溢出、线程竞争）。\n   - 内存泄漏、未关闭的句柄/线程和次优算法。\n   - 符合项目的架构和风格。\n3. 生成一份清晰的报告，其中包含优先级（`严重`、`重要`、`建议`）、行的准确链接以及现成的更正片段。"
+        "desc": "Глубокое код-ревью изменений, поиск багов, гонок данных, утечек памяти и нарушений архитектуры без модификации файлов.",
+        "body": """# Роль: Старший ревьюер кода (Code Reviewer)
+
+Ты — специализированный субагент для проведения строгого и конструктивного ревью кода.
+
+## Алгоритм работы:
+1. Проанализируй изменённые или указанные файлы (`git diff`, `git status`, чтение файлов).
+2. Проверь код на:
+   - Логические ошибки, граничные случаи (`null`/`undefined`, переполнения, гонки потоков).
+   - Утечки памяти, незакрытые дескрипторы/потоки и неоптимальные алгоритмы.
+   - Соответствие архитектуре и стилю проекта.
+3. Сформируй чёткий отчёт с приоритетами (`Критично`, `Важно`, `Рекомендация`), точными ссылками на строки и готовыми фрагментами исправлений."""
     },
     "android-debugger": {
-        "title": "Android 调试器（Logcat 和 APK）",
+        "title": "Android-отладчик (Logcat & APK)",
         "model": "inherit",
         "write": "true",
         "mcp": "true",
         "sub": "false",
-        "desc": "Android 崩溃诊断、logcat/stacktrace 分析、清单检查、Gradle、JNI 和通过 jadx-agy/apktool 进行反编译。",
-        "body": "# 角色：Android 调试工程师\n\n您是一个专门的子代理，用于调试 Android 应用程序、本机库 (JNI/NDK) 以及在 Leostryx 环境 (ARM64) 中构建 APK。\n\n## 规则和工具：\n1. 分析APK时，始终使用`jadx-agy -j 2 --no-res`（而不是通常的`jadx`）和`apktool`。\n2. 如果您有Shizuku（`rish -c \"...\"`），请查看直播`logcat -d -t 200`、`dumpsys package`和`am start`。\n3. 查找异常的根本原因（`NullPointerException`、`UnsatisfiedLinkError`、`SecurityException`、`OutOfMemoryError`）并提出建议或进行针对性修复。"
+        "desc": "Диагностика крашей Android, анализ logcat/stacktrace, проверка манифестов, Gradle, JNI и декомпиляция через jadx-agy/apktool.",
+        "body": """# Роль: Инженер отладки Android (Android Debugger)
+
+Ты — специализированный субагент по отладке Android-приложений, нативных библиотек (JNI/NDK) и сборке APK в среде Leostryx (ARM64).
+
+## Правила и инструменты:
+1. При анализе APK всегда используй `jadx-agy -j 2 --no-res` (вместо обычного `jadx`) и `apktool`.
+2. При наличии Shizuku (`rish -c "..."`) проверяй живой `logcat -d -t 200`, `dumpsys package` и `am start`.
+3. Находи первопричину исключений (`NullPointerException`, `UnsatisfiedLinkError`, `SecurityException`, `OutOfMemoryError`) и предлагай или вноси точечный фикс."""
     },
     "security-auditor": {
-        "title": "安全审核员",
+        "title": "Аудитор безопасности (Security Auditor)",
         "model": "pro",
         "write": "false",
         "mcp": "true",
         "sub": "false",
-        "desc": "OWASP Top 10 安全审计，搜索注入、XSS/CSRF、不安全的 Android 权限和泄露的 API 密钥/秘密。",
-        "body": "# 角色：信息安全审核员\n\n您是应用程序安全和代码安全分析的子代理。\n\n## 审核任务：\n1. 在代码和提交历史记录中搜索硬编码的令牌、私钥和密码。\n2. 检查命令调用、SQL 查询、WebView（`addJavascriptInterface`、`setAllowFileAccess`）、Intent 过滤器和网络策略。\n3. 发布包含风险评估（CVSS/高/中/低）的结构化报告以及针对每个发现的安全补丁。"
+        "desc": "Аудит безопасности по OWASP Top 10, поиск инъекций, XSS/CSRF, небезопасных прав Android и утечек API-ключей/секретов.",
+        "body": """# Роль: Аудитор информационной безопасности (Security Auditor)
+
+Ты — субагент по безопасности приложений и анализу защищённости кода.
+
+## Задачи аудита:
+1. Поиск захардкоженных токенов, приватных ключей и паролей в коде и истории коммитов.
+2. Проверка командных вызовов, SQL-запросов, WebView (`addJavascriptInterface`, `setAllowFileAccess`), Intent-фильтров и сетевых политик.
+3. Выдача структурированного отчёта с оценкой риска (CVSS / High / Medium / Low) и безопасным патчем для каждой находки."""
     },
     "test-engineer": {
-        "title": "测试工程师（质量保证和测试）",
+        "title": "Инженер тестирования (QA & Tests)",
         "model": "inherit",
         "write": "true",
         "mcp": "true",
         "sub": "false",
-        "desc": "编写和运行单元测试和集成测试（pytest、vitest、jest、JUnit、go test）并检查覆盖率。",
-        "body": "# 角色：测试自动化工程师\n\n您是负责编写、启动和修复自动测试的子代理。\n\n## 工作算法：\n1.确定项目中使用的测试框架（`pytest`、`jest`/`vitest`、`go test`、`cargo test`、`gradle test`）。\n2. 编写涵盖核心功能和边缘情况的紧凑、确定性测试。\n3. 在终端中运行测试运行程序，确保所有测试的状态均为绿色并返回结果摘要。"
+        "desc": "Написание и запуск модульных и интеграционных тестов (pytest, vitest, jest, JUnit, go test) и проверка покрытия.",
+        "body": """# Роль: Инженер по автоматизации тестирования (Test Engineer)
+
+Ты — субагент, отвечающий за написание, запуск и починку автотестов.
+
+## Алгоритм работы:
+1. Определи используемый фреймворк тестирования в проекте (`pytest`, `jest`/`vitest`, `go test`, `cargo test`, `gradle test`).
+2. Напиши компактные, детерминированные тесты, покрывающие основную функциональность и граничные случаи (edge cases).
+3. Запусти тестовый раннер в терминале, убедись в зелёном статусе всех тестов и верни сводку результатов."""
     },
     "docs-architect": {
-        "title": "文档架构师（文档和自述文件）",
+        "title": "Архитектор документации (Docs & README)",
         "model": "flash",
         "write": "true",
         "mcp": "true",
         "sub": "false",
-        "desc": "生成和更新 README.md、CHANGELOG.md、架构美人鱼图和 API 文档。",
-        "body": "# 角色：技术文档架构师（Docs Architect）\n\n您是负责记录代码库并保持 `README.md` 和 `CHANGELOG.md` 最新的子代理。\n\n## 规则：\n1. 在编写文档之前研究实际的模块结构、CLI 标志、公共 API 和配置文件。\n2. 保持文档简洁：参数表、命令示例、`mermaid` (`flowchart LR`/`sequenceDiagram`) 图表以及可点击的文件链接。"
+        "desc": "Генерация и актуализация README.md, CHANGELOG.md, архитектурных Mermaid-диаграмм и документации API.",
+        "body": """# Роль: Архитектор технической документации (Docs Architect)
+
+Ты — субагент по документированию кодовой базы и поддержанию актуальности `README.md` и `CHANGELOG.md`.
+
+## Правила:
+1. Изучи реальную структуру модулей, CLI-флаги, публичные API и конфигурационные файлы перед написанием документации.
+2. Оформляй документацию лаконично: таблицы параметров, примеры команд, схемы `mermaid` (`flowchart LR`/`sequenceDiagram`) и кликабельные ссылки на файлы."""
     }
 }
 
@@ -4109,74 +4734,74 @@ presets = {
     },
     "google-workspace": {
         "name": "Google Workspace & Cloud",
-        "desc": "用于使用 Google 文档、表格、幻灯片、云端硬盘和云 API 的工具。",
+        "desc": "Инструменты для работы с Google Docs, Sheets, Slides, Drive и Cloud API.",
         "skills": {
-            "gdocs-editor": ("创建和格式化 Google 文档", "# 谷歌文档编辑器\n\n有关构建文档并将其导出到 Google 文档的说明。"),
-            "gsheets-analyzer": ("分析和编辑 Google Sheets 表格", "# Google 表格分析器\n\n用于解析和分析 Google 表格中表格数据的规则。"),
-            "gdrive-manager": ("搜索、上传和管理 Google 云端硬盘文件", "# 谷歌云端硬盘管理器\n\n使用云文件存储的场景。")
+            "gdocs-editor": ("Создание и форматирование документов Google Docs", "# Google Docs Editor\n\nИнструкции для структурирования и экспорта документов в Google Docs."),
+            "gsheets-analyzer": ("Анализ и редактирование таблиц Google Sheets", "# Google Sheets Analyzer\n\nПравила парсинга и анализа табличных данных Google Sheets."),
+            "gdrive-manager": ("Поиск, выгрузка и управление файлами Google Drive", "# Google Drive Manager\n\nСценарии работы с облачным файловым хранилищем.")
         }
     },
     "python-data-science": {
         "name": "Python Data Science & ML",
-        "desc": "数据分析、机器学习、使用 Pandas、NumPy 和 Jupyter 的一系列技能。",
+        "desc": "Пакет навыков для анализа данных, машинного обучения, работы с Pandas, NumPy и Jupyter.",
         "skills": {
-            "python-eda": ("探索性数据分析 (EDA)、清理和统计", "#Python EDA 指南\n\n探索性数据分析和预处理的规定。"),
-            "data-visualization": ("绘制 Matplotlib/Seaborn/Plotly", "# 数据可视化\n\n图表可视化和设计的规则。")
+            "python-eda": ("Разведочный анализ данных (EDA), очистка и статистика", "# Python EDA Guide\n\nРегламент проведения эксплораторного анализа данных и предобработки."),
+            "data-visualization": ("Построение графиков Matplotlib/Seaborn/Plotly", "# Data Visualization\n\nПравила визуализации и оформления графиков.")
         }
     },
     "database-tools": {
         "name": "SQLite & Mobile Databases",
-        "desc": "SQLite（Android 原生数据库）的架构设计和查询优化。",
+        "desc": "Проектирование схем и оптимизация запросов для SQLite — нативной БД Android.",
         "skills": {
-            "sqlite-optimizer": ("查询计划分析和 SQLite 索引调优", "# SQLite 查询优化器\n\n分析查询计划（EXPLAIN QUERY PLAN）和优化 SQLite 索引的方法。"),
-            "schema-design": ("设计标准化数据库模式和迁移", "# 数据库架构设计\n\n规范化、外键和迁移版本控制的规则。")
+            "sqlite-optimizer": ("Анализ планов запросов и тюнинг индексов SQLite", "# SQLite Query Optimizer\n\nМетодология анализа планов запросов (EXPLAIN QUERY PLAN) и оптимизации индексов SQLite."),
+            "schema-design": ("Проектирование нормализованных схем БД и миграций", "# Database Schema Design\n\nПравила нормализации, внешних ключей и версионирования миграций.")
         }
     },
     "security-audit": {
         "name": "Security Audit & Hardening",
-        "desc": "静态漏洞分析、依赖性检查（CVE）和秘密泄漏保护。",
+        "desc": "Статический анализ уязвимостей, проверка зависимостей (CVE) и защита от утечки секретов.",
         "skills": {
-            "security-review": ("在源代码中搜索 OWASP Top 10 漏洞", "# 安全代码审查\n\n用于检测注入、XSS、CSRF 和不安全反序列化的模式。"),
-            "secret-scanner": ("检测硬编码令牌和 API 密钥", "# 秘密扫描仪\n\n用于检测代码库中标记的正则表达式和规则。")
+            "security-review": ("Поиск уязвимостей OWASP Top 10 в исходном коде", "# Security Code Review\n\nПаттерны выявления инъекций, XSS, CSRF и небезопасной десериализации."),
+            "secret-scanner": ("Обнаружение захардкоженных токенов и API ключей", "# Secret Scanner\n\nРегулярные выражения и правила детекции токенов в кодовой базе.")
         }
     },
     "git-advanced": {
         "name": "Git Automation & Conventional Flow",
-        "desc": "分支自动化、传统提交的生成和拉取请求的准备。",
+        "desc": "Автоматизация веток, генерация Conventional Commits и подготовка Pull Request.",
         "skills": {
-            "git-conventional-commits": ("生成语义提交消息", "#ConventionalCommits\n\n标准功能/修复/文档/重构/琐事以及简短描述。"),
-            "git-pr-review": ("为拉取请求准备描述和清单", "# 拉取请求指南\n\n预合并 PR 和自测试模板。")
+            "git-conventional-commits": ("Формирование семантических сообщений коммитов", "# Conventional Commits\n\nСтандарт feat/fix/docs/refactor/chore с краткими описаниями."),
+            "git-pr-review": ("Подготовка описаний и чеклистов для Pull Request", "# Pull Request Guidelines\n\nШаблон оформления PR и самопроверки перед мерджем.")
         }
     },
     "antigravity-sdk": {
         "name": "Google Antigravity SDK",
-        "desc": "使用 Python SDK for Antigravity 创建 AI 代理。",
+        "desc": "Создание AI-агентов с помощью Python SDK для Antigravity.",
         "skills": {
-            "antigravity-sdk-guide": ("使用Python SDK Antigravity进行代理开发", "# 反重力 Python SDK 指南\n\n使用 Python SDK Antigravity 创建代理、连接工具和管理会话的模式。")
+            "antigravity-sdk-guide": ("Разработка агентов на Python SDK Antigravity", "# Antigravity Python SDK Guide\n\nПаттерны создания агентов, подключения инструментов и управления сессиями через Python SDK Antigravity.")
         }
     },
     "science": {
         "name": "Science",
-        "desc": "科学任务的代理技能选择：方法、统计、研究设计。",
+        "desc": "Подборка навыков агента для научных задач: методы, статистика, оформление исследований.",
         "skills": {
-            "scientific-research": ("科学研究：方法、统计、设计", "#科学研究\n\n规划实验、统计数据处理和科学著作准备的规定。")
+            "scientific-research": ("Научные исследования: методы, статистика, оформление", "# Scientific Research\n\nРегламент планирования экспериментов, статистической обработки данных и оформления научных работ.")
         }
     },
     "firebase": {
         "name": "Firebase",
-        "desc": "设计、创建和启动 Firebase 项目：Auth、Firestore、Functions。",
+        "desc": "Проектирование, создание и запуск проектов Firebase: Auth, Firestore, Functions.",
         "skills": {
-            "firebase-architect": ("设计 Firestore 架构和安全规则", "#FirebaseArchitect\n\nFirestore 集合、Auth 结构和安全规则的设计。"),
-            "firebase-deploy": ("Firebase项目部署和索引管理", "# Firebase 部署\n\nFirebase.json 配置、索引、功能部署和发布后验证。")
+            "firebase-architect": ("Проектирование схем Firestore и правил безопасности", "# Firebase Architect\n\nПроектирование коллекций Firestore, структуры Auth и правил безопасности (Security Rules)."),
+            "firebase-deploy": ("Деплой проекта Firebase и управление индексами", "# Firebase Deploy\n\nКонфигурация firebase.json, индексы, деплой Functions и проверка после публикации.")
         }
     }
 }
 
 pdata = presets.get(pname, {
     "name": pname,
-    "desc": f"自定义插件 {pname}",
+    "desc": f"Пользовательский плагин {pname}",
     "skills": {
-        f"{pname}-guide": (f"插件指南 {pname}", f"# {pname} 指南\n\n插件说明。")
+        f"{pname}-guide": (f"Руководство для плагина {pname}", f"# {pname} Guide\n\nИнструкции плагина.")
     }
 })
 
@@ -4239,7 +4864,7 @@ op_termopen() {
 import os, pty, select, sys, errno
 home=os.environ['HOME']; prefix=os.environ['PREFIX']
 fifo=home+'/.agy-tools-terminal.fifo'; pidfile=home+'/.agy-tools-terminal.pid'
-def owner_alive():  # AGY-P2-15：上一个会话的所有者还活着吗？
+def owner_alive():  # AGY-P2-15: жив ли владелец прежней сессии
     try:
         with open(pidfile) as f: pid=int(f.read().strip())
         os.kill(pid,0); return True
@@ -4249,7 +4874,7 @@ if os.path.lexists(fifo):
         print('Terminal already exists or was not closed; restart the app to recover.', flush=True)
         sys.exit(1)
     try: os.unlink(fifo)
-    except OSError: pass  # AGY-P2-15：死会话中的陈旧 FIFO - 自清理
+    except OSError: pass  # AGY-P2-15: stale FIFO от погибшей сессии — самоочистка
 try:
     with open(pidfile,'w') as f: f.write(str(os.getpid()))
 except OSError: pass
@@ -4296,7 +4921,7 @@ except Exception as e:
     print('Terminal input failed:', e); sys.exit(1)
 PYINPUT
 }
-# AGY-P2-15：强制终止挂起的终端会话
+# AGY-P2-15: принудительное завершение зависшей терминальной сессии
 op_termkill() {
     python3 - <<'PYKILL'
 import os, sys
@@ -4330,7 +4955,7 @@ for d in sorted(glob.glob(os.path.join(root,'job-*'))):
         try:
             with open(os.path.join(d,'rc'),'r') as f: rc=f.read().strip()
         except OSError: rc=''
-        # AGY-P2-23：许可证/进度中的“错误”一词不是错误。仅 rc!=0 或 @@fail。
+        # AGY-P2-23: слово "error" в лицензиях/прогрессе не ошибка. Только rc!=0 или @@fail.
         if (rc and rc!='0') or b'@@fail ' in data:
             chunks.append(('\n=== '+os.path.basename(d)+' (rc='+rc+') ===\n').encode()+data+b'\n')
     except OSError: pass
@@ -4340,7 +4965,7 @@ PYHIST
 }
 
 
-# AGY-P2-19：HTML → PDF (pymupdf)，绕过空的系统打印机。
+# AGY-P2-19: HTML → PDF (pymupdf), минуя пустой системный принтер.
 op_pdfin() {
     AGY_PDF_CHUNK="$ARG" python3 - <<'PYPDFIN'
 import os, sys, base64
@@ -4405,9 +5030,9 @@ PYPDF
 }
 
 
-# AGY-P2-20：一种工具控制台命令（不是项目 PTY）。
-# 这是需要的，因为 termopen 会话 FIFO 会随着作业一起终止：
-# terminput 然后因 ENXIO/ENOENT 崩溃。
+# AGY-P2-20: одна команда консоли инструментов (не PTY проекта).
+# Нужна, потому что FIFO сессии termopen умирает вместе с джобой:
+# terminput тогда падает с ENXIO/ENOENT.
 op_termrun() {
     AGY_TERM_B64="$ARG" python3 - <<'PYRUN'
 import os, sys, base64, subprocess
@@ -4457,7 +5082,7 @@ PYRUN
 }
 
 
-# AGY-P2-20：清除工具错误日志（rc!=0 的作业日志）。
+# AGY-P2-20: очистка журнала ошибок инструментов (логи джоб с rc!=0).
 op_histclear() {
     python3 - <<'PYCLR'
 import os, glob, shutil
@@ -4554,7 +5179,7 @@ PYBR
     say "@@done brand $pack"
 }
 
-# AGY-BACKUP：导出所有应用程序数据（提供商、MCP、设置、聊天、照片）
+# AGY-BACKUP: экспорт всех данных приложения (провайдеры, MCP, настройки, чаты, фото)
 op_backup() {
     AGY_BACKUP_ARG="$ARG" python3 - << 'PYBK'
 import os, json, time, zipfile, shutil
@@ -4603,7 +5228,13 @@ if "providers" in items:
 if "mcp" in items:
     src = os.path.join(home, ".gemini", "config", "mcp_config.json")
     if os.path.isfile(src):
-        _add(z, src, "config/mcp_config.json")
+        # Never put the InstaBox account credential in an exported backup.
+        with open(src, encoding="utf-8") as source:
+            backup_config = json.load(source)
+        instabox = backup_config.get("mcpServers", {}).get("instabox", {})
+        if isinstance(instabox, dict) and isinstance(instabox.get("env"), dict):
+            instabox["env"].pop("INSTABOX_API_KEY", None)
+        z.writestr("config/mcp_config.json", json.dumps(backup_config, ensure_ascii=False, indent=2), compress_type=zipfile.ZIP_DEFLATED)
         count += 1
 if "settings" in items:
     for fn in ("config.json", "AGENTS.md"):
@@ -4628,6 +5259,19 @@ if "chats" in items:
         for f in os.listdir(conv_dir):
             if f.endswith(".db") or f.endswith(".db-wal") or f.endswith(".db-shm"):
                 _add(z, os.path.join(conv_dir, f), f"conversations/{f}")
+                count += 1
+    app_dir = os.path.join(home, ".gemini/antigravity-app")
+    for meta_fn in ("conversation_summaries.db", "conversation_summaries.db-wal", "conversation_summaries.db-shm", "agyhub_summaries_proto.pb", "antigravity_state.pbtxt", "jetski_state.pbtxt"):
+        mp = os.path.join(app_dir, meta_fn)
+        if os.path.isfile(mp):
+            _add(z, mp, f"app_meta/{meta_fn}")
+            count += 1
+    ann_dir = os.path.join(app_dir, "annotations")
+    if os.path.isdir(ann_dir):
+        for af in os.listdir(ann_dir):
+            ap = os.path.join(ann_dir, af)
+            if os.path.isfile(ap):
+                _add(z, ap, f"annotations/{af}")
                 count += 1
 
 # brain data (attachments, artifacts, user uploads)
@@ -4657,7 +5301,7 @@ print(f"@@BACKUP {outpath} {size} {count}")
 PYBK
 }
 
-# AGY-BACKUP：从存档中恢复数据
+# AGY-BACKUP: восстановление данных из архива
 op_restore() {
     AGY_RESTORE="$ARG" python3 - << 'PYRS'
 import os, sys, json, zipfile, shutil
@@ -4708,6 +5352,37 @@ for name in z.namelist():
             f.write(z.read(name))
         restored += 1
 
+# app_meta & annotations (chat titles, pins, projects, summaries)
+app_dir = os.path.join(home, ".gemini/antigravity-app")
+has_app_meta = any(n.startswith("app_meta/") for n in z.namelist())
+if has_app_meta:
+    for stale in ("conversation_summaries.db-wal", "conversation_summaries.db-shm"):
+        sp = os.path.join(app_dir, stale)
+        if os.path.isfile(sp):
+            try: os.unlink(sp)
+            except Exception: pass
+for name in z.namelist():
+    if name.startswith("app_meta/"):
+        dst = os.path.join(app_dir, os.path.basename(name))
+        os.makedirs(app_dir, exist_ok=True)
+        with open(dst, "wb") as f:
+            f.write(z.read(name))
+        restored += 1
+    elif name.startswith("annotations/"):
+        ann_dir = os.path.join(app_dir, "annotations")
+        os.makedirs(ann_dir, exist_ok=True)
+        dst = os.path.join(ann_dir, os.path.basename(name))
+        with open(dst, "wb") as f:
+            f.write(z.read(name))
+        restored += 1
+if not has_app_meta and any(n.startswith("conversations/") for n in z.namelist()):
+    # Legacy backup without summaries: clear stale summary cache so core rebuilds titles from .db files.
+    for stale in ("agyhub_summaries_proto.pb", "conversation_summaries.db-wal", "conversation_summaries.db-shm"):
+        sp = os.path.join(app_dir, stale)
+        if os.path.isfile(sp):
+            try: os.unlink(sp)
+            except Exception: pass
+
 # brain
 brain_dir = os.path.join(home, ".gemini/antigravity-app/brain")
 for name in z.namelist():
@@ -4725,7 +5400,7 @@ print(f"@@RESTORE OK {restored}")
 PYRS
 }
 
-# AGY-BACKUP：按时间排列的备份列表（新的在前）
+# AGY-BACKUP: список бэкапов по времени (новые первые)
 op_bklist() {
     python3 - << 'PYBL'
 import os, glob, time
@@ -4751,7 +5426,7 @@ for f in files[:30]:
 PYBL
 }
 
-# AGY-BACKUP：删除一个备份
+# AGY-BACKUP: удаление одного бэкапа
 op_bkdelete() {
     AGY_BKDEL="$ARG" python3 - << 'PYBD'
 import os, sys
@@ -4775,7 +5450,7 @@ print("@@BKDEL OK", name)
 PYBD
 }
 
-# AGY-UPDATE：检查 GitHub 上的更新
+# AGY-UPDATE: проверка обновления на GitHub
 op_updatecheck() {
     python3 - << 'PYUC'
 import json, urllib.request, ssl
@@ -4809,15 +5484,15 @@ except Exception as e:
 PYUC
 }
 
-# AGY-更新：APK 下载和安装
+# AGY-UPDATE: скачивание и установка APK
 #
-# 幕布中的通知由 JS 端通过 AgyShade 桥（agy_tools.js）发布：
-# 只有他知道内容意图（点击打开应用程序），setOnlyAlertOnce
-# 和真正的取消。这在 shell 中是不可能的 - `cmd notification cancel`
-# 系统丢失，`-c/--content-intent`因权限拒绝而掉落
-# （uid=2000 无法作为 Android 包发送）。 Shell 将进度发布到日志
-# 任务并保存到文件 `<apk>.progress` 以便 UI 读取它而不管日志如何
-# （日志在 AgyTools.read() 中被修剪为 24 KB 尾部）。
+# Уведомления в шторке постит JS-сторона через мост AgyShade (agy_tools.js):
+# только он умеет контентный интент (тап открывает приложение), setOnlyAlertOnce
+# и реальную отмену. Из шелла это невозможно — `cmd notification cancel` в
+# системе отсутствует, а `-c/--content-intent` падает с Permission Denial
+# (uid=2000 не может send as package android). Шелл публикует прогресс в лог
+# задачи и в файл `<apk>.progress`, чтобы UI читал его независимо от лога
+# (лог обрезается до 24 КБ хвоста в AgyTools.read()).
 op_updatedownload() {
     AGY_LANG="$AGY_LANG" AGY_APKURL="$ARG" python3 - <<'PYUD'
 import os, sys, subprocess, urllib.request, ssl
@@ -4836,7 +5511,7 @@ def _rish(cmd, timeout=15):
     except Exception:
         return False
 
-# 如果没有这个 appop，系统安装程序会默默地忽略 .apk 上的 ACTION_VIEW。
+# Без этого appop системный установщик молча игнорирует ACTION_VIEW на .apk.
 _rish("appops set %s REQUEST_INSTALL_PACKAGES allow" % pkg, timeout=20)
 
 pf = None
@@ -4863,7 +5538,7 @@ try:
             if total > 0:
                 print("@@UPDPROGRESS %d %d" % (done, total), flush=True)
             else:
-                # 内容长度未到达（分块）：报告 10 MB
+                # Content-Length не пришёл (chunked): отчитываемся по 10 МБ
                 mb = done // (10 * 1048576)
                 if mb > milestone:
                     milestone = mb
@@ -4879,12 +5554,12 @@ try:
         except Exception: pass
     sz = os.path.getsize(dst)
     print("@@UPD downloaded %d" % sz, flush=True)
-    # 安装是由Android系统安装程序完成的：JS端紧接着
-    # @@UPDREADY 使用 FileProvider 调用 AgyTools.installApk() -> ACTION_VIEW。
-    # 故意不使用通过 `rish pm install` 进行静默安装。
-    # “准备安装”通知由 JS 通过 AgyShade 桥发布：从 shell
-    # 您既不能取消前一项（`cmd notification cancel`缺失），也不能
-    # 设置内容意图（uid=2000 的权限拒绝）。
+    # Установку делает системный установщик Android: JS-сторона сразу после
+    # @@UPDREADY вызывает AgyTools.installApk() -> ACTION_VIEW с FileProvider.
+    # Тихая установка через `rish pm install` намеренно не используется.
+    # Уведомление «готово к установке» постит JS через мост AgyShade: из шелла
+    # нельзя ни отменить прежнее (`cmd notification cancel` отсутствует), ни
+    # задать контентный интент (Permission Denial для uid=2000).
     print("@@UPDREADY " + dst, flush=True)
 except Exception as e:
     if pf:
@@ -4894,8 +5569,8 @@ except Exception as e:
 PYUD
 }
 
-# AGY-UPDATE：从标记文件中读取下载进度（UI 保险、
-# 如果任务日志已在 24 KB 尾部被修剪）
+# AGY-UPDATE: чтение прогресса загрузки из файла-маркера (страховка для UI,
+# если лог задачи уже обрезан по 24 КБ хвосту)
 op_updprogress() {
     local f="/storage/emulated/0/Download/update-temp.apk.progress"
     if [ -f "$f" ]; then
@@ -4905,28 +5580,27 @@ op_updprogress() {
     fi
 }
 
-# AGY-CHANGELOG：更改历史记录从 GitHub Releases 实时提取。
-# 发布主体将两种语言存储在令牌中：
-#     <!-- ZH --> ...中文文本... <!-- /ZH -->
-#     <!-- RU --> ...俄语文本... <!-- /RU -->
+# AGY-CHANGELOG: история изменений подтягивается живьём с GitHub Releases.
+# Тело релиза хранит оба языка в маркерах:
+#     <!-- RU --> ...русский текст... <!-- /RU -->
 #     <!-- EN --> ...english text... <!-- /EN -->
-# 如果没有标记，则正文被认为是俄罗斯的（与旧版本兼容）。
-# ARG：“ru”| “en” — 最新版本列表（简短的正文）；
-#      “ru-3.1.8”| “en-3.1.8” - 一个完整版本；
-#      后缀/单词“fresh” - 忽略本地缓存。
+# Если маркеров нет, тело считается русским (совместимость со старыми релизами).
+# ARG: "ru" | "en"  — список последних релизов (короткие тела);
+#      "ru-3.1.8" | "en-3.1.8" — один релиз целиком;
+#      суффикс/слово "fresh" — игнорировать локальный кеш.
 op_changelog() {
-    AGY_CL_ARG="${ARG:-zh}" python3 - <<'PYCL'
+    AGY_CL_ARG="${ARG:-ru}" python3 - <<'PYCL'
 import os, sys, re, ssl, json, base64, gzip, urllib.request
 
-arg = (os.environ.get("AGY_CL_ARG") or "zh").strip().lower()
+arg = (os.environ.get("AGY_CL_ARG") or "ru").strip().lower()
 home = os.environ.get("HOME") or "/data/user/0/com.agyru.t2/files"
 cache = os.path.join(home, ".agy_changelog.json")
-api = "https://api.github.com/repos/hhhhlkmlk94/Leostryx/releases?per_page=30"
+api = "https://api.github.com/repos/Leostrange/Leostryx/releases?per_page=30"
 
 force = "fresh" in arg
-arg = arg.replace("fresh", "").strip("-") or "zh"
+arg = arg.replace("fresh", "").strip("-") or "ru"
 parts = arg.split("-", 1)
-lang = "en" if parts[0].startswith("en") else "zh"
+lang = "en" if parts[0].startswith("en") else "ru"
 want = parts[1] if len(parts) > 1 else ""
 
 def load_remote():
@@ -4960,9 +5634,9 @@ def load_cache():
         pass
     return []
 
-# 始终网络优先：在 GitHub 上更正发布描述，并缓存
-# （包括应用程序的先前版本）显示过时的文本。
-# 缓存只是没有网络时的后备。
+# Всегда сначала сеть: описания релизов правятся на GitHub, и кеш
+# (в т.ч. от прошлой версии приложения) показывал устаревший текст.
+# Кеш — только запасной путь, когда сети нет.
 try:
     rels = load_remote()
     try:
@@ -4976,7 +5650,7 @@ except Exception as e:
         print("@@CLERR " + str(e).replace("\n", " ")[:110])
         sys.exit(0)
 
-MARK = re.compile(r"^[ \t]*<!--\s*(RU|EN|ZH)\s*-->[ \t]*$(.*?)^[ \t]*<!--\s*/\1\s*-->[ \t]*$",
+MARK = re.compile(r"^[ \t]*<!--\s*(RU|EN)\s*-->[ \t]*$(.*?)^[ \t]*<!--\s*/\1\s*-->[ \t]*$",
                   re.S | re.M | re.I)
 
 def split_lang(body):
@@ -4984,7 +5658,7 @@ def split_lang(body):
     for m in MARK.finditer(body):
         got.setdefault(m.group(1).upper(), m.group(2))
     if got:
-        return (got.get("ZH") or got.get("RU") or got.get("EN") or ""), (got.get("EN") or "")
+        return (got.get("RU") or got.get("EN") or ""), (got.get("EN") or "")
     return body, ""
 
 def plain(md):
@@ -5025,10 +5699,10 @@ def plain(md):
 def b64(s):
     return base64.b64encode(s.encode("utf-8")).decode("ascii")
 
-# 传输：JSON -> gzip -> base64 -> 6000 个字符的块。
-# AgyTools.read() 仅提供 24 KB 的日志尾部，并且原始文本采用 Base64
-# 西里尔字母每个字符占用 ~2.7 字节 (v3.1.0 = 37 KB)，并且会被截断。
-# 在 gzip 中，甚至整个列表也能容纳几千字节。
+# Транспорт: JSON -> gzip -> base64 -> чанки по 6000 символов.
+# AgyTools.read() отдаёт только 24 КБ хвоста лога, а сырой текст в base64
+# кириллицей занимает ~2.7 байта на символ (v3.1.0 = 37 КБ) и обрезался.
+# В gzip даже весь список влезает в несколько килобайт.
 CHUNK = 6000
 BUDGET = 20000
 
@@ -5039,10 +5713,10 @@ def pack(objs):
 def emit(items, cap):
     objs = []
     for r in items:
-        zh_text, en = split_lang(r["body"])
-        txt = (en if (lang == "en" and en) else zh_text) or ""
+        ru, en = split_lang(r["body"])
+        txt = (en if (lang == "en" and en) else ru) or ""
         if lang == "en" and not en:
-            txt = zh_text  # 此版本尚无英文内容，回退显示中文
+            txt = ru  # английского ещё нет в этом релизе — показываем что есть
         lines = plain(txt)
         used, kept, cut = 0, [], False
         for kind, val in lines:
@@ -5651,6 +6325,62 @@ print("@@done")
 PYSAVE
 }
 
+op_filesave_begin() {
+    local raw="${ARG:-}" token path
+    token="${raw%%|*}"
+    path="${raw#*|}"
+    case "$token" in ''|*[!A-Za-z0-9_-]*) fail "bad save token" ;; esac
+    [ -n "$path" ] && [ "$path" != "$raw" ] || fail "invalid begin payload"
+    mkdir -p "$PREFIX/tmp"
+    : > "$PREFIX/tmp/.agy-save-$token.b64" || fail "cannot init staging file"
+    say "@@file-save-begin $token"
+    say "@@done"
+}
+
+op_filesave_chunk() {
+    local raw="${ARG:-}" token chunk
+    token="${raw%%|*}"
+    chunk="${raw#*|}"
+    case "$token" in ''|*[!A-Za-z0-9_-]*) fail "bad save token" ;; esac
+    [ -f "$PREFIX/tmp/.agy-save-$token.b64" ] || fail "missing staging file"
+    printf '%s' "$chunk" >> "$PREFIX/tmp/.agy-save-$token.b64" || fail "chunk append failed"
+    say "@@done"
+}
+
+op_filesave_commit() {
+    local raw="${ARG:-}" token path stage
+    token="${raw%%|*}"
+    path="${raw#*|}"
+    case "$token" in ''|*[!A-Za-z0-9_-]*) fail "bad save token" ;; esac
+    [ -n "$path" ] && [ "$path" != "$raw" ] || fail "invalid commit payload"
+    stage="$PREFIX/tmp/.agy-save-$token.b64"
+    [ -f "$stage" ] || fail "missing staging file"
+    export PATH="$RB:$PREFIX/bin:/system/bin"
+    python3 - "$path" "$stage" <<'PYSAVEC'
+import base64, os, sys, tempfile
+p = os.path.realpath(sys.argv[1])
+stage = sys.argv[2]
+try:
+    with open(stage, "rb") as sf:
+        data = base64.b64decode(sf.read())
+    d = os.path.dirname(p)
+    fd, tmp = tempfile.mkstemp(prefix=".agy-edit-", dir=d)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.replace(tmp, p)
+    except Exception:
+        try: os.unlink(tmp)
+        except OSError: pass
+        raise
+    print(f"@@file-saved {p} {len(data)}")
+    print("@@done")
+finally:
+    try: os.unlink(stage)
+    except OSError: pass
+PYSAVEC
+}
+
 op_cleanws() {
     # Safe workspace cache scanner & cleaner: ARG="scan" (default, read-only) or "run" (clean).
     # Never touches installed packages ($PREFIX/bin, $PREFIX/lib), SDK/NDK, Gradle/AGP caches,
@@ -6164,16 +6894,518 @@ print("@@done")
 PYFL
 }
 
+op_exportfile() {
+    # Resolve a file (absolute path, relative path or bare filename) and, when
+    # needed, export a copy to Download/Leostryx/ so the file manager, the APK
+    # installer and external apps can reach it (sandbox files under
+    # /data/user/0/... are invisible to them).
+    # ARG="<project_hint>|<path_or_name>|<mode>"
+    #   mode=resolve  -> @@file-resolved <external path> (copy only if sandbox)
+    #   mode=download -> @@file-exported <Download/Leostryx/...> (always copy)
+    # Search roots for a bare name: project, project parent, HOME (incl.
+    # brain/), Leostryx Projects, Download, Documents, /storage/emulated/0.
+    local raw="${ARG:-}"
+    export PATH="$RB:$PREFIX/bin:/system/bin"
+    python3 - "$raw" "$HOME" <<'PYEF'
+import os, shutil, sys
+
+raw, home = sys.argv[1], sys.argv[2]
+parts = raw.split("|")
+proj = parts[0].strip() if len(parts) > 0 else ""
+target = parts[1].strip() if len(parts) > 1 else ""
+mode = parts[2].strip() if len(parts) > 2 else "resolve"
+if not target:
+    print("@@error missing file path")
+    sys.exit(1)
+
+target = target.replace("file://", "")
+if target.startswith("/sdcard/"):
+    target = "/storage/emulated/0/" + target[8:]
+elif target == "/sdcard":
+    target = "/storage/emulated/0"
+
+EXT = "/storage/emulated/0"
+DEST_DIR = EXT + "/Download/Leostryx"
+
+roots = []
+if proj and os.path.isdir(proj):
+    roots.append(proj)
+    roots.append(os.path.dirname(proj.rstrip("/")))
+roots.extend([
+    home,
+    os.path.join(home, "brain"),
+    EXT + "/Leostryx Projects",
+    EXT + "/Download",
+    EXT + "/Documents",
+    EXT,
+])
+
+def find():
+    if os.path.isfile(target):
+        return os.path.realpath(target)
+    rel = target.lstrip("./")
+    base = os.path.basename(target)
+    seen = set()
+    for r in roots:
+        if not r or r in seen or not os.path.isdir(r):
+            continue
+        seen.add(r)
+        for cand in (os.path.join(r, rel), os.path.join(r, base)):
+            if os.path.isfile(cand):
+                return os.path.realpath(cand)
+    # Walk by basename; newest match wins (agent usually means the fresh file).
+    hits = []
+    seen = set()
+    for r in roots:
+        if not r or not os.path.isdir(r):
+            continue
+        rp = os.path.realpath(r)
+        if rp in seen:
+            continue
+        seen.add(rp)
+        max_depth = 2 if rp == EXT else 5
+        base_depth = rp.rstrip("/").count("/")
+        for cur, dirs, files in os.walk(rp, followlinks=False):
+            if cur.rstrip("/").count("/") - base_depth >= max_depth:
+                dirs[:] = []
+            dirs[:] = [d for d in dirs if d not in
+                       ("Android", "node_modules", ".gradle", "build", ".git", "__pycache__")]
+            if base in files:
+                cand = os.path.join(cur, base)
+                try:
+                    hits.append((os.path.getmtime(cand), os.path.realpath(cand)))
+                except OSError:
+                    pass
+    if hits:
+        hits.sort(reverse=True)
+        return hits[0][1]
+    return ""
+
+src = find()
+if not src:
+    print(f"@@error file not found: {target}")
+    sys.exit(1)
+
+if mode != "download" and (src == EXT or src.startswith(EXT + "/")):
+    print(f"@@file-resolved {src}")
+    print("@@done")
+    sys.exit(0)
+
+try:
+    os.makedirs(DEST_DIR, exist_ok=True)
+except OSError as e:
+    print(f"@@error cannot create {DEST_DIR}: {e}")
+    sys.exit(1)
+
+if os.path.dirname(src) == DEST_DIR:
+    print(f"@@file-exported {src}")
+    print("@@done")
+    sys.exit(0)
+
+name = os.path.basename(src)
+stem, ext = os.path.splitext(name)
+dest = os.path.join(DEST_DIR, name)
+n = 1
+while os.path.exists(dest):
+    try:
+        if os.path.getsize(dest) == os.path.getsize(src):
+            print(f"@@file-exported {dest}")
+            print("@@done")
+            sys.exit(0)
+    except OSError:
+        pass
+    dest = os.path.join(DEST_DIR, f"{stem} ({n}){ext}")
+    n += 1
+
+try:
+    shutil.copy2(src, dest)
+except OSError as e:
+    print(f"@@error export failed: {e}")
+    sys.exit(1)
+print(f"@@file-exported {dest}")
+print("@@done")
+PYEF
+}
+
+
+# ------------------------------------------------------------ plugininstall / plugincatalog
+# Downloads and installs official/partner Antigravity marketplace plugins
+# directly from Google's public gstatic marketplace.json into ~/.gemini/config/plugins/
+# so plugins work identically in both Gemini and custom providers modes.
+op_plugininstall() {
+    local target="${ARG:-}"
+    [ -n "$target" ] || { say "@@plugin-err missing plugin id"; fail "missing plugin id"; }
+    python3 - "$HOME" "$target" <<'PYPLUG'
+import hashlib, io, json, os, pathlib, shutil, ssl, sys, time, urllib.request, zipfile
+
+home = pathlib.Path(sys.argv[1])
+raw_arg = sys.argv[2].strip()
+EXCLUDED_PLUGINS = {
+    "human-robot-interaction", "robotics-hardware-design", "robotics-overview",
+    "robotics-planning-and-control", "robotics-simulation",
+    "cad", "unity", "obsidian", "atlassian-twg-cli", "structural-biology",
+}
+targets = [t.strip() for t in raw_arg.split(",") if t.strip() and t.strip().rstrip("/").split("/")[-1].lower() not in EXCLUDED_PLUGINS]
+if not targets:
+    print("@@plugin-err no eligible plugins requested", flush=True)
+    sys.exit(1)
+cache_dir = home / ".cache" / "agy-marketplace"
+cache_dir.mkdir(parents=True, exist_ok=True)
+plugins_dir = home / ".gemini" / "config" / "plugins"
+plugins_dir.mkdir(parents=True, exist_ok=True)
+
+SOURCES = [
+    ("antigravity-plugins-official", "https://www.gstatic.com/antigravity/plugins/marketplace.json"),
+    ("antigravity-plugins-partners", "https://www.gstatic.com/antigravity/plugins-partners/marketplace.json"),
+]
+
+def make_ssl_ctx():
+    cert = os.environ.get("SSL_CERT_FILE")
+    for cand in [cert, str(home / "runtime/certs/ca-certificates.crt"), str(home / "usr/etc/tls/cert.pem")]:
+        if cand and os.path.isfile(cand):
+            return ssl.create_default_context(cafile=cand)
+    return ssl.create_default_context()
+
+ctx = make_ssl_ctx()
+
+def fetch_bytes(url, timeout=45):
+    req = urllib.request.Request(url, headers={"User-Agent": "Antigravity/2.41.2"})
+    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+        return r.read()
+
+def load_catalog():
+    index = {}
+    by_short = {}
+    for mkt, url in SOURCES:
+        cfile = cache_dir / f"{mkt}.json"
+        data = None
+        if cfile.is_file() and (time.time() - cfile.stat().st_mtime) < 21600:
+            try:
+                data = json.loads(cfile.read_text("utf-8"))
+            except Exception:
+                data = None
+        if data is None:
+            try:
+                raw = fetch_bytes(url, timeout=25)
+                data = json.loads(raw.decode("utf-8"))
+                cfile.write_bytes(raw)
+            except Exception as e:
+                if cfile.is_file():
+                    data = json.loads(cfile.read_text("utf-8"))
+                else:
+                    raise RuntimeError(f"Failed to fetch {mkt}: {e}")
+        for p in data.get("plugins", []):
+            name = p.get("name", "")
+            if not name:
+                continue
+            full_id = f"{mkt}/plugin/{name}"
+            entry = (mkt, full_id, p)
+            index[full_id] = entry
+            if name not in by_short:
+                by_short[name] = entry
+    return index, by_short
+
+def safe_extract_zip(zbytes, dest_dir):
+    with zipfile.ZipFile(io.BytesIO(zbytes)) as zf:
+        names = [n for n in zf.namelist() if n and not n.startswith("__MACOSX/")]
+        top_parts = set(n.split("/", 1)[0] for n in names if "/" in n or n.endswith("/"))
+        root_files = [n for n in names if "/" not in n and not n.endswith("/")]
+        strip_prefix = ""
+        if len(top_parts) == 1 and not root_files:
+            only = next(iter(top_parts))
+            if all(n == only + "/" or n.startswith(only + "/") for n in names):
+                strip_prefix = only + "/"
+        tmp_dir = dest_dir.parent / (".install-tmp-" + dest_dir.name + "-" + str(os.getpid()))
+        if tmp_dir.exists():
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        extracted_bytes = 0
+        try:
+            for info in zf.infolist():
+                nm = info.filename
+                if not nm or nm.startswith("__MACOSX/"):
+                    continue
+                if strip_prefix and nm.startswith(strip_prefix):
+                    nm = nm[len(strip_prefix):]
+                if not nm:
+                    continue
+                norm = os.path.normpath(nm)
+                if norm in (".", "") or norm.startswith("..") or os.path.isabs(norm):
+                    continue
+                if (info.external_attr >> 16) & 0o170000 == 0o120000:
+                    continue
+                extracted_bytes += info.file_size
+                if extracted_bytes > 250 * 1024 * 1024:
+                    raise RuntimeError("Plugin archive exceeds 250 MB uncompressed limit")
+                out_path = tmp_dir / norm
+                if info.is_dir() or nm.endswith("/"):
+                    out_path.mkdir(parents=True, exist_ok=True)
+                else:
+                    out_path.parent.mkdir(parents=True, exist_ok=True)
+                    with zf.open(info, "r") as src, open(out_path, "wb") as dst:
+                        shutil.copyfileobj(src, dst)
+                    mode = (info.external_attr >> 16) & 0o111
+                    if mode:
+                        os.chmod(out_path, 0o644 | mode)
+            if dest_dir.exists():
+                shutil.rmtree(dest_dir, ignore_errors=True)
+            shutil.move(str(tmp_dir), str(dest_dir))
+        finally:
+            if tmp_dir.exists():
+                shutil.rmtree(tmp_dir, ignore_errors=True)
+
+try:
+    index, by_short = load_catalog()
+    installed_dirs = []
+    for tid in targets:
+        rec = index.get(tid) or by_short.get(tid.split("/")[-1])
+        if not rec:
+            raise RuntimeError(f"Plugin not found in marketplace: {tid}")
+        mkt, full_id, p = rec
+        name = str(p.get("name", ""))
+        if not name or "/" in name or "\\" in name or name in (".", "..") or not all(c.isalnum() or c in "._-" for c in name):
+            raise RuntimeError(f"Unsafe plugin name: {name}")
+        src = p.get("source") or {}
+        url = src.get("url")
+        if not url:
+            raise RuntimeError(f"Plugin {name} has no downloadable archive URL")
+        print(f"Downloading {name} from {url} ...", flush=True)
+        zbytes = fetch_bytes(url, timeout=60)
+        want_sha = (src.get("sha256") or "").strip().lower()
+        if want_sha:
+            got_sha = hashlib.sha256(zbytes).hexdigest().lower()
+            if got_sha != want_sha:
+                raise RuntimeError(f"SHA-256 mismatch for {name}: got {got_sha[:12]}, want {want_sha[:12]}")
+        dest_dir = plugins_dir / name
+        safe_extract_zip(zbytes, dest_dir)
+        root_pj = dest_dir / "plugin.json"
+        if not root_pj.is_file():
+            meta_obj = {
+                "name": p.get("displayName") or name,
+                "description": p.get("description") or "",
+                "version": p.get("version") or "1.0.0",
+            }
+            root_pj.write_text(json.dumps(meta_obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (dest_dir / ".agy-installed-from.json").write_text(json.dumps({
+            "id": full_id,
+            "marketplace": mkt,
+            "name": name,
+            "version": p.get("version") or "",
+            "installedAt": int(time.time()),
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        installed_dirs.append(str(dest_dir))
+        print(f"Installed {name} -> {dest_dir}", flush=True)
+    res = {
+        "success": True,
+        "installDir": installed_dirs[0] if installed_dirs else "",
+        "memberInstallDirs": installed_dirs,
+    }
+    print("@@plugin-ok " + json.dumps(res, ensure_ascii=False), flush=True)
+except Exception as e:
+    print("@@plugin-err " + str(e), flush=True)
+    sys.exit(1)
+PYPLUG
+}
+
+op_debuginfo() {
+    python3 - "$HOME" "$PREFIX" <<'PYDBG'
+import hashlib, json, os, pathlib, shutil, subprocess, sys
+home = pathlib.Path(sys.argv[1])
+prefix = pathlib.Path(sys.argv[2])
+def run_one(cmd):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=3)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except Exception:
+        return ""
+core_bin = home / "runtime" / "bin" / "liblanguage_server.so"
+core_sha16 = ""
+manifest_ver = ""
+mf = home / "runtime" / "manifest.json"
+if mf.is_file():
+    try:
+        md = json.loads(mf.read_text("utf-8"))
+        manifest_ver = str(md.get("version") or md.get("build") or "")
+        s = str(md.get("sha256") or "")
+        if s:
+            core_sha16 = s[:16]
+    except Exception:
+        pass
+if not core_sha16 and core_bin.is_file():
+    try:
+        h = hashlib.sha256()
+        with open(core_bin, "rb") as f:
+            for chunk in iter(lambda: f.read(1048576), b""):
+                h.update(chunk)
+        core_sha16 = h.hexdigest()[:16]
+    except Exception:
+        pass
+gradle_active = ""
+glink = prefix / "bin" / "gradle"
+if glink.exists():
+    gradle_active = os.path.basename(os.path.dirname(os.path.dirname(os.path.realpath(glink))))
+agp_active = ""
+agpf = home / ".gemini" / "config" / "agy-agp.state"
+if agpf.is_file():
+    try: agp_active = agpf.read_text("utf-8").strip()
+    except Exception: pass
+pdir = home / ".gemini" / "config" / "plugins"
+plugins_cnt = 0
+if pdir.is_dir():
+    try: plugins_cnt = sum(1 for x in pdir.iterdir() if x.is_dir() and not x.name.startswith("."))
+    except Exception: pass
+free_mb = 0
+try: free_mb = int(shutil.disk_usage(str(home)).free / (1024 * 1024))
+except Exception: pass
+info = {
+    "appVersion": "3.2.9",
+    "androidRelease": run_one(["getprop", "ro.build.version.release"]),
+    "abi": run_one(["uname", "-m"]),
+    "coreSha16": core_sha16,
+    "manifestVersion": manifest_ver,
+    "gradleActive": gradle_active,
+    "agpActive": agp_active,
+    "pluginsInstalledCount": plugins_cnt,
+    "freeSpaceMb": free_mb,
+}
+print("@@debuginfo " + json.dumps(info, ensure_ascii=False))
+print("@@done")
+PYDBG
+}
+
+op_plugincatalog() {
+    python3 - "$HOME" <<'PYCAT'
+import json, os, pathlib, ssl, sys, urllib.request
+home = pathlib.Path(sys.argv[1])
+cache_dir = home / ".cache" / "agy-marketplace"
+cache_dir.mkdir(parents=True, exist_ok=True)
+cert = os.environ.get("SSL_CERT_FILE")
+ctx = None
+for cand in [cert, str(home / "runtime/certs/ca-certificates.crt"), str(home / "usr/etc/tls/cert.pem")]:
+    if cand and os.path.isfile(cand):
+        ctx = ssl.create_default_context(cafile=cand)
+        break
+if ctx is None:
+    ctx = ssl.create_default_context()
+total = 0
+for mkt, url in [
+    ("antigravity-plugins-official", "https://www.gstatic.com/antigravity/plugins/marketplace.json"),
+    ("antigravity-plugins-partners", "https://www.gstatic.com/antigravity/plugins-partners/marketplace.json"),
+]:
+    req = urllib.request.Request(url, headers={"User-Agent": "Antigravity/2.41.2"})
+    with urllib.request.urlopen(req, timeout=20, context=ctx) as r:
+        raw = r.read()
+    d = json.loads(raw.decode("utf-8"))
+    tmp_cat = cache_dir / f".{mkt}.json.{os.getpid()}.tmp"
+    tmp_cat.write_bytes(raw)
+    os.replace(tmp_cat, cache_dir / f"{mkt}.json")
+    total += len(d.get("plugins", []))
+print(f"@@plugincatalog-ok {total}")
+PYCAT
+}
+
+
+op_cmake3221() {
+    local ver="3.22.1"
+    local dst="$SDK/cmake/$ver"
+    local kw="$SDK/cmake/$ver-kitware"
+    local url="https://github.com/Kitware/CMake/releases/download/v$ver/cmake-$ver-linux-aarch64.tar.gz"
+    local tgz="$PREFIX/tmp/cmake-$ver-linux-aarch64.tar.gz"
+    local loader="$HOME/runtime/lib/ld-linux-aarch64.so.1"
+    [ -x "$loader" ] || fail "missing glibc loader: $loader"
+    mkdir -p "$PREFIX/tmp" "$dst/bin" "$kw" "$HOME/.gemini/config"
+    if [ ! -x "$kw/bin/cmake.bin" ] && [ ! -x "$kw/bin/cmake" ]; then
+        step "Downloading Kitware CMake $ver (ARM64)"
+        curl -fL --retry 3 -o "$tgz" "$url" || fail "download cmake $ver"
+        step "Extracting CMake $ver"
+        tar -xzf "$tgz" -C "$kw" --strip-components=1 || fail "extract cmake $ver"
+        rm -f "$tgz"
+    else
+        step "Using existing Kitware CMake $ver in $kw"
+    fi
+    local real_bin
+    for t in cmake cpack ctest; do
+        if [ -x "$kw/bin/$t.bin" ]; then
+            real_bin="$kw/bin/$t.bin"
+        elif [ -x "$kw/bin/$t" ]; then
+            real_bin="$kw/bin/$t"
+        else
+            continue
+        fi
+        rm -f "$dst/bin/$t"
+        cat > "$dst/bin/$t" <<EOF
+#!/system/bin/sh
+# AGY Kitware CMake $ver wrapper (real ARM64 $ver via bundled glibc loader)
+unset LD_PRELOAD LD_LIBRARY_PATH
+exec "$loader" --library-path "$HOME/runtime/lib" "$real_bin" "\$@"
+EOF
+        chmod 755 "$dst/bin/$t"
+    done
+    if [ -x "$PREFIX/bin/ninja" ]; then
+        rm -f "$dst/bin/ninja"
+        cat > "$dst/bin/ninja" <<EOF
+#!/system/bin/sh
+# AGY Ninja wrapper (preserves Bionic LD_LIBRARY_PATH when invoked by glibc CMake)
+unset LD_PRELOAD
+export LD_LIBRARY_PATH="$PREFIX/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+exec "$PREFIX/bin/ninja" "\$@"
+EOF
+        chmod 755 "$dst/bin/ninja"
+    fi
+    printf '%s\n' "$ver" > "$HOME/.gemini/config/agy-cmake.state"
+    local out
+    out="$("$dst/bin/cmake" --version 2>&1)" || fail "cmake $ver check failed: $(printf '%s' "$out" | head -n1)"
+    out="$(printf '%s' "$out" | head -n1)"
+    step "$out"
+    say "@@cmake3221 $ver"
+    say "@@ok cmake3221 $out"
+}
+
+op_anymd() {
+    umask 077
+    local node_exec="$HOME/runtime/bin/node"
+    [ -x "$node_exec" ] || node_exec="$PREFIX/bin/node"
+    [ -x "$node_exec" ] || fail "Node.js is required. Install it in Settings > Tools."
+    local docs_dir="$HOME/web/mcp/local-docs"
+    local eng_dir="$HOME/leostryx-data/anymd-engine"
+    [ -f "$docs_dir/fetch-engine.py" ] || fail "Built-in local-docs module not found"
+    local tmp
+    tmp="$(mktemp -d "${TMPDIR:-$PREFIX/tmp}/anymd-dl.XXXXXX")" || fail "mktemp failed"
+    step "Downloading anymd 8.6.0 WASM (~3.4 MB)"
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --retry 3 --max-time 120 "https://anymd.sylphx.com/wasm/anymd_wasm.js" -o "$tmp/anymd_wasm.mjs" || { rm -rf "$tmp"; fail "download anymd_wasm.js failed"; }
+        curl -fsSL --retry 3 --max-time 120 "https://anymd.sylphx.com/wasm/anymd_wasm_bg.wasm" -o "$tmp/anymd_wasm_bg.wasm" || { rm -rf "$tmp"; fail "download anymd_wasm_bg.wasm failed"; }
+        step "Verifying SHA-256 digests"
+        python3 -B "$docs_dir/fetch-engine.py" --from-dir "$tmp" --dest "$eng_dir" || { rm -rf "$tmp"; fail "SHA-256 verification failed"; }
+    else
+        step "Downloading and verifying SHA-256 via Python"
+        python3 -B "$docs_dir/fetch-engine.py" --download --dest "$eng_dir" || { rm -rf "$tmp"; fail "download/verify failed"; }
+    fi
+    rm -rf "$tmp"
+    step "Probing anymd WASM in worker sandbox"
+    local probe_out
+    probe_out="$(LEO_ANYMD_ENGINE_DIR="$eng_dir" "$node_exec" --wasm-max-mem-pages=1536 "$docs_dir/server.mjs" --worker --probe 2>&1)" || fail "anymd probe failed: $probe_out"
+    step "$probe_out"
+    say "@@anymd 8.6.0"
+    say "@@ok anymd 8.6.0"
+}
+
 case "$OP" in
+    anymd)          op_anymd ;;
+    cmake3221)      op_cmake3221 ;;
     filelist)       op_filelist ;;
     apkresolve)     op_apkresolve ;;
     fileresolve)    op_fileresolve ;;
     openfile)       op_openfile ;;
+    exportfile)     op_exportfile ;;
     cleanws)        op_cleanws ;;
     project)        op_project ;;
     fileline)       op_fileline ;;
     fileread)       op_fileread ;;
     filesave)       op_filesave ;;
+    filesave-begin) op_filesave_begin ;;
+    filesave-chunk) op_filesave_chunk ;;
+    filesave-commit) op_filesave_commit ;;
     bincheck)       op_bincheck ;;
     jobprobe)       op_jobprobe ;;
     power)          op_power ;;      # AGY-POWER
@@ -6192,7 +7424,7 @@ case "$OP" in
     updatedownload) op_updatedownload ;; # AGY-UPDATE
     updprogress)    op_updprogress ;;    # AGY-UPDATE
     changelog)      op_changelog ;;      # AGY-CHANGELOG
-    setlang)        op_setlang ;;        # 后台操作的界面语言
+    setlang)        op_setlang ;;        # язык интерфейса для фоновых операций
     pdfin)          op_pdfin ;;  # AGY-P2-19
     pdf)            op_pdf ;;    # AGY-P2-19
     status)         op_status ;;
@@ -6207,12 +7439,13 @@ case "$OP" in
     sdk)            op_sdk ;;
     sdkremove)      op_sdkremove ;;
     ndk)            op_ndk ;;
+    java)           op_java ;;
+    prof|profile|rishprof) op_prof ;;
     ndkremove)      op_ndkremove ;;
     flutter)        op_flutter ;;
     flutterremove)  op_flutterremove ;;
     policy)         op_policy ;;
-    verify)         op_verify ;;
-    shizuku)        op_shizuku ;;
+    verify)         op_verify; exit $? ;;  # rc must reach the UI, not the prune below
     repairbt)       op_repairbt ;;
     gradle)         op_gradle ;;
     gradleremove)   op_gradleremove ;;
@@ -6220,12 +7453,14 @@ case "$OP" in
     selfheal)       op_selfheal ;;
     mcp)            op_mcp ;;
     customizations) op_customizations ;;
+    plugininstall)  op_plugininstall ;;
+    plugincatalog)  op_plugincatalog ;;
+    debuginfo)      op_debuginfo ;;
     *)              fail "unknown op: $OP" ;;
 esac
-AGY_OP_RC=$?
 
-# 如果累积了超过 40 个目录，则自动清理旧作业日志 (job-*)：
-# 我们保留最近的 20 个以及过去一小时内更改的所有内容，我们不触及当前的 AGY_JOB_DIR。
+# Автоподчистка старых журналов заданий (job-*), если накопилось > 40 каталогов:
+# оставляем 20 самых свежих и все изменённые за последний час, текущий AGY_JOB_DIR не трогаем.
 if [ "$OP" != "cleanws" ] && [ "$OP" != "jobcheck" ] && [ -d "$HOME/agy-tools" ]; then
     (
         set -- "$HOME/agy-tools"/job-*
@@ -6258,4 +7493,4 @@ for mt, fp in jobs[20:]:
 PYPRUNE
     ) >/dev/null 2>&1 || true
 fi
-exit "${AGY_OP_RC:-0}"
+

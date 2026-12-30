@@ -1,5 +1,5 @@
-# Список изменений — Leostryx (3.2.6)
-# Changelog — Leostryx (3.2.6)
+# Список изменений — Leostryx (3.3.3)
+# Changelog — Leostryx (3.3.3)
 
 Полный список всех внесённых изменений и добавленного функционала.
 
@@ -8,52 +8,396 @@ The complete list of every change and feature that was added.
 Каждая секция продублирована на английском между маркерами `<!-- EN -->` и `<!-- /EN -->`.
 Every section is duplicated in English between the `<!-- EN -->` and `<!-- /EN -->` markers.
 
-## v3.2.6-zh-cn.4 — 2026-12-20 (build 106, исправления по аудиту 3.2.6)
+## v3.3.3 — 2026-12-28 (build 3303: встроенные локальные MCP-серверы — офлайн-память `leostryx-memory` на SQLite FTS5 с русским стеммингом и офлайн-ридер документов `leostryx-docs` на движке `anymd 8.6.0` WASM)
 
 <!-- RU -->
-### Исправлено
-- **Среда агента и TLS git:** мост `runtime/bin/git` и `CoreEnvironment` теперь передают `GIT_SSL_CAINFO`/`CURL_CA_BUNDLE`; `pkg selftest` выполняет реальную TLS-проверку `git ls-remote` и DNS-пробу с корректной классификацией сетевых ошибок.
-- **Установка seed-пакетов:** исправлены алиасы ELF при bind-mount `/data/data` ↔ `/data/user/0` (`samefile`), добавлены статусы `success`/`failed: причина` в `.agy-env-seeds.properties`, повтор в selfheal, уведомление в UI и очистка устаревших блокировок через `flock`/PID-владельца.
-- **Сборка и документация:** единый источник cache-bust хешей (`tools/refresh_cache_bust.py`), проверка core/keystore в `rebuild.py`, `tools/fetch_core.py`, уточнённые проверки runtime manifest по вариантам, актуальный сертификат `f30cd654…` в документации.
-- **Daemon и Shizuku:** явный статус «не автозапускается», новые триггеры `--disk-above/--disk-path/--disk-cooldown`, кнопки проверки/открытия Shizuku в «Настройках → Инструменты», подсказки в `verify`.
-- **Окружение и документация:** шаблон `60-agy-android.sh` в overlay, обновление passwd home и resolv.conf, брендированный motd, языковая навигация README, `tools/run_tests.sh` с подсказкой/установкой Node.js.
+### Добавлено
+- **Локальная память проекта `leostryx-memory` (`app/assets/web/mcp/leostryx_memory/`):**
+  - встроенный офлайн MCP-сервер поверх `node:sqlite` + FTS5 с русским стеммингом Snowball, хранением заметок и решений (`decision`, история замен `supersedes`, двусторонние синонимы, точный поиск по меткам `exact_name` с сохранением `ё` и `C++`);
+  - эвристический фильтр секретов (отклоняет случайную запись API-ключей, `Bearer`-токенов, паролей и приватных ключей в незашифрованную базу);
+  - приватное хранилище `$HOME/leostryx-data/memory/<project>.sqlite` (`0700`/`0600`, лимит 64 МиБ);
+  - подключение в один клик из **Настройки → MCP → «Локальная память (SQLite FTS5)»** с выбором ID проекта и переключателем **«Разрешить запись агенту (`--enable-writes`)»** (по умолчанию только чтение).
+- **Локальные документы `leostryx-docs` на движке `anymd 8.6.0` WASM (`app/assets/web/mcp/local-docs/`):**
+  - офлайн-чтение PDF, DOCX, PPTX, XLSX, HTML, CSV, TSV, MD и TXT в Markdown с цитатами страниц (`#page=N` / `#unit=N`) и опциональной поддержкой оглавлений `PageIndex` в изолированной WASM worker-песочнице (защита от zip-бомб, макросов, DTD и симлинков, без отправки файлов наружу);
+  - инструмент `anymd_import_local` позволяет агенту напрямую импортировать локальный документ (≤ 2 МиБ) из разрешённых каталогов (`/storage/emulated/0`, `$HOME`) без ручного копирования в `inbox`, включая корректную работу с Android FUSE;
+  - установка, сверка SHA-256 (`engine.lock.json`) и удаление движка `anymd 8.6.0` (~3.4 МБ) в 1 клик из **Настройки → Инструменты → Данные и форматы → anymd WASM (PDF / Office)** и из карточки **Настройки → MCP → «Локальные документы (anymd WASM)»** (при включении свитча без движка скачивается автоматически и сохраняется в `$HOME/leostryx-data/anymd-engine/` между обновлениями APK).
+- **Тесты для Android (`tests/leostryx_memory/`):** добавлены модульные и E2E-тесты памяти и локальных документов (`memory.test.cjs`, `local-docs.test.cjs`, `snowball.cjs`, `bench.cjs`), адаптированные под Android bionic (`LD_LIBRARY_PATH`, `OPENSSL_CONF`, SELinux).
+
+### Изменено
+- **Версия и кэш-бастинг:** `versionName = 3.3.3`, `versionCode = 3303`, обновлены хэши в `app/assets/web/agy_lazy.js` и `app/assets/web/index.html`, документация в `app/assets/web/README.md`.
+
+### Контрольные суммы сборки (SHA-256)
+- `Leostryx-3.3.3-standard.apk`: `2b00f2515745bd087f913aaea03cb086313e6d0badd97a891b4df8dad7b96a71`
+- `Leostryx-3.3.3-bypass.apk`: `ca0194ec59e76e3656fecbb00d51adb5ec4c9202ec7c93e92414a1aa1cf51fcb`
+- `LeostryxBridge.exe`: `4fb5203665b4c293298689ab315db79e3d03f271867107424d753b0741b011a0`
+- Полный список (включая `Leostryx-3.3.3-source.zip`) — в `SHA256SUMS-3.3.3.txt`.
 <!-- /RU -->
 
 <!-- EN -->
-### Fixed
-- **Agent environment & git TLS:** the `runtime/bin/git` bridge and `CoreEnvironment` now pass `GIT_SSL_CAINFO`/`CURL_CA_BUNDLE`; `pkg selftest` performs a real `git ls-remote` TLS probe and DNS probe with accurate network-vs-TLS classification.
-- **Seed package installation:** fixed ELF aliases across the `/data/data` ↔ `/data/user/0` bind mount (`samefile`); `.agy-env-seeds.properties` now records `success`/`failed: reason`, with selfheal retry, UI warning and stale-lock recovery using `flock`/PID ownership.
-- **Build & documentation:** generated cache-bust hashes now have a single committed source (`tools/refresh_cache_bust.py`), `rebuild.py` preflights core/keystore, added `tools/fetch_core.py`, clearer variant-isolated runtime manifest checks, and the canonical signing certificate `f30cd654…` in docs.
-- **Daemon & Shizuku:** explicit manual-start status, `--disk-above/--disk-path/--disk-cooldown` watcher trigger, Shizuku status/open controls in Settings → Tools, and actionable `verify` hints.
-- **Environment & docs:** overlay-managed `60-agy-android.sh`, passwd home and resolv.conf synchronization, branded motd, README language navigation, and `tools/run_tests.sh` with Node.js guidance/auto-install.
+### Added
+- **Local project memory `leostryx-memory` (`app/assets/web/mcp/leostryx_memory/`):**
+  - built-in offline MCP server on `node:sqlite` + FTS5 with Russian Snowball stemming, notes and decision history (`decision`, `supersedes`), bidirectional synonyms, and exact label matching (`exact_name`, preserving `ё` and `C++`);
+  - heuristic credential filter that blocks accidental storage of API keys, `Bearer` tokens, passwords, and private keys in the unencrypted SQLite file;
+  - private storage at `$HOME/leostryx-data/memory/<project>.sqlite` (`0700`/`0600`, 64 MiB limit);
+  - 1-tap activation in **Settings → MCP → Local Memory (SQLite FTS5)** with project ID input and **Allow agent writes (`--enable-writes`)** toggle (read-only by default).
+- **Local documents `leostryx-docs` powered by `anymd 8.6.0` WASM (`app/assets/web/mcp/local-docs/`):**
+  - offline conversion of PDF, DOCX, PPTX, XLSX, HTML, CSV, TSV, MD, and TXT into Markdown with page citations (`#page=N` / `#unit=N`) and optional `PageIndex` outline navigation inside a WASM worker sandbox (zip-bomb, macro, DTD, and symlink guards; zero cloud upload);
+  - `anymd_import_local` tool lets the agent import local documents (≤ 2 MiB) directly from allowed workspace roots (`/storage/emulated/0`, `$HOME`) without manual `inbox` copying, including Android FUSE support;
+  - 1-tap download, SHA-256 verification (`engine.lock.json`), and removal of the `anymd 8.6.0` engine (~3.4 MB) from **Settings → Tools → Data and formats → anymd WASM (PDF / Office)** or the **Settings → MCP → Local Docs (anymd WASM)** card (persisted in `$HOME/leostryx-data/anymd-engine/` across APK updates).
+- **Android-ready test suite (`tests/leostryx_memory/`):** added unit and E2E tests (`memory.test.cjs`, `local-docs.test.cjs`, `snowball.cjs`, `bench.cjs`) adapted for Android bionic (`LD_LIBRARY_PATH`, `OPENSSL_CONF`, SELinux).
+
+### Changed
+- **Version & cache-busting:** `versionName = 3.3.3`, `versionCode = 3303`, refreshed hashes in `app/assets/web/agy_lazy.js` and `app/assets/web/index.html`, updated `app/assets/web/README.md`.
+
+### Build checksums (SHA-256)
+- `Leostryx-3.3.3-standard.apk`: `2b00f2515745bd087f913aaea03cb086313e6d0badd97a891b4df8dad7b96a71`
+- `Leostryx-3.3.3-bypass.apk`: `ca0194ec59e76e3656fecbb00d51adb5ec4c9202ec7c93e92414a1aa1cf51fcb`
+- `LeostryxBridge.exe`: `4fb5203665b4c293298689ab315db79e3d03f271867107424d753b0741b011a0`
+- Full checksum list (including `Leostryx-3.3.3-source.zip`) is in `SHA256SUMS-3.3.3.txt`.
 <!-- /EN -->
 
-## v3.2.6-zh-cn.3 — 2026-12-20 (build 106, commit 687c274)
+## v3.3.2 — 2026-12-27 (build 3302: новый диалог создания проекта, нативное открытие файлов в чате без Shizuku, исправление `askQuestion`/502 и скролла экрана «Устройства», обновлённый `LeostryxBridge.exe` и уведомления разработчика)
 
 <!-- RU -->
+### Добавлено
+- **Новый компактный диалог создания проекта (`agy_project_picker.js`, `generated/main.js`, `tests/unit/test_project_picker.test.mjs`):** отдельный нативный `<dialog>` в Shadow DOM с адаптацией к активной теме приложения (`96%` непрозрачности), плавным скроллом списка папок, фиксированной компактной высотой (`max-height: 368px`), быстрой кнопкой «Внутреннее» и корректным созданием папок (включая кириллицу и пробелы).
+- **Нативное открытие файлов в чате без Shizuku (`WebChannel.java`, `classes6.dex`, `agy_ssh.js`, `agy_paths.js`, `agy_code_editor.js`, `agy_media.js`):** операции `file.open` (`AppFileProvider` + `Intent.ACTION_VIEW`), `file.read` (до 1 МиБ UTF-8 без обрезки 24 КБ, с кириллицей и пробелами) и `file.readBase64` — код и текст открываются в адаптированном под тему редакторе, фото в Lightbox, видео и документы в системном плеере/приложении.
+- **Уведомления разработчика (`agy_notice.js`, `notice.json`, `agy_2412_popups.js`, `agy_tools.js`):** фоновая проверка `notice.json` с переключателем в настройках уведомлений (токен в APK не хранится).
+
 ### Исправлено
-- Исправления среды после аудита 3.1.12: разбор зависимостей pkg, версионируемые Provides, атомарные поколения индекса/БД, единый `fetch.sh` с 404/retry, ELF-пути, selfheal, PATH/LD_PRELOAD, динамический application id, manifest-токены и CI-проверки.
-- Сертификат релиза: `f30cd65449fa6a6ce038e75664fef864516741e7ea910229f114a6f3e8a29391`; SHA-256 APK: `b00ee9a2039e3b4f2e981c004ddcb697837486b1a0bf9a244f9355465ed5c724`.
+- **Создание проекта:** устранено зависание/сброс при вводе названия, вылет при тапе в поле ввода, появление старого FastPick поверх нового окна и серое затемнение фона.
+- **Открытие файлов в чате:** исправлен перехват кликов внутри `.agy-path-sheet` (долгое нажатие больше не блокирует обычный тап по кнопке «Открыть» и файлам).
+- **Удалённый чат (ПК-мост) — зависание карточек `askQuestion`/`confirm` и `HTTP 502` (`agy_remote_control.js`, `tools/pc_bridge/leostryx_pc_bridge.py`, `LeostryxBridge.exe`):**
+  - в `drawInteractDock()` сброс `lastDockSig` изменён с `""` на `null` во всех 5 местах (устранено сравнение `"" === ""`, из-за которого карточка вопроса/подтверждения не исчезала после ответа), добавлена очистка дока при смене/создании/удалении чата;
+  - исправлен формат ответа `askQuestion` (`writeInResponse` + `skipped`), кэширование `trajectoryId`, отказ от повторного сканирования портов при `HTTPError` и маппинг `scope` разрешений; обновлён `LeostryxBridge.exe`.
+- **Внешний вид удалённого чата (`agy_remote_control.css`, `agy_remote_control.js`):** убрана бирюзовая прямоугольная обводка поля ввода (`no-focus-ring`), шапка, панель ввода, иконки действий и интерактивный док приведены к стилю основного чата Leostryx.
+- **Экран «Устройства / Удалённое управление» (`agy_remote_control.js`, `agy_remote_control.css`, `index.html`):**
+  - `render()` теперь снимает класс `agy-pc-active` при выходе из чата ПК — восстановлен плавный вертикальный скролл без обрезки нижней части окна;
+  - переработана компоновка: «Antigravity на ПК» и сохранённые ПК вынесены наверх, добавлена кнопка возврата «← В чат», карточки устройств и блок подключения уплотнены, «SSH / VPS» свёрнут в одну строку (убран дубль QR), «Безопасность устройства» стала сворачиваемой (`<details>`).
+- **Версия и кэш-бастинг:** `versionName = 3.3.2`, `versionCode = 3302`, обновлены `?v=<sha8>` в `app/assets/web/index.html` и `app/assets/web/agy_lazy.js`.
+
+### Контрольные суммы сборки (SHA-256)
+- `Leostryx-3.3.2-standard.apk`: `7749f61a84797ef93874f10a8398cb7286e30d3493d9bc232ac9c3173c521e81`
+- `Leostryx-3.3.2-bypass.apk`: `41753688785e393dda5a2cf918a6657bc8fd50bd6b18f53bdf012affd67ed616`
+- `LeostryxBridge.exe`: `4fb5203665b4c293298689ab315db79e3d03f271867107424d753b0741b011a0`
+- Полный список (включая `Leostryx-3.3.2-source.zip`) — в `SHA256SUMS-3.3.2.txt`.
 <!-- /RU -->
 
 <!-- EN -->
+### Added
+- **Compact Android project picker dialog (`agy_project_picker.js`, `generated/main.js`, `tests/unit/test_project_picker.test.mjs`):** standalone native `<dialog>` in Shadow DOM matching the active app theme (`96%` opacity), smooth folder scrolling, fixed compact height (`max-height: 368px`), quick "Internal" shortcut, and reliable directory creation (including Cyrillic and spaces).
+- **Native in-chat file opening without Shizuku (`WebChannel.java`, `classes6.dex`, `agy_ssh.js`, `agy_paths.js`, `agy_code_editor.js`, `agy_media.js`):** added `file.open` (`AppFileProvider` + `Intent.ACTION_VIEW`), `file.read` (up to 1 MiB UTF-8 without 24 KiB truncation, supporting Cyrillic/spaces), and `file.readBase64` — code/text opens in the theme-aware editor, photos in Lightbox, videos and documents in the system player/viewer.
+- **Developer broadcast notices (`agy_notice.js`, `notice.json`, `agy_2412_popups.js`, `agy_tools.js`):** periodic `notice.json` check with a toggle in notification settings (no token bundled in the APK).
+
 ### Fixed
-- Follow-up environment fixes after the 3.1.12 audit: pkg dependency parsing, versioned Provides, atomic index/DB generations, single `fetch.sh` with 404/retry, ELF paths, selfheal, PATH/LD_PRELOAD, dynamic application id, manifest tokens and CI checks.
-- Release certificate: `f30cd65449fa6a6ce038e75664fef864516741e7ea910229f114a6f3e8a29391`; APK SHA-256: `b00ee9a2039e3b4f2e981c004ddcb697837486b1a0bf9a244f9355465ed5c724`.
+- **Project creation:** fixed reset/freeze while typing a project name, crash on tapping the input field, old FastPick overlay appearing above the dialog, and grey backdrop dimming.
+- **Opening files in chat:** fixed long-press click guard inside `.agy-path-sheet` that swallowed regular taps on Open and file cards.
+- **Remote PC chat — stuck `askQuestion`/`confirm` cards & `HTTP 502` (`agy_remote_control.js`, `tools/pc_bridge/leostryx_pc_bridge.py`, `LeostryxBridge.exe`):**
+  - changed `lastDockSig` resets from `""` to `null` across all 5 sites in `drawInteractDock()` (fixing `"" === ""` early return that left answered cards stuck in the DOM) and cleared the dock on chat switch/create/delete;
+  - fixed `askQuestion` response payload (`writeInResponse` + `skipped`), cached `trajectoryId`, stopped port re-scanning on `HTTPError`, mapped permission `scope`, and updated `LeostryxBridge.exe`.
+- **Remote chat styling (`agy_remote_control.css`, `agy_remote_control.js`):** removed the harsh cyan rectangular focus outline on the composer (`no-focus-ring`) and aligned the header, composer, message action icons, and interactive dock with the main Leostryx chat.
+- **Devices / Remote Control screen (`agy_remote_control.js`, `agy_remote_control.css`, `index.html`):**
+  - `render()` now removes `agy-pc-active` when leaving PC chat, restoring smooth vertical scrolling with bottom safe-area inset instead of clipping;
+  - compacted layout: "Antigravity on PC" and saved PCs moved to the top, added a quick "← Back to chat" pill, tightened device cards and pairing controls, collapsed "SSH / VPS" to a single compact row (removing duplicate QR button), and made "Device security" a collapsible `<details>` block.
+- **Version & cache-busting:** `versionName = 3.3.2`, `versionCode = 3302`, refreshed `?v=<sha8>` hashes in `app/assets/web/index.html` and `app/assets/web/agy_lazy.js`.
+
+### Build checksums (SHA-256)
+- `Leostryx-3.3.2-standard.apk`: `7749f61a84797ef93874f10a8398cb7286e30d3493d9bc232ac9c3173c521e81`
+- `Leostryx-3.3.2-bypass.apk`: `41753688785e393dda5a2cf918a6657bc8fd50bd6b18f53bdf012affd67ed616`
+- `LeostryxBridge.exe`: `4fb5203665b4c293298689ab315db79e3d03f271867107424d753b0741b011a0`
+- Full checksum list (including `Leostryx-3.3.2-source.zip`) is in `SHA256SUMS-3.3.2.txt`.
 <!-- /EN -->
 
-## v3.2.6-zh-cn.1 — 2026-12-18 (build 106, commit 238522b)
+## v3.3.1 — 2026-12-26 (build 3301: `LeostryxBridge.exe` для Windows, ускорение чата и клавиатуры WebView, фото/документы/размышления, модели/мышление, локальные разрешения и фикс `AgyResponses`)
+
+<!-- RU -->
+### Добавлено
+- **Настольное приложение `LeostryxBridge.exe` для Windows** (заменяет консольный zip-архив моста в релизе): единый исполняемый файл без установки Python, системный трей с индикатором статуса, компактное тёмное окно `760×510` с чётким QR-кодом, single-instance mutex, автозапуск с Windows, кнопка правила Брандмауэра (UAC) и 3 режима подключения (`Wi-Fi`, `Tailscale`, `HTTPS (4G)` через Cloudflare Tunnel с HTTP/2 и поддержкой Named Tunnel). Скриншот (`assets/screenshots/leostryx-bridge.jpg`) и полное описание добавлены в `tools/pc_bridge/README.md` и `README.md`.
+- **Полноценная работа с фото и документами в удалённом чате (`agy_remote_control.js`, `agy_remote_control.css`, `leostryx_pc_bridge.py`):**
+  - квадратные плитки вложений `68×68 px` с кнопкой открепления `✕` по нижнему краю;
+  - сжатие крупных фото с камеры на устройстве (`1280 px`, JPEG `0.78`) с живым прогрессом отправки;
+  - ленивая загрузка фотографий из истории через `POST /api/cascades/media` и полноэкранный Lightbox;
+  - встроенный просмотрщик текстовых документов/кода (кнопка «Копировать» и «✕») прямо в чате;
+  - оптимистичный мгновенный вывод текста и вложений в пузырьке пользователя при отправке.
+- **Размышления агента и интерактивная панель вопросов:**
+  - разворачиваемый блок **«Размышления»** (`rawThinking` / `thinking` + `thinkingDuration`) с сохранением открытого состояния (`pcOpenThinking`);
+  - закреплённая над композером панель `interactDock` для `askQuestion` (нумерованные варианты, множественный выбор, пагинация `‹ 1 / N ›`, поле «Свой ответ…», сохранение черновика `pcInteractDrafts`).
+- **Модели, мышление и локальные разрешения (`agy_remote_control.js`, `agy_remote_control.css`):**
+  - отображение `defaultModel` в режиме «Авто (ПК)» на кнопке модели и в списке;
+  - компактные кнопки уровней (`Low / Med / High / XH`) прямо в строках сгруппированных моделей и отдельная полоса **«Мышление»** (`Авто | Low | Medium | High`) внизу поповера;
+  - наглядное состояние профиля безопасности на кнопке щита (`Спрашивать` / `Авто` / `Турбо`) и 4 кнопки области разрешения в карточке `confirm`: **Отклонить** (`once`), **Разрешить 1 раз** (`once`), **Для чата** (`conversation`), **Всегда** (`always`).
+
+### Исправлено
+- **Задержка сети и отклика в `agy_remote_control.js`:**
+  - прямой `fetch()` теперь используется для всех эндпоинтов по `https://` или после успешной проверки `pcDirectFetchState === "ok"` (с сохранением fallback на `termrun` и проброса `e.pcHttp`); сброс `pcDirectFetchState = "unknown"` при открытии чата;
+  - ревизии `rev`/`unchanged` на `POST /api/cascades/steps`;
+  - мгновенное оптимистичное скрытие карточек `question`/`confirm` (`pcDismissedInteracts`) с откатом при ошибке сети.
+- **Лаги клавиатуры и печати в Android WebView (`agy_remote_control.js`, `agy_remote_control.css`):**
+  - `autoResize` больше не сбрасывает `height = "auto"` при росте текста (`scrollHeight > lastInputH + 2`), сжатие с debounce `120 мс`, игнор `ev.isComposing`;
+  - `updateAc()` вызывается только если в тексте есть `/` или `@` (не трогает `selectionStart` при обычном наборе);
+  - `updateSendReady()` с кэшем `lastSendDisabled`, мемоизация `updateStatus()`, кэш `lastKbInset` в `syncKeyboard()`, пауза поллинга на `1200 мс` во время печати и интервал `4.5 с` в простое;
+  - инкрементальный рендер ленты `drawMessages()` (`feedNodeCache`, `feedItemSig`);
+  - CSS-изоляция: `contain: layout style paint` на `.agy-pc-feed`, `content-visibility: auto; contain-intrinsic-size: 72px` на `.agy-pc-row`, `backdrop-filter: none !important` на `.agy-pc-composer`.
+- **Передача файлов через `termrun`:** устранены `ERR:arg` (лимит `op_termrun` 4000 символов), гонка перезаписи `agy-tools.sh` (очередь `pcTermQueue` + пауза `pollSteps` во время загрузки), обрезка больших ответов (`@@PCFILE` / `@@PCPART` чанками по `12 КБ`), а также отправка медиа в верном формате `payload["media"]` с `inlineData` (до 10 файлов, включая отправку без текста).
+- **Кнопка отправки:** явное снятие `disabled` и `type="button"` с прямым вызовом `doSend()` при прикреплённых файлах.
+- **`AgyResponses.java` (`classes7.dex`):** обновлён `XINGCHI_USER_AGENT` для `api.xingchiapi.com` на `"codex_cli_rs/0.177.3"`; пересобраны `classes6.dex` и `classes7.dex`.
+- **Кнопка «Отправить отзыв» на экране сбоя ErrorBoundary (`agy_lazy.js`):** перехват клика в фазе capture при упавшем дереве React (`Что-то пошло не так` / `Something went wrong`); текст ошибки копируется в буфер обмена и отправляется через `mailto:xmetalcore@outlook.com` (с резервным `am start -a android.intent.action.SENDTO` через `rish`).
+- **Пустая вкладка «Инструменты» и `RangeError: Maximum call stack size exceeded` (`agy_tools.js`):** устранена бесконечная рекурсия в `installed(it)` (строка бейджа для `kind === "op"` / `CMake 3.22.1` ошибочно находилась внутри `installed(it)` и вызывала саму себя) — перенесена в `badge(it)`; `render()` больше не выходит раньше времени до присоединения к DOM.
+- **Мигание нижних блоков и прыжки страницы в «Инструментах» (`agy_ru.css`, `agy_tools.js`):** убрано `content-visibility: auto; contain-intrinsic-size: auto 72px;` с `.agy-t-group` / `.agy-t-card` (экран рисуется сразу целиком) и добавлена компенсация `scroller.scrollTop` по смещению нажатой кнопки `data-version-toggle` (`AGP`, `Gradle`, `NDK`, `Node`, `Java` и др.).
+- **`CMake 3.22.1` (`agy_tools.sh`, `agy_tools.js`):** `op_cmake3221()` теперь указывает `ld-linux-aarch64.so.1` на реальный ELF (`cmake.bin` / `cpack.bin` / `ctest.bin`, если `.bin` существует, а не на shell-обёртку), проверяет код возврата `--version` и пишет видимые `step`-строки вместо `(пока пусто)`; в `op_status()` и `parse()` добавлен вывод и разбор `@@cmake3221 3.22.1` (статус сохраняется после скролла и перезахода). Проверено реальной сборкой и запуском C++17 проекта (`CMake 3.22.1` + `Ninja` + `Clang 21.1.8`).
+- **Версия и кэш-бастинг:** `versionName = 3.3.1`, `versionCode = 3301`, обновлены `?v=<sha8>` в `app/assets/web/agy_lazy.js` (`e267265d`) и `app/assets/web/index.html` (`agy_ru.css`: `a268ac99`, `agy_lazy.js`: `cf425d1c`).
+
+### Контрольные суммы сборки (SHA-256)
+- `Leostryx-3.3.1-standard.apk`: `8af6350236763a8f5e3a287c2d0ae62b984e5d5bf9f7a21628625acfbaa28da3`
+- `Leostryx-3.3.1-bypass.apk`: `81139e15fff0af6f2954142ebd4fc595eca4b6c59fd4132e0a1ea361e163392b`
+- `Leostryx-3.3.1-source.zip`: `7fb10f8b4f18bcf9ea90e1cfe673659ca19c999f1497e32a2adf476973618d24`
+- `LeostryxBridge.exe`: `78141ee5d2fc3fa45da624b9f4e25cd136ef12a68ff519b91097bff6010def0f`
+- Полный список — в `SHA256SUMS-3.3.1.txt`.
+<!-- /RU -->
+
+<!-- EN -->
+### Added
+- **Standalone `LeostryxBridge.exe` for Windows** (replaces the bridge zip archive in the release): single executable without Python, system tray with status dot, compact dark `760×510` window with crisp QR code, single-instance mutex, Windows autostart toggle, one-click Firewall rule (UAC), and 3 modes (`Wi-Fi`, `Tailscale`, `HTTPS (4G)` via Cloudflare Tunnel HTTP/2 with Named Tunnel support). Screenshot (`assets/screenshots/leostryx-bridge.jpg`) and full documentation added to `tools/pc_bridge/README.md` and `README.md`.
+- **Full photo & document experience in remote chat (`agy_remote_control.js`, `agy_remote_control.css`, `leostryx_pc_bridge.py`):**
+  - `68×68 px` square attachment tiles with bottom `✕` remove button;
+  - on-device camera photo compression (`1280 px`, JPEG `0.78`) with live upload progress;
+  - lazy photo loading from history via `POST /api/cascades/media` and fullscreen Lightbox;
+  - built-in inline viewer for text/code documents with Copy and Close buttons;
+  - optimistic instant display of text and attachments inside the user bubble on send.
+- **Agent thoughts & docked interactive questions:**
+  - collapsible **Thoughts** block (`rawThinking` / `thinking` + `thinkingDuration`) preserving open state across polls (`pcOpenThinking`);
+  - sticky `interactDock` above the composer for `askQuestion` (numbered options, multi-select, `‹ 1 / N ›` pager, write-in field, draft persistence `pcInteractDrafts`).
+- **Models, thinking & local permissions (`agy_remote_control.js`, `agy_remote_control.css`):**
+  - displays `defaultModel` under Auto (PC) on the model button and list row;
+  - inline level buttons (`Low / Med / High / XH`) on grouped model rows plus an explicit **Thinking** strip (`Auto | Low | Medium | High`);
+  - visual security mode indicator on the shield button (`Ask` / `Auto` / `Turbo`) and 4 permission scope buttons on `confirm` cards: **Deny** (`once`), **Allow once** (`once`), **This chat** (`conversation`), **Always** (`always`).
+
+### Fixed
+- **Network latency & click responsiveness (`agy_remote_control.js`):**
+  - direct `fetch()` enabled for all endpoints over `https://` or when `pcDirectFetchState === "ok"` (keeps `termrun` fallback and `e.pcHttp` propagation); resets `pcDirectFetchState = "unknown"` on chat open;
+  - `rev`/`unchanged` support on `POST /api/cascades/steps`;
+  - instant optimistic dismissal for `question`/`confirm` cards (`pcDismissedInteracts`) with rollback on network error.
+- **Android WebView keyboard typing lag (`agy_remote_control.js`, `agy_remote_control.css`):**
+  - `autoResize` no longer resets `height = "auto"` when growing (`scrollHeight > lastInputH + 2`), debounced shrink (`120 ms`), skips `ev.isComposing`;
+  - `updateAc()` only runs when `/` or `@` is present (avoids `selectionStart` interference during IME typing);
+  - cached `updateSendReady()`, memoized `updateStatus()`, cached `lastKbInset` in `syncKeyboard()`, polling paused for `1200 ms` while typing and slowed to `4.5 s` when idle;
+  - incremental `drawMessages()` feed rendering (`feedNodeCache`, `feedItemSig`);
+  - CSS isolation: `contain: layout style paint` on `.agy-pc-feed`, `content-visibility: auto; contain-intrinsic-size: 72px` on `.agy-pc-row`, `backdrop-filter: none !important` on `.agy-pc-composer`.
+- **`termrun` file transport:** fixed `ERR:arg` (4000-char `op_termrun` limit), `agy-tools.sh` rewrite race (`pcTermQueue` + paused polling), large response truncation (`@@PCFILE` / `@@PCPART` 12 KB chunks), and proper `payload["media"]` (`inlineData`) format (up to 10 files, including media-only sends).
+- **Send button:** explicit `disabled` attribute removal and `type="button"` direct `doSend()` binding when files are attached.
+- **`AgyResponses.java` (`classes7.dex`):** updated `XINGCHI_USER_AGENT` for `api.xingchiapi.com` to `"codex_cli_rs/0.177.3"`; rebuilt `classes6.dex` and `classes7.dex`.
+- **ErrorBoundary "Send feedback" button (`agy_lazy.js`):** capture-phase click interceptor when the React tree has crashed (`Something went wrong` / `Что-то пошло не так`); copies the crash report to the clipboard and opens `mailto:xmetalcore@outlook.com` (with `rish` `am start -a android.intent.action.SENDTO` fallback).
+- **Empty "Tools" tab & `RangeError: Maximum call stack size exceeded` (`agy_tools.js`):** fixed infinite recursion in `installed(it)` (a `badge()` line for `kind === "op"` / `CMake 3.22.1` was accidentally inside `installed(it)` calling itself) by moving it to `badge(it)`; `render()` also guards initial mount before DOM attachment.
+- **Blank lower-block flash & scroll jumps in Tools (`agy_ru.css`, `agy_tools.js`):** removed `content-visibility: auto; contain-intrinsic-size: auto 72px;` from `.agy-t-group` / `.agy-t-card` (full immediate paint) and compensated `scroller.scrollTop` by the clicked `data-version-toggle` button's Y delta (`AGP`, `Gradle`, `NDK`, `Node`, `Java`, etc.).
+- **`CMake 3.22.1` (`agy_tools.sh`, `agy_tools.js`):** `op_cmake3221()` now points `ld-linux-aarch64.so.1` at the real ELF (`cmake.bin` / `cpack.bin` / `ctest.bin` when present instead of a shell wrapper), checks the exit code of `--version`, and emits visible `step` lines; `op_status()` and `parse()` now emit and parse `@@cmake3221 3.22.1` so the installed state persists. Verified with a real C++17 `CMake 3.22.1` + `Ninja` + `Clang 21.1.8` build & run.
+- **Version & cache-busting:** `versionName = 3.3.1`, `versionCode = 3301`, refreshed `?v=<sha8>` hashes in `app/assets/web/agy_lazy.js` (`e267265d`) and `app/assets/web/index.html` (`agy_ru.css`: `a268ac99`, `agy_lazy.js`: `cf425d1c`).
+
+### Build checksums (SHA-256)
+- `Leostryx-3.3.1-standard.apk`: `8af6350236763a8f5e3a287c2d0ae62b984e5d5bf9f7a21628625acfbaa28da3`
+- `Leostryx-3.3.1-bypass.apk`: `81139e15fff0af6f2954142ebd4fc595eca4b6c59fd4132e0a1ea361e163392b`
+- `Leostryx-3.3.1-source.zip`: `7fb10f8b4f18bcf9ea90e1cfe673659ca19c999f1497e32a2adf476973618d24`
+- `LeostryxBridge.exe`: `78141ee5d2fc3fa45da624b9f4e25cd136ef12a68ff519b91097bff6010def0f`
+- Full checksum list is in `SHA256SUMS-3.3.1.txt`.
+<!-- /EN -->
+
+## v3.3.0 — 2026-12-26 (build 3300: нативное удалённое управление ПК, список «Диалоги», окно ввода как в основном чате, подтверждения/вопросы агента и мост `leostryx-pc-bridge-3.3.0.zip`)
+
+<!-- RU -->
+### Добавлено
+- **Нативное удалённое управление ПК (`agy_remote_control.js`, `agy_remote_control.css`, `tools/pc_bridge/`):**
+  - полнофункциональный чат Leostryx ↔ Antigravity Desktop по локальной Wi-Fi сети без браузера Google и `X-Frame-Options` (запросы через `termrun` + Python `urllib`, обход CSP/mixed-content WebView);
+  - локальный мост `leostryx_pc_bridge.py` + `start_windows.bat` + `tools/pc_bridge/README.md` (упакован в `leostryx-pc-bridge-3.3.0.zip`);
+  - обнаружение `language_server` через `~/.gemini/antigravity/daemon/hub_*.json`, автоустановка `qrcode` для ASCII QR в консоли Windows, выбор реального Wi-Fi IP (пропуск TUN/VPN/Docker), Bearer-токен в `.bridge_token`.
+- **Список чатов «Диалоги» вместо выпадающего `<select>`:** открытие, создание (`+`), переименование (`✎`) и удаление (`🗑`) чатов на ПК с видимыми кнопками на каждой строке и в верхней строке активного чата.
+- **Панель ввода в стиле основного чата:**
+  - монохромные SVG-иконки (`+`, `✦`, робот, кольцо контекста, щит, микрофон/волна, отправка/стоп);
+  - карточка **«Модель»** с группировкой моделей ПК по семейству, кнопкой `↻` и выбором уровня мышления (`Low / Medium / High / XHigh`) прямо в строке;
+  - карточка **«Профиль безопасности»** (3 режима: «Запрашивать подтверждение», «С помощью агента», «Турборежим») с передачей `autoExecutionPolicy` (`OFF` / `AUTO` / `EAGER`) на ПК;
+  - меню **`+` («Добавить контекст»)**, список **«Субагенты»** (`@self`, `@research`, `@android-debugger` и др.), карточка **«Контекст и статус»** (ориентировочный подсчёт токенов по длине диалога);
+  - подсказки `/` и `@`, вставка изображений из буфера (`paste`), превью-миниатюры вложений, отправка фото без текста, живой голосовой ввод (`onPartial` в `window.AgyDictation`).
+- **Интерактивные карточки агента:** подтверждения команд/доступа к файлам («Разрешить» / «Отклонить») и вопросы агента (`askQuestion` с вариантами ответа и полем «Свой ответ…») через `HandleCascadeUserInteraction`.
+- **QR-сканер и сессии (`agy_ssh.js`, `agy_player.js`, `agy_remote_control.js`):** редизайн видоискателя (исключение из `agy_player.js`), автоподключение по `leostryx://pair?...`, сохранение сессии в `leostryx.pcBridge.last.v1`, автоматический показ подключённого ПК-чата по кнопке удалённого управления в шапке.
+- **Документация:** гайд по удалённому управлению добавлен на главную `README.md` (RU и EN).
+
+### Исправлено
+- **Переименование и удаление чатов:** исправлен формат `UpdateConversationAnnotations` (передача `cascadeIds: [cid]` массивом вместо `cascadeId: cid`), добавлено чтение `annotations.title` в `normalize_cascades`; убрана старая обёртка `__agyThemeSelect`, скрывавшая кнопки действий.
+- **Узкие выпадающие меню:** заменены на собственные полноширинные карточки над полем ввода (устранено вертикальное сворачивание по одной букве).
+- **Определение модели по умолчанию:** добавлен `resolve_default_model()` (`GetUserStatus` → конфиги → последний чат) и явная ошибка вместо отправки пустого `planModel`.
+- **Вложения и «Повторить»:** при ошибке отправки картинки не теряются, после успеха чипы очищаются, кнопка «Повторить» не затрагивает черновые вложения.
+- **Интерфейс:** прокрутка экрана «Устройства», корректная работа вкладки `ПК · Antigravity`, сброс сессии только по кнопке `✕`, поднятие композера через `visualViewport`, защита от двойной рамки поля ввода, обработка `Unauthorized` с кнопкой «Сканировать новый QR».
+- **Версия и кэш-бастинг:** `versionName = 3.3.0`, `versionCode = 3300`, обновлены `?v=<sha8>` в `app/assets/web/index.html`.
+
+### Контрольные суммы сборки (SHA-256)
+- `Leostryx-3.3.0-standard.apk`: `7a2d3c25bab2f5f6ce7452fbd2d059b23636138190e2c7c470a48b10716aaa63`
+- `Leostryx-3.3.0-bypass.apk`: `c5039581b1a0eaf8077fde0e494433800f320d4582bcab93345d064d8e4e0da4`
+- `Leostryx-3.3.0-source.zip`: `68caec978058704a874c845a8fdd182904d0a5b616b8c78ea68fe5558bffbec8`
+- `leostryx-pc-bridge-3.3.0.zip`: `938d57d520bb3d15472ff5a2a3d0c02532bc72963f099e464b9f9cff97fb1b30`
+- Полный список — в `SHA256SUMS-3.3.0.txt`.
+<!-- /RU -->
+
+<!-- EN -->
+### Added
+- **Native PC Remote Control (`agy_remote_control.js`, `agy_remote_control.css`, `tools/pc_bridge/`):**
+  - native Leostryx ↔ Antigravity Desktop chat over local Wi-Fi without the Google web page or `X-Frame-Options` (requests routed via `termrun` + Python `urllib` to bypass WebView CSP/mixed content);
+  - local bridge `leostryx_pc_bridge.py` + `start_windows.bat` + `tools/pc_bridge/README.md` (packaged as `leostryx-pc-bridge-3.3.0.zip`);
+  - `language_server` discovery via `~/.gemini/antigravity/daemon/hub_*.json`, automatic `qrcode` install for console ASCII QR on Windows, real Wi-Fi IP selection (skips TUN/VPN/Docker), Bearer token persisted in `.bridge_token`.
+- **Full Conversations list instead of `<select>` dropdown:** open, create (`+`), rename (`✎`), and delete (`🗑`) PC chats with visible action buttons on each row and in the active chat bar.
+- **Composer matching the main chat:**
+  - monochrome SVG icons (`+`, `✦`, robot, context ring, shield, mic/waveform, send/stop);
+  - **Model** sheet grouping PC models by family with `↻` refresh and inline thinking level selection (`Low / Medium / High / XHigh`);
+  - **Security profile** sheet (3 modes: Request review / Agent-assisted / Turbo mode) forwarding `autoExecutionPolicy` (`OFF` / `AUTO` / `EAGER`) to PC;
+  - **`+` Add context** menu, **Subagents** list (`@self`, `@research`, `@android-debugger`, etc.), **Context & status** sheet (approximate token estimate);
+  - `/` and `@` autocomplete, clipboard image paste, attachment thumbnails, image-only send, live voice dictation (`onPartial` via `window.AgyDictation`).
+- **Interactive agent cards:** command/file permission confirmations (Allow / Deny) and `askQuestion` cards (options + write-in input) via `HandleCascadeUserInteraction`.
+- **QR scanner & session persistence (`agy_ssh.js`, `agy_player.js`, `agy_remote_control.js`):** redesigned viewfinder (excluded from `agy_player.js`), auto-connect on `leostryx://pair?...`, session persistence in `leostryx.pcBridge.last.v1`, top-bar remote button opens the active connected PC chat directly.
+- **Documentation:** Remote Control setup guide added to the main `README.md` (RU and EN).
+
+### Fixed
+- **Chat rename & delete:** fixed `UpdateConversationAnnotations` payload (`cascadeIds: [cid]` array instead of singular `cascadeId`), read `annotations.title` first in `normalize_cascades`, removed the old `__agyThemeSelect` wrapper that hid action buttons.
+- **Narrow dropdown menus:** replaced with full-width custom popover sheets above the composer (fixes single-letter vertical wrapping).
+- **Default model resolution:** added `resolve_default_model()` (`GetUserStatus` → model configs → latest chat) and explicit error instead of sending an empty `planModel`.
+- **Attachments & Retry:** images are preserved on send failure, chips clear on success, Retry no longer touches queued composer attachments.
+- **UI/UX:** scrollable Devices panel, `PC · Antigravity` tab routing, session ends only on `✕`, `visualViewport` keyboard lift, single textarea border, `Unauthorized` banner with "Scan new QR" button.
+- **Version & cache-busting:** `versionName = 3.3.0`, `versionCode = 3300`, refreshed `?v=<sha8>` hashes in `app/assets/web/index.html`.
+
+### Build checksums (SHA-256)
+- `Leostryx-3.3.0-standard.apk`: `7a2d3c25bab2f5f6ce7452fbd2d059b23636138190e2c7c470a48b10716aaa63`
+- `Leostryx-3.3.0-bypass.apk`: `c5039581b1a0eaf8077fde0e494433800f320d4582bcab93345d064d8e4e0da4`
+- `Leostryx-3.3.0-source.zip`: `68caec978058704a874c845a8fdd182904d0a5b616b8c78ea68fe5558bffbec8`
+- `leostryx-pc-bridge-3.3.0.zip`: `938d57d520bb3d15472ff5a2a3d0c02532bc72963f099e464b9f9cff97fb1b30`
+- Full checksum list is in `SHA256SUMS-3.3.0.txt`.
+<!-- /EN -->
+
+## v3.2.9 — 2026-12-24 (build 3209: вызов `agy-browser` / `exa` через `call_mcp_tool` для всех моделей и фикс обёртки Ninja для CMake 3.22.1)
 
 <!-- RU -->
 ### Исправлено
-- Восстановлен отсутствующий core `bin/liblanguage_server.so` в стандартной сборке: CI извлекает его из upstream standard APK и проверяет SHA-256 перед подписью.
-- Локализация AGENTS по умолчанию на упрощённый китайский; исправлено правило ответа на китайском.
+- **Доступ к `agy-browser` и `exa` для пользовательских моделей и провайдеров** (`agy_web_action.js`): обновлён `buildPrompt()` для быстрого действия `/web` — теперь промпт явно указывает вызывать lazy MCP-инструменты через `call_mcp_tool` (`ServerName: "agy-browser"`, `ToolName: "browser_open"` / `"browser_read"`, и `ServerName: "exa"`, `ToolName: "web_search_exa"` / `"web_fetch_exa"`), чтобы сторонние модели (DeepSeek и др.) не пытались звать их напрямую с ошибкой `unknown tool`.
+- **Совместимость `CMake 3.22.1` (glibc) и `Ninja` (bionic)** (`agy_tools.sh`):
+  - вместо симлинка на `$PREFIX/bin/ninja` создаётся обёртка `#!/system/bin/sh` (`unset LD_PRELOAD` и восстановление `LD_LIBRARY_PATH="$PREFIX/lib..."`), чтобы glibc-сборка Kitware CMake корректно запускала bionic `ninja`;
+  - в `op_verify()` проверка `$SDK/cmake/$ver/bin/cmake` (включая `3.22.1`) принимает как симлинк (`-L`), так и исполняемую обёртку (`-x`), а `ninja --version` проверяется с `env -u LD_LIBRARY_PATH`.
+- **Обновлена версия и кэш-бастинг WebView**: `versionName = 3.2.9`, `versionCode = 3209`, обновлены `?v=<sha8>` в `agy_lazy.js` и `index.html`.
+
+### Контрольные суммы сборки (SHA-256)
+- `Leostryx-3.2.9-standard.apk`: `7bfd13756d329f3bb84e2f14ddb054b429d8abad9b2f537b98f4453dc9dcc94d`
+- `Leostryx-3.2.9-bypass.apk`: `7d85eea6eaca96d13960c1998c3ad13dcd56c01b37a4abcf5ad622d71d30bccc`
+- Полный список (включая `Leostryx-3.2.9-source.zip`) — в `SHA256SUMS-3.2.9.txt`.
 <!-- /RU -->
 
 <!-- EN -->
 ### Fixed
-- Restored the missing `bin/liblanguage_server.so` core in the standard build: CI extracts it from the upstream standard APK and verifies SHA-256 before signing.
-- AGENTS defaults to Simplified Chinese and the Chinese reply rule was corrected.
+- **`agy-browser` & `exa` access for custom models and providers** (`agy_web_action.js`): updated `buildPrompt()` for `/web` to explicitly instruct models to invoke lazy MCP tools via `call_mcp_tool` (`ServerName: "agy-browser"`, `ToolName: "browser_open"` / `"browser_read"`, and `ServerName: "exa"`, `ToolName: "web_search_exa"` / `"web_fetch_exa"`), preventing custom models from calling them as top-level tools and failing with `unknown tool`.
+- **`CMake 3.22.1` (glibc) and `Ninja` (bionic) compatibility** (`agy_tools.sh`):
+  - replaced the `$PREFIX/bin/ninja` symlink inside the CMake SDK bin directory with a `#!/system/bin/sh` wrapper (`unset LD_PRELOAD`, restores `LD_LIBRARY_PATH="$PREFIX/lib..."`) so glibc Kitware CMake cleanly launches bionic `ninja`;
+  - updated `op_verify()` to accept either a symlink (`-L`) or an executable wrapper (`-x`) for `$SDK/cmake/$ver/bin/cmake` (including `3.22.1`) and run `ninja --version` with `env -u LD_LIBRARY_PATH`.
+- **Version bump & WebView cache-busting**: `versionName = 3.2.9`, `versionCode = 3209`, refreshed `?v=<sha8>` hashes in `agy_lazy.js` and `index.html`.
+
+### Build checksums (SHA-256)
+- `Leostryx-3.2.9-standard.apk`: `7bfd13756d329f3bb84e2f14ddb054b429d8abad9b2f537b98f4453dc9dcc94d`
+- `Leostryx-3.2.9-bypass.apk`: `7d85eea6eaca96d13960c1998c3ad13dcd56c01b37a4abcf5ad622d71d30bccc`
+- Full checksum list (including `Leostryx-3.2.9-source.zip`) is in `SHA256SUMS-3.2.9.txt`.
+<!-- /EN -->
+
+## v3.2.8 — 2026-12-23 (встроенный браузер агента, быстрый селектор моделей, холодный старт окружения, CMake 3.22.1, фикс `npx`/PATH, гифки/звуки ошибок и русские метки времени)
+
+<!-- RU -->
+### Добавлено
+- **Встроенный агентский браузер (`agy-browser`) и веб-действия** (`AgentBrowserActivity`, `AgentBrowserServer`, `agy-browser-mcp.js`, `agy_web_action.js`): MCP-инструменты `browser_open`, `browser_read`, `browser_click`, `browser_type`, `browser_eval_js`, `browser_screenshot`, `browser_back`, `browser_reload`, `browser_close` и быстрое действие `/web` в чате. `bin/agy-browser-mcp.js` включён в `assets/runtime/manifest.json`.
+- **Голосовая запись сообщений** (`agy_voice_recorder.js`): запись голосовых заметок прямо из поля ввода чата.
+- **Настоящий CMake 3.22.1 (ARM64)** (`agy_tools.sh`, `agy_tools.js`): добавлена установка официального Kitware `CMake 3.22.1` ARM64 (через `ld-linux-aarch64.so.1`), карточка и кнопка установки с зелёным бейджем статуса `Установлено 3.22.1` в разделе «Инструменты», поддержка пина `cmake=<ver>` в `.agy-toolchain` и явная пометка моста при замене.
+- **Видимые карточки диагностики ошибок (`agy_fix18.js`)**: информативные карточки с действиями («Повторить», «Сменить модель» и др.) для `empty_model_output`, `search_web` 404, остановки субагентов при рестарте сервера, конфликтов расписания и бинарных вложений.
+
+### Исправлено
+- **Гифка и звук при ошибке вместо уведомления о завершении** (`generated/main.js`, `agy_fun_notify.js`):
+  - добавлены авторитативные события ядра UI `agy:turn-finished` (из перехода `RUNNING → IDLE` в `wEd` с учётом `ExecutorTerminationReason.ERROR` / `USER_CANCELED` и последнего шага `errorMessage`) и `agy:cascade-finished` (из `Bmb` для фона и других чатов);
+  - отключён встроенный звук завершения `antigravityCascadeDone.mp3` в `Bmb`, когда каскад завершился с `ExecutorTerminationReason.ERROR`;
+  - на карточку ошибки над композером (`input-box-notification-card`) добавлена явная метка `data-agy-error-card="1"`, а `detectTurnError()` расширен на `.text-error` (bubble-режим `TCd`), `agy:empty-model-output`, видимый `#agy-empty-output-banner` и реальные RU/EN тексты ошибок ядра (`Agent execution terminated due to error`, «Выполнение агента завершилось с ошибкой», «Что-то пошло не так», квоты, `Error ID` / «Идентификатор ошибки»);
+  - добавлен снимок предсуществующих ошибок при отправке сообщения (старый баннер не отравляет следующий успешный ход), корректный сброс триггера при отмене пользователем (`USER_CANCELED`) и срабатывание при мгновенной ошибке без индикатора занятости.
+- **Настройки гифок и звука возвращены в «Оформление»** (`agy_fix14_settings.js`): после переезда системных уведомлений в «Общие» блок выбора гифок и звуков снова доступен в разделе «Оформление».
+- **Полный русский перевод относительных меток времени сообщений** (`generated/main.js`): под отправленным и завершённым сообщением вместо английских `just now` / `2 minutes ago` выводятся русские формы со склонениями («только что», «1 минуту назад», «2 минуты назад», «5 минут назад», часы/дни/недели/месяцы/годы); для английской локали сохранён оригинальный формат.
+- **Холодный старт окружения Android** (`assets/env/overlay/bin/bash`, `assets/env/overlay/etc/profile.d/60-agy-android.sh`, `assets/env/overlay/lib/daemon/executor.py`, `classes.dex`): все 10 переменных (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, `ANDROID_NDK_HOME`, `ANDROID_NDK_ROOT`, `ANDROID_CMAKE_HOME`, `JAVA_HOME`, `GRADLE_USER_HOME`, `LD_LIBRARY_PATH`, `BASH_ENV`, `ENV`) доступны с первого вызова `run_command` и в фоновых задачах `agy-daemon` без ручного `source`.
+- **Потеря `PATH` в дочернем `bash` (фикс `npx` / `modern-web-guidance` / `npm run` / `.venv`)** (`assets/env/overlay/bin/bash`, `assets/env/overlay/bin/agy-fix-paths`): обёртка `$PREFIX/bin/bash` больше не затирает унаследованный `PATH`, сохраняя добавленные родителем каталоги (`~/.npm/_npx/.../node_modules/.bin`, `.venv/bin`) перед базовыми `runtime/bin → usr/bin → /system/bin`; `agy-fix-paths` также прописывает `script-shell=$PREFIX/bin/bash` в `~/.npmrc`.
+- **Задержка открытия селектора моделей и выбора мышления** (`agy_providers.js`, `generated/patches/provider_model_groups.js`): введён единый кэш по ревизии (чтения моста `310 → 1`, `JSON.parse` `310 → 1`, `JSON.stringify` `187 → 0`) и защита `tick()` от лишних сканов DOM.
+- **Диагностика Shizuku** (`agy_tools.sh`): корректная классификация состояний (`OK` / `INACTIVE` / `PERMISSION_REQUIRED` / `UNAVAILABLE` / `TIMEOUT` / `FAIL`) и исправление маскирования кода возврата `timeout` (`124`), чтобы выключенный необязательный Shizuku не считался поломкой среды.
+- **Стабильность `empty_model_output` и ложные плашки над полем ввода** (`agy_fix18.js`): добавлен ограниченный автоповтор (`MAX_AUTO_RETRIES = 2`), а `scan()` теперь проверяет только реальные элементы ошибок/алертов/тостов, не реагируя на упоминания терминов в обычном тексте чата.
+- **Верстка и скролл в «Инструментах»** (`agy_tools.js`, `agy_ru.css`): компактные кнопки «Удалить» в OpenJDK и NDK всегда прижаты к низу карточки (над ними появляется «Выбрать»), нижняя панель действий переведена из `sticky` в обычный поток без перекрывающей рамки, для плавной прокрутки добавлены `content-visibility: auto` и `contain: layout style`.
+- **Чистый `bypass`-патч ядра `liblanguage_server.so`**: убраны 2 побочных байтовых патча из ранних тестовых сборок (отличие от `standard` — строго 15 байт проверки авторизации).
+
+### Контрольные суммы сборки (SHA-256)
+- `Leostryx-3.2.8-standard.apk`: `a607eefd1d928df5b96023b6fecbb167c3a99d30f463f93aadc5a26ec5523373`
+- `Leostryx-3.2.8-bypass.apk`: `aee36f00cf0a3928f1ca338915a04b105dafbe150316f58f3f831142e6378553`
+- Полный список (включая `Leostryx-3.2.8-source.zip`) — в `SHA256SUMS-3.2.8.txt`.
+<!-- /RU -->
+
+<!-- EN -->
+### Added
+- **Built-in agent browser (`agy-browser`) and `/web` quick action** (`AgentBrowserActivity`, `AgentBrowserServer`, `agy-browser-mcp.js`, `agy_web_action.js`): MCP tools `browser_open`, `browser_read`, `browser_click`, `browser_type`, `browser_eval_js`, `browser_screenshot`, `browser_back`, `browser_reload`, `browser_close` plus `/web` composer action. `bin/agy-browser-mcp.js` is tracked in `assets/runtime/manifest.json`.
+- **Voice message recording** (`agy_voice_recorder.js`): record voice notes directly from the chat composer.
+- **Real CMake 3.22.1 (ARM64)** (`agy_tools.sh`, `agy_tools.js`): official Kitware `CMake 3.22.1` ARM64 installation (via `ld-linux-aarch64.so.1`), dedicated UI card and green status badge (`Установлено 3.22.1` / `Installed 3.22.1`) in Tools, `.agy-toolchain` `cmake=<ver>` pinning, and explicit bridge labeling.
+- **Actionable error diagnostic cards (`agy_fix18.js`)**: visible cards with quick actions (Retry, Switch model, etc.) for `empty_model_output`, `search_web` 404, server-restart subagent stops, schedule early-termination conflicts, and unsupported binary attachments.
+
+### Fixed
+- **Error GIF & sound playing completion media instead** (`generated/main.js`, `agy_fun_notify.js`):
+  - added authoritative UI-engine events `agy:turn-finished` (from `wEd` `RUNNING → IDLE` transition with `ExecutorTerminationReason.ERROR` / `USER_CANCELED` and trailing `errorMessage` inspection) and `agy:cascade-finished` (from `Bmb` for background/other-chat cascades);
+  - muted built-in `antigravityCascadeDone.mp3` playback in `Bmb` when a cascade ends with `ExecutorTerminationReason.ERROR`;
+  - tagged `input-box-notification-card` with `data-agy-error-card="1"` when displaying errors and expanded `detectTurnError()` to cover `.text-error` (`TCd` chat bubbles), `agy:empty-model-output`, visible `#agy-empty-output-banner`, and real RU/EN core error strings (`Agent execution terminated due to error`, `Something went wrong`, quota messages, `Error ID`, etc.);
+  - snapshotted pre-existing errors on send so stale error banners never poison a subsequent successful turn, disarmed on `USER_CANCELED`, and handled instant errors before busy indicators appear.
+- **GIF & sound settings restored to Appearance** (`agy_fix14_settings.js`): after general notifications moved to General, the GIF/sound configuration panel is back inside Appearance.
+- **Full Russian localization of relative message timestamps** (`generated/main.js`): localized `just now` and all relative intervals (minutes, hours, days, weeks, months, years) with proper Russian plural forms while keeping English untouched for EN locale.
+- **Android environment cold start** (`assets/env/overlay/bin/bash`, `assets/env/overlay/etc/profile.d/60-agy-android.sh`, `assets/env/overlay/lib/daemon/executor.py`, `classes.dex`): all 10 Android/Java/Gradle/NDK/CMake environment variables are present on the very first `run_command` call after restart and in `agy-daemon` background tasks.
+- **Child `bash` wiping inherited `PATH` (`npx` / `modern-web-guidance` / `npm run` / `.venv`)** (`assets/env/overlay/bin/bash`, `assets/env/overlay/bin/agy-fix-paths`): `$PREFIX/bin/bash` now preserves extra caller `PATH` segments (`~/.npm/_npx/.../node_modules/.bin`, `.venv/bin`) ahead of `runtime/bin → usr/bin → /system/bin`; `agy-fix-paths` also configures `script-shell=$PREFIX/bin/bash` in `~/.npmrc`.
+- **Model selector & thinking-effort picker lag** (`agy_providers.js`, `generated/patches/provider_model_groups.js`): unified revision-based cache (`310 → 1` bridge reads, `310 → 1` `JSON.parse`, `187 → 0` `JSON.stringify`) and guarded `tick()` against redundant DOM scans.
+- **Shizuku diagnostics** (`agy_tools.sh`): proper status classification (`OK` / `INACTIVE` / `PERMISSION_REQUIRED` / `UNAVAILABLE` / `TIMEOUT` / `FAIL`) and fixed exit-code `124` timeout masking so disabled optional Shizuku is not treated as a broken environment.
+- **`empty_model_output` stability & false error cards over the composer** (`agy_fix18.js`): bounded auto-retry (`MAX_AUTO_RETRIES = 2`) and restricted `scan()` to actual error/alert/toast elements instead of chat prose.
+- **Tools screen layout & scroll smoothness** (`agy_tools.js`, `agy_ru.css`): compact bottom-aligned Delete buttons in OpenJDK/NDK cards (with Select stacked above), removed `position: sticky` and floating border/background from the bottom action bar so it no longer overlaps content, and added `content-visibility: auto` + `contain: layout style` for smoother scrolling.
+- **Clean `bypass` core patch (`liblanguage_server.so`)**: removed 2 unintended byte patches from early test builds (diff vs `standard` is strictly the 15-byte auth check patch).
+
+### Build checksums (SHA-256)
+- `Leostryx-3.2.8-standard.apk`: `a607eefd1d928df5b96023b6fecbb167c3a99d30f463f93aadc5a26ec5523373`
+- `Leostryx-3.2.8-bypass.apk`: `aee36f00cf0a3928f1ca338915a04b105dafbe150316f58f3f831142e6378553`
+- Full checksum list (including `Leostryx-3.2.8-source.zip`) is in `SHA256SUMS-3.2.8.txt`.
+<!-- /EN -->
+
+## v3.2.7 — 2026-12-22 (ядро 2.41.2, Swarm, Remote Control, безопасность, превью localhost и уменьшение APK)
+
+<!-- RU -->
+### Обновлено ядро
+- **Обновлено ядро `liblanguage_server.so` и база веб-клиента до `2.41.2`** (сборка ядра от `2026-12-19`, `main.js` 9,9 → 15,0 МБ, `compiled_tailwind.css` 236 → 442 КБ, новые переводы `i18n/*`, `prism/components/*`, иконки, голоса и адаптация `agy_2412_adapt.css` / `agy_2412_popups.js`). В обоих вариантах снята проверка `enable-developer-mode` в `SetMendelFlagOverrides` для работы Swarm.
+
+### Добавлено
+- **Поддержка Swarm**: Mendel overrides (`enable-native-swarm`, `enable-sidecars`, `enable-swarm-overview`, `enable-swarm-graph-tab`, `enable-swarm-monitor`, `enable-remote-swarm-pill`, `enable-swarm-raw-tab`).
+- **Изолированное превью localhost**: `LoopbackPreviewProxy`, `SandboxPreviewActivity`, `PreviewBridge` (`window.AgyPreview`), `agy_preview.js`.
+- **Плоский селектор «модель + усилие»**, главный экран и доставка Queue/Steer (`agy_home_ux.js`), Remote Control (`RemoteAuthBridge` с EC P-256 в Keystore, биометрия/PIN, QR-сканер), меню `+` / `hub` / полноэкранный режим в Артефактах, отладочная сводка `op_debuginfo`, фильтр 152 рабочих плагинов.
+
+### Исправлено и усилено
+- Задвоение кнопки в Артефактах, CSP для вкладки `🐝 Swarm` (`AppHtmlInjector`), выбор мышления в селекторе, название приложения `Leostryx` без версии, правки `agy_paths.js` / `agy_code_editor.js` / `agy_customizations.js` / `agy_plugins_ru.js`.
+- **Безопасность**: пиннинг сертификата ядра (`CoreReadyProbe`, `CorePinnedTrustManager`), блок служебных портов для iframe, усиление `SystemGatewayServer`, `AgyGateway`, `AgyShade`, `LocalAssetServer`, `agy-clean-shizuku`, `agy-daemon`, `agy-upgrade`.
+- **Размер APK**: уменьшен с 382 МБ до 192 МБ (`liblanguage_server.so` в DEFLATE, удалены `armeabi-v7a` и лишние ресурсы).
+
+### Контрольные суммы сборки (SHA-256)
+- `Leostryx-3.2.7-standard.apk`: `0c59e0454e186e8fa81325f53ab74a535b1ba754111d78dd5b372e7599935c7b`
+- `Leostryx-3.2.7-bypass.apk`: `44591ef3a8ca7664ed36299552e74e8eaba66a200e0f668b3d8abf0cb26bf1d3`
+- Полный список (включая `Leostryx-3.2.7-source.zip`) — в `SHA256SUMS-3.2.7.txt`.
+<!-- /RU -->
+
+<!-- EN -->
+### Core update
+- **Updated `liblanguage_server.so` and web client base to `2.41.2`** (`2026-12-19` core build, `main.js` 9.9 → 15.0 MB, `compiled_tailwind.css` 236 → 442 KB, new `i18n/*`, `prism/components/*`, icons, voices, and `agy_2412_adapt.css` / `agy_2412_popups.js`). Both variants bypass `enable-developer-mode` in `SetMendelFlagOverrides` for Swarm.
+
+### Added
+- **Swarm support**: Mendel overrides (`enable-native-swarm`, `enable-sidecars`, `enable-swarm-overview`, `enable-swarm-graph-tab`, `enable-swarm-monitor`, `enable-remote-swarm-pill`, `enable-swarm-raw-tab`).
+- **Isolated localhost preview**: `LoopbackPreviewProxy`, `SandboxPreviewActivity`, `PreviewBridge` (`window.AgyPreview`), `agy_preview.js`.
+- **Flat model + thinking selector**, Home "Waiting for your reply" & Queue/Steer delivery (`agy_home_ux.js`), Remote Control (`RemoteAuthBridge` EC P-256 Keystore, biometric/PIN, QR scanner), Artifacts `+` / `hub` / fullscreen, `op_debuginfo`, and 152 mobile-ready plugins.
+
+### Fixed & Hardened
+- Duplicate Artifacts button, Swarm tab CSP (`AppHtmlInjector`), model-selector thinking-effort clicks, version-free `Leostryx` app label, and `agy_paths.js` / `agy_code_editor.js` / `agy_customizations.js` / `agy_plugins_ru.js` fixes.
+- **Security**: core cert SHA-256 pinning (`CoreReadyProbe`, `CorePinnedTrustManager`), loopback iframe service-port blocking, `SystemGatewayServer`/`AgyGateway`/`AgyShade`/`LocalAssetServer` and CLI hardening (`agy-clean-shizuku`, `agy-daemon`, `agy-upgrade`).
+- **APK size**: reduced from 382 MB to 192 MB (DEFLATE `liblanguage_server.so`, dropped `armeabi-v7a` and unused assets).
+
+### Build checksums (SHA-256)
+- `Leostryx-3.2.7-standard.apk`: `0c59e0454e186e8fa81325f53ab74a535b1ba754111d78dd5b372e7599935c7b`
+- `Leostryx-3.2.7-bypass.apk`: `44591ef3a8ca7664ed36299552e74e8eaba66a200e0f668b3d8abf0cb26bf1d3`
+- Full checksum list (including `Leostryx-3.2.7-source.zip`) is in `SHA256SUMS-3.2.7.txt`.
 <!-- /EN -->
 
 ## v3.2.6 — 2026-12-14 (build 106: сохранение AGENTS.md при смене ядра, быстрый редактор в Артефактах, загрузка из документа и фикс ленивых экранов настроек)

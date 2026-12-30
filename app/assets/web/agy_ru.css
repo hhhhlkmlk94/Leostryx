@@ -1,0 +1,2570 @@
+
+/* Antigravity RU — targeted fixes on top of the original 2.4.1 bundle.
+   Every rule is scoped to one concrete component; no global containers. */
+
+/* Login card: in 2.4.1 the card is a fixed 480px inside a shrink-to-fit flex
+   column, so on phones narrower than ~530px it overflows the screen and its
+   rounded corners and side padding end up off-screen (edge-to-edge buttons).
+   Cap the panel to the viewport minus a 16px gutter on each side. */
+.entrance-auth-panel {
+  width: min(480px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+.entrance-auth-panel > div {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Usage sheet: the inline "Refreshing…" row and its separator are taken out of
+   the layout (agy_ru.js shows the status in the header row instead), so the
+   sheet keeps one height. The tall empty-state variant (flex-col) is kept. */
+[data-testid="model-quota-refreshing"]:not(.flex-col),
+[data-testid="model-quota-refreshing"]:not(.flex-col) + * {
+  display: none !important;
+}
+.agy-usage-refreshing {
+  position: fixed;
+  z-index: 2147483000;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--muted-foreground, #9d9d9d);
+}
+.agy-usage-spin {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: agy-usage-spin .8s linear infinite;
+}
+@keyframes agy-usage-spin { to { transform: rotate(360deg); } }
+
+/* Russian does not use Title Case: Tailwind `capitalize` turns "По умолчанию"
+   into "По Умолчанию". Only text-transform, only for the Russian UI. */
+html[data-agy-language="ru"] .capitalize {
+  text-transform: none !important;
+}
+
+/* Chat input: 2.4.1 expands/collapses the toolbar and the project row with an
+   animated grid-template-rows (0fr <-> 1fr) inside overflow:hidden. On Mali
+   WebViews that region is sometimes left unpainted (black rectangle over the
+   placeholder and toolbar when the keyboard opens). Show/hide instantly here;
+   only this component is affected. */
+[data-testid="agent-input-box"] .grid[class*="transition-[grid-template-rows]"],
+[data-testid="agent-input-box"] .grid[style*="grid-template-rows"] {
+  transition: none !important;
+}
+
+/* ---- Unified Glass & Theme Variables (Release 3.1.0) -------------------- */
+/* Fallback values. Exact RGBA is set by updateGlassTheme() in agy_ru.js.
+   Dark: theme background at 96% (fix4 C10; was 88%, text read through menus), no accent in the fill.
+   Light: theme background at 95% (fix4 C10; was 82%) with a slight accent wash — never mixed
+   toward black (that reads as a grey film on every light theme). */
+:root,
+html.light,
+html:not(.dark),
+body.theme-light,
+body:not(.dark) {
+  --agy-glass-surface: color-mix(in srgb,
+    color-mix(in srgb, var(--background, #ffffff) 94%, var(--primary, #0b84ff)) 95%,
+    transparent);
+  --agy-glass-border: color-mix(in srgb, var(--primary, #0b84ff) 25%, rgba(0, 0, 0, 0.14));
+  --agy-glass-shadow: 0 14px 38px -4px rgba(0, 0, 0, 0.14);
+  --agy-glass-item-hover: color-mix(in srgb, var(--primary, #0b84ff) 14%, transparent);
+  --agy-glass-item-active: color-mix(in srgb, var(--primary, #0b84ff) 24%, transparent);
+  /* Плотная 100% непрозрачная поверхность для выпадающих списков */
+  --agy-glass-surface-dense: #ffffff;
+  /* Тень для плотных списков: ближний слой даёт чёткую границу по периметру,
+     дальний — глубину. Базовая --agy-glass-shadow для светлой темы слишком
+     мягкая (0.14), из-за неё список визуально сливался со страницей. */
+  --agy-glass-shadow-dense: 0 2px 8px rgba(0, 0, 0, 0.16),
+    0 8px 32px rgba(0, 0, 0, 0.12);
+  --popover: var(--card, var(--background, #ffffff));
+}
+
+/* Dark theme: ровно фон темы, плотность 96% (fix4 C10) — чистая прозрачность без blur.
+   Акцент в поверхность НЕ подмешивается: оттенок стекла обязан совпадать
+   с фоном темы, --primary остаётся в рамке/ховере/тени. */
+.dark,
+html.dark:not(:has(body.theme-light)),
+body.dark,
+body.theme-dark {
+  --agy-glass-surface: color-mix(in srgb, color-mix(in srgb, var(--background, #18181c) 84%, #ffffff) 93%, transparent);
+  --agy-glass-border: color-mix(in srgb, var(--primary, #a3e635) 26%, rgba(255, 255, 255, 0.14));
+  --agy-glass-shadow: 0 18px 46px -6px rgba(0, 0, 0, 0.52);
+  --agy-glass-item-hover: color-mix(in srgb, var(--primary, #a3e635) 15%, transparent);
+  --agy-glass-item-active: color-mix(in srgb, var(--primary, #a3e635) 26%, transparent);
+  --agy-glass-surface-dense: color-mix(in srgb, color-mix(in srgb, var(--background, #18181c) 78%, #ffffff) 97%, transparent);
+  --agy-glass-shadow-dense: 0 2px 10px rgba(0, 0, 0, 0.6),
+    0 10px 36px rgba(0, 0, 0, 0.45);
+  --popover: var(--card, var(--background, #18181c));
+}
+
+/* Light theme: фон темы + лёгкий акцент, без затемнения в серый.
+   Чёрная подмесь выглядела одинаковой плёнкой на любой светлой теме. */
+html.light,
+body.light,
+body.theme-light {
+  --agy-glass-surface: color-mix(in srgb,
+    color-mix(in srgb, var(--background, #ffffff) 94%, var(--primary, #0b84ff)) 95%,
+    transparent);
+  --agy-glass-border: color-mix(in srgb, var(--primary, #0b84ff) 25%, rgba(0, 0, 0, 0.14));
+  --agy-glass-shadow: 0 14px 38px -4px rgba(0, 0, 0, 0.14);
+  --agy-glass-item-hover: color-mix(in srgb, var(--primary, #0b84ff) 14%, transparent);
+  --agy-glass-item-active: color-mix(in srgb, var(--primary, #0b84ff) 24%, transparent);
+  --agy-glass-surface-dense: #ffffff;
+  --agy-glass-shadow-dense: 0 2px 8px rgba(0, 0, 0, 0.16),
+    0 8px 32px rgba(0, 0, 0, 0.12);
+  --popover: var(--card, var(--background, #ffffff));
+}
+
+/* Стиль: цвет выбранной темы + чистая прозрачность, БЕЗ backdrop-filter/blur (не мутное стекло). */
+/* Native modal dialogs & bottom sheets: чистая прозрачность в обеих темах */
+[role="dialog"],
+[role="dialog"][data-state="open"],
+[data-radix-dialog-content],
+[data-testid="bottom-sheet"] {
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Fix keyboard hide filling & smooth chat transitions */
+html,
+body,
+#root,
+.h-\[100dvh\],
+[class*="h-[100dvh]"] {
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+}
+
+/* The page itself never scrolls — only inner containers do.
+   Android pans the visual viewport when an input gets focus while the keyboard
+   animates. With a scrollable document that pan moved the WHOLE chat, so the
+   chat looked like it detached from its container and slid under the keyboard.
+   The app shell is already `h-[100dvh] overflow-hidden`, so locking the document
+   changes nothing else. */
+html,
+body,
+#root {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+/* Scroll chaining: when the message list reaches its end the scroll used to be
+   handed over to the ancestor container (same "detaching" effect). */
+[data-testid="conversation-view"],
+[data-testid="autoscroll-viewport"],
+[data-testid="agent-input-box"] {
+  overscroll-behavior: contain !important;
+}
+/* THE chat-scroll bug. `conversation-view` is `flex-col h-full overflow-y-auto`
+   and holds BOTH the message list (autoscroll-viewport) and the composer
+   (agent-input-box, shrink-0) as siblings. So it is a second, outer scroller
+   that contains the caret's ancestor. When the IME opens, Chromium scrolls the
+   nearest scrollable ancestor to keep the caret visible — it scrolls THIS box,
+   so the whole chat slides up and looks detached from the container, while the
+   keyboard stays put. The document never scrolls, which is why the html/body
+   overflow locks and installScrollGuard had no effect.
+   The real scroller is autoscroll-viewport (the message list), and the composer
+   is NOT inside it, so with this box unscrollable there is nothing for the
+   browser to pan. */
+[data-testid="conversation-view"] {
+  max-height: var(--agy-chat-visible-height, 100%);
+  overflow: hidden !important;
+}
+
+[data-testid="running-items-panel"] [class*="max-h-32"],
+[data-testid="running-items-panel"] .overflow-y-auto {
+  max-height: 105px !important;
+}
+
+/* Fix Base UI scroll-lock shifting page left and showing blank stripe on the right.
+   Base UI JS sets scrollbar-gutter:stable inline on documentElement.style — that
+   reserves gutter space and causes the phantom right stripe. Overriding it with
+   !important (stylesheet beats inline) removes the reservation entirely. */
+html[data-base-ui-scroll-locked],
+html[data-base-ui-scroll-locked] body,
+html,
+body {
+  width: 100% !important;
+  max-width: 100vw !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+html[data-base-ui-scroll-locked] {
+  scrollbar-gutter: auto !important;
+  overflow-y: hidden !important;
+  overflow-x: hidden !important;
+}
+html[data-base-ui-scroll-locked] body {
+  position: static !important;
+  top: 0 !important;
+}
+
+/* Compact menus & Glass Popovers (Задачи 1 и 2) */
+[data-testid="bottom-sheet"].agy-compact-sheet {
+  position: fixed !important;
+  right: auto !important;
+  height: auto !important;
+  width: max-content;
+  max-width: min(340px, calc(100vw - 16px)) !important;
+  min-width: 0 !important;
+  padding: 6px !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+  transition: opacity 120ms ease-out !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+[data-testid="bottom-sheet"].agy-compact-sheet[data-starting-style],
+[data-testid="bottom-sheet"].agy-compact-sheet[data-ending-style] { opacity: 0; }
+[data-testid="bottom-sheet"].agy-compact-sheet > div:first-child:has(> [data-testid="bottom-sheet-grabber"]),
+[data-testid="bottom-sheet"].agy-compact-sheet [data-testid="bottom-sheet-grabber"] { display: none !important; }
+[data-testid="bottom-sheet"].agy-compact-sheet :is(div, ul, section):not([role]) {
+  background-color: transparent !important;
+}
+[data-testid="bottom-sheet"].agy-compact-sheet :is(button, [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) {
+  min-height: 0 !important;
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+  gap: 10px !important;
+}
+[data-testid="bottom-sheet"].agy-compact-sheet.agy-tight-menu :is(button, [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) {
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+}
+[data-testid="bottom-sheet"].agy-compact-sheet :is([aria-selected="true"], [data-highlighted], [data-state="checked"], [aria-checked="true"]) {
+  background-color: var(--agy-glass-item-hover) !important;
+}
+[data-testid="bottom-sheet"].agy-compact-sheet :is(svg, img) { width: 15px; height: 15px; }
+
+/* Bottom sheet backdrop: fully transparent so the frosted glass renders directly over the page */
+[data-testid="bottom-sheet-backdrop"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Universal Glass Popovers: menus, selects, radix poppers */
+:is(
+  [role="menu"],
+  [role="listbox"],
+  [data-select-popup],
+  [data-testid="context-menu-popup"],
+  [class*="animate-slideIn"],
+  .z-\[6000\] > *,
+  [data-radix-popper-content-wrapper] > *,
+  [data-radix-menu-content],
+  [data-radix-select-content],
+  .typeahead-popover,
+  #typeahead-menu,
+  #agy-font-dropdown,
+  [data-mention-menu]
+) {
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  border-radius: 12px !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  max-width: calc(100vw - 12px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Убираем «подпрыгивание» popup'ов при открытии и позиционировании:
+   Radix Popper wrapper не должен анимировать перемещение, а сами списки
+   плавно проявляются через opacity без паразитных вертикальных сдвигов. */
+[data-radix-popper-content-wrapper] {
+  transition: none !important;
+  animation: none !important;
+}
+:is(
+  [role="menu"],
+  [data-radix-menu-content],
+  [data-radix-select-content],
+  [data-select-popup],
+  [data-testid="context-menu-popup"],
+  [class*="animate-slideIn"],
+  .animate-overview-panel
+) {
+  animation: none !important;
+  transform: none !important;
+  transition: opacity 100ms ease-out !important;
+}
+[class*="animate-slideIn"][data-starting-style],
+[class*="animate-slideIn"][data-ending-style],
+[class*="animate-slideIn"][data-side][data-starting-style],
+[class*="animate-slideIn"][data-side][data-ending-style],
+.animate-overview-panel[data-starting-style],
+.animate-overview-panel[data-ending-style] {
+  opacity: 0 !important;
+  transform: none !important;
+}
+
+/* Слэш-меню ("/"): скрываем избыточный ярлык источника плагина справа,
+   чтобы не было 3 длинных накладывающихся кусков текста в строке */
+[data-mention-menu] [data-testid="menu-option-trailing-label"] {
+  display: none !important;
+}
+[data-mention-menu] [data-testid="menu-option-label"] {
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+}
+[data-mention-menu] [data-testid="menu-option-description"] {
+  opacity: 0.75 !important;
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+/* Избегаем двойного слоя стекла: внутренний список role="listbox" и дочерние контейнеры внутри data-select-popup прозрачны */
+[data-select-popup] [role="listbox"],
+[data-select-popup] > [role="listbox"],
+[data-select-popup] > div,
+[data-select-popup] :is(div, ul, section):not([role="option"]):not([data-highlighted]):not([aria-selected="true"]),
+[role="menu"] > div:not([role="menuitem"]):not([role="menuitemradio"]):not([role="menuitemcheckbox"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Подменю (вложенные выпадающие списки и подпункты) — фирменное жидкое стекло */
+[role="menu"] [role="menu"],
+[data-radix-menu-content] [role="menu"],
+[data-radix-popper-content-wrapper] [role="menu"],
+[data-radix-popper-content-wrapper] [data-radix-menu-content] {
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  border-radius: 12px !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Пункт меню/списка: подпись может переноситься, значение справа не сжимается в ноль (из архива 02_popups_and_menus_layout.css) */
+[role="menuitem"] > span:first-child,
+[role="menuitemradio"] > span:first-child,
+[role="option"] > span:first-child {
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+}
+[role="menuitem"] .ml-auto,
+[role="menuitemradio"] .ml-auto {
+  flex: 0 0 auto !important;
+  max-width: 46% !important;
+}
+[data-testid="group-by-submenu-trigger"],
+[data-testid="sort-by-submenu-trigger"],
+[data-testid="display-submenu-trigger"],
+[data-testid="filter-submenu-trigger"] {
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  text-overflow: clip !important;
+}
+
+/* Shield and Subagents popovers — styled with glass but aligned to context window width */
+#agy-shield,
+#agy-ctx-popup,
+#agy-subagents-popover,
+[data-testid='lifted-context-menu'] {
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  border-radius: 16px !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+  z-index: 9000 !important;
+}
+
+[data-testid='lifted-context-menu-preview'] {
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  border-radius: 8px !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  z-index: 9000 !important;
+}
+
+/* Provider settings page: seamless glass host so the modal/sheet frosted glass
+   shines through, and its cards & dropdown list (API type picker) are glass like every popup. */
+.agy-providers,
+.agy-providers-host {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.agy-providers .agy-pv-card {
+  background: var(--agy-glass-surface) !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.agy-providers .agy-pv-ddlist {
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.agy-providers .agy-pv-ddlist .agy-pv-opt:hover,
+.agy-providers .agy-pv-ddlist .agy-pv-opt.sel {
+  background: var(--agy-glass-item-hover) !important;
+}
+
+/* Universal: clear opaque backgrounds of ALL inner layers inside any glass
+   popup (menus, selects, popovers, compact sheets, dialogs). Items keep their
+   own hover styling via the item rules below. */
+:is(
+  [role="menu"],
+  [role="listbox"],
+  [data-select-popup],
+  [data-testid="context-menu-popup"],
+  [class*="animate-slideIn"],
+  .z-\[6000\] > *,
+  [data-radix-popper-content-wrapper] > *,
+  [data-radix-menu-content],
+  [data-radix-select-content],
+  [role="dialog"],
+  [data-radix-dialog-content],
+  [data-testid="bottom-sheet"],
+  [data-testid="model-selector-panel"],
+  #agy-shield,
+  #agy-ctx-popup,
+  #agy-subagents-popover,
+  #typeahead-menu,
+  #agy-font-dropdown
+) :is(div, ul, section, header, nav, main, footer, span, td):not([data-testid="in-tab-sidebar-overlay"]):not([role="menu"]):not([role="menuitem"]):not([role="option"]):not([role="menuitemradio"]):not([role="menuitemcheckbox"]):not([data-testid="model-selector-item"]):not([class*="badge"]):not([class*="tag"]):not([data-active="true"]):not(.agy-pv-opt):not(.agy-pv-ddlist):not(.agy-compact-ddlist):not(.agy-themed-menu):not(.agy-t-bar):not([class*="bg-"] > button):not(button):not([style*="background"]):not([style*="background-color"]):not([data-color]):not([data-color-value]):not(.color-swatch):not([class*="swatch"]):not([class*="picker"]):not([data-agy-color-picker]):not([data-agy-color-picker] *):not([data-agy-cp-sv]):not([data-agy-cp-sv] *):not([data-agy-cp-hue]):not([data-agy-cp-hue] *) {
+  background-color: transparent !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Individual items inside popups: translucent tint, not opaque fill */
+:is(
+  [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"],
+  [data-testid="model-selector-item"]
+) {
+  background-color: transparent !important;
+}
+:is(
+  [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"],
+  [data-testid="model-selector-item"]
+)[data-highlighted],
+:is(
+  [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"],
+  [data-testid="model-selector-item"]
+)[data-active="true"] {
+  background-color: var(--agy-glass-item-hover) !important;
+}
+
+:is(
+  [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"],
+  [data-testid="model-selector-item"]
+)[aria-selected="true"],
+:is(
+  [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"],
+  [data-testid="model-selector-item"]
+)[data-state="checked"] {
+  background-color: var(--agy-glass-item-active) !important;
+}
+
+:is(
+  [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"],
+  [data-testid="model-selector-item"]
+)[aria-selected="true"] svg,
+:is(
+  [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"],
+  [data-testid="model-selector-item"]
+)[data-state="checked"] svg {
+  color: var(--primary, #a3e635) !important;
+}
+
+/* Menu items inside popovers */
+:is(
+  .z-\[6000\] > *,
+  [data-testid="context-menu-popup"],
+  [data-radix-popper-content-wrapper] > *,
+  [data-radix-menu-content],
+  [data-radix-select-content]
+) :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], button:not([class*="tab"])) {
+  min-height: 0 !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+:is(
+  .z-\[6000\] > *,
+  [data-testid="context-menu-popup"],
+  [data-radix-popper-content-wrapper] > *,
+  [data-radix-menu-content],
+  [data-radix-select-content]
+) :is([data-highlighted], [aria-selected="true"], [data-active="true"]) {
+  background-color: var(--agy-glass-item-hover) !important;
+}
+
+/* Native Model Selector Bottom Sheet Glass Style */
+[data-testid="bottom-sheet"]:has([data-testid*="model-selector"]) {
+  background: var(--background, #18181c) !important;
+  background-color: var(--background, #18181c) !important;
+  border-top: none !important;
+  border-radius: 18px 18px 0 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-testid="bottom-sheet"] div:not([data-testid="in-tab-sidebar-overlay"]):not([data-testid="model-selector-item"]):not([data-testid="model-selector-effort-group"]) {
+  background-color: transparent !important;
+}
+
+/* Model selector panel specific glass layout */
+[data-testid="model-selector-panel"] {
+  max-height: min(460px, calc(100vh - 120px)) !important;
+  overflow-y: auto !important;
+}
+
+[data-testid="model-selector-panel"] [data-testid="model-selector-item"] {
+  border-radius: 8px !important;
+  padding: 7px 10px !important;
+  transition: background-color 100ms ease !important;
+}
+
+[data-testid="model-selector-panel"] [data-testid="model-selector-item"]:hover,
+[data-testid="model-selector-panel"] [data-testid="model-selector-item"][data-highlighted],
+[data-testid="model-selector-panel"] [data-testid="model-selector-item"][aria-selected="true"] {
+  background-color: var(--agy-glass-item-hover) !important;
+}
+[data-testid="model-selector-panel"] [class*="from-card"] {
+  --tw-gradient-from: transparent !important;
+}
+/* Sort menu popover: main.js uses .agy-narrow-menu instead of Tailwind !w-56 */
+.agy-narrow-menu,
+.z-\[6000\] .agy-narrow-menu {
+  min-width: 148px !important;
+  width: max-content !important;
+  max-width: min(210px, calc(100vw - 16px)) !important;
+}
+
+/* Attachments: горизонтальная лента с прокруткой (до 10 файлов) строго в панели вложений */
+[data-testid="agent-input-box"] [id*="agentSidePanelInputBox"],
+[data-testid="agent-input-box"] .relative.w-full {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: visible !important;
+  width: 100% !important;
+}
+
+[data-testid="agent-input-box"] div.border-b:has([data-testid="input-attachment"]) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 6px 4px !important;
+  gap: 8px !important;
+  scrollbar-width: thin !important;
+}
+[data-testid="agent-input-box"] div.border-b:has([data-testid="input-attachment"]) > * {
+  flex-shrink: 0 !important;
+}
+[data-testid="agent-input-box"] div.border-b:has([data-testid="input-attachment"])::-webkit-scrollbar {
+  height: 3px;
+}
+[data-testid="agent-input-box"] div.border-b:has([data-testid="input-attachment"])::-webkit-scrollbar-thumb {
+  background: rgba(127, 127, 127, 0.35);
+  border-radius: 3px;
+}
+
+[data-testid="agent-input-box"] .relative.w-full > div:not(.border-b) {
+  display: block !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  visibility: visible !important;
+}
+[data-testid="agent-input-box"] [contenteditable="true"] {
+  min-height: 24px !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: thin !important;
+  word-break: break-word !important;
+  visibility: visible !important;
+}
+
+/* Горизонтальная лента прикрепленных файлов в отправленных сообщениях чата */
+[data-testid="user-input-step"] div.relative.flex.mb-2:has(img),
+[data-testid="user-input-step"] div.mb-2:has([data-testid="user-message-document-chip"]) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  max-width: 100% !important;
+  gap: 8px !important;
+  padding-bottom: 4px !important;
+  scrollbar-width: thin !important;
+}
+[data-testid="user-input-step"] div.relative.flex.mb-2:has(img) > *,
+[data-testid="user-input-step"] div.mb-2:has([data-testid="user-message-document-chip"]) > * {
+  flex-shrink: 0 !important;
+}
+[data-testid="user-input-step"] div.relative.flex.mb-2:has(img)::-webkit-scrollbar,
+[data-testid="user-input-step"] div.mb-2:has([data-testid="user-message-document-chip"])::-webkit-scrollbar {
+  height: 3px;
+}
+[data-testid="user-input-step"] div.relative.flex.mb-2:has(img)::-webkit-scrollbar-thumb,
+[data-testid="user-input-step"] div.mb-2:has([data-testid="user-message-document-chip"])::-webkit-scrollbar-thumb {
+  background: rgba(127, 127, 127, 0.35);
+  border-radius: 3px;
+}
+
+/* Attachments like Out27: square 96x96 tiles for all files (photos, videos,
+   documents) with preview / icon badge on top (72px) and "×" strip (24px) below. */
+[data-testid="input-attachment"] {
+  display: flex !important;
+  flex: 0 0 96px !important;
+  flex-shrink: 0 !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 96px !important;
+  height: 96px !important;
+  min-width: 96px !important;
+  min-height: 96px !important;
+  max-width: 96px !important;
+  max-height: 96px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  vertical-align: top;
+  box-sizing: border-box !important;
+}
+[data-testid="input-attachment"] > :first-child {
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  flex: 0 0 72px !important;
+}
+[data-testid="input-attachment"] img {
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+  border-radius: 0 !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+[data-testid="input-attachment"] > :first-child > div,
+[data-testid="input-attachment"] > div:first-child {
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+  padding: 4px 6px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+}
+[data-testid="input-attachment"] > :first-child span,
+[data-testid="input-attachment"] > div:first-child span {
+  max-width: 84px !important;
+  font-size: 10px !important;
+  text-align: center !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+[data-testid="input-attachment-remove"] {
+  position: static !important;
+  opacity: 1 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  flex: 0 0 24px !important;
+  border-radius: 0 !important;
+  border-top: 1px solid var(--border, rgba(127,127,127,.3)) !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+[data-testid="input-attachment-remove"] svg { width: 12px !important; height: 12px !important; }
+
+/* Menus: narrow vertical cards like Out27; a value next to a label wraps
+   under it instead of widening the card. */
+.z-\[6000\] > [role="menu"] [role="menuitem"] { flex-wrap: wrap !important; row-gap: 0 !important; }
+.z-\[6000\] > [role="menu"] [role="menuitem"] > span:not(:first-child) { white-space: normal !important; }
+
+/* Slash / actions / mention list (компактный вид, пояснение действия, адаптивность к экрану) */
+#typeahead-menu.agy-typeahead {
+  max-width: min(440px, calc(100vw - 16px)) !important;
+  width: auto !important;
+  border-radius: 14px !important;
+  background: var(--agy-glass-surface, rgba(25, 25, 25, 0.94)) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: none !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45) !important;
+  padding: 4px !important;
+  overflow: hidden !important;
+}
+/* Keep an empty suggestion portal from drawing a pill while its rows mount. */
+#typeahead-menu.agy-typeahead:empty,
+#typeahead-menu.agy-typeahead:has(> ul:only-child:empty) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#typeahead-menu.agy-typeahead ul {
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none !important;
+  max-height: min(42vh, 320px) !important;
+  overflow-y: auto !important;
+}
+#typeahead-menu.agy-typeahead li,
+#typeahead-menu.agy-typeahead [role="option"] {
+  min-height: 0 !important;
+  padding: 5px 10px !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  transition: background 0.12s ease !important;
+}
+#typeahead-menu.agy-typeahead li:hover,
+#typeahead-menu.agy-typeahead [role="option"]:hover,
+#typeahead-menu.agy-typeahead li[aria-selected="true"],
+#typeahead-menu.agy-typeahead [role="option"][aria-selected="true"] {
+  background: var(--agy-glass-item-hover, rgba(255, 255, 255, 0.08)) !important;
+}
+#typeahead-menu.agy-typeahead [data-testid="menu-option-label"],
+#typeahead-menu [data-testid="menu-option-label"] {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  direction: ltr !important;
+}
+#typeahead-menu [data-testid="menu-option-trailing-label"] {
+  display: none !important;
+}
+#typeahead-menu.agy-typeahead [data-testid="menu-option-description"],
+#typeahead-menu [data-testid="menu-option-description"],
+#typeahead-menu.agy-typeahead [role="option"] .text-muted-foreground,
+#typeahead-menu.agy-typeahead li .text-muted-foreground {
+  font-size: 11.5px !important;
+  line-height: 1.3 !important;
+  color: var(--muted-foreground, #8e8e93) !important;
+  opacity: 0.75 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  direction: ltr !important;
+}
+
+/* Компактное выпадающее меню кнопки «+» (Добавить контекст) */
+[role="menu"].border-border.w-max,
+[role="dialog"] .border-border.w-max,
+div[data-radix-popper-content-wrapper] .border-border.w-max {
+  max-width: min(280px, calc(100vw - 16px)) !important;
+  border-radius: 14px !important;
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  padding: 4px !important;
+}
+[role="menu"].border-border.w-max button,
+div[data-radix-popper-content-wrapper] .border-border.w-max button {
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  transition: background 0.12s ease !important;
+}
+[role="menu"].border-border.w-max button:hover,
+div[data-radix-popper-content-wrapper] .border-border.w-max button:hover {
+  background: var(--agy-glass-item-hover, rgba(255, 255, 255, 0.08)) !important;
+}
+
+/* Баг: длинное имя кастомного провайдера сжимает остальные кнопки в футере */
+[data-testid="model-selector-trigger"] > span:first-child {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Shield (agy_shield.js): button in the chat toolbar + its own popover. */
+.agy-shield-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9999px;
+  background: transparent; color: var(--secondary-foreground, currentColor); cursor: pointer; flex-shrink: 0;
+}
+.agy-shield-btn[aria-expanded="true"] { background: rgba(127,127,127,.22); }
+#agy-shield {
+  position: fixed; z-index: 6100; overflow-y: auto; overscroll-behavior: contain;
+  padding: 4px; border-radius: 14px;
+  border: none !important;
+  background: color-mix(in srgb, var(--background, #18181c) 95%, transparent) !important;
+  background-color: color-mix(in srgb, var(--background, #18181c) 95%, transparent) !important;
+  color: var(--foreground);
+  box-shadow: var(--agy-glass-shadow) !important;
+  font-size: 13px; line-height: 1.25;
+}
+#agy-shield button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; width: 100%; gap: 8px; border-radius: 8px; }
+#agy-shield .agy-sh-head { padding: 8px 10px; }
+#agy-shield .agy-sh-title { flex: 1 1 auto; min-width: 0; }
+#agy-shield .agy-sh-cur { color: var(--muted-foreground, #888); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+#agy-shield .agy-sh-chev { flex-shrink: 0; opacity: .6; transition: transform .15s; }
+#agy-shield .agy-sh-sec.open .agy-sh-chev { transform: rotate(180deg); }
+#agy-shield .agy-sh-sec + .agy-sh-sec { border-top: 1px solid color-mix(in srgb, var(--foreground, #888) 10%, transparent); }
+#agy-shield .agy-sh-opts { padding: 0 0 4px 8px; }
+#agy-shield .agy-sh-opt { padding: 6px 10px; justify-content: space-between; }
+#agy-shield .agy-sh-opt:hover { background: var(--agy-glass-item-hover) !important; }
+#agy-shield .agy-sh-opt.sel { background: var(--agy-glass-item-active) !important; color: var(--foreground) !important; }
+#agy-shield .agy-sh-opt.passive:not(.sel) { opacity: .6; cursor: default; }
+#agy-shield .agy-sh-ol { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#agy-shield .agy-sh-od { color: var(--muted-foreground, #888); font-size: 11.5px; white-space: normal; }
+#agy-shield .agy-sh-empty { padding: 10px; color: var(--muted-foreground, #888); }
+
+/* Context Circle Button & Popup (agy_shield.js) */
+.agy-ctx-circle-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9999px;
+  background: transparent; color: var(--secondary-foreground, currentColor); cursor: pointer; flex-shrink: 0;
+  transition: background .15s, transform .15s;
+}
+.agy-ctx-circle-btn:hover { background: rgba(127,127,127,.14); }
+.agy-ctx-circle-btn[aria-expanded="true"] { background: rgba(127,127,127,.22); }
+.agy-ctx-circle-pct {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 7.5px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1;
+  pointer-events: none;
+  letter-spacing: -0.5px;
+}
+
+#agy-ctx-popup {
+  position: fixed; z-index: 6100; overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px 12px; border-radius: 14px;
+  border: none !important;
+  background: var(--agy-menu-bg, var(--agy-glass-surface-opaque, var(--card, #1e1e22))) !important;
+  background-color: var(--agy-menu-bg, var(--agy-glass-surface-opaque, var(--card, #1e1e22))) !important;
+  opacity: 1 !important;
+  color: var(--foreground);
+  box-shadow: var(--agy-glass-shadow) !important;
+  font-size: 13px; line-height: 1.35;
+  box-sizing: border-box;
+}
+html.light #agy-ctx-popup,
+body.theme-light #agy-ctx-popup,
+body.light #agy-ctx-popup {
+  background: rgba(250, 249, 245, 0.96) !important;
+  background-color: rgba(250, 249, 245, 0.96) !important;
+}
+.agy-ctx-card {
+  display: flex; flex-direction: column; gap: 10px; width: 100%;
+}
+.agy-ctx-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground, #888) 12%, transparent);
+}
+.agy-ctx-title-wrap {
+  display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto;
+}
+.agy-ctx-dot {
+  font-size: 10px; flex-shrink: 0;
+}
+.agy-ctx-title {
+  font-size: 13.5px; font-weight: 600; color: var(--foreground);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.agy-ctx-close {
+  all: unset; cursor: pointer; color: var(--muted-foreground, #888);
+  font-size: 12px; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+}
+.agy-ctx-close:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground, #888) 12%, transparent); }
+.agy-ctx-tags {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px;
+}
+.agy-ctx-tag {
+  display: inline-flex; align-items: center;
+  padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 500;
+  background: color-mix(in srgb, var(--foreground, #888) 10%, transparent);
+  color: var(--muted-foreground, #888);
+}
+.agy-ctx-tag.green {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  font-weight: 600;
+}
+
+/* Context usage card in popup */
+.agy-ctx-usage-card {
+  background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground, #888) 12%, transparent);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+.agy-ctx-usage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.agy-ctx-usage-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.agy-ctx-usage-val {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.agy-ctx-prog-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--foreground, #888) 14%, transparent);
+  overflow: hidden;
+  position: relative;
+}
+.agy-ctx-prog-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width .3s ease, background-color .3s ease;
+}
+.agy-ctx-usage-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: var(--muted-foreground, #888);
+}
+
+.agy-ctx-rows {
+  display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; margin-top: 8px;
+}
+.agy-ctx-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+}
+.agy-ctx-lbl {
+  color: var(--muted-foreground, #888); flex-shrink: 0;
+}
+.agy-ctx-val {
+  color: var(--foreground); text-align: right; word-break: break-word; font-weight: 500;
+}
+.agy-ctx-compactor-box {
+  background: color-mix(in srgb, var(--foreground, #888) 5%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--foreground, #888) 15%, transparent);
+  border-radius: 8px; padding: 7px 9px;
+  display: flex; flex-direction: column; gap: 2px;
+  font-size: 11px;
+  margin-top: 8px;
+}
+.agy-ctx-c-title {
+  display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600;
+}
+.agy-ctx-btn {
+  all: unset; display: block !important; width: 100% !important; box-sizing: border-box !important;
+  cursor: pointer; pointer-events: auto !important; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  font-size: 11.5px; font-weight: 500; color: var(--primary, #3b82f6);
+  padding: 6px 8px; border-radius: 6px; text-align: center; margin-top: 8px;
+  background: color-mix(in srgb, var(--primary, #3b82f6) 8%, transparent);
+  transition: background .15s;
+}
+.agy-ctx-btn:hover {
+  background: color-mix(in srgb, var(--primary, #3b82f6) 16%, transparent);
+}
+
+/* Context popup: metrics grid, chips, compact action (agy_shield.js v3.2) */
+.agy-ctx-metrics-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px;
+}
+.agy-ctx-metric-item {
+  display: flex; flex-direction: column; gap: 1px; padding: 5px 7px; border-radius: 7px;
+  background: color-mix(in srgb, var(--foreground, #888) 5%, transparent);
+}
+.agy-ctx-metric-lbl {
+  font-size: 10px; color: var(--muted-foreground, #888); font-weight: 500;
+}
+.agy-ctx-metric-val {
+  font-size: 12px; font-weight: 700; color: var(--foreground);
+  font-family: ui-monospace, monospace;
+}
+.agy-ctx-compact-act { margin-top: 6px; }
+.agy-ctx-compact-btn {
+  all: unset; display: block !important; width: 100% !important; box-sizing: border-box !important;
+  cursor: pointer; pointer-events: auto !important; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  font-size: 11.5px; font-weight: 600; color: #f59e0b;
+  padding: 5px 8px; border-radius: 6px; text-align: center;
+  background: rgba(245,158,11,0.10); border: 1px solid rgba(245,158,11,0.3);
+  transition: background .15s;
+}
+.agy-ctx-compact-btn:hover { background: rgba(245,158,11,0.18); }
+.agy-ctx-compact-btn.done {
+  color: #22c55e; background: rgba(34,197,94,0.10); border-color: rgba(34,197,94,0.3);
+}
+.agy-ctx-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; margin-bottom: 4px; }
+.agy-ctx-chip {
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px;
+  font-size: 10.5px; font-weight: 500;
+  background: color-mix(in srgb, var(--foreground, #888) 8%, transparent);
+  color: var(--muted-foreground, #888);
+}
+.agy-ctx-chip.on  { background: rgba(34,197,94,0.12);  color: #22c55e; }
+.agy-ctx-chip.purple { background: rgba(139,92,246,0.12); color: #8b5cf6; }
+.agy-ctx-chip.blue   { background: rgba(59,130,246,0.12); color: #3b82f6; }
+
+/* Compact model cards & specs in Providers (agy_providers.js) */
+.agy-pv-model-card {
+  display: flex; flex-direction: column; gap: 5px; padding: 7px 9px; border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground, #888) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground, #888) 10%, transparent);
+  margin-bottom: 4px;
+}
+.agy-pv-model-card:hover {
+  background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+}
+.agy-pv-model-right {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.agy-pv-btn-del {
+  all: unset; cursor: pointer; color: var(--muted-foreground, #888);
+  padding: 2px 6px; border-radius: 4px; font-size: 11px;
+}
+.agy-pv-btn-del:hover {
+  color: #ef4444; background: rgba(239, 68, 68, 0.15);
+}
+.agy-pv-caps-wrap {
+  display: flex; flex-direction: column; gap: 6px; padding-top: 5px;
+  border-top: 1px dashed color-mix(in srgb, var(--foreground, #888) 12%, transparent);
+}
+.agy-pv-eff-row,
+.agy-providers .agy-pv-eff-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 11.5px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+.agy-pv-eff-lbl,
+.agy-providers .agy-pv-eff-lbl {
+  color: var(--muted-foreground, #888) !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  font-size: 11px !important;
+}
+.agy-pv-eff-sel,
+.agy-providers select.agy-pv-eff-sel {
+  width: auto !important;
+  min-width: 72px !important;
+  max-width: 95px !important;
+  flex: 0 0 auto !important;
+  font: inherit !important;
+  font-size: 11px !important;
+  padding: 3px 6px !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--foreground, #888) 9%, transparent) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border, rgba(127,127,127,.3)) !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+}
+.agy-pv-eff-inp,
+.agy-providers input.agy-pv-eff-inp {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  font: inherit !important;
+  font-size: 11px !important;
+  padding: 3px 6px !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--foreground, #888) 7%, transparent) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border, rgba(127,127,127,.3)) !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+}
+.agy-pv-info-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;
+}
+.agy-pv-info-grid {
+  display: grid; grid-template-columns: 1fr; gap: 4px; font-size: 12px;
+}
+.agy-pv-info-item {
+  color: var(--foreground); line-height: 1.35;
+}
+.agy-pv-info-item .agy-pv-lbl {
+  color: var(--muted-foreground, #888); margin-right: 4px; font-size: 11.5px;
+}
+
+
+
+/* Settings › Tools (agy_tools.js) */
+.agy-tools { padding: 12px 16px 24px; color: var(--foreground); font-size: 13px; }
+.agy-tools .agy-t-head { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border, rgba(127,127,127,.18)); }
+.agy-tools .agy-t-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.agy-tools .agy-t-title { font-size: 18px; font-weight: 600; margin: 0; line-height: 1.25; }
+.agy-tools .agy-t-sub, .agy-tools .agy-t-note { color: var(--muted-foreground, #888); font-size: 12.5px; line-height: 1.45; }
+.agy-tools .agy-t-note { margin: -2px 0 8px; }
+.agy-tools .agy-t-actions { display: flex; gap: 8px; margin: 14px 0 0; }
+.agy-tools .agy-t-actions button { flex: 1 1 0; padding: 9px 10px; line-height: 1.3; }
+.agy-tools button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 6px 12px;
+  background: color-mix(in srgb, var(--foreground, #888) 10%, transparent); }
+.agy-tools button:disabled { opacity: .45; cursor: default; }
+.agy-tools .agy-t-btn { background: var(--primary, #0b84ff); color: var(--primary-foreground, #fff); white-space: nowrap; flex-shrink: 0; }
+.agy-tools .agy-t-btn.sec { background: color-mix(in srgb, var(--foreground, #888) 10%, transparent); color: inherit; }
+.agy-tools .agy-t-btns { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; flex-shrink: 0; align-items: stretch; }
+.agy-tools .agy-t-btns .agy-t-btn { text-align: center; padding: 5px 10px; }
+.agy-tools .agy-t-row > .agy-t-btn { align-self: flex-end; padding: 5px 10px; }
+.agy-tools .agy-t-sec { margin: 20px 0 10px; font-weight: 600; font-size: 14px; }
+.agy-tools .agy-t-group, .agy-tools .agy-t-card { border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 12px; }
+.agy-tools .agy-t-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.agy-tools .agy-t-row { display: flex; align-items: stretch; gap: 10px; padding: 10px 12px; contain: layout style; }
+.agy-tools .agy-t-row + .agy-t-row { border-top: 1px solid var(--border, rgba(127,127,127,.3)); }
+.agy-tools .agy-t-chk { padding-top: 2px; }
+.agy-tools .agy-t-main { flex: 1 1 auto; min-width: 0; }
+.agy-tools .agy-t-name { font-weight: 500; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.agy-tools .agy-t-desc { color: var(--muted-foreground, #888); font-size: 12px; margin-top: 2px; line-height: 1.35; }
+.agy-tools .agy-t-badge { font-size: 11px; font-weight: 400; padding: 1px 6px; border-radius: 6px;
+  background: color-mix(in srgb, var(--foreground, #888) 10%, transparent); color: var(--muted-foreground, #888); }
+.agy-tools .agy-t-badge.ok { color: #1f9d55; background: rgba(31,157,85,.14); }
+.agy-tools .agy-t-badge.off { opacity: .7; }
+.agy-tools .agy-t-check { font-size: 11.5px; margin-top: 3px; font-family: ui-monospace, monospace; word-break: break-all; }
+.agy-tools .agy-t-check.ok { color: #1f9d55; } .agy-tools .agy-t-check.bad { color: #d64545; }
+.agy-tools .agy-t-warn { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: rgba(214,69,69,.14); color: #d64545; }
+.agy-tools .agy-t-bar { display: flex; gap: 8px; padding: 12px 0 6px; margin-top: 12px; background: transparent; border: 0; box-shadow: none; }
+.agy-tools .agy-t-bar button[data-act="install-sel"]:disabled {
+  opacity: .5 !important;
+  cursor: default;
+  color: var(--muted-foreground, #888) !important;
+  background: color-mix(in srgb, var(--foreground, #888) 12%, transparent) !important;
+  border: 0 !important;
+}
+.agy-tools .agy-t-status { font-size: 12.5px; margin: 4px 0; }
+.agy-tools .agy-t-log { max-height: 40vh; overflow: auto; margin: 6px 0 0; padding: 8px; border-radius: 8px; font-size: 11px; line-height: 1.35;
+  white-space: pre-wrap; word-break: break-all; background: color-mix(in srgb, var(--foreground, #888) 7%, transparent); }
+/* Popups maintain elevated glass drop shadow in dark theme via --agy-glass-shadow */
+
+/* Tools: live job panel (top of the page). No CSS animations or extra
+   compositing layers here — on this GPU they leave black rectangles. */
+.agy-tools .agy-t-job { margin: 12px 0 4px; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--border, rgba(127,127,127,.3)); background: var(--card, var(--background)); }
+.agy-tools .agy-t-job.ok { border-color: rgba(31,157,85,.55); }
+.agy-tools .agy-t-job.bad { border-color: rgba(214,69,69,.65); }
+.agy-tools .agy-t-jtop { display: flex; align-items: baseline; gap: 8px; font-weight: 600; font-size: 13.5px; }
+.agy-tools .agy-t-jicon { width: 16px; flex-shrink: 0; color: var(--primary, #0b84ff); }
+.agy-tools .agy-t-job.ok .agy-t-jicon { color: #1f9d55; } .agy-tools .agy-t-job.bad .agy-t-jicon { color: #d64545; }
+.agy-tools .agy-t-jlabel { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.agy-tools .agy-t-jpct { font-variant-numeric: tabular-nums; color: var(--primary, #0b84ff); }
+.agy-tools .agy-t-jcancel { margin-left: 6px; padding: 2px 7px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border, rgba(127,127,127,.3)); background: transparent; color: var(--muted-foreground, #888); cursor: pointer; flex-shrink: 0; }
+.agy-tools .agy-t-jcancel:hover { color: #d64545; border-color: rgba(214,69,69,.5); }
+.agy-tools .agy-t-pbar { height: 6px; margin: 10px 0 8px; border-radius: 6px; overflow: hidden;
+  background: color-mix(in srgb, var(--foreground, #888) 12%, transparent); }
+.agy-tools .agy-t-pfill { height: 100%; width: 0; border-radius: 6px; background: var(--primary, #0b84ff); }
+.agy-tools .agy-t-job.ok .agy-t-pfill { background: #1f9d55; }
+.agy-tools .agy-t-jrow { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.agy-tools .agy-t-jphase { flex: 1 1 auto; min-width: 0; }
+.agy-tools .agy-t-job.bad .agy-t-jphase { color: #d64545; }
+.agy-tools .agy-t-jtime { color: var(--muted-foreground, #888); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agy-tools .agy-t-jfacts { font-size: 12px; color: var(--muted-foreground, #888); margin: 2px 0 6px; }
+.agy-tools .agy-t-jfacts:empty { display: none; }
+.agy-tools .agy-t-jtail { flex: 1 1 auto; min-width: 0; font: 11px/1.35 ui-monospace, monospace; color: var(--muted-foreground, #888);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agy-tools .agy-t-jlog { padding: 4px 10px !important; font-size: 12px; flex-shrink: 0; }
+.agy-tools .agy-t-job .agy-t-log { margin-top: 8px; max-height: 45vh; }
+.agy-tools .agy-t-badge.run { color: var(--primary, #0b84ff); background: color-mix(in srgb, var(--primary, #0b84ff) 14%, transparent); }
+.agy-tools .agy-t-warn { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+
+/* Settings › Providers (agy_providers.js) */
+.agy-providers { padding: 12px 16px 24px; color: var(--foreground); font-size: 13px; }
+.agy-providers .agy-pv-title { font-size: 18px; font-weight: 600; margin: 4px 0 6px; }
+.agy-providers .agy-pv-sub { color: var(--muted-foreground, #888); font-size: 12.5px; line-height: 1.4; }
+.agy-providers .agy-pv-warn { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: rgba(214,69,69,.14); color: #d64545; font-size: 12px; }
+.agy-providers .agy-pv-empty { color: var(--muted-foreground, #888); margin: 16px 0; }
+.agy-providers button { all: unset; box-sizing: border-box; cursor: pointer; border-radius: 8px; padding: 7px 12px; font-size: 13px; text-align: center; }
+.agy-providers .agy-pv-btn { background: var(--primary, #0b84ff); color: var(--primary-foreground, #fff); }
+.agy-providers .agy-pv-btn.sec { background: color-mix(in srgb, var(--foreground, #888) 10%, transparent); color: inherit; }
+.agy-providers .agy-pv-btn.danger { background: rgba(214,69,69,.15); color: #d64545; }
+.agy-providers .agy-pv-card { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; padding: 12px;
+  border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 12px; }
+.agy-providers .agy-pv-main { flex: 1 1 auto; min-width: 0; }
+.agy-providers .agy-pv-name { font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.agy-providers .agy-pv-tag { font-size: 11px; font-weight: 400; padding: 1px 6px; border-radius: 6px; color: var(--muted-foreground, #888);
+  background: color-mix(in srgb, var(--foreground, #888) 10%, transparent); }
+.agy-providers .agy-pv-meta { color: var(--muted-foreground, #888); font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; }
+.agy-providers .agy-pv-bar { margin-top: 14px; }
+.agy-providers .agy-pv-form { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.agy-providers .agy-pv-field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.agy-providers .agy-pv-field > span { color: var(--muted-foreground, #888); }
+/* Custom API-type dropdown (replaces the native black <select> popup). */
+.agy-providers .agy-pv-dd { position: relative; }
+.agy-providers .agy-pv-ddbtn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  background: color-mix(in srgb, var(--foreground, #888) 7%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 8px; padding: 9px 10px; font: inherit;
+  color: var(--foreground); cursor: pointer; box-sizing: border-box; text-align: left; }
+.agy-providers .agy-pv-ddcar { opacity: .6; font-size: 11px; transition: transform .15s; }
+.agy-providers .agy-pv-dd.open .agy-pv-ddcar { transform: rotate(180deg); }
+.agy-providers .agy-pv-ddlist { margin-top: 4px; border: none; border-radius: 10px;
+  overflow: hidden; background: var(--popover, var(--background, #1b1b1d)); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.agy-providers .agy-pv-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; font-size: 13px; cursor: pointer; color: var(--foreground); }
+.agy-providers .agy-pv-opt:hover, .agy-providers .agy-pv-opt.sel { background: color-mix(in srgb, var(--foreground, #888) 10%, transparent); }
+.agy-providers .agy-pv-ok { color: var(--primary, #0b84ff); font-weight: 600; }
+.agy-providers select, .agy-providers input:not([type=checkbox]) {
+  font: inherit; color: var(--foreground); background: color-mix(in srgb, var(--foreground, #888) 7%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 8px; padding: 9px 10px; width: 100%; box-sizing: border-box; outline: none; }
+.agy-providers .agy-pv-hint { color: var(--muted-foreground, #888); font-size: 12px; margin-top: -4px; }
+.agy-providers .agy-pv-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.agy-providers .agy-pv-status { font-size: 12.5px; padding: 8px 10px; border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground, #888) 8%, transparent); overflow-wrap: anywhere; }
+.agy-providers .agy-pv-models { display: flex; flex-direction: column; gap: 2px; max-height: 44vh; overflow: auto;
+  border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 10px; padding: 6px; }
+.agy-providers .agy-pv-model { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; font-size: 12.5px; }
+.agy-providers .agy-pv-sel { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; cursor: pointer; }
+.agy-providers .agy-pv-sel > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.agy-providers .agy-pv-model input { flex: 0 0 auto; }
+.agy-providers .agy-pv-cap { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; cursor: pointer;
+  font-size: 11.5px; color: var(--muted-foreground, #888); padding: 2px 7px; border-radius: 12px;
+  background: color-mix(in srgb, var(--foreground, #888) 8%, transparent); white-space: nowrap; }
+.agy-providers .agy-pv-model:hover { background: color-mix(in srgb, var(--foreground, #888) 7%, transparent); }
+
+/* Providers: master switch, selector hint, model URLs */
+.agy-providers .agy-pv-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 6px;
+  padding: 12px; border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 12px; }
+.agy-providers .agy-pv-switch > span { display: flex; flex-direction: column; gap: 3px; font-weight: 500; }
+.agy-providers .agy-pv-switch small { font-weight: 400; color: var(--muted-foreground, #888); font-size: 12px; }
+.agy-providers .agy-pv-switch input { flex: 0 0 auto; width: 20px; height: 20px; }
+.agy-providers .agy-pv-note { margin: 8px 0 4px; font-size: 12.5px; line-height: 1.45; color: var(--muted-foreground, #888); }
+.agy-providers .agy-pv-note b { color: var(--foreground); }
+.agy-providers .agy-pv-url { margin: 3px 0; }
+.agy-providers .agy-pv-url code { display: block; padding: 7px 10px; border-radius: 8px; font-size: 12px; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--foreground, #888) 8%, transparent); user-select: all; -webkit-user-select: all; }
+
+/* Settings › Providers: Chat context compactor card & inline dropdowns */
+.agy-providers .agy-pv-compactor-card {
+  display: flex !important; flex-direction: column !important; gap: 8px !important;
+  margin-top: 10px; margin-bottom: 10px; padding: 12px 14px; overflow: visible !important;
+}
+.agy-providers .agy-pv-compactor-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+}
+.agy-providers .agy-pv-compactor-header .agy-pv-name {
+  font-size: 14.5px; font-weight: 600; color: var(--foreground);
+}
+.agy-providers .agy-pv-compactor-toggle {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin: 0; user-select: none;
+}
+.agy-providers .agy-pv-compactor-toggle-lbl {
+  font-size: 12px; color: var(--muted-foreground, #888); font-weight: 500;
+}
+.agy-providers .agy-pv-compactor-toggle input {
+  width: 18px; height: 18px; accent-color: var(--primary, #0b84ff); cursor: pointer; margin: 0;
+}
+.agy-providers .agy-pv-compactor-body {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
+}
+.agy-providers .agy-pv-compactor-text {
+  flex: 1 1 auto; min-width: 0; margin: 0 !important; font-size: 12.5px !important; line-height: 1.45 !important;
+  color: var(--muted-foreground, #888);
+}
+.agy-providers .agy-compact-btns {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  width: 140px;
+  min-width: 140px;
+}
+.agy-providers .agy-compact-dd {
+  position: relative;
+  width: 100%;
+}
+.agy-providers .agy-compact-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
+  background: color-mix(in srgb, var(--foreground, #888) 10%, transparent) !important;
+  border: 1px solid var(--border, rgba(127,127,127,.3)) !important;
+  color: var(--foreground) !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  text-align: left !important;
+}
+.agy-providers .agy-compact-btn:hover {
+  background: color-mix(in srgb, var(--foreground, #888) 16%, transparent) !important;
+}
+.agy-providers .agy-compact-btn b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.agy-providers .agy-compact-dd.open .agy-pv-ddcar {
+  transform: rotate(180deg);
+}
+.agy-providers .agy-compact-ddlist {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: calc(100% + 4px) !important;
+  z-index: 1000 !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background: #18181b !important;
+  background-color: #18181b !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85) !important;
+}
+html.light .agy-providers .agy-compact-ddlist {
+  background: #f4f4f5 !important;
+  background-color: #f4f4f5 !important;
+  border: none !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25) !important;
+}
+.agy-providers .agy-compact-ddlist-title {
+  padding: 5px 8px 4px !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: var(--muted-foreground, #888) !important;
+  border-bottom: 1px solid var(--border, rgba(127,127,127,.2)) !important;
+  letter-spacing: .2px !important;
+  user-select: none !important;
+  text-align: center !important;
+}
+.agy-providers .agy-compact-ddlist .agy-pv-opt {
+  padding: 6px 8px !important;
+  font-size: 11.5px !important;
+  line-height: 1.25 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  color: var(--foreground) !important;
+  cursor: pointer !important;
+  background: transparent !important;
+}
+.agy-providers .agy-compact-ddlist .agy-pv-opt:hover,
+.agy-providers .agy-compact-ddlist .agy-pv-opt.sel {
+  background: color-mix(in srgb, var(--foreground, #888) 12%, transparent) !important;
+}
+.agy-providers .agy-compact-ddlist .agy-pv-opt-txt {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  min-width: 0 !important;
+}
+.agy-providers .agy-compact-ddlist .agy-pv-opt-sub {
+  font-size: 9.5px !important;
+  color: var(--primary, #0b84ff) !important;
+  opacity: 0.9 !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.1px !important;
+}
+@media (max-width: 380px) {
+  .agy-providers .agy-pv-compactor-body { flex-direction: column; }
+  .agy-providers .agy-compact-btns { flex-direction: row; width: 100%; margin-top: 6px; }
+  .agy-providers .agy-compact-dd { flex: 1 1 0; }
+}
+
+/* Provider-mode local voice input (agy_ru.js / AgySTT) drives the NATIVE mic
+   button; while recognising we mark that button red. No animation/compositing
+   layer here — a keyframed glow destabilised this WebView's compositor. */
+.agy-stt-live { background: #d64545 !important; color: #fff !important; }
+.agy-stt-live svg { color: #fff !important; }
+
+/* Settings › Dictation (agy_dictation.js) */
+.agy-dictation { padding: 12px 16px 24px; color: var(--foreground); font-size: 13px; }
+.agy-dictation .agy-dc-title { font-size: 18px; font-weight: 600; margin: 4px 0 6px; }
+.agy-dictation .agy-dc-sub { color: var(--muted-foreground, #888); font-size: 12.5px; line-height: 1.4; margin-bottom: 14px; }
+.agy-dictation .agy-dc-master { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 12px; font-weight: 500; }
+.agy-dictation .agy-dc-group { margin-top: 16px; }
+.agy-dictation .agy-dc-gtitle { font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted-foreground, #888); margin: 0 2px 8px; }
+.agy-dictation .agy-dc-opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-top: 6px;
+  border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 12px; cursor: pointer; }
+.agy-dictation .agy-dc-opt.on { border-color: var(--primary, #0b84ff); background: color-mix(in srgb, var(--primary, #0b84ff) 10%, transparent); }
+.agy-dictation .agy-dc-opt input { margin-top: 2px; flex: 0 0 auto; accent-color: var(--primary, #0b84ff); }
+.agy-dictation .agy-dc-optmain { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.agy-dictation .agy-dc-opthint { color: var(--muted-foreground, #888); font-size: 12px; }
+.agy-dictation .agy-dc-note { margin-top: 18px; color: var(--muted-foreground, #888); font-size: 12px; line-height: 1.4;
+  padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--foreground, #888) 6%, transparent); }
+
+/* Provider model: context badge + capability toggle chips */
+.agy-providers .agy-pv-badge { flex: 0 0 auto; font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 10px;
+  color: var(--muted-foreground, #888); background: color-mix(in srgb, var(--foreground, #888) 10%, transparent); white-space: nowrap; }
+.agy-providers .agy-pv-caps { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px 26px; }
+.agy-providers .agy-pv-cap.on { color: var(--primary, #0b84ff);
+  background: color-mix(in srgb, var(--primary, #0b84ff) 14%, transparent); }
+.agy-providers .agy-pv-cap input { accent-color: var(--primary, #0b84ff); }
+/* Provider model details: follows the existing card and theme styles. */
+.agy-providers .agy-pv-model-info { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border, #444); border-radius: 10px; }
+.agy-providers .agy-pv-model-info > summary { cursor: pointer; font-weight: 500; }
+.agy-providers .agy-pv-model-info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.agy-providers .agy-pv-summary-btn { display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; text-align: left; font-weight: 500; color: inherit; background: transparent; flex: 1 1 auto; min-width: 0; }
+.agy-providers .agy-pv-summary-caret { display: inline-block; width: 12px; text-align: center; opacity: .85; flex-shrink: 0; }
+.agy-providers .agy-pv-refresh-btn { padding: 5px 10px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
+.agy-providers .agy-pv-refresh-btn:disabled { opacity: .6; cursor: default; }
+.agy-providers .agy-pv-refresh-msg { margin-top: 6px; }
+.agy-providers .agy-pv-local-body { margin-top: 6px; }
+.agy-providers .agy-pv-local-body[hidden] { display: none; }
+.agy-providers .agy-pv-model-info-row { padding: 8px 0; border-bottom: 1px solid var(--border, #444); }
+
+/* Plugins warning box ("plugins are unavailable with this auth method").
+   main.js renders it with bg-warning-background / border-warning-border /
+   text-warning-foreground — those utilities were purged from the compiled
+   Tailwind build (the box was added after the build). The box is a plain text
+   note (no action button, per user request): style the three utilities with
+   theme tokens only (var(--card) / var(--border) / var(--foreground)), so it
+   follows the selected light/dark theme. */
+.bg-warning-background {
+  background: var(--card) !important;
+  border: 1px solid var(--border, rgba(127, 127, 127, .3));
+  padding: 10px 12px !important;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.border-warning-border {
+  border-color: var(--border, rgba(127, 127, 127, .3)) !important;
+}
+.text-warning-foreground {
+  color: var(--foreground);
+  line-height: 1.4;
+}
+
+
+/* Chat: full-width reasoning body and tool-step children (no left indent). */
+[class*="cursor-edit"][class*="pl-2"] { padding-left: 0 !important; }
+[class*="gap-0.5 ml-4"] { margin-left: 0 !important; }
+
+/* Settings › MCP Servers & UTCP (agy_mcp.js) — Native Antigravity Design System */
+.agy-mcp { max-width: 680px; margin: 0 auto; padding: 14px 16px 36px; color: var(--foreground); font-size: 13px; box-sizing: border-box; }
+.agy-mcp-header { margin-bottom: 14px; }
+.agy-mcp-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 4px; color: var(--foreground); }
+.agy-mcp-sub { color: var(--muted-foreground, #888); font-size: 12px; line-height: 1.45; }
+
+.agy-mcp-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; margin-bottom: 14px; border-radius: 12px;
+  background: color-mix(in srgb, var(--card, var(--background, #1e1e20)) 70%, var(--foreground, #888) 3%);
+  border: 1px solid var(--border, rgba(127,127,127,.25)); box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.agy-mcp-banner-title { font-weight: 600; font-size: 13px; color: var(--foreground); }
+.agy-mcp-banner-desc { font-size: 11.5px; color: var(--muted-foreground, #888); margin-top: 2px; line-height: 1.35; }
+
+/* Antigravity Segmented Controls */
+.agy-mcp-tabs {
+  display: flex; gap: 4px; padding: 3px; border-radius: 9px; margin-bottom: 14px;
+  background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(127,127,127,.2)) 60%, transparent); box-sizing: border-box;
+}
+.agy-mcp-tab {
+  all: unset; flex: 1; text-align: center; padding: 6px 10px; font-size: 12px; font-weight: 500;
+  border-radius: 7px; cursor: pointer; color: var(--muted-foreground, #888); transition: all .15s ease; user-select: none;
+}
+.agy-mcp-tab.active {
+  background: var(--card, var(--background, #1e1e20)); color: var(--foreground);
+  box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600;
+}
+
+/* Antigravity Grouped Container (u3 / v3) */
+.agy-mcp-group {
+  background: color-mix(in srgb, var(--card, var(--background, #1e1e20)) 50%, transparent);
+  border-radius: 12px; border: 1px solid var(--border, rgba(127,127,127,.25));
+  overflow: hidden; display: flex; flex-direction: column; margin-bottom: 14px;
+}
+.agy-mcp-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 11px 14px; border-bottom: 1px solid var(--border, rgba(127,127,127,.2));
+  transition: background .12s ease;
+}
+.agy-mcp-row:last-child { border-bottom: none; }
+.agy-mcp-row:hover { background: color-mix(in srgb, var(--foreground, #888) 2.5%, transparent); }
+
+.agy-mcp-card {
+  border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 10px; background: color-mix(in srgb, var(--card, var(--background, #1e1e20)) 50%, transparent);
+}
+.agy-mcp-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.agy-mcp-card-main { flex: 1 1 auto; min-width: 0; }
+.agy-mcp-card-title { font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--foreground); }
+.agy-mcp-card-desc { font-size: 11.5px; color: var(--muted-foreground, #888); margin-top: 2px; line-height: 1.4; }
+.agy-mcp-card-fields { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border, rgba(127,127,127,.15)); display: flex; flex-direction: column; gap: 8px; }
+.agy-mcp-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.agy-mcp-field label { color: var(--muted-foreground, #888); font-size: 11px; font-family: monospace; }
+.agy-mcp-input-wrap { display: flex; gap: 6px; }
+.agy-mcp-input-wrap input {
+  flex: 1; min-width: 0; font-size: 12px; padding: 6px 10px; border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.3)); color: var(--foreground); outline: none;
+}
+.agy-mcp-btn-save {
+  all: unset; cursor: pointer; padding: 6px 12px; font-size: 11.5px; font-weight: 500; border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground, #888) 10%, transparent); color: var(--foreground);
+}
+
+/* Antigravity Minimal Badges */
+.agy-mcp-badge {
+  font-size: 10px; font-weight: 600; line-height: 1; padding: 2.5px 7px; border-radius: 9999px;
+  border: 1px solid var(--border, rgba(127,127,127,.25)); user-select: none; display: inline-flex; align-items: center; gap: 4px;
+}
+.agy-mcp-badge.on {
+  color: #10b981; background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.25);
+}
+.agy-mcp-badge.off {
+  color: var(--muted-foreground, #888); background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+  border-color: color-mix(in srgb, var(--border, rgba(127,127,127,.2)) 80%, transparent);
+}
+.agy-mcp-tag, .agy-mcp-tag-pill {
+  font-size: 10px; font-weight: 500; padding: 1.5px 6px; border-radius: 4px;
+  background: color-mix(in srgb, var(--foreground, #888) 7%, transparent);
+  font-family: monospace; color: var(--muted-foreground, #888);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(127,127,127,.2)) 50%, transparent);
+}
+
+.agy-mcp-actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* Antigravity Buttons */
+.agy-mcp-btn {
+  all: unset; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; border-radius: 8px; padding: 6px 13px; font-size: 12px; font-weight: 500; text-align: center;
+  transition: all .15s ease; user-select: none;
+}
+.agy-mcp-btn.primary { background: var(--primary, #0b84ff); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.agy-mcp-btn.primary:hover { opacity: .92; }
+.agy-mcp-btn.secondary {
+  background: color-mix(in srgb, var(--foreground, #888) 7%, transparent); color: var(--foreground);
+  border: 1px solid var(--border, rgba(127,127,127,.25));
+}
+.agy-mcp-btn.secondary:hover { background: color-mix(in srgb, var(--foreground, #888) 11%, transparent); }
+.agy-mcp-btn.sm { padding: 4px 9px; font-size: 11px; border-radius: 6px; }
+.agy-mcp-btn.full { flex: 1; }
+.agy-mcp-btn[disabled] { opacity: .45; pointer-events: none; }
+
+.agy-mcp-btn-del {
+  all: unset; cursor: pointer; font-size: 11px; color: #ef4444; padding: 3px 8px; border-radius: 6px;
+  background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2); transition: background .15s;
+}
+.agy-mcp-btn-del:hover { background: rgba(239,68,68,.2); }
+
+/* Antigravity Switch */
+.agy-mcp-switch { position: relative; display: inline-block; width: 36px; height: 20px; flex: 0 0 auto; }
+.agy-mcp-switch input { opacity: 0; width: 0; height: 0; }
+.agy-mcp-slider {
+  position: absolute; cursor: pointer; inset: 0; background-color: color-mix(in srgb, var(--foreground, #888) 20%, transparent);
+  transition: .2s ease; border-radius: 20px;
+}
+.agy-mcp-slider:before {
+  position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px;
+  background-color: #fff; transition: .2s ease; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+}
+.agy-mcp-switch input:checked + .agy-mcp-slider { background-color: #10b981; }
+.agy-mcp-switch input:checked + .agy-mcp-slider:before { transform: translateX(16px); }
+
+/* Search & Filters */
+.agy-mcp-toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.agy-mcp-search-wrap { position: relative; width: 100%; box-sizing: border-box; }
+.agy-mcp-search-input {
+  width: 100%; box-sizing: border-box; font-size: 12px; padding: 7px 12px 7px 30px; border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground, #888) 5%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.25)); color: var(--foreground); outline: none; transition: border-color .15s;
+}
+.agy-mcp-search-icon {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; opacity: .5; display: flex; align-items: center; justify-content: center;
+}
+.agy-mcp-filter-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.agy-mcp-filter-bar::-webkit-scrollbar { display: none; }
+.agy-mcp-filter-pill {
+  all: unset; cursor: pointer; white-space: nowrap; font-size: 11px; font-weight: 500;
+  padding: 4px 10px; border-radius: 20px; transition: all .15s;
+  background: color-mix(in srgb, var(--foreground, #888) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(127,127,127,.2)) 80%, transparent); color: var(--muted-foreground, #888);
+}
+.agy-mcp-filter-pill.active {
+  background: var(--foreground); color: var(--background); border-color: var(--foreground); font-weight: 600;
+}
+.agy-mcp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.agy-mcp-card-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;
+  padding-top: 6px; border-top: 1px dashed var(--border, rgba(127,127,127,.15));
+}
+.agy-mcp-add-card {
+  border: 1px dashed var(--border, rgba(127,127,127,.35)); border-radius: 10px;
+  padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  cursor: pointer; transition: all .15s; background: color-mix(in srgb, var(--foreground, #888) 2%, transparent); margin-bottom: 12px;
+}
+.agy-mcp-add-card:hover { border-color: var(--primary, #0b84ff); background: color-mix(in srgb, var(--primary, #0b84ff) 4%, transparent); }
+.agy-mcp-add-title { font-weight: 500; font-size: 12.5px; color: var(--primary, #0b84ff); }
+.agy-mcp-add-desc { font-size: 11px; color: var(--muted-foreground, #888); }
+
+/* Components Layout */
+.agy-mcp-comp-top { display: flex; gap: 8px; margin-bottom: 12px; }
+.agy-mcp-comp-grid { display: flex; flex-direction: column; gap: 8px; }
+.agy-mcp-comp-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; border-bottom: 1px solid var(--border, rgba(127,127,127,.2));
+  background: transparent;
+}
+.agy-mcp-comp-item:last-child { border-bottom: none; }
+.agy-mcp-comp-main { flex: 1 1 auto; min-width: 0; }
+.agy-mcp-comp-title { font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 8px; color: var(--foreground); }
+.agy-mcp-comp-desc { font-size: 11.5px; color: var(--muted-foreground, #888); margin-top: 2px; }
+
+/* Terminal Logs */
+.agy-mcp-log-wrap { margin-top: 10px; margin-bottom: 12px; }
+.agy-mcp-log-title { font-size: 12px; font-weight: 600; color: var(--muted-foreground, #888); margin-bottom: 6px; }
+.agy-mcp-log {
+  margin: 0; padding: 10px 14px; border-radius: 10px; font-family: monospace; font-size: 11.5px;
+  max-height: 220px; overflow-y: auto; background: var(--muted, #141416); color: var(--foreground, #eee); white-space: pre-wrap;
+  word-break: break-all; border: 1px solid var(--border, rgba(127,127,127,.25)); line-height: 1.45;
+}
+
+/* Antigravity Modal Dialogs */
+.agy-mcp-modal-overlay {
+  position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+  background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 16px;
+}
+.agy-mcp-modal {
+  width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; border-radius: 14px;
+  background: var(--card, var(--background, #24273a));
+  background: var(--card, var(--background, #24273a)) !important;
+  color: var(--foreground);
+  border: none; padding: 18px; box-sizing: border-box;
+  box-shadow: var(--agy-glass-shadow, 0 16px 36px rgba(0,0,0,.5)); display: flex; flex-direction: column; gap: 12px;
+}
+.agy-mcp-modal-title { font-size: 15px; font-weight: 600; color: var(--foreground); }
+.agy-mcp-modal-desc { font-size: 11.5px; color: var(--muted-foreground, #888); line-height: 1.4; }
+.agy-mcp-modal-form { display: flex; flex-direction: column; gap: 9px; }
+.agy-mcp-modal-form input, .agy-mcp-modal-form select {
+  width: 100%; box-sizing: border-box; font-size: 12px; padding: 7px 10px; border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.3)); color: var(--foreground); outline: none;
+}
+.agy-mcp-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* UTCP Protocol & OpenAPI Styles */
+.agy-mcp-utcp-hero {
+  padding: 12px 14px; border-radius: 12px; margin-bottom: 14px;
+  background: color-mix(in srgb, var(--card, var(--background, #1e1e20)) 70%, var(--foreground, #888) 3%);
+  border: 1px solid var(--border, rgba(127,127,127,.25));
+}
+.agy-mcp-utcp-hero-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--foreground); }
+.agy-mcp-utcp-hero-desc { font-size: 11.5px; color: var(--muted-foreground, #888); margin-top: 3px; line-height: 1.4; }
+.agy-mcp-utcp-hero-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 11px; }
+.agy-mcp-utcp-meta-item {
+  padding: 2.5px 7px; border-radius: 6px; background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+  font-family: monospace; color: var(--muted-foreground, #888); border: 1px solid color-mix(in srgb, var(--border, rgba(127,127,127,.2)) 50%, transparent);
+}
+.agy-mcp-utcp-preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 8px; }
+.agy-mcp-utcp-preset-card {
+  padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border, rgba(127,127,127,.2));
+  background: color-mix(in srgb, var(--card, var(--background, #1e1e20)) 50%, transparent);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.agy-mcp-utcp-preset-title { font-weight: 600; font-size: 12.5px; display: flex; align-items: center; gap: 6px; color: var(--foreground); }
+.agy-mcp-utcp-preset-desc { font-size: 11px; color: var(--muted-foreground, #888); line-height: 1.35; }
+.agy-mcp-utcp-test-res {
+  margin-top: 6px; padding: 7px 9px; border-radius: 7px; font-size: 11px; font-family: monospace; word-break: break-word;
+}
+.agy-mcp-utcp-test-res.ok { background: rgba(16,185,129,.1); color: #10b981; border: 1px solid rgba(16,185,129,.25); }
+.agy-mcp-utcp-test-res.fail { background: rgba(239,68,68,.1); color: #ef4444; border: 1px solid rgba(239,68,68,.25); }
+
+/* Settings › Customizations (agy_customizations.js) — Native Antigravity Design */
+.agy-cust { max-width: 680px; margin: 0 auto; padding: 14px 16px 36px; color: var(--foreground); font-size: 13px; box-sizing: border-box; }
+.agy-cust-header { margin-bottom: 14px; }
+.agy-cust-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 4px; color: var(--foreground); }
+.agy-cust-sub { color: var(--muted-foreground, #888); font-size: 12px; line-height: 1.45; }
+
+.agy-cust-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; margin-bottom: 14px; border-radius: 12px;
+  background: color-mix(in srgb, var(--card, var(--background, #1e1e20)) 70%, var(--foreground, #888) 3%);
+  border: 1px solid var(--border, rgba(127,127,127,.25)); box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.agy-cust-banner-title { font-weight: 600; font-size: 13px; color: var(--foreground); }
+.agy-cust-banner-desc { font-size: 11.5px; color: var(--muted-foreground, #888); margin-top: 2px; }
+
+.agy-cust-tabs {
+  display: flex; gap: 4px; padding: 3px; border-radius: 9px; margin-bottom: 14px;
+  background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(127,127,127,.2)) 60%, transparent); box-sizing: border-box;
+}
+.agy-cust-tab {
+  all: unset; flex: 1; text-align: center; padding: 6px 10px; font-size: 12px; font-weight: 500;
+  border-radius: 7px; cursor: pointer; color: var(--muted-foreground, #888); transition: all .15s ease; user-select: none;
+}
+.agy-cust-tab.active {
+  background: var(--card, var(--background, #1e1e20)); color: var(--foreground);
+  box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600;
+}
+
+.agy-cust-toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.agy-cust-search-wrap { position: relative; width: 100%; box-sizing: border-box; }
+.agy-cust-search-input {
+  width: 100%; box-sizing: border-box; font-size: 12px; padding: 7px 12px 7px 30px; border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground, #888) 5%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.25)); color: var(--foreground); outline: none; transition: border-color .15s;
+}
+.agy-cust-search-icon {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; opacity: .5; display: flex; align-items: center; justify-content: center;
+}
+.agy-cust-filter-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.agy-cust-filter-bar::-webkit-scrollbar { display: none; }
+.agy-cust-filter-pill {
+  all: unset; cursor: pointer; white-space: nowrap; font-size: 11px; font-weight: 500;
+  padding: 4px 10px; border-radius: 20px; transition: all .15s;
+  background: color-mix(in srgb, var(--foreground, #888) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(127,127,127,.2)) 80%, transparent); color: var(--muted-foreground, #888);
+}
+.agy-cust-filter-pill.active {
+  background: var(--foreground); color: var(--background); border-color: var(--foreground); font-weight: 600;
+}
+
+.agy-cust-group {
+  background: color-mix(in srgb, var(--card, var(--background, #1e1e20)) 50%, transparent);
+  border-radius: 12px; border: 1px solid var(--border, rgba(127,127,127,.25));
+  overflow: hidden; display: flex; flex-direction: column; margin-bottom: 14px;
+}
+.agy-cust-group-label {
+  display: flex; align-items: center; gap: 6px;
+  margin: 14px 0 6px; font-size: 11px; font-weight: 600;
+  letter-spacing: .03em; color: var(--muted-foreground, #888); text-transform: uppercase;
+}
+.agy-cust-group-count {
+  font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground, #888) 8%, transparent);
+  color: var(--muted-foreground, #888);
+}
+.agy-cust-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 11px 14px; border-bottom: 1px solid var(--border, rgba(127,127,127,.2));
+  transition: background .12s ease;
+}
+.agy-cust-row:last-child { border-bottom: none; }
+.agy-cust-row:hover { background: color-mix(in srgb, var(--foreground, #888) 2.5%, transparent); }
+
+.agy-cust-card {
+  border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 8px; background: color-mix(in srgb, var(--card, var(--background, #1e1e20)) 50%, transparent);
+  transition: border-color .15s;
+}
+.agy-cust-card:hover { border-color: color-mix(in srgb, var(--foreground, #888) 35%, transparent); }
+.agy-cust-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.agy-cust-card-main { flex: 1 1 auto; min-width: 0; }
+.agy-cust-card-title { font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--foreground); }
+.agy-cust-card-desc { font-size: 11.5px; color: var(--muted-foreground, #888); margin-top: 2px; line-height: 1.4; }
+.agy-cust-card-meta { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--muted-foreground, #888); }
+.agy-cust-card-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;
+  padding-top: 6px; border-top: 1px dashed var(--border, rgba(127,127,127,.15));
+}
+
+.agy-cust-badge {
+  font-size: 10px; font-weight: 600; line-height: 1; padding: 2.5px 7px; border-radius: 9999px;
+  border: 1px solid var(--border, rgba(127,127,127,.25)); user-select: none; display: inline-flex; align-items: center; gap: 4px;
+}
+.agy-cust-badge.builtin { color: #0b84ff; background: rgba(11,132,255,.1); border-color: rgba(11,132,255,.2); }
+.agy-cust-badge.plugin { color: #af52de; background: rgba(175,82,222,.1); border-color: rgba(175,82,222,.2); }
+.agy-cust-badge.user { color: #f59e0b; background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.2); }
+.agy-cust-badge.on { color: #10b981; background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.25); }
+.agy-cust-badge.off { color: var(--muted-foreground, #888); background: color-mix(in srgb, var(--foreground, #888) 6%, transparent); }
+
+.agy-cust-add-card {
+  border: 1px dashed var(--border, rgba(127,127,127,.35)); border-radius: 10px;
+  padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  cursor: pointer; transition: all .15s; background: color-mix(in srgb, var(--foreground, #888) 2%, transparent); margin-bottom: 12px;
+}
+.agy-cust-add-card:hover { border-color: var(--primary, #0b84ff); background: color-mix(in srgb, var(--primary, #0b84ff) 4%, transparent); }
+.agy-cust-add-title { font-weight: 500; font-size: 12.5px; color: var(--primary, #0b84ff); }
+.agy-cust-add-desc { font-size: 11px; color: var(--muted-foreground, #888); }
+
+/* Instructions Editor */
+.agy-cust-editor-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.agy-cust-editor {
+  width: 100%; box-sizing: border-box; min-height: 360px; max-height: 60vh; font-family: monospace;
+  font-size: 11.5px; line-height: 1.45; padding: 12px; border-radius: 10px; resize: vertical;
+  background: color-mix(in srgb, var(--foreground, #888) 4%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.25)); color: var(--foreground); outline: none;
+}
+.agy-cust-editor:focus { border-color: var(--primary, #0b84ff); }
+.agy-cust-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.agy-cust-preset-pill {
+  all: unset; cursor: pointer; font-size: 11px; padding: 3px 9px; border-radius: 6px;
+  background: color-mix(in srgb, var(--foreground, #888) 7%, transparent); color: var(--foreground);
+  border: 1px solid var(--border, rgba(127,127,127,.2)); transition: all .15s;
+}
+.agy-cust-preset-pill:hover { background: color-mix(in srgb, var(--primary, #0b84ff) 15%, transparent); }
+
+.agy-cust-btn {
+  all: unset; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; border-radius: 8px; padding: 6px 13px; font-size: 12px; font-weight: 500; text-align: center;
+  transition: all .15s ease; user-select: none;
+}
+.agy-cust-btn.primary { background: var(--primary, #0b84ff); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.agy-cust-btn.secondary {
+  background: color-mix(in srgb, var(--foreground, #888) 7%, transparent); color: var(--foreground);
+  border: 1px solid var(--border, rgba(127,127,127,.25));
+}
+.agy-cust-btn.secondary:hover { background: color-mix(in srgb, var(--foreground, #888) 11%, transparent); }
+.agy-cust-btn.danger { color: #ef4444; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2); }
+.agy-cust-btn.sm { padding: 4px 9px; font-size: 11px; border-radius: 6px; }
+.agy-cust-btn[disabled] { opacity: .45; pointer-events: none; }
+
+.agy-cust-modal-overlay {
+  position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+  background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 12px;
+}
+.agy-cust-modal {
+  width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; border-radius: 14px;
+  background: var(--card, var(--background, #24273a));
+  background: var(--card, var(--background, #24273a)) !important;
+  color: var(--foreground);
+  border: none;
+  padding: 18px; box-sizing: border-box;
+  box-shadow: var(--agy-glass-shadow, 0 16px 36px rgba(0,0,0,.5));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.agy-cust-modal-title { font-size: 15px; font-weight: 600; color: var(--foreground); }
+.agy-cust-modal-desc { font-size: 11.5px; color: var(--muted-foreground, #888); line-height: 1.4; }
+.agy-cust-modal-form { display: flex; flex-direction: column; gap: 9px; }
+.agy-cust-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.agy-cust-field label { color: var(--muted-foreground, #888); font-size: 11px; font-weight: 500; }
+.agy-cust-field input, .agy-cust-field textarea {
+  width: 100%; box-sizing: border-box; font-size: 12px; padding: 7px 10px; border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground, #888) 6%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.3)); color: var(--foreground); outline: none;
+}
+.agy-cust-field textarea { font-family: monospace; resize: vertical; min-height: 120px; }
+.agy-cust-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* Presets Catalog Grid */
+.agy-cust-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.agy-cust-preset-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--foreground, #888) 3%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.22));
+  transition: all .15s ease;
+}
+.agy-cust-preset-card:hover {
+  border-color: color-mix(in srgb, var(--foreground, #888) 35%, transparent);
+  background: color-mix(in srgb, var(--foreground, #888) 5%, transparent);
+}
+.agy-cust-preset-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.agy-cust-preset-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.agy-cust-preset-desc {
+  font-size: 11.5px;
+  color: var(--muted-foreground, #888);
+  line-height: 1.4;
+  margin-bottom: 8px;
+  flex-grow: 1;
+}
+.agy-cust-preset-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.agy-cust-preset-tag {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--foreground, #888) 7%, transparent);
+  color: var(--muted-foreground, #888);
+  font-family: monospace;
+}
+.agy-cust-preset-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border, rgba(127,127,127,.15));
+}
+.agy-cust-preview-modal {
+  width: 100%;
+  max-width: 500px;
+}
+.agy-cust-preview-modal:has(#cust-agent-name) {
+  max-height: min(82vh, 690px);
+  padding: 14px;
+  gap: 8px;
+}
+.agy-cust-preview-modal:has(#cust-agent-name) .agy-cust-modal-form { gap: 6px; }
+.agy-cust-preview-modal:has(#cust-agent-name) .agy-cust-field { gap: 2px; }
+.agy-cust-preview-modal:has(#cust-agent-name) :is(input, select) { min-height: 36px; padding: 6px 9px; }
+.agy-cust-preview-modal:has(#cust-agent-name) #cust-agent-body { min-height: 110px !important; height: 130px; }
+.agy-cust-preview-modal:has(#cust-agent-name) .agy-cust-field label:has(input[type="checkbox"]) { align-items: flex-start !important; line-height: 1.35; }
+.agy-cust-preview-modal:has(#cust-agent-name) input[type="checkbox"] { flex: 0 0 auto; width: 18px; min-height: 18px; margin: 0; }
+.agy-cust-code-preview {
+  font-family: monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  background: color-mix(in srgb, var(--foreground, #888) 4%, transparent);
+  border: 1px solid var(--border, rgba(127,127,127,.25));
+  border-radius: 8px;
+  padding: 12px;
+  max-height: 380px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--foreground);
+}
+.agy-cust-action-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Color picker popover & 2D gradient saturation/brightness field */
+[data-radix-popper-content-wrapper]:has(.h-32) > * {
+  background: var(--card, var(--background, #1e1e20)) !important;
+  background-color: var(--card, var(--background, #1e1e20)) !important;
+  border: none !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+  border-radius: 12px !important;
+}
+[data-radix-popper-content-wrapper] .h-32 > div:nth-child(1) {
+  background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0)) !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+[data-radix-popper-content-wrapper] .h-32 > div:nth-child(2) {
+  background: linear-gradient(to bottom, transparent, #000000) !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+
+/* ---- Настройки › Общие: два списка с описаниями пунктов ---------------
+   Только эти два списка получают плотное стекло (--agy-glass-surface-dense):
+   1) «Профиль безопасности» (Security Preset)
+   2) «Политика выполнения JavaScript в браузере» (Browser JS Execution Policy)
+
+   CSS :has() срабатывает мгновенно в Chromium Blink (Android WebView 140+)
+   без задержек на JS или MutationObserver. Сохраняется фирменная прозрачность
+   «жидкого стекла» Leostryx (альфа 0.94–0.95 от цвета темы), при этом повышенная
+   плотность и контурная тень исключают смешивание текста страницы с пунктами меню.
+   Также поддерживается data-agy-dense="1" от agy_ru.js. */
+/* F1: Synchronous Theme Switch Transition Lock */
+.theme-transition-lock,
+.theme-transition-lock * {
+  transition: none !important;
+}
+
+/* F2: 100% Opaque Preset Dropdown */
+:is([data-select-popup], .z-\[6000\] > div, [class*="animate-slideIn"]) {
+  background: var(--agy-glass-surface-dense, rgba(38, 40, 52, 0.97)) !important;
+  background-color: var(--agy-glass-surface-dense, rgba(38, 40, 52, 0.97)) !important;
+  opacity: 1 !important;
+  isolation: isolate !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow-dense) !important;
+}
+
+[data-agy-dense="1"],
+.agy-dense-popup {
+  background: var(--agy-glass-surface-dense) !important;
+  background-color: var(--agy-glass-surface-dense) !important;
+  opacity: 1 !important;
+  isolation: isolate !important;
+}
+
+/* Light Theme: 100% Opaque Pure White */
+html.light :is([data-select-popup], .z-\[6000\] > div, [class*="animate-slideIn"]),
+body.theme-light :is([data-select-popup], .z-\[6000\] > div, [class*="animate-slideIn"]),
+body.light :is([data-select-popup], .z-\[6000\] > div, [class*="animate-slideIn"]) {
+  background: var(--agy-glass-surface-dense, rgba(255, 255, 255, 0.97)) !important;
+  background-color: var(--agy-glass-surface-dense, rgba(255, 255, 255, 0.97)) !important;
+  opacity: 1 !important;
+  isolation: isolate !important;
+}
+
+/* OLED Theme: near-black, slightly transparent (fix5 F6) */
+html.theme-oled :is([data-select-popup], .z-\[6000\] > div, [class*="animate-slideIn"]),
+body.theme-oled :is([data-select-popup], .z-\[6000\] > div, [class*="animate-slideIn"]) {
+  background: rgba(10, 10, 12, 0.97) !important;
+  background-color: rgba(10, 10, 12, 0.97) !important;
+  opacity: 1 !important;
+  isolation: isolate !important;
+}
+
+.agy-add-context-menu {
+  /* Окно «Добавить контекст» как на фото: полупрозрачное жидкое стекло, строки «иконка +
+     подпись» (Медиа, Папка, Упоминания, Действия, Браузер) с полными подписями.
+     Ширина по содержимому, чтобы иконки и текст не обрезались. */
+  background: var(--agy-glass-surface) !important;
+  background-color: var(--agy-glass-surface) !important;
+  border: none !important;
+  box-shadow: var(--agy-glass-shadow) !important;
+  border-radius: 14px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  min-width: 0 !important;
+  width: max-content !important;
+  max-width: 232px !important;
+  gap: 2px !important;
+}
+
+/* Ровные строки: иконка слева, подпись рядом, единый вертикальный ритм. */
+.agy-add-context-menu [role="menuitem"],
+.agy-add-context-menu button {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 36px !important;
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+}
+.agy-add-context-menu [role="menuitem"] svg,
+.agy-add-context-menu button svg {
+  flex: 0 0 auto !important;
+  width: 18px !important;
+  height: 18px !important;
+  opacity: 0.9 !important;
+}
+
+
+/* Leostryx: Video attachment badges & suppression of broken <img> in chat history */
+[data-testid="input-attachment"] img[alt*="video" i],
+[data-testid="input-attachment"] img[alt*="Video" i],
+[data-testid="input-attachment-open"][aria-label*="video" i] img,
+button[aria-label*="video" i] img,
+button[aria-label*="Video" i] img,
+button[aria-label*=".mp4" i] img,
+button[aria-label*=".mov" i] img,
+button[aria-label*=".webm" i] img,
+button[aria-label*=".mkv" i] img,
+img[src^="data:video/"],
+img[src*="data:video/"] {
+  display: none !important;
+}
+button[aria-label*="video" i] > span.text-center,
+button[aria-label*="Video" i] > span.text-center {
+  display: none !important;
+}
+.agy-media-badge {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  box-sizing: border-box !important;
+  padding: 0 4px !important;
+  background: color-mix(in srgb, var(--primary, #007acc) 14%, rgba(0,0,0,0.28)) !important;
+  color: var(--primary, #38bdf8) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .05em !important;
+  user-select: none !important;
+}
+[data-testid="input-attachment"] .agy-media-badge {
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+  flex: 0 0 72px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  cursor: pointer !important;
+}
+button .agy-media-badge,
+.agy-media-badge--msg {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  max-width: 64px !important;
+  max-height: 64px !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  pointer-events: none !important;
+}
+.agy-media-badge svg {
+  width: 24px !important;
+  height: 24px !important;
+  flex-shrink: 0 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .agy-stt-live svg { animation: agy-mic-pulse 1.15s ease-in-out infinite; }
+}
+@keyframes agy-mic-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+/* ---- Milestone M4: Action Chips Close Button & Input Height Toggle ---- */
+.agy-chip-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin-left: 4px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: opacity 0.15s, background-color 0.15s;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.agy-chip-close:hover,
+.agy-chip-close:active {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+html.light .agy-chip-close:hover,
+html.light .agy-chip-close:active {
+  background-color: rgba(0, 0, 0, 0.15);
+}
+
+.agy-input-compact,
+.agy-input-collapsed [contenteditable="true"] {
+  max-height: clamp(32px, calc(var(--agy-chat-visible-height, 100dvh) - 198px), 76px) !important;
+  overflow-y: auto !important;
+}
+.agy-input-expanded [contenteditable="true"],
+.agy-input-expanded .agy-input-compact {
+  max-height: clamp(32px, calc(var(--agy-chat-visible-height, 100dvh) - 198px), 300px) !important;
+  overflow-y: auto !important;
+}
+[data-mention-menu],
+.typeahead-popover,
+#typeahead-menu {
+  max-height: min(42vh, 260px) !important;
+  overflow-y: auto !important;
+  z-index: 9999 !important;
+}
+
+.agy-input-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+.agy-input-expand-btn:hover {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--foreground, #888) 12%, transparent);
+}
+
+/* Lexical measures the slash with a separate listbox. The choices use their own portal. */
+[role="listbox"][aria-label="Typeahead menu"]:empty,
+#typeahead-menu[aria-label="Typeahead menu"]:empty {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* The anchor may retain a portal placeholder while the menu is open. */
+#typeahead-menu[aria-label="Typeahead menu"],
+[role="listbox"][aria-label="Typeahead menu"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#agy-themed-dialog {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Only the popup receives the translucent fill. Use the active theme at its portal. */
+:root, body {
+  --leostryx-select-surface: color-mix(in srgb, var(--background, #24273a) 96%, transparent);
+}
+
+/* Keep the context controls and server picker legible over adjacent cards. */
+.agy-providers .agy-compact-ddlist,
+.agy-settings-form [role="listbox"],
+.agy-settings-form [data-select-popup] {
+  background: rgba(36,39,58,.96) !important;
+  background-color: rgba(36,39,58,.96) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.light .agy-providers .agy-compact-ddlist,
+html.light .agy-settings-form [role="listbox"],
+html.light .agy-settings-form [data-select-popup] {
+  background: rgba(244,244,245,.96) !important;
+  background-color: rgba(244,244,245,.96) !important;
+}
+
+/* The API type popup lives above subsequent form labels, with its own surface. */
+.agy-providers .agy-pv-dd.open { position: relative; z-index: 1001; isolation: isolate; }
+.agy-providers .agy-compact-dd.open { position: relative; z-index: 1001; isolation: isolate; }
+.agy-providers .agy-pv-ddlist:not(.agy-compact-ddlist) {
+  position: absolute !important;
+  top: 100% !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1002 !important;
+  background: rgba(36,39,58,.96) !important;
+  background-color: rgba(36,39,58,.96) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.light .agy-providers .agy-pv-ddlist:not(.agy-compact-ddlist) {
+  background: rgba(244,244,245,.96) !important;
+  background-color: rgba(244,244,245,.96) !important;
+}
+.agy-providers .agy-compact-btn,
+.agy-providers .agy-pv-ddbtn,
+.agy-providers .agy-pv-row .agy-pv-btn {
+  background: rgba(46,49,68,.96) !important;
+  background-color: rgba(46,49,68,.96) !important;
+}
+html.light .agy-providers .agy-compact-btn,
+html.light .agy-providers .agy-pv-ddbtn,
+html.light .agy-providers .agy-pv-row .agy-pv-btn {
+  background: rgba(231,231,236,.96) !important;
+  background-color: rgba(231,231,236,.96) !important;
+}
+
+.agy-backup-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.agy-backup-picker {
+  width: min(100%, 500px);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  background: var(--card, var(--background, #24273a));
+  color: var(--foreground);
+  box-shadow: var(--agy-glass-shadow);
+}
+.agy-backup-picker-item {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground) 8%, var(--background));
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+}
+.agy-backup-picker-cancel { margin-top: 10px; text-align: center; }
+[data-select-popup][data-leostryx-preset] {
+  box-sizing: border-box !important;
+  width: var(--anchor-width) !important;
+  min-width: 0 !important;
+  max-width: var(--anchor-width) !important;
+}
+[data-leostryx-preset] [role="option"] {
+  padding-inline: 4px !important;
+  gap: 3px !important;
+}
+[data-leostryx-preset] [role="option"] .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+
+/* The native picker is replaced on WebViews that support customizable selects. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .agy-settings-form select {
+    appearance: base-select;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .agy-settings-form select::picker(select) {
+    appearance: base-select;
+    box-sizing: border-box;
+    min-width: anchor-size(width);
+    max-width: anchor-size(width);
+    margin-block: 4px;
+    padding: 4px;
+    background: var(--leostryx-select-surface);
+    color: var(--foreground);
+    border: none;
+    border-radius: 10px;
+    box-shadow: var(--agy-glass-shadow);
+  }
+
+  .agy-settings-form select option {
+    padding: 8px 10px;
+    border-radius: 6px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .agy-settings-form select option:checked {
+    background: var(--agy-glass-active, color-mix(in srgb, var(--primary) 25%, transparent));
+  }
+}
+
+/* Composer microphone: react to the PCM level without moving the input row. */
+.agy-voice-mic-active {
+  position: relative;
+  color: var(--foreground, #fff);
+  background: var(--secondary, #3c374a);
+}
+.agy-voice-mic-active svg { color: inherit; }
+.agy-voice-mic-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #d77985;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agy-voice-mic-active::after {
+    transform: scale(calc(1 + 0.44 * var(--agy-voice-level, 0)));
+    opacity: calc(0.48 + 0.52 * var(--agy-voice-level, 0));
+    transition: transform 80ms ease-out, opacity 80ms ease-out;
+  }
+  .agy-voice-mic-active svg {
+    transform: scale(calc(1 + 0.38 * var(--agy-voice-level, 0)));
+    transition: transform 80ms ease-out;
+  }
+}
+
+.agy-dictation .agy-dc-download {
+  margin-inline-start: auto;
+  align-self: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.agy-dictation .agy-dc-download:disabled { opacity: .65; }
+
+/* Keep deletion confirmations above the sidebar and its floating menus. */
+.agy-delete-layer { z-index: 12000 !important; }
+.agy-delete-layer [role="dialog"] { pointer-events: auto !important; }
+
+/* In-tab sidebar drawer (Artifacts / Review / Terminal / Workspace files):
+   ~10% transparency (90% opaque) and z-index above sticky diff/file headers
+   so background text never renders on top of the sidebar. */
+html body [data-testid="in-tab-sidebar-overlay"],
+[data-testid="bottom-sheet"] [data-testid="in-tab-sidebar-overlay"],
+[role="dialog"] [data-testid="in-tab-sidebar-overlay"] {
+  z-index: 80 !important;
+  background: color-mix(in srgb, var(--agy-glass-surface-opaque, var(--card, #1c1e26)) 92%, transparent) !important;
+  background-color: color-mix(in srgb, var(--agy-glass-surface-opaque, var(--card, #1c1e26)) 92%, transparent) !important;
+  border-left: 1px solid var(--agy-glass-border, var(--border)) !important;
+  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.55) !important;
+  isolation: isolate !important;
+}
+[data-testid="in-tab-sidebar-overlay"] > div,
+[data-testid="in-tab-sidebar-overlay"] .bg-background {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html.light [data-testid="in-tab-sidebar-overlay"],
+body.theme-light [data-testid="in-tab-sidebar-overlay"],
+body.light [data-testid="in-tab-sidebar-overlay"],
+html.light [data-testid="bottom-sheet"] [data-testid="in-tab-sidebar-overlay"] {
+  background: color-mix(in srgb, #ffffff 92%, transparent) !important;
+  background-color: color-mix(in srgb, #ffffff 92%, transparent) !important;
+}
+html.theme-oled [data-testid="in-tab-sidebar-overlay"],
+body.theme-oled [data-testid="in-tab-sidebar-overlay"],
+html.theme-oled [data-testid="bottom-sheet"] [data-testid="in-tab-sidebar-overlay"] {
+  background: color-mix(in srgb, #000000 94%, transparent) !important;
+  background-color: color-mix(in srgb, #000000 94%, transparent) !important;
+}
+
+/* Keep the Artifacts / Files / Terminal drawer rock-steady when idle so tapping
+   top buttons or opening menus never triggers transform jiggle. */
+.aux-drawer-popup:not([data-starting-style]):not([data-ending-style]):not([data-swiping]),
+.aux-drawer-popup:has([data-testid="aux-panel-plus-dropdown-trigger"][data-popup-open]):not([data-starting-style]):not([data-ending-style]) {
+  transform: translateY(0px) !important;
+  transition: none !important;
+}
+
+/* Keep the measured height through the brief plus-menu opening reflow. */
+.aux-drawer-popup.agy-aux-plus-opening:not([data-starting-style]):not([data-ending-style]) {
+  box-sizing: border-box !important;
+  height: var(--agy-aux-plus-height) !important;
+  min-height: var(--agy-aux-plus-height) !important;
+  max-height: var(--agy-aux-plus-height) !important;
+  transform: translateY(0) !important;
+  transition: none !important;
+}
+
+/* Command Palette ("Открыть файл" / "Search files...") must render ABOVE the
+   aux-pane drawer (z-index 6000) instead of behind it in chat. */
+.fixed:has(input[placeholder*="Search"]),
+.fixed:has(input[placeholder*="Поиск"]),
+[class*="z-"]:has(> div input[placeholder*="Search"]),
+[class*="z-"]:has(> div input[placeholder*="Поиск"]),
+[role="dialog"]:has(input[placeholder*="Search"]),
+[role="dialog"]:has(input[placeholder*="Поиск"]),
+[data-radix-dialog-content]:has(input[placeholder*="Search"]),
+[data-radix-dialog-content]:has(input[placeholder*="Поиск"]) {
+  z-index: 6500 !important;
+}
+[data-base-ui-inert]:has(+ [role="dialog"] input[placeholder*="Search"]),
+[data-base-ui-inert]:has(+ [role="dialog"] input[placeholder*="Поиск"]) {
+  z-index: 6499 !important;
+}
+
+
+
+/* Artifacts as a separate full-screen window, without the draggable drawer. */
+.agy-aux-full-window { position: fixed !important; inset: 0 !important; z-index: 5998 !important; width: 100% !important; height: 100% !important; max-height: 100% !important; box-sizing: border-box !important; flex-direction: column; overflow: hidden; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; }
+.agy-aux-full-header { flex: none; box-sizing: border-box; height: calc(40px + env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: env(safe-area-inset-top) 16px 0 8px; border-bottom: 1px solid var(--border, #454a60); color: var(--foreground, #e5e7eb); }
+.agy-aux-full-title { font-size: 15px; font-weight: 600; }
+.agy-aux-full-close { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 28px; line-height: 1; cursor: pointer; }
+.agy-aux-full-body { position: relative; display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; overflow: hidden; padding-bottom: env(safe-area-inset-bottom); }
+
+/* Preserve the original drawer's single translucent surface and terminal themes. */
+.agy-aux-full-window div:not([data-testid="in-tab-sidebar-overlay"]):not([data-testid="model-selector-item"]):not([data-testid="model-selector-effort-group"]) { background-color: transparent !important; }
+
+/* Compact artifacts menu, aligned to the right edge of its trigger. */
+.agy-aux-plus-menu { position: relative !important; right: 16px !important; width: max-content !important; min-width: 0 !important; max-width: calc(100vw - 32px) !important; }
+.agy-aux-plus-menu [role="menuitem"] { white-space: nowrap; }
+
+/* The artifacts plus already creates terminals. */
+.agy-aux-full-window [data-testid="terminal-add-button"] { display: none !important; }

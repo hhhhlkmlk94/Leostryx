@@ -1,22 +1,24 @@
-/* Leostryx - 聊天中的可点击路径。
+/* Leostryx — кликабельные пути в чате.
  *
- * 智能体经常写入文件路径（“/sdcard/Download/app.apk”，链接如
- * [app.apk](file:///storage/emulated/0/...)，带有 data-uri 的药丸按钮或代码块中的路径）。
- * 通过单击此路径，我们打开卡片：
- * - “打开文件夹”（DocumentsUI 通过 AgyTools.openPath 立即位于所需目录中）；
- * - “安装 APK”（通过 AgyTools.installApk 进行系统安装）；
- * - “复制。”
+ * Агент часто пишет пути к файлам («/sdcard/Download/app.apk», ссылки вида
+ * [app.apk](file:///storage/emulated/0/...), кнопки-пилюли с data-uri или пути в code-блоках).
+ * По обычному нажатию на файл (любой, не только APK) открываем выпадающее
+ * меню у блока файла в стиле 3.2.6: «Открыть / Открыть папку / Установить
+ * (только APK) / Сохранить в Download / Копировать путь». Файлы из песочницы
+ * перед открытием папки/установкой экспортируются в Download/Leostryx/
+ * (agy_tools.sh exportfile). Brain-артефакты (.md/.json/.txt/.html в brain/)
+ * не перехватываются — они открываются во встроенном просмотрщике.
  *
- * 支持：
- * - 使用 data-uri / data-file-uri 反应元素（内联药丸按钮、芯片、卡片）；
- * - 带有 href="file://..." 或 href="/..." 的直接链接 <a> （%20 和空格已解码）；
- * - 带有路径的代码块<code>（包括目录名称中的空格）；
- * - 带有数据路径/标题的元素；
- * - 文本中的路径用引号、括号、反引号或带有扩展名（.apk、.zip 等）；
- * - 符号链接（/sdcard/ -> /storage/emulated/0/）；
- * - 带空格的路径（“/storage/emulated/0/Leostryx Projects/...”）；
- * - 前期事件拦截（捕获）pointerdown、touchstart和click，
- *   以及直接挂钩 __agyPaths.handleFileUri 以防止工件窗口弹出。
+ * Поддерживает:
+ * - элементы React с data-uri / data-file-uri (кнопки inline-pill, чипы, карточки);
+ * - прямые ссылки <a> с href="file://..." или href="/..." (с декодированием %20 и пробелов);
+ * - блоки кода <code> с путями (включая пробелы в именах каталогов);
+ * - элементы с data-path / title;
+ * - пути в тексте в кавычках, скобках, бэктиках или с расширениями (.apk, .zip и т.д.);
+ * - симлинки (/sdcard/ -> /storage/emulated/0/);
+ * - пути с пробелами («/storage/emulated/0/Leostryx Projects/...»);
+ * - перехват событий на ранней фазе (capture) pointerdown, touchstart и click,
+ *   а также прямой хук __agyPaths.handleFileUri для защиты от всплытия окна артефактов.
  */
 (function () {
   "use strict";
@@ -25,7 +27,7 @@
   var T = function (ru, en) {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "zh" ? ru : en;
+        return window.__agyI18n.getLanguage() === "ru" ? ru : en;
       }
     } catch (e) {}
     return ru;
@@ -35,36 +37,40 @@
   var KNOWN_EXTS = "\\.(?:apk|idsig|zip|tar|gz|txt|log|sh|py|md|json|dex|so|png|jpg|jpeg|webp|mp4|mov|mkv|webm|aar|jar)\\b";
 
   var CSS = [
-    ".agy-path-sheet{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;",
-    "justify-content:center;background:color-mix(in srgb,#000 48%,transparent);",
-    "opacity:0;transition:opacity .16s ease;",
-    "--agy-card:var(--card,#191919);--agy-fg:var(--foreground,#cccccc);",
-    "--agy-border:var(--card-border,var(--border,#222222));",
-    "--agy-accent:var(--primary,#007acc);--agy-accent-fg:var(--primary-foreground,#ffffff);",
-    "--agy-muted:var(--muted,#151515);--agy-muted-fg:var(--muted-foreground,#6e6e6e);",
-    "--agy-secondary:var(--secondary,#272727)}",
+    /* Выпадающее меню у блока файла (3.2.6): ширина по блоку, max 340px,
+       прозрачность 88% тёмная / 82% светлая (--agy-glass-surface из agy_ru.css),
+       backdrop-filter:none, ОДНА обводка, радиус 14px, пункты списком. */
+    ".agy-path-sheet{position:fixed;inset:0;z-index:2147483000;background:transparent;",
+    "opacity:0;transition:opacity .12s ease;",
+    "--agy-fg:var(--foreground,#e8e8e8);--agy-muted-fg:var(--muted-foreground,#9a9a9a);",
+    "--agy-accent:var(--primary,#007acc)}",
     ".agy-path-sheet.in{opacity:1}.agy-path-sheet.out{opacity:0}",
-    ".agy-path-card{width:min(680px,94vw);margin:0 0 84px;padding:16px;border-radius:16px;",
-    "background:var(--agy-card);color:var(--agy-fg);border:1px solid var(--agy-border);",
-    "box-shadow:0 24px 70px rgba(0,0,0,.42);font-family:var(--font-family,system-ui,-apple-system,sans-serif)}",
-    ".agy-path-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--agy-accent);margin-bottom:8px}",
+    ".agy-path-card{position:fixed;width:min(232px,calc(100vw - 48px));max-height:calc(100dvh - 96px);",
+    "overflow-y:auto;overscroll-behavior:contain;padding:5px;border-radius:13px;box-sizing:border-box;",
+    "background:var(--agy-glass-surface-dense,var(--card,#24273a));",
+    "color:var(--agy-fg);border:none;",
+    "box-shadow:var(--agy-glass-shadow-dense,0 14px 38px rgba(0,0,0,.45));",
+    "backdrop-filter:none;-webkit-backdrop-filter:none;",
+    "font-family:var(--font-family,system-ui,-apple-system,sans-serif)}",
+    ".agy-path-head{padding:4px 8px 4px;border-bottom:1px solid color-mix(in srgb,var(--foreground,#888) 10%,transparent);margin-bottom:2px}",
+    ".agy-path-label{font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".agy-path-value{font-family:'JetBrains Mono','SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;",
-    "font-size:12.5px;line-height:1.45;word-break:break-all;color:var(--agy-fg);background:var(--agy-muted);",
-    "border:1px solid var(--agy-border);border-radius:10px;padding:10px 12px;margin-bottom:12px}",
-    ".agy-path-row{display:flex;flex-wrap:wrap;gap:8px}",
-    ".agy-path-btn{flex:1 1 140px;padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit;",
-    "font-size:13px;border:1px solid var(--agy-border);background:var(--agy-secondary);color:var(--agy-fg);",
-    "transition:filter .15s ease,background .15s ease}",
-    ".agy-path-btn:hover{filter:brightness(1.08)}",
-    ".agy-path-btn--primary{background:var(--agy-accent);color:var(--agy-accent-fg);border-color:transparent}",
-    ".agy-path-btn--ghost{flex:0 1 auto;background:transparent;color:var(--agy-muted-fg)}",
-    ".agy-path-hint{margin-top:9px;font-size:11px;line-height:1.45;color:var(--agy-muted-fg)}",
+    "font-size:10px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--agy-muted-fg);margin-top:1px}",
+    ".agy-path-row{display:flex;flex-direction:column;gap:1px}",
+    ".agy-path-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;min-height:30px;",
+    "border-radius:8px;cursor:pointer;font:inherit;font-size:13px;line-height:1.2;text-align:left;",
+    "border:none;background:transparent;color:var(--agy-fg);box-shadow:none;outline:none;box-sizing:border-box}",
+    ".agy-path-btn:hover,.agy-path-btn:active{background:var(--agy-glass-item-hover,rgba(255,255,255,.08))}",
+    ".agy-path-btn--primary{color:var(--agy-accent);font-weight:600}",
+    ".agy-path-hint{display:none}",
     ".agy-path-flash{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:2147483001;",
-    "max-width:86vw;padding:10px 14px;border-radius:12px;background:var(--card,#191919);",
-    "color:var(--foreground,#cccccc);border:1px solid var(--card-border,var(--border,#222222));",
-    "box-shadow:0 12px 40px rgba(0,0,0,.4);font-family:var(--font-family,system-ui,sans-serif);font-size:13px;line-height:1.4}",
+    "max-width:86vw;padding:10px 14px;border-radius:12px;",
+    "background:var(--agy-glass-surface,color-mix(in srgb,var(--background,#18181c) 88%,transparent));",
+    "color:var(--foreground,#e8e8e8);border:1px solid var(--agy-glass-border,rgba(255,255,255,.14));",
+    "box-shadow:var(--agy-glass-shadow,0 18px 46px -6px rgba(0,0,0,.52));backdrop-filter:none;",
+    "font-family:var(--font-family,system-ui,sans-serif);font-size:13px;line-height:1.4}",
     ".agy-err-code{max-height:42vh;overflow:auto;margin:0 0 12px;padding:8px 0;border-radius:10px;",
-    "background:var(--agy-muted);border:1px solid var(--agy-border);font-family:'JetBrains Mono','SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45}",
+    "background:transparent;border:none;font-family:'JetBrains Mono','SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45}",
     ".agy-err-line{display:flex;gap:10px;padding:1px 10px;white-space:pre}",
     ".agy-err-line.hit{background:color-mix(in srgb,var(--agy-accent) 22%,transparent);font-weight:600}",
     ".agy-err-num{min-width:36px;text-align:right;opacity:.55;user-select:none;flex:none}"
@@ -84,13 +90,13 @@
     if (!path) return "";
     var p = String(path).trim();
 
-    // 从 Markdown 链接中提取路径：[label](file://...) 或 [label](/storage/...)
+    // Извлечение пути из markdown-ссылок: [label](file://...) или [label](/storage/...)
     var md = p.match(/\((file:\/\/[^)]+|\/(?:sdcard|storage|data|root|mnt|system)[^)]+)\)/i);
     if (md) p = md[1];
 
     p = p.replace(/^[`"'«(\[{]+/, "").replace(/[`"'»)\].}]+$/, "");
     p = p.replace(TRAILING, "");
-    // 删除零宽度/不可见字符
+    // Удаляем zero-width / невидимые символы
     p = p.replace(/[\u200b\u200c\u200d\u2060\ufeff]/g, "");
     p = p.trim();
 
@@ -110,7 +116,7 @@
     p = p.replace(TRAILING, "");
     p = p.trim();
 
-    // 保证已知 Android 文件系统根的前导斜杠
+    // Гарантируем начальный слэш для известных корней файловой системы Android
     if (/^(?:sdcard|storage|data|root|mnt|system)\b/i.test(p)) {
       p = "/" + p;
     }
@@ -123,18 +129,27 @@
     return /\.apk($|[?#])/i.test(p);
   }
 
+  var FILE_EXT_RE = /\.(?:apk|idsig|zip|7z|rar|tar|gz|tgz|bz2|xz|pdf|epub|fb2|docx?|xlsx?|pptx?|odt|rtf|txt|log|md|json|ya?ml|toml|ini|csv|xml|html?|css|js|mjs|cjs|ts|tsx|jsx|py|sh|kt|kts|java|gradle|rs|go|dart|c|cc|cpp|h|hpp|sql|db|dex|so|aar|jar|smali|png|jpe?g|webp|gif|svg|bmp|mp3|wav|ogg|m4a|flac|mp4|mov|mkv|webm|avi|m4v|3gp|p12|keystore)$/i;
+  var TEXT_EXT_RE = /\.(?:txt|log|md|json|ya?ml|toml|ini|csv|xml|html?|css|js|mjs|cjs|ts|tsx|jsx|py|sh|kt|kts|java|gradle|rs|go|dart|c|cc|cpp|h|hpp|sql|smali)$/i;
+  var IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|gif|svg|bmp)$/i;
+  var VIDEO_EXT_RE = /\.(?:mp4|mov|mkv|webm|avi|m4v|3gp)$/i;
+
   function isLikelyPath(str) {
     if (!str) return false;
-    return isApk(str);
+    var p = clean(str);
+    if (!p || /^https?:\/\//i.test(p)) return false;
+    if (isInternalBrainArtifact(p)) return false;
+    if (/^\/(?:storage|sdcard|data|root|mnt|system)\b/i.test(p)) return true;
+    return FILE_EXT_RE.test(p);
   }
 
   function isInternalBrainArtifact(path) {
     if (!path) return false;
     var p = clean(path);
-    // APK 从来都不是 IDE 的内部工件
+    // APK никогда не является внутренним артефактом IDE
     if (isApk(p)) return false;
-    // 内部对话工件（报告、计划）存在于大脑中，并且应该在 IDE 查看器中打开
-    if (/\/brain\/[^\/]+\/[^\/]+\.(?:md|json|txt|html)$/i.test(p) || /\/static\/artifacts\//i.test(p)) {
+    // Внутренние артефакты диалога (отчёты, планы) живут в brain/ и должны открываться в просмотрщике IDE
+    if (/\/brain\/(?:[^\/]+\/)*[^\/]+\.(?:md|json|txt|html)$/i.test(p) || /\/static\/artifacts\//i.test(p)) {
       return true;
     }
     return false;
@@ -154,11 +169,11 @@
     var p = clean(path);
     if (!p) return "";
     p = normalizeSymlink(p);
-    // 如果已知 Android 根目录的路径已经是绝对路径
+    // Если путь уже абсолютный к известному корню Android
     if (/^\/(?:storage|sdcard|data|root|mnt|system)\b/i.test(p)) {
       return p;
     }
-    // 如果路径是相对路径（例如 dist/signed/Leostryx-3.1.14-bypass.apk）
+    // Если путь относительный (например dist/signed/Leostryx-3.1.14-bypass.apk)
     var cleanRel = p.replace(/^\.?\//, "");
     var proj = "";
     try { proj = (localStorage.getItem("agyProjectPath") || "").replace(/\/+$/, ""); } catch (_) {}
@@ -168,10 +183,10 @@
 
   function isAllowedChatTarget(target) {
     if (!target) return false;
-    // 1.消除弹出卡本身
+    // 1. Исключаем саму всплывающую карточку
     if (target.closest && target.closest(".agy-path-sheet")) return false;
 
-    // 2. 排除选项卡、选项卡关闭按钮、工件/文件面板、导航和对话框
+    // 2. Исключаем вкладки, кнопки закрытия вкладок, панель артефактов/файлов, навигацию и диалоги
     var excluded = target.closest && target.closest(
       '[role="tab"], [role="tablist"], [data-testid*="tab"], .tab, ' +
       'button[aria-label*="close" i], button[aria-label*="Close" i], button[title*="close" i], button[title*="Close" i], ' +
@@ -180,7 +195,7 @@
     );
     if (excluded) return false;
 
-    // 3.严格允许在聊天消息区域内
+    // 3. Разрешаем строго внутри области сообщений чата
     var inChat = target.closest && target.closest(
       '[data-testid="conversation-view"], [data-turn-content], [data-testid="virtuoso-scroller"], ' +
       '[data-testid="virtuoso-item-list"], [data-testid="conversation-turn"], .conversation-view, [class*="conversation-view"]'
@@ -193,11 +208,11 @@
     var target = el.nodeType === 3 ? el.parentElement : el;
     if (!target || !isAllowedChatTarget(target)) return "";
 
-    // 该弹出窗口仅适用于 APK 文件（打开 APK 文件夹并安装 APK）。
-    // 应打开所有其他文件（源、日志、文本、markdown）
-    // 像往常一样在内置文件查看器/IDE 中。
+    // Этот экстрактор — только APK: он работает на раннем pointerdown/touchstart,
+    // чтобы IDE не успела открыть вкладку артефактов. Остальные файлы ловит
+    // extractAnyFromElement на обычном click по блоку файла.
 
-    // 1. 使用 data-uri / data-file-uri / data-path 搜索元素
+    // 1. Поиск элементов с data-uri / data-file-uri / data-path
     var pill = target.closest ? target.closest("[data-uri], [data-file-uri], [data-path]") : null;
     if (pill) {
       var val = pill.getAttribute("data-uri") ||
@@ -207,7 +222,7 @@
       if (cVal && isApk(cVal)) return cVal;
     }
 
-    // 2.最近的链接a[href]
+    // 2. Ближайшая ссылка a[href]
     var a = target.closest ? target.closest("a[href]") : null;
     if (a) {
       var href = a.getAttribute("href") || "";
@@ -217,7 +232,7 @@
       if (aText && isApk(aText)) return aText;
     }
 
-    // 3.最接近的标题元素（通常存储文件的完整路径）
+    // 3. Ближайший элемент с title (часто хранит полный путь к файлу)
     var titled = target.closest ? target.closest("[title]") : null;
     if (titled) {
       var t = titled.getAttribute("title") || "";
@@ -225,14 +240,14 @@
       if (cT && isApk(cT)) return cT;
     }
 
-    // 4.最近的区块<code>
+    // 4. Ближайший блок <code>
     var code = target.closest ? target.closest("code") : null;
     if (code) {
       var codeText = clean(code.textContent || "");
       if (codeText && isApk(codeText)) return codeText;
     }
 
-    // 5. 最近的药丸按钮或上下文元素
+    // 5. Ближайшая кнопка-пилюля или контекстный элемент
     var mention = target.closest ? target.closest(".inline-pill, .context-scope-mention, [data-quotable-inline]") : null;
     if (mention) {
       var mUri = mention.getAttribute("data-uri") || mention.getAttribute("data-file-uri") || mention.getAttribute("title") || "";
@@ -250,7 +265,7 @@
     var text = node.nodeValue || "";
     if (!text || !/\.apk\b/i.test(text)) return "";
 
-    // 1. APK 路径用引号、方括号或反引号括起来
+    // 1. Пути к APK в кавычках, скобках или бэктиках
     var quoteRe = /[`"'«(\[{](\/(?:sdcard|storage|data|root|mnt|system)\/[^`"'»)\].\n\r]+?\.apk)[`"'»)\].}]/gi;
     var m;
     while ((m = quoteRe.exec(text))) {
@@ -260,7 +275,7 @@
       }
     }
 
-    // 2. APK的任何绝对路径
+    // 2. Любой абсолютный путь к APK
     var apkRe = /\/(?:sdcard|storage|data|root|mnt|system)\/[^\n\r"';<>()[\]{}*?]+?\.apk\b/gi;
     while ((m = apkRe.exec(text))) {
       var aStart = m.index, aEnd = m.index + m[0].length;
@@ -273,13 +288,13 @@
   }
 
   function pathAtPoint(x, y, target) {
-    // 优先级1：检查目标元素或坐标下的元素
+    // Приоритет 1: проверка целевого элемента или элемента под координатами
     var el = target || (document.elementFromPoint ? document.elementFromPoint(x, y) : null);
     if (!isAllowedChatTarget(el)) return "";
     var fromEl = extractFromElement(el);
     if (fromEl) return fromEl;
 
-    // 优先级 2：手指/光标下的插入符号和文本节点
+    // Приоритет 2: каретка и текстовый узел под пальцем/курсором
     var node = null, offset = 0;
     try {
       if (document.caretRangeFromPoint) {
@@ -305,7 +320,7 @@
       }
     }
 
-    // 优先级 3：依靠 elementFromPoint
+    // Приоритет 3: fallback на elementFromPoint
     if (document.elementFromPoint) {
       var el2 = document.elementFromPoint(x, y);
       if (el2 && el2 !== el) {
@@ -314,6 +329,69 @@
       }
     }
 
+    return "";
+  }
+
+  /* Любой файл (не только APK) из блока файла: пилюля/чип с data-uri,
+     ссылка file://, inline-<code> целиком из пути/имени файла, title с путём.
+     Обычный текст абзаца сюда НЕ входит — он остаётся выделению и долгому
+     нажатию (anyPathAtPoint), чтобы не ломать просмотрщик и выделение. */
+  function extractAnyFromElement(el) {
+    if (!el) return "";
+    var target = el.nodeType === 3 ? el.parentElement : el;
+    if (!target || !isAllowedChatTarget(target)) return "";
+
+    var pill = target.closest ? target.closest("[data-uri], [data-file-uri], [data-path], .inline-pill, .context-scope-mention, [data-quotable-inline]") : null;
+    if (pill) {
+      var val = pill.getAttribute("data-uri") || pill.getAttribute("data-file-uri") ||
+                pill.getAttribute("data-path") || pill.getAttribute("title") || "";
+      var cVal = clean(val);
+      if (cVal && isLikelyPath(cVal)) return cVal;
+      var pText = clean(pill.textContent || "");
+      if (pText && !/\s/.test(pText) && isLikelyPath(pText)) return pText;
+    }
+
+    var a = target.closest ? target.closest("a[href]") : null;
+    if (a) {
+      var href = a.getAttribute("href") || "";
+      if (/^file:\/\//i.test(href) || href.charAt(0) === "/") {
+        var cHref = clean(href);
+        if (cHref && isLikelyPath(cHref)) return cHref;
+      }
+      var aText = clean(a.textContent || "");
+      if (aText && !/\s/.test(aText) && isLikelyPath(aText) && /^file:\/\//i.test(href)) return aText;
+    }
+
+    var titled = target.closest ? target.closest("[title]") : null;
+    if (titled) {
+      var cT = clean(titled.getAttribute("title") || "");
+      if (cT && /^file:\/\//i.test(titled.getAttribute("title") || "") && isLikelyPath(cT)) return cT;
+      if (cT && /^\/(?:storage|sdcard|data|root|mnt|system)\b/i.test(cT) && isLikelyPath(cT)) return cT;
+    }
+
+    /* Inline-code целиком из пути или имени файла (не блок <pre><code>). */
+    var code = target.closest ? target.closest("code") : null;
+    if (code && !(code.closest && code.closest("pre"))) {
+      var ancA = code.closest ? code.closest("a[href]") : null;
+      if (ancA && /^https?:\/\//i.test(ancA.getAttribute("href") || "")) return "";
+      var rawCode = (code.textContent || "").trim();
+      /* file.kt:42 — переход к ошибке в редактор, не меню файла. */
+      if (/:\d+(?::\d+)?$/.test(rawCode) && !isApk(rawCode)) return "";
+      var codeText = clean(rawCode);
+      if (codeText && !/\s/.test(codeText) && isLikelyPath(codeText)) return codeText;
+    }
+    return "";
+  }
+
+  function fileBlockAtPoint(x, y, target) {
+    var el = target || (document.elementFromPoint ? document.elementFromPoint(x, y) : null);
+    if (!isAllowedChatTarget(el)) return "";
+    var fromEl = extractAnyFromElement(el);
+    if (fromEl) return fromEl;
+    if (document.elementFromPoint) {
+      var el2 = document.elementFromPoint(x, y);
+      if (el2 && el2 !== el) return extractAnyFromElement(el2);
+    }
     return "";
   }
 
@@ -359,22 +437,89 @@
     return false;
   }
 
+  function isExternalPath(p) {
+    return /^\/storage\/emulated\/0(?:\/|$)/.test(p || "");
+  }
+
+  /* Резолв файла для внешних приложений через agy_tools.sh exportfile:
+     - mode "resolve": файл в /storage/emulated/0 возвращается как есть;
+       файл из песочницы (/data/..., brain, HOME) копируется в
+       Download/Leostryx/ и возвращается копия; поиск по одному имени идёт
+       по проекту, brain/HOME, Leostryx Projects, Download, Documents.
+     - mode "download": всегда копия в Download/Leostryx/ (если файл уже
+       там — он сам).
+     cb(externalPath|null, errorText). */
+  function exportFile(path, mode, cb) {
+    var st = bridge("start");
+    if (!st) { cb(null, T("Мост AgyTools недоступен.", "AgyTools bridge unavailable.")); return; }
+    var proj = "";
+    try { proj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
+    var jobId = st.start("exportfile", proj + "|" + path + "|" + mode);
+    if (!jobId || /^ERR/.test(jobId)) { cb(null, T("Не удалось запустить экспорт файла.", "Could not start file export.")); return; }
+    pollFileLine(jobId, function (res) {
+      var log = String((res && res.log) || "");
+      var m = /^@@file-(?:exported|resolved) (.+)$/m.exec(log);
+      if (m) { cb(m[1].trim(), ""); return; }
+      var em = /^@@error (.+)$/m.exec(log);
+      cb(null, em ? em[1].trim() : T("Файл не найден: ", "File not found: ") + path);
+    }, 0);
+  }
+
+  /* Путь, который можно отдать файловому менеджеру/установщику/приложению:
+     абсолютный внешний — сразу; относительный, по имени или из песочницы —
+     через exportfile (поиск + при необходимости экспорт копии). */
+  function resolveForExternal(path, cb) {
+    var norm = resolveAbsolutePath(path);
+    if (isExternalPath(norm) && clean(path).charAt(0) === "/") { cb(norm, ""); return; }
+    exportFile(clean(path), "resolve", function (ext, err) {
+      if (ext) cb(ext, "");
+      else cb(null, err);
+    });
+  }
+
+  function saveToDownload(path) {
+    closeSheet();
+    flash(T("Сохраняю в Download/Leostryx/…", "Saving to Download/Leostryx/…"));
+    exportFile(clean(path), "download", function (ext, err) {
+      if (ext) flash(T("Сохранено: ", "Saved: ") + ext);
+      else flash(err || T("Не удалось сохранить файл.", "Could not save file."));
+    });
+  }
+
   function openPath(path) {
     var rawPath = clean(path);
     var normPath = resolveAbsolutePath(rawPath);
-    flash(T("我在资源管理器中打开该文件夹...", "Opening folder in file manager…"));
+    if (!isExternalPath(normPath) || rawPath.charAt(0) !== "/") {
+      /* Песочница/имя без пути: сначала экспорт копии в Download/Leostryx/,
+         иначе DocumentsUI в /data/user/0/... не зайдёт. */
+      flash(T("Экспортирую файл в Download/Leostryx/…", "Exporting file to Download/Leostryx/…"));
+      resolveForExternal(rawPath, function (ext, err) {
+        if (ext) openPath(ext);
+        else flash(err || T("Файл не найден: ", "File not found: ") + rawPath);
+      });
+      closeSheet();
+      return;
+    }
+    flash(T("Открываю папку в проводнике…", "Opening folder in file manager…"));
 
-    // 1. 尝试通过本机 AgyTools 桥
+    // 1. Попытка через нативный мост AgyTools
     var b = bridge("openPath");
     if (b) {
       try { b.openPath(normPath); } catch (_) {}
     }
 
-    // 2. 通过 termrun (am start) 备份启动 DocumentsUI，并自动搜索路径
+    // 2. Резервный запуск DocumentsUI через termrun (am start) с автопоиском пути
+    var b64Path = "";
+    try {
+      var _bytes = new TextEncoder().encode(String(normPath || ""));
+      var _bin = "";
+      for (var _i = 0; _i < _bytes.length; _i++) _bin += String.fromCharCode(_bytes[_i]);
+      b64Path = btoa(_bin);
+    } catch (_) { b64Path = ""; }
     var pyCmd = [
       'python3 -c "',
-      'import os, urllib.parse, subprocess;',
-      'raw = \'\'\'' + normPath.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\'\'\';',
+      'import base64, os, urllib.parse, subprocess;',
+      'raw = base64.b64decode(\'' + b64Path + '\').decode(\'utf-8\', errors=\'replace\');',
       'p = raw;',
       'if not os.path.exists(p):',
       '    for root in [\'/storage/emulated/0/Leostryx Projects/Leostryx-repo\', \'/storage/emulated/0/Documents\', \'/storage/emulated/0/Download\', \'/storage/emulated/0\']:',
@@ -406,20 +551,27 @@
     try { savedProj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
 
     if (!b) {
-      flash(T("本机安装程序在此版本中不可用。", "Native installer is unavailable in this build."));
+      flash(T("Нативный установщик недоступен в этой сборке.", "Native installer is unavailable in this build."));
       closeSheet();
       return;
     }
 
-    flash(T("我打开 APK 安装程序...", "Opening APK installer…"));
+    flash(T("Открываю установщик APK…", "Opening APK installer…"));
     closeSheet();
 
     var launch = function (finalPath) {
-      try {
-        b.installApk(finalPath);
-      } catch (e) {
-        flash(T("APK 安装程序无法启动。", "Failed to launch APK installer."));
-      }
+      var doInstall = function (p) {
+        try {
+          b.installApk(p);
+        } catch (e) {
+          flash(T("Не удалось запустить установщик APK.", "Failed to launch APK installer."));
+        }
+      };
+      if (isExternalPath(finalPath)) { doInstall(finalPath); return; }
+      /* APK из песочницы: экспорт копии в Download/Leostryx/ перед установкой;
+         если экспорт не удался — пробуем оригинал (FileProvider может отдать). */
+      flash(T("Экспортирую APK в Download/Leostryx/…", "Exporting APK to Download/Leostryx/…"));
+      exportFile(finalPath, "resolve", function (ext) { doInstall(ext || finalPath); });
     };
 
     if (!st) {
@@ -441,7 +593,7 @@
       if (found) {
         launch(found);
       } else {
-        flash(T("未找到 APK 文件：", "APK file not found: ") + rawPath);
+        flash(T("APK-файл не найден: ", "APK file not found: ") + rawPath);
       }
     }, 0);
   }
@@ -466,22 +618,92 @@
     return "";
   }
 
+  function openImagePath(path) {
+    var rawPath = clean(path);
+    if (!rawPath) return;
+    closeSheet();
+    var proj = "";
+    try { proj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
+    if (typeof window.__agyReadFileBase64 === "function" && window.__agyMedia && typeof window.__agyMedia.openLightbox === "function") {
+      flash(T("Открываю изображение…", "Opening image…"));
+      window.__agyReadFileBase64(rawPath, proj, 8 * 1024 * 1024).then(function (res) {
+        if (res && res.ok && res.data) {
+          try {
+            var bin = atob(res.data);
+            var bytes = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            var blob = new Blob([bytes], { type: res.mime || "image/png" });
+            var url = URL.createObjectURL(blob);
+            var name = (res.path || rawPath).split("/").pop() || "image";
+            window.__agyMedia.openLightbox(url, name, true);
+            return;
+          } catch (_) {}
+        }
+        openInSystemApp(rawPath);
+      }).catch(function () {
+        openInSystemApp(rawPath);
+      });
+      return;
+    }
+    openInSystemApp(rawPath);
+  }
+
   function openInSystemApp(path) {
     var rawPath = clean(path);
-    var resolved = resolveAbsolutePath(rawPath);
-    if (!resolved) return;
+    if (!rawPath) return;
     closeSheet();
+    var proj = "";
+    try { proj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
+
+    /* 1. Основной путь: нативный Android Intent (ACTION_VIEW + AppFileProvider) через WebChannel.
+       Работает без Shizuku, для любых путей (песочница, /storage/emulated/0, кириллица, пробелы). */
+    if (typeof window.__agyOpenFile === "function") {
+      flash(T("Открываю файл…", "Opening file…"));
+      window.__agyOpenFile(rawPath, proj).then(function (res) {
+        if (res && res.ok) return;
+        var err = (res && res.error) || "";
+        if (err === "FILE_NOT_FOUND") {
+          flash(T("Файл не найден: ", "File not found: ") + (rawPath.split("/").pop() || rawPath));
+          return;
+        }
+        if (err === "NO_APP_FOUND") {
+          flash(T("Нет приложения для открытия этого файла.", "No app found to open this file."));
+          return;
+        }
+        if (err === "NO_CHANNEL") {
+          openInSystemAppLegacy(rawPath);
+          return;
+        }
+        openInSystemAppLegacy(rawPath);
+      }).catch(function () {
+        openInSystemAppLegacy(rawPath);
+      });
+      return;
+    }
+    openInSystemAppLegacy(rawPath);
+  }
+
+  function openInSystemAppLegacy(rawPath) {
+    if (rawPath.charAt(0) !== "/" || !isExternalPath(resolveAbsolutePath(rawPath))) {
+      flash(T("Готовлю файл для открытия…", "Preparing file to open…"));
+      resolveForExternal(rawPath, function (ext, err) {
+        if (ext) openInSystemAppLegacy(ext);
+        else flash(err || T("Файл не найден: ", "File not found: ") + rawPath);
+      });
+      return;
+    }
+    var resolved = resolveAbsolutePath(rawPath);
     var st = bridge("start");
     if (!st) {
-      flash(T("AgyTools 桥不可用。", "AgyTools bridge unavailable."));
+      flash(T("Мост AgyTools недоступен.", "AgyTools bridge unavailable."));
       return;
     }
     var proj = "";
     try { proj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
-    flash(T("我在应用程序中打开该文件...", "Opening file in app…"));
+    flash(T("Открываю файл в приложении…", "Opening file in app…"));
     var jobId = st.start("openfile", proj + "|" + resolved);
     if (!jobId || /^ERR/.test(jobId)) {
-      flash(T("无法开始打开文件。", "Failed to open file."));
+      flash(T("Не удалось запустить открытие файла.", "Failed to open file."));
       return;
     }
     pollFileLine(jobId, function (res) {
@@ -489,46 +711,55 @@
       if (/^@@file-opened /m.test(log)) return;
       var em = /^@@error (.+)$/m.exec(log);
       var msg = em ? em[1].trim() : "";
-      if (/not running|rish not found/i.test(msg)) {
-        flash(T("要在应用程序中打开文件，您需要运行 Shizuku。", "Start Shizuku to open files in external apps."));
+      if (/not running|rish not found|timeout/i.test(msg)) {
+        flash(T("Для резервного открытия нужен запущенный Shizuku.", "Start Shizuku for fallback file opening."));
       } else if (/sandbox file/i.test(msg)) {
-        flash(T("沙箱内的文件 - 使用“至编辑器”。", "File is inside app sandbox — use “Open in editor”."));
+        /* Резерв: экспорт копии и повторное открытие уже внешнего файла. */
+        exportFile(resolved, "resolve", function (ext, err) {
+          if (ext && ext !== resolved) openInSystemAppLegacy(ext);
+          else flash(err || T("Файл внутри песочницы, экспорт не удался.", "Sandbox file, export failed."));
+        });
       } else if (msg) {
-        flash(T("无法打开文件：", "Could not open file: ") + msg);
+        flash(T("Не удалось открыть файл: ", "Could not open file: ") + msg);
       }
     }, 0);
   }
 
-  function openSheet(path) {
+  /* anchor: элемент блока файла (или его rect) — меню открывается у блока,
+     ширина по блоку (min 248px, чтобы пункты читались), max 340px. */
+  function openSheet(path, anchor) {
     styleOnce();
     closeSheet();
     var cleaned = clean(path);
+    if (!cleaned || isInternalBrainArtifact(cleaned)) return;
     var resolved = resolveAbsolutePath(cleaned);
-    var fullPath = resolved || cleaned;
-    var relPath = relativeToProject(fullPath);
+    var fullPath = cleaned.charAt(0) === "/" ? (resolved || cleaned) : cleaned;
     var apk = isApk(cleaned) || isApk(resolved);
+    var fileName = fullPath.split("/").filter(Boolean).pop() || fullPath;
     var box = document.createElement("div");
     box.className = "agy-path-sheet";
     box.innerHTML =
-      '<div class="agy-path-card">' +
-        '<div class="agy-path-label">' + (apk ? T("APK文件", "APK file") : T("文件/路径", "File / path")) + '</div>' +
-        '<div class="agy-path-value" data-path></div>' +
+      '<div class="agy-path-card" role="group">' +
+        '<div class="agy-path-head">' +
+          '<div class="agy-path-label" data-name></div>' +
+          '<div class="agy-path-value" data-path></div>' +
+        '</div>' +
         '<div class="agy-path-row">' +
-          (apk
-            ? '<button class="agy-path-btn agy-path-btn--primary" data-act="install">' + T("安装APK", "Install APK") + '</button>'
-            : '<button class="agy-path-btn agy-path-btn--primary" data-act="editor">' + T("致编辑", "Open in editor") + '</button>' +
-              '<button class="agy-path-btn" data-act="sysopen">' + T("在应用程序中打开", "Open in app") + '</button>') +
-          '<button class="agy-path-btn" data-act="open">' + T("打开文件夹", "Open folder") + '</button>' +
-          '<button class="agy-path-btn agy-path-btn--ghost" data-act="copy">' + T("复制路径", "Copy path") + '</button>' +
-          (relPath ? '<button class="agy-path-btn agy-path-btn--ghost" data-act="copyrel">' + T("复制相关。小路", "Copy relative") + '</button>' : '') +
-          '<button class="agy-path-btn agy-path-btn--ghost" data-act="close">' + T("关闭", "Close") + '</button>' +
+          '<button type="button" class="agy-path-btn" data-act="openfile">' + T("Открыть", "Open") + '</button>' +
+          '<button type="button" class="agy-path-btn" data-act="open">' + T("Открыть папку", "Open folder") + '</button>' +
+          (apk ? '<button type="button" class="agy-path-btn agy-path-btn--primary" data-act="install">' + T("Установить", "Install") + '</button>' : '') +
+          '<button type="button" class="agy-path-btn" data-act="download">' + T("Сохранить в Download", "Save to Download") + '</button>' +
+          '<button type="button" class="agy-path-btn" data-act="copy">' + T("Копировать путь", "Copy path") + '</button>' +
         '</div>' +
         (apk ? '<div class="agy-path-hint">' +
-          T("对于安装，系统可能会请求Leostryx的“安装未知应用程序”权限。",
+          T("Для установки система может запросить разрешение «Установка неизвестных приложений» для Leostryx.",
             "The system may ask for “Install unknown apps” permission for Leostryx.") + '</div>' : '') +
       '</div>';
 
-    box.querySelector("[data-path]").textContent = fullPath;
+    box.querySelector("[data-name]").textContent = fileName;
+    var pathEl = box.querySelector("[data-path]");
+    if (fullPath && fullPath !== fileName) { pathEl.textContent = fullPath; }
+    else { pathEl.style.display = "none"; }
     box.addEventListener("pointerdown", function (e) {
       if (e.target === box) closeSheet();
     });
@@ -539,16 +770,51 @@
       e.stopPropagation();
       var act = b.getAttribute("data-act");
       if (act === "open") openPath(fullPath);
-      else if (act === "sysopen") openInSystemApp(fullPath);
-      else if (act === "editor") { closeSheet(); openInEditor(fullPath, 1, 0); }
+      else if (act === "openfile") {
+        /* По типу: текст/код — во встроенный редактор, изображения — в Lightbox,
+           документы/видео/архивы/остальное — в системное приложение через AppFileProvider. */
+        if (!apk && TEXT_EXT_RE.test(fullPath)) { closeSheet(); openInEditor(resolved || fullPath, 1, 0); }
+        else if (IMAGE_EXT_RE.test(fullPath)) { openImagePath(resolved || fullPath); }
+        else openInSystemApp(fullPath);
+      }
       else if (act === "install") installApk(fullPath);
-      else if (act === "copy") { flash(copy(fullPath) ? T("路径已被复制。", "Path copied.") : T("复制失败。", "Copy failed.")); }
-      else if (act === "copyrel") { flash(copy(relPath) ? T("相对路径已被复制。", "Relative path copied.") : T("复制失败。", "Copy failed.")); }
+      else if (act === "download") saveToDownload(fullPath);
+      else if (act === "copy") {
+        flash(copy(resolved || fullPath) ? T("Путь скопирован.", "Path copied.") : T("Не удалось скопировать.", "Copy failed."));
+        closeSheet();
+      }
       else closeSheet();
     }, true);
 
     document.body.appendChild(box);
     sheet = box;
+    /* Позиция у блока файла: под ним, при нехватке места — над ним. */
+    var card = box.querySelector(".agy-path-card");
+    var rect = null;
+    try {
+      if (anchor && anchor.getBoundingClientRect) rect = anchor.getBoundingClientRect();
+      else if (anchor && typeof anchor.left === "number") rect = anchor;
+    } catch (_) {}
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = Math.min(232, Math.max(196, vw - 56));
+    card.style.setProperty("width", w + "px", "important");
+    var h = card.offsetHeight || 190;
+    /* Одинаковые отступы слева и справа — строго по горизонтальному центру окна. */
+    var left = Math.round((vw - w) / 2);
+    var topPad = 56, botPad = 76;
+    var top;
+    if (rect && rect.height > 0) {
+      /* Ставим компактно прямо по центру нажатого файла (или рядом с ним), не прижимая к низу. */
+      var midY = rect.top + rect.height / 2;
+      if (rect.top > vh * 0.52 && rect.top - 8 - h >= topPad) top = rect.top - 8 - h;
+      else if (rect.bottom + 8 + h <= vh - botPad) top = rect.bottom + 8;
+      else top = midY - h / 2;
+    } else {
+      top = Math.round((vh - h) / 2);
+    }
+    top = Math.max(topPad, Math.min(top, Math.max(topPad, vh - h - botPad)));
+    card.style.setProperty("left", Math.round(left) + "px", "important");
+    card.style.setProperty("top", Math.round(top) + "px", "important");
     void box.offsetWidth;
     box.classList.add("in");
   }
@@ -690,7 +956,7 @@
       if (ide) {
         ide.open({ path: absPath, line: line || 1, col: col || 1, markError: !!line });
       } else {
-        flash(T("无法加载代码编辑器。", "Could not load code editor."));
+        openInSystemApp(absPath);
       }
     });
   }
@@ -701,7 +967,7 @@
       if (ide) {
         ide.open({ dir: initialDir || "", showDrawer: true });
       } else {
-        flash(T("无法加载代码编辑器。", "Could not load code editor."));
+        flash(T("Не удалось загрузить редактор кода.", "Could not load code editor."));
       }
     });
   }
@@ -719,14 +985,14 @@
     box.className = "agy-path-sheet";
     box.innerHTML =
       '<div class="agy-path-card">' +
-        '<div class="agy-path-label">' + T("跳转到错误处", "Jump to error") + '</div>' +
+        '<div class="agy-path-label">' + T("Переход к ошибке", "Jump to error") + '</div>' +
         '<div class="agy-path-value" data-path></div>' +
-        '<div class="agy-err-code" data-code><div class="agy-err-line">' + T("加载线...", "Loading line…") + '</div></div>' +
+        '<div class="agy-err-code" data-code><div class="agy-err-line">' + T("Загрузка строки…", "Loading line…") + '</div></div>' +
         '<div class="agy-path-row">' +
-          '<button class="agy-path-btn agy-path-btn--primary" data-act="editor">' + T("在编辑器中打开", "Open in editor") + '</button>' +
-          '<button class="agy-path-btn" data-act="open">' + T("打开文件夹", "Open folder") + '</button>' +
-          '<button class="agy-path-btn agy-path-btn--ghost" data-act="copy">' + T("复制", "Copy") + '</button>' +
-          '<button class="agy-path-btn agy-path-btn--ghost" data-act="close">' + T("关闭", "Close") + '</button>' +
+          '<button class="agy-path-btn agy-path-btn--primary" data-act="editor">' + T("Открыть в редакторе", "Open in editor") + '</button>' +
+          '<button class="agy-path-btn" data-act="open">' + T("Открыть папку", "Open folder") + '</button>' +
+          '<button class="agy-path-btn agy-path-btn--ghost" data-act="copy">' + T("Копировать", "Copy") + '</button>' +
+          '<button class="agy-path-btn agy-path-btn--ghost" data-act="close">' + T("Закрыть", "Close") + '</button>' +
         '</div>' +
       '</div>';
 
@@ -747,23 +1013,29 @@
       else if (act === "open") openPath(resolvedPath);
       else if (act === "copy") {
         var loc = resolvedPath + ":" + line + (ref.col ? ":" + ref.col : "");
-        flash(copy(loc) ? T("路径已被复制。", "Path copied.") : T("复制失败。", "Copy failed."));
+        flash(copy(loc) ? T("Путь скопирован.", "Path copied.") : T("Не удалось скопировать.", "Copy failed."));
       } else closeSheet();
     }, true);
 
     document.body.appendChild(box);
     sheet = box;
+    var errCard = box.querySelector(".agy-path-card");
+    if (errCard) {
+      errCard.style.width = Math.min(520, window.innerWidth - 16) + "px";
+      errCard.style.left = Math.round((window.innerWidth - errCard.offsetWidth) / 2) + "px";
+      errCard.style.bottom = "84px";
+    }
     void box.offsetWidth;
     box.classList.add("in");
 
     var st = bridge("start");
     if (!st) {
-      codeEl.textContent = T("本机桥不可用。", "Native bridge unavailable.");
+      codeEl.textContent = T("Нативный мост недоступен.", "Native bridge unavailable.");
       return;
     }
     var jobId = st.start("fileline", line + "|" + savedProj + "|" + ref.path);
     if (!jobId || /^ERR/.test(jobId)) {
-      codeEl.textContent = T("读取文件失败。", "Could not read file.");
+      codeEl.textContent = T("Не удалось прочитать файл.", "Could not read file.");
       return;
     }
     pollFileLine(jobId, function (res) {
@@ -781,7 +1053,7 @@
       if (err || !lines.length) {
         var msg = document.createElement("div");
         msg.className = "agy-err-line";
-        msg.textContent = err || T("未找到文件。", "File not found.");
+        msg.textContent = err || T("Файл не найден.", "File not found.");
         codeEl.appendChild(msg);
         return;
       }
@@ -816,15 +1088,34 @@
     if (isAllowedChatTarget(target)) {
       var path = pathAtPoint(x, y, target);
       if (path && isApk(path)) {
-        e.preventDefault();
+        /* APK: ранний перехват, иначе IDE открывает вкладку артефактов. */
+        if (source !== "touchstart" && e.cancelable) e.preventDefault();
         e.stopPropagation();
         if (typeof e.stopImmediatePropagation === "function") {
           e.stopImmediatePropagation();
         }
         lastClickAt = Date.now();
         try { console.info("[agy_paths] intercepted APK via " + source + ": " + path); } catch (_) {}
-        openSheet(path);
+        openSheet(path, target && target.nodeType === 1 ? target : null);
         return true;
+      }
+      /* Любой другой файл: меню по обычному нажатию на блок файла, но только
+         на click — pointerdown/touchstart не трогаем, чтобы не ломать скролл
+         и выделение текста; click после скролла/выделения не приходит. */
+      if (source === "click") {
+        var selText = "";
+        try { selText = window.getSelection ? String(window.getSelection() || "").trim() : ""; } catch (_) {}
+        if (!selText) {
+          var fpath = fileBlockAtPoint(x, y, target);
+          if (fpath && !isInternalBrainArtifact(fpath)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+            lastClickAt = Date.now();
+            openSheet(fpath, target && target.nodeType === 1 ? target : null);
+            return true;
+          }
+        }
       }
     }
 
@@ -845,25 +1136,25 @@
     return false;
   }
 
-  // 1. 在捕获阶段提前拦截pointerdown（防止触发APK的内置IDE处理程序）
+  // 1. Ранний перехват pointerdown в фазе capture (предотвращает срабатывание встроенных обработчиков IDE для APK)
   document.addEventListener("pointerdown", function (e) {
     if (e.button !== undefined && e.button > 0) return;
     tryIntercept(e, "pointerdown");
   }, true);
 
-  // 2.早期touchstart拦截移动触摸事件
+  // 2. Ранний перехват touchstart для мобильных тач-событий (passive для плавного скролла)
   document.addEventListener("touchstart", function (e) {
     tryIntercept(e, "touchstart");
-  }, { capture: true, passive: false });
+  }, { capture: true, passive: true });
 
-  // 3. 捕获阶段的基本点击拦截
+  // 3. Основной перехват click в фазе capture
   document.addEventListener("click", function (e) {
     if (e.button !== undefined && e.button > 0) return;
     lastClickAt = Date.now();
     tryIntercept(e, "click");
   }, true);
 
-  // 4. 备份指针向上拦截，以防某些触摸容器吸收点击
+  // 4. Резервный перехват pointerup на случай, если часть тач-контейнеров поглощает click
   document.addEventListener("pointerup", function (e) {
     if (sheet) return;
     if (e.button !== undefined && e.button > 0) return;
@@ -876,34 +1167,36 @@
       var path = pathAtPoint(x, y, target);
       if (path && isApk(path)) {
         try { console.info("[agy_paths] open APK " + path + " via pointerup fallback"); } catch (_) {}
-        openSheet(path);
+        openSheet(path, target && target.nodeType === 1 ? target : null);
       }
     }, 260);
   }, true);
 
-  // 5. 长按（触摸350ms）和人民币（上下文菜单）聊天中的任何文件路径（包括<code>中的相关路径和file://链接）
+  // 5. Долгое нажатие (тач 350мс) и ПКМ (contextmenu) на любой путь файла в чате (включая относительные в <code> и ссылки file://)
   var REL_FILE_RE = /^[A-Za-z0-9_.@\-]+(?:\/[A-Za-z0-9_.@\-]+)*\/?$|[A-Za-z0-9_.@\-/]+\.(?:kt|kts|java|py|js|mjs|cjs|ts|tsx|jsx|c|cc|cpp|h|hpp|rs|go|dart|sh|xml|gradle|json|ya?ml|toml|css|html|md|txt|apk|zip|tar|gz|png|jpg|jpeg|webp|gif|mp3|mp4|so|dex|smali|p12|keystore|db|sql)$/i;
 
   function anyPathAtPoint(x, y, rawTarget) {
     var target = (rawTarget && rawTarget.nodeType === 3) ? rawTarget.parentElement : rawTarget;
     if (!target || !isAllowedChatTarget(target)) return "";
 
-    // 1.首先，属性file://、data-uri、data-file-uri、data-path（适用于任何文件，而不仅仅是APK）
+    // 1. Сначала атрибуты file://, data-uri, data-file-uri, data-path (для ЛЮБЫХ файлов, не только APK)
     var attrEl = target.closest ? target.closest("a[href], [data-uri], [data-file-uri], [data-path]") : null;
     if (attrEl) {
       var cand = attrEl.getAttribute("data-uri") || attrEl.getAttribute("data-file-uri") ||
                  attrEl.getAttribute("data-path") || attrEl.getAttribute("href") || "";
       if (cand && (/^file:\/\//i.test(cand) || cand.charAt(0) === "/")) {
         var c = clean(cand);
-        if (c) return c;
+        if (c && !isInternalBrainArtifact(c)) return c;
       }
     }
+    var anyFile = extractAnyFromElement(target);
+    if (anyFile) return anyFile;
 
-    // 2.然后通过pathAtPoint绝对路径
+    // 2. Затем абсолютные пути через pathAtPoint
     var abs = pathAtPoint(x, y, target);
     if (abs) return abs;
 
-    // 3. <code>或<a>内的相对路径（例如tools/build_beta.py、rebuild.py、CHANGELOG.md）
+    // 3. Относительные пути внутри <code> или <a> (например tools/build_beta.py, rebuild.py, CHANGELOG.md)
     var el = target.closest ? target.closest("code, a, [data-uri], [data-file-uri]") : null;
     if (!el) return "";
     var raw = (el.textContent || "").trim().replace(/^["'`(<[]+|["'`>),.\];:]+$/g, "");
@@ -922,10 +1215,10 @@
   document.addEventListener("contextmenu", function (e) {
     if (sheet) return;
     var path = anyPathAtPoint(e.clientX || 0, e.clientY || 0, e.target);
-    if (!path) return;
+    if (!path || isInternalBrainArtifact(path)) return;
     e.preventDefault();
     e.stopPropagation();
-    openSheet(path);
+    openSheet(path, e.target && e.target.nodeType === 1 ? e.target : null);
   }, true);
 
   var lpTimer = 0, lpX = 0, lpY = 0, lpFiredAt = 0;
@@ -935,14 +1228,14 @@
     if (sheet || !e.touches || e.touches.length !== 1) return;
     var t = e.touches[0], target = e.target;
     var path = anyPathAtPoint(t.clientX, t.clientY, target);
-    if (!path) return;
+    if (!path || isInternalBrainArtifact(path)) return;
     lpX = t.clientX; lpY = t.clientY;
     lpTimer = setTimeout(function () {
       lpTimer = 0;
       if (sheet) return;
       lpFiredAt = Date.now();
       try { if (window.getSelection) window.getSelection().removeAllRanges(); } catch (_) {}
-      openSheet(path);
+      openSheet(path, target && target.nodeType === 1 ? target : null);
     }, 350);
   }, { capture: true, passive: true });
   document.addEventListener("touchmove", function (e) {
@@ -952,8 +1245,10 @@
     if (dx > 12 || dy > 12) clearLp();
   }, { capture: true, passive: true });
   document.addEventListener("touchend", clearLp, { capture: true, passive: true });
-  // 长按触发后，我们抑制随机合成点击
+  document.addEventListener("touchcancel", clearLp, { capture: true, passive: true });
+  // После срабатывания лонгпресса подавляем случайный синтетический click (но не нажатия в открытом меню!)
   document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".agy-path-sheet")) return;
     if (lpFiredAt && Date.now() - lpFiredAt < 450) {
       e.preventDefault();
       e.stopPropagation();
@@ -961,7 +1256,7 @@
     }
   }, true);
 
-  // 6、拦截<input type="file">聊天中的重附件：不是限制错误，而是插入本地路径的链接
+  // 6. Перехват тяжёлых вложений в <input type="file"> чата: вместо ошибки лимита вставляем ссылку на локальный путь
   var LARGE_FILE_LIMIT = 20 * 1024 * 1024;
   var DOC_TEXT_LIMIT = 10 * 1024 * 1024;
   var DOC_TEXT_EXT_RE = /\.(?:pdf|docx?|xlsx?|pptx?|odt|rtf|txt|md|log|csv|json|xml|ya?ml|toml|ini|html?|css|js|mjs|cjs|ts|tsx|jsx|py|java|kt|kts|gradle|c|cc|cpp|h|hpp|rs|go|sh|sql)$/i;
@@ -982,7 +1277,7 @@
     if (inp.closest && inp.closest(
       "#agy-loading, .agy-load, #agy-agents-modal, .agy-providers, .agy-cust, .agy-mcp, .agy-tools, .agy-backup, .agy-about, .agy-fun-modal, [data-testid^='settings-']"
     )) return false;
-    // FileUploadInput 在聊天区域/智能体输入框内呈现
+    // FileUploadInput рендерится внутри области чата / agent-input-box
     return !!(inp.closest && inp.closest("[data-testid='agent-input-box'], [data-testid='conversation-view'], main, #root"));
   }
   function formatFileSize(bytes) {
@@ -1021,7 +1316,7 @@
         ? "[" + name + " · " + sizeStr + "](file://" + encodeURI(resolvedPath) + ") "
         : "`" + name + " (" + sizeStr + ")` ";
       insertTextIntoComposer(ref);
-      flash(T("添加了重文件并添加了链接：" + name, "Large file linked: " + name));
+      flash(T("Тяжёлый файл добавлен ссылкой: " + name, "Large file linked: " + name));
     };
     if (!st) { doneInsert(""); return; }
     var jobId = st.start("fileresolve", proj + "|" + name + "|" + String(file.size || 0));
@@ -1057,7 +1352,7 @@
     for (var k = 0; k < large.length; k++) attachLargeAsLink(large[k]);
   }, true);
 
-  // 自动关闭工件/编辑器面板中错误打开的 APK 选项卡
+  // Автоматическое закрытие ошибочно открытых вкладок с APK в панели артефактов/редактора
   function autoCloseApkTabs() {
     try {
       var tabs = document.querySelectorAll('[role="tab"], [data-testid*="tab"], .tab');
@@ -1118,8 +1413,8 @@
           codeBtn = document.createElement("button");
           codeBtn.type = "button";
           codeBtn.setAttribute("data-agy-code-editor-btn", "1");
-          codeBtn.setAttribute("aria-label", T("代码编辑器", "Code editor"));
-          codeBtn.setAttribute("title", T("代码编辑器", "Code editor"));
+          codeBtn.setAttribute("aria-label", T("Редактор кода", "Code editor"));
+          codeBtn.setAttribute("title", T("Редактор кода", "Code editor"));
           codeBtn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--muted-foreground,#9ca3af);cursor:pointer;flex:none;padding:0;margin:0 2px;";
           codeBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>';
           codeBtn.addEventListener("click", function (ev) {
@@ -1138,8 +1433,8 @@
           var agBtn = document.createElement("button");
           agBtn.type = "button";
           agBtn.setAttribute("data-agy-agents-btn", "1");
-          agBtn.setAttribute("aria-label", T("说明（AGENTS.md）", "Instructions (AGENTS.md)"));
-          agBtn.setAttribute("title", T("说明（AGENTS.md）", "Instructions (AGENTS.md)"));
+          agBtn.setAttribute("aria-label", T("Инструкции (AGENTS.md)", "Instructions (AGENTS.md)"));
+          agBtn.setAttribute("title", T("Инструкции (AGENTS.md)", "Instructions (AGENTS.md)"));
           agBtn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--muted-foreground,#9ca3af);cursor:pointer;flex:none;padding:0;margin:0 2px;";
           agBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>';
           agBtn.addEventListener("click", function (ev) {
@@ -1204,6 +1499,9 @@
 
   window.__agyPathsClose = function () {
     if (window.__agyAgentsEditor && window.__agyAgentsEditor.isOpen()) {
+      if (window.__agyAgentsEditor.isDirty && window.__agyAgentsEditor.isDirty()) {
+        if (!window.confirm(T("Есть несохранённые изменения в AGENTS.md. Закрыть без сохранения?", "Unsaved changes in AGENTS.md. Close without saving?"))) return true;
+      }
       return window.__agyAgentsEditor.close();
     }
     if (window.__agyIdeEditor && window.__agyIdeEditor.isOpen()) {
@@ -1228,11 +1526,11 @@
       if (!uri) return false;
       var p = clean(uri);
       if (!p) return false;
-      // 该卡弹出窗口仅适用于 APK 文件（打开文件夹并安装）。
-      // 任何其他文件（源、日志、文本、Markdown）均提供给工作人员
-      // IDE 文件查看器（openFile / openArtifact）。
-      if (isApk(p)) {
-        try { console.info("[agy_paths] handleFileUri caught APK: " + p); } catch (_) {}
+      // Меню файла — для любого файла; brain-артефакты отдаём штатному
+      // просмотрщику IDE (openFile / openArtifact).
+      if (isInternalBrainArtifact(p)) return false;
+      if (isLikelyPath(p)) {
+        try { console.info("[agy_paths] handleFileUri caught file: " + p); } catch (_) {}
         openSheet(p);
         return true;
       }

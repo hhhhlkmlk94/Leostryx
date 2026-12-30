@@ -5,34 +5,8 @@
   app/                      — распакованное дерево standard-APK (без META-INF)
   variants/bypass/          — дельта bypass (manifest.json + liblanguage_server.so)
   compress-map.json         — файлы, которые в APK хранятся без сжатия
-  dist/antigravity-signing.p12 — локальный ключ подписи (в репозиторий не входит).
-
-Сертификат текущих релизов Fork (v3.2.6-zh-cn.*):
-  SHA-256 f30cd65449fa6a6ce038e75664fef864516741e7ea910229f114a6f3e8a29391
-  (подтверждён `apksigner verify --print-certs` на v3.2.6-zh-cn.3; CI сверяет
-  это значение в EXPECTED_CERT_SHA256). Значение d72235a5… в docs/archive —
-  это исторический сертификат архива upstream 3.1.12, а не сертификат Fork.
-
-Ключ подписи: локально KEYSTORE = dist/antigravity-signing.p12; CI
-восстанавливает временный jks из секретов и задаёт AGY_KEYSTORE. Переопределение:
-  AGY_KEYSTORE       путь к .p12/.jks (вместо локального значения по умолчанию)
-  AGY_KEY_ALIAS      alias ключа (по умолчанию antigravity; CI — upload)
-  AGY_KEYSTORE_PASS  пароль хранилища
-  AGY_KEY_PASS       пароль ключа (по умолчанию совпадает с AGY_KEYSTORE_PASS)
-Пароли читаются только из окружения и не печатаются. Отсутствие keystore
-проверяется до начала сборки и завершает её с подсказкой; запасной debug-ключ
-(dist/antigravity-debug.keystore) упоминается в подсказке, но никогда не
-выбирается автоматически. В подпись уходит только выбранный keystore.
-
-Core-библиотеки (bin/liblanguage_server.so) — Git-ignored входы сборки.
-Перед упаковкой rebuild проверяет их наличие для выбранных вариантов:
-  python3 tools/fetch_core.py standard   # app/assets/runtime/bin/...
-  python3 tools/fetch_core.py bypass     # variants/bypass/assets/runtime/bin/...
-bypass никогда не использует standard-core.
-
-Cache-bust (?v= в index.html / agy_lazy.js) здесь только проверяется:
-устаревшие значения останавливают сборку с просьбой выполнить
-`python3 tools/refresh_cache_bust.py --write`; рабочие файлы сборка не меняет.
+  dist/antigravity-signing.p12 — ключ подписи (SHA-256 d72235a5… — совпадает
+                              с установленным приложением, APK встаёт поверх)
 
 Сборка (нужны Python 3, Java 17 и apksigner):
   python3 rebuild.py            # оба APK
@@ -58,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 import brand  # noqa: E402  (Leostryx icon pack + display name overlay)
 import gen_runtime_manifest as runtime_manifest  # noqa: E402  (seed sha256 table)
-import gen_env_overlay_sha as env_overlay  # noqa: E402  (managed env layer tokens)
+import gen_env_overlay_sha as env_overlay  # noqa: E402  (overlay re-copy token)
 APP = ROOT / "app"
 MAP = json.loads((ROOT / "compress-map.json").read_text(encoding="utf-8"))
 BYPASS = {
@@ -66,8 +40,6 @@ BYPASS = {
     "assets/runtime/bin/liblanguage_server.so": ROOT / "variants/bypass/assets/runtime/bin/liblanguage_server.so",
 }
 KEYSTORE = ROOT / "dist/antigravity-signing.p12"
-CORE_REL = "assets/runtime/bin/liblanguage_server.so"
-CURRENT_CERT_SHA256 = "f30cd65449fa6a6ce038e75664fef864516741e7ea910229f114a6f3e8a29391"
 
 # Source archive is published as several volumes: a single ~200 MB zip is
 # unreadable for another agent (the whole point of the archive is hand-off).
@@ -162,62 +134,6 @@ def zipalign4(path):
     print("zipalign4 ok:", path.name)
 
 
-def keystore_path():
-    """Selected signing keystore: AGY_KEYSTORE, else the local dist default."""
-    return Path(os.environ.get("AGY_KEYSTORE") or KEYSTORE)
-
-
-def check_signing_keystore():
-    """Fail fast (before any expensive build step) with actionable guidance."""
-    keystore = keystore_path()
-    if keystore.is_file():
-        return keystore
-    lines = [
-        "signing keystore not found: %s" % keystore,
-        "  Put the release keystore at %s (never commit it), or" % KEYSTORE,
-        "  point AGY_KEYSTORE at a local .p12 or .jks keystore.",
-        "  Optional: AGY_KEY_ALIAS (default antigravity), "
-        "AGY_KEYSTORE_PASS, AGY_KEY_PASS (environment only, never printed).",
-        "  CI restores a temporary jks from repository secrets and sets AGY_KEYSTORE.",
-    ]
-    debug_keystore = ROOT / "dist/antigravity-debug.keystore"
-    if debug_keystore.is_file():
-        lines.append(
-            "  Note: %s exists but is NOT selected automatically; "
-            "set AGY_KEYSTORE explicitly if you intend to use it." % debug_keystore)
-    raise SystemExit("\n".join(lines))
-
-
-def core_path(variant):
-    """Required, Git-ignored core binary path for a build variant."""
-    if variant == "standard":
-        return APP / CORE_REL
-    return ROOT / "variants/bypass" / CORE_REL
-
-
-def check_core(variant):
-    """Fail fast with a readable error instead of a zip-stage path exception."""
-    path = core_path(variant)
-    if path.is_file():
-        return path
-    lines = [
-        "%s: required runtime core is missing: %s" % (variant, path),
-        "  %s is a Git-ignored build input." % CORE_REL,
-        "  Fetch it with: python3 tools/fetch_core.py %s" % variant,
-    ]
-    if variant == "bypass":
-        lines.append("  bypass never falls back to the standard core.")
-    lines.append("  Release CI extracts and verifies the core before building.")
-    raise SystemExit("\n".join(lines))
-
-
-def preflight(jobs):
-    """Check everything cheap before the long build: signing key + variant cores."""
-    check_signing_keystore()
-    for name, _overlay in jobs:
-        check_core(name)
-
-
 def sign(unsigned):
     signed_dir = ROOT / "dist/signed"
     signed_dir.mkdir(parents=True, exist_ok=True)
@@ -225,23 +141,38 @@ def sign(unsigned):
     if out.exists():
         out.unlink()
 
-    keystore = check_signing_keystore()
-    alias = os.environ.get("AGY_KEY_ALIAS", "antigravity")
-    env = dict(os.environ)
-    # Passwords are read from environment variables by apksigner (env:VAR),
-    # never from command line arguments or the repository.
-    env.setdefault("AGY_KEYSTORE_PASS", "android")
-    env.setdefault("AGY_KEY_PASS", env["AGY_KEYSTORE_PASS"])
+    # Prefer standalone apksigner binary; fall back to bundled uber-apk-signer.jar
     apksigner_bin = shutil.which("apksigner")
-    if not apksigner_bin:
-        raise SystemExit("apksigner not found; install Android build-tools")
-    subprocess.check_call([
-        apksigner_bin, "sign",
-        "--ks", str(keystore), "--ks-key-alias", alias,
-        "--ks-pass", "env:AGY_KEYSTORE_PASS", "--key-pass", "env:AGY_KEY_PASS",
-        "--out", str(out), str(unsigned),
-    ], env=env)
-    subprocess.check_call([apksigner_bin, "verify", "--verbose", "--print-certs", str(out)], env=env)
+    uber_jar = ROOT / "tools/uber-apk-signer.jar"
+    java_bin = which_exe("java")
+
+    if apksigner_bin:
+        subprocess.check_call([
+            apksigner_bin, "sign",
+            "--ks", str(KEYSTORE), "--ks-key-alias", "antigravity",
+            "--ks-pass", "pass:android", "--key-pass", "pass:android",
+            "--out", str(out), str(unsigned),
+        ])
+        subprocess.check_call([apksigner_bin, "verify", str(out)])
+    elif uber_jar.exists():
+        subprocess.check_call([
+            java_bin, "-jar", str(uber_jar),
+            "--apks", str(unsigned),
+            "--ks", str(KEYSTORE), "--ksAlias", "antigravity",
+            "--ksPass", "android", "--ksKeyPass", "android",
+            "--out", str(signed_dir),
+            "--skipZipAlign",
+        ])
+        # uber-apk-signer outputs <base>-aligned-signed.apk or <base>-signed.apk
+        base_name = unsigned.stem.replace("-unsigned", "")
+        candidates = list(signed_dir.glob(base_name + "*signed*.apk"))
+        if candidates:
+            candidates[0].replace(out)
+    else:
+        raise SystemExit(
+            "Neither apksigner nor tools/uber-apk-signer.jar found. "
+            "Install OpenJDK: pkg install openjdk-17"
+        )
     print("signed", out)
 
 
@@ -362,23 +293,36 @@ def write_volume(path, rels, number, total):
 
 
 def refresh_index_cache_bust():
-    """Verify ?v=<sha8> on local ./script.js and ./style.css references.
-
-    Check-only by design: the build must not edit tracked web sources behind
-    the reviewer's back. Stale hashes fail the build and point at the single
-    writer (`tests` patch this function's web directory through APP):
-        python3 tools/refresh_cache_bust.py --write
-    """
-    import refresh_cache_bust
+    """Обновляет ?v=<sha8> на локальных ./script.js и ./style.css в agy_lazy.js
+    и index.html, чтобы WebView не отдавал устаревшие файлы из HTTP-кэша."""
+    import hashlib
+    import re
     web_dir = APP / "assets" / "web"
-    stale = refresh_cache_bust.find_stale(web_dir)
-    if stale:
-        details = "\n".join(
-            "  %s: ./%s?v=%s -> ?v=%s" % item for item in stale)
-        raise SystemExit(
-            "cache-bust hashes in the web sources are stale:\n" + details +
-            "\nRun: python3 tools/refresh_cache_bust.py --write (then commit the result).")
-    print("web cache-bust hashes are up to date")
+    pattern = re.compile(
+        r'((?:src|href)=["\']|["\'])\./([^"\'?]+\.(?:js|css))\?v=([^"\']+)(["\'])'
+    )
+    for fname in ("agy_lazy.js", "index.html"):
+        target_doc = web_dir / fname
+        if not target_doc.exists():
+            continue
+        text = target_doc.read_text(encoding="utf-8")
+        changed = 0
+
+        def repl(m):
+            nonlocal changed
+            prefix, rel, old_v, quote = m.group(1), m.group(2), m.group(3), m.group(4)
+            target = web_dir / rel
+            if not target.is_file():
+                return m.group(0)
+            h = hashlib.sha256(target.read_bytes()).hexdigest()[:8]
+            if h != old_v:
+                changed += 1
+            return f"{prefix}./{rel}?v={h}{quote}"
+
+        new_text = pattern.sub(repl, text)
+        if changed and new_text != text:
+            target_doc.write_text(new_text, encoding="utf-8")
+            print(f"{fname}: refreshed cache-bust hashes for {changed} asset(s)")
 
 
 def main():
@@ -391,9 +335,6 @@ def main():
     if not jobs:
         print("usage: python3 rebuild.py [standard|bypass|both]")
         return 2
-    # Cheap fail-fast checks (keystore + Git-ignored cores) run before any
-    # branding, manifest regeneration or packing work.
-    preflight(jobs)
     refresh_index_cache_bust()
     # Leostryx branding: icon pack + display name, driven by
     # app/assets/web/brand/config.json. Skip legacy -v4 overlay when app/res/
@@ -412,19 +353,13 @@ def main():
     # assets/env/overlay into $PREFIX only when this value differs from the one
     # recorded on the device. Left stale after an overlay edit (3.1.12 shipped
     # a pre-edit etc/antigravity/AGENTS.md) the old copy silently survives.
-    new_tokens = env_overlay.layer_tokens()
+    new_overlay = env_overlay.overlay_sha256()
     env_data = json.loads(env_overlay.MANIFEST.read_text(encoding="utf-8"))
-    stale_tokens = {key: (env_data.get(key, ""), value)
-                    for key, value in new_tokens.items()
-                    if env_data.get(key) != value}
-    if stale_tokens:
-        # pkgSha256 is the PkgInstaller managed-layer version token: a changed
-        # value refreshes $PREFIX/libexec/pkg from the APK assets/env/pkg tree.
-        env_data.update(new_tokens)
+    if env_data.get("overlaySha256") != new_overlay:
+        env_data["overlaySha256"] = new_overlay
         env_overlay.MANIFEST.write_text(json.dumps(env_data, indent=2) + "\n",
                                         encoding="utf-8")
-        for key, (old, new) in stale_tokens.items():
-            print(f"env layer: {key} refreshed ({old[:12]}... -> {new})")
+        print("env overlay: overlaySha256 refreshed")
 
     for name, overlay in jobs:
         merged = dict(overlay)

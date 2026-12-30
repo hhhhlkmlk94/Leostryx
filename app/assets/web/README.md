@@ -8,6 +8,22 @@
 
 Веб-слой Antigravity представляет собой специализированный UI-фронтенд, упакованный в ассеты приложения и оптимизированный для работы на сенсорных экранах Android (ARM64). Вместо загрузки через классическую схему `file:///android_asset/` (блокирующую современные возможности браузера и работу ConnectRPC), интерфейс монтируется в `WebView` через `loadDataWithBaseURL` на доверенный origin loopback-сервера `https://127.0.0.1:<port>/`.
 
+### Выбор папки проекта в Android
+
+`agy_project_picker.js` загружается до `generated/main.js`. Провайдер `showInteractiveFolderPicker` вызывает `window.agyPickProject(options)` до монтирования FastPick. Модуль возвращает `Promise<путь | undefined>` или `null` для штатного резервного окна. Один компактный `dialog` в Shadow DOM наследует цвета и шрифт активной темы приложения (фон 96% непрозрачности), оставляет быструю кнопку «Внутреннее» и использует `fetchDirectoryContents`, `createDirectory` и `statPath` того же рабочего окружения. Регистрация проекта остаётся в `addWorkspace`. При обновлении бандла проверяйте точку подключения тестом `node --test tests/unit/test_project_picker.test.mjs` из корня репозитория.
+
+### Открытие файлов в чате (документы, изображения, видео, код)
+
+`WebChannel` (`app/classes6.dex`) предоставляет нативные операции `file.open` (`Intent.ACTION_VIEW` + `AppFileProvider`, без Shizuku), `file.read` (до 1 МБ UTF-8, без обрезки 24 КБ и с поддержкой кириллицы/пробелов) и `file.readBase64` (для Lightbox), проброшенные через `agy_ssh.js` (`window.__agyOpenFile`, `window.__agyReadFile`, `window.__agyReadFileBase64`).
+- Код и текст открываются в `agy_code_editor.js` (адаптирован под активную тему), с автоматическим переходом на системное приложение для бинарных или слишком больших файлов.
+- Изображения (как `<img>`, так и ссылки `file://`) открываются в Lightbox (`agy_media.js`); видео-вложения и ссылки открываются системным плеером или встроенным `<video>`-плеером; документы (PDF, Office, архивы и т.д.) открываются системным приложением через `AppFileProvider`.
+
+### Встроенные локальные MCP-серверы (`mcp/`)
+
+Каталог `app/assets/web/mcp/` распаковывается в `$HOME/web/mcp/` и подключается в один клик из **Настройки → MCP** (`agy_mcp.js` + `agy_tools.sh`):
+- **`leostryx-memory` (`mcp/leostryx_memory/`)** — офлайн-память проекта на встроенном `node:sqlite` + FTS5 с русским стеммингом Snowball, историей решений (`supersedes`) и синонимами. Хранилище: `$HOME/leostryx-data/memory/<project>.sqlite` (`0700`/`0600`). В карточке MCP настраиваются ID проекта и флаг записи `--enable-writes` (по умолчанию только чтение).
+- **`leostryx-docs` (`mcp/local-docs/`)** — офлайн-ридер PDF, DOCX, PPTX, XLSX, HTML, CSV, TSV, MD и TXT в Markdown с цитатами страниц (`#page=N` / `#unit=N`) и опциональным `PageIndex` на движке `anymd 8.6.0` WASM (MIT, `ANYMD-LICENSE.txt`). Бинарники WASM (~3.4 МБ) загружаются по кнопке в **Инструменты → Данные и форматы → anymd WASM** или из карточки **MCP → Локальные документы**, проверяются по SHA-256 (`engine.lock.json`) и хранятся в `$HOME/leostryx-data/anymd-engine/`. Инструмент `anymd_import_local` позволяет агенту безопасно импортировать локальный документ (≤ 2 МиБ, без симлинков, с защитой от zip-бомб и макросов) из разрешённых каталогов (`LEO_DOC_ALLOWED_ROOTS`). Тесты: `node --test tests/leostryx_memory/*.test.cjs`.
+
 ### Архитектурная диаграмма взаимодействий
 
 ```mermaid

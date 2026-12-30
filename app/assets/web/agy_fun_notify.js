@@ -1,64 +1,64 @@
 /* Leostryx — fun completion overlay.
  *
- * 当智能体完成任务时，我们会显示一个 GIF 并播放声音：
- *   - 应用在屏幕上，同样的聊天->gif直接对应；
- *   - 屏幕上的应用程序，另一个聊天 -> 覆盖（我们不干涉其他人的通信）；
- *   - 在后台应用 -> 记住完成情况（15 分钟）
- *                                          并在返回应用程序时给出。
- * 此前后台和其他对话的完成事件会被直接丢弃，
- * 并且没有系统通知移动结束 - 长装配或
- * 装置在一片寂静中结束。
+ * Когда агент завершает задачу, показываем гифку и играем звук:
+ *   - приложение на экране, тот же чат  -> гифка прямо в переписке;
+ *   - приложение на экране, другой чат  -> оверлей (в чужую переписку не лезем);
+ *   - приложение в фоне                 -> завершение запоминается (15 мин)
+ *                                          и отдаётся при возврате в приложение.
+ * Раньше фон и чужой чат просто выбрасывались (`done:background -> skip`),
+ * а системного уведомления на завершение хода нет — длинная сборка или
+ * установка заканчивалась полной тишиной.
  *
- * 如何确定终止（参见下面的触发块）：
- *   1. 仅通过实际发送消息（发送按钮，
- *      输入空字段，RPC SendUserCascadeMessage）；
- *   2. 那么智能体必须实际工作（Composer Stop 按钮/
- *      智能体加载/GetTurnDiff）并在 SETTLE_MS 上保持沉默；
- *   3. gif仅在级联（data-cascade-id）中显示，其中
- *      已发送 - 打开旧信件不会导致这种情况。
- * Android 后台中的计时器会冻结，因此当您返回应用程序时
- * 如果忙碌指示器已经消失，则排通过 GRACE_MS“完成”。
+ * Как определяется завершение (см. блок «ТРИГГЕР» ниже):
+ *   1. взвод ТОЛЬКО по реальной отправке сообщения (кнопка отправки,
+ *      Enter с опустевшим полем, RPC SendUserCascadeMessage);
+ *   2. затем агент должен реально поработать (Stop-кнопка композера /
+ *      agent-loading / GetTurnDiff) и замолчать на SETTLE_MS;
+ *   3. гифка показывается только в том каскаде (data-cascade-id), в котором
+ *      отправляли, — открытие старой переписки её не вызывает.
+ * Таймеры в фоне Android замораживает, поэтому при возврате в приложение
+ * взвод «доседывается» через GRACE_MS, если индикатор занятости уже исчез.
  *
- * 声音：WebView需要用户手势（setMediaPlaybackRequiresUserGesture），
- * 因此第一个没有手势的 `play()` 会因 NotAllowedError 被拒绝。一般的
- * 第一次触摸时无声滑动即可解锁音频元素，并且
- * 被阻止的播放将排队并在下一个播放时重复
- * 手势 - 而不是迷失在空的 .catch() 中。
+ * Звук: WebView требует жеста пользователя (setMediaPlaybackRequiresUserGesture),
+ * поэтому первый `play()` без жеста отклоняется с NotAllowedError. Общий
+ * элемент Audio разблокируется первым касанием беззвучным прогоном, а
+ * заблокированное воспроизведение встаёт в очередь и повторяется на следующем
+ * жесте — вместо того чтобы потеряться в пустом .catch().
  *
- * 设置（在应用程序的“外观”中或直接）：
- *   localStorage.setItem('agy.funDoneGif', 'https://.../funny.gif') - 你自己的 GIF/图片
- *   localStorage.setItem('agy.funDoneEnabled', '1' | '0') - 开/关
+ * Настройка (в «Оформление» приложения или напрямую):
+ *   localStorage.setItem('agy.funDoneGif', 'https://.../funny.gif')  — своя гифка/картинка
+ *   localStorage.setItem('agy.funDoneEnabled', '1' | '0')            — вкл/выкл
  *   localStorage.setItem('agy.funDonePreset', 'michael'|'nice'|...)
- *   localStorage.setItem('agy.funDoneInChat', '0') - 覆盖而不是聊天
- * 禁用显示：agy.funDoneEnabled = '0'
+ *   localStorage.setItem('agy.funDoneInChat', '0')                   — оверлей вместо чата
+ * Отключить показ: agy.funDoneEnabled = '0'
  *
- * WebView 控制台中的诊断：
- *   __agyFunDiag() - 状态（已启用、inChat、gif、声音、audioUnlocked、
+ * Диагностика в консоли WebView:
+ *   __agyFunDiag()  — состояние (enabled, inChat, gif, sound, audioUnlocked,
  *                     soundQueued, visible, armed, seenBusy, pending, log);
- *   __agyFunFire() - 强制显示 GIF 并播放声音。
+ *   __agyFunFire()  — принудительно показать гифку и проиграть звук.
  */
 (function () {
   "use strict";
   function get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }
 
-  /* 该模块将其元素绘制在包的顶部，因此需要一个本地元素
-     根据通用语言源选择 RU/EN 字符串。 */
+  /* Модуль рисует свои элементы поверх бандла, поэтому нужен локальный
+     выбор строки RU/EN по общему источнику языка. */
   function ruT() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "zh";
+        return window.__agyI18n.getLanguage() === "ru";
       }
     } catch (e) {}
-    return !/^en\b/i.test(navigator.language || "");
+    return /^ru\b/i.test(navigator.language || "");
   }
   function T(r, e) { return ruT() ? r : e; }
-  /* --- 紧急死亡开关 ---
-     如果在 localStorage agyFunSafeMode=1 中，则脚本完全禁用：
-     没有 fetch/Audio/WebSocket 挂钩，没有 DOM 守护进程。
-     启用返回：localStorage.setItem('agyFunSafeMode','0') */
+  /* --- АВАРИЙНЫЙ KILL-SWITCH ---
+     Если в localStorage agyFunSafeMode=1 — скрипт полностью отключён:
+     никаких перехватов fetch/Audio/WebSocket, никакого DOM-демона.
+     Включить обратно: localStorage.setItem('agyFunSafeMode','0') */
   var SAFE = false;
   try { SAFE = localStorage.getItem("agyFunSafeMode") === "1"; } catch (e) {}
-  // 我们还检查深层链接 leostryx://disable-fun - 您可以将其关闭而无需进入应用程序
+  // Также проверяем deep-link leostryx://disable-fun — можно выключить без захода в приложение
   try {
     var q = (location.search || "").toLowerCase();
     if (q.indexOf("agysafe=1") !== -1) { SAFE = true; try { localStorage.setItem("agyFunSafeMode", "1"); } catch (e) {} }
@@ -67,12 +67,12 @@
     return !SAFE && get("agy.funDoneEnabled", "1") !== "0";
   }
 
-  /* ---“卡住”关闭的迁移------------------------------------------------
-     在这个版本之前，设置块只写了`agy.funDoneEnabled`，所以
-     可以区分有意识的“关闭”和随机/重置值
-     这是不可能的，并且该模块可以在选定的预设和声音下保持静音多年。
-     现在用第二个键标记关闭。如果没有标记，但有标志
-     等于“0” - 这是旧版本的遗留问题，我们返回启用显示。 */
+  /* --- Миграция «залипшего» выключения ------------------------------------
+     До этой версии блок настроек писал только `agy.funDoneEnabled`, поэтому
+     отличить осознанное «выключил» от случайного/сброшенного значения было
+     нельзя, и модуль мог годами молчать при выбранных пресете и звуке.
+     Теперь выключение помечается вторым ключом. Если отметки нет, а флаг
+     равен «0» — это наследие старой сборки, возвращаем показ включённым. */
   (function migrateDisabledFlag() {
     try {
       if (get("agy.funDoneEnabled", "1") !== "1" &&
@@ -83,9 +83,9 @@
     } catch (e) {}
   })();
 
-  /* 设置块中的状态栏不应仅通过以下方式更新
-     用户操作，也包括扳机本身翘起时。保留一个清单
-     主动更新程序：已安装的块注册自己的块。 */
+  /* Строка состояния в блоке настроек должна обновляться не только по
+     действию пользователя, но и когда триггер взводится сам. Держим список
+     активных обновляторов: смонтированный блок регистрирует свой. */
   var statusUpdaters = [];
   function refreshAllStatus() {
     for (var i = 0; i < statusUpdaters.length; i++) {
@@ -103,15 +103,15 @@
 
   var DURATION_MS = 4000;
 
-  /* 短声音预设。 app-done - 标准应用程序声音，
-     chime/pop - 自己的 mp3 直接位于 asset/web 中（以前它们是
-     使用CDN jsDelivr：没有网络，声音无声，请求本身传到外面）。
-     铃声/流行键保持不变，以便它们已保存在 localStorage 中
-     用户选择继续发挥作用；仅签名和文件发生了变化。 */
+  /* Пресеты короткого звука. app-done — штатный звук приложения,
+     chime/pop — собственные mp3, лежащие прямо в assets/web (раньше тянулись
+     с CDN jsDelivr: без сети звук молчал, а сам запрос уходил наружу).
+     Ключи chime/pop оставлены прежними, чтобы уже сохранённый в localStorage
+     выбор пользователя продолжал работать; изменились только подписи и файлы. */
   var SOUNDS = {
-    "app-done": "/antigravityCascadeDone.mp3", // 内置应用程序声音
-    chime:      "/leostryx_portal.mp3",        // 传送门——“传送门”哼
-    pop:        "/leostryx_bell.mp3",          // 铃铛-短铃
+    "app-done": "/antigravityCascadeDone.mp3", // встроенный звук приложения
+    chime:      "/leostryx_portal.mp3",        // Portal — «портальный» гул
+    pop:        "/leostryx_bell.mp3",          // Bell — короткий колокольчик
     excellent:  "/leostryx_excellent.mp3"      // Excellent!
   };
 
@@ -219,8 +219,8 @@
     return PRESETS.michael;
   }
 
-  /* 通过 fetch → FileReader → data URI 加载 GIF
-     data：URL 可在任何 WebView 中使用，不受 SSL/CORS 限制 */
+  /* Загружаем GIF через fetch → FileReader → data URI
+     data: URL работает в любом WebView без SSL/CORS ограничений */
   var GIF_CACHE = {};
   function loadGifDataUrl(src, callback) {
     if (src && /^(data:|blob:)/.test(src)) { callback(src); return; }
@@ -260,7 +260,7 @@
   }
   var loadGifBlob = loadGifDataUrl;
 
-  // 启动后立即将活动 gif（成功和错误）预加载到内存中
+  // Предзагрузка активных гифок (успех и ошибка) в память сразу при запуске
   setTimeout(function() {
     try { loadGifDataUrl(gifSrc(false), function() { dbg("preload:ok-ready"); }); } catch(e) {}
     try { loadGifDataUrl(gifSrc(true), function() { dbg("preload:err-ready"); }); } catch(e) {}
@@ -276,12 +276,12 @@
       "background:rgba(0,0,0,.6);opacity:0;transition:opacity .25s ease;backdrop-filter:blur(2px);");
     var img = document.createElement("img");
     img.src = blobSrc || gifSrc(isErr);
-    img.alt = isErr ? T("运行时错误！", "Task failed!") : T("任务完成！", "Task done!");
+    img.alt = isErr ? T("Ошибка выполнения!", "Task failed!") : T("Задача выполнена!", "Task done!");
     img.setAttribute("style",
       "max-width:76vw;max-height:60vh;border-radius:18px;box-shadow:0 12px 48px rgba(0,0,0,.8);" +
       "transform:scale(.85);transition:transform .25s cubic-bezier(.2,1.4,.4,1);background:#1a1a1a;");
     var label = document.createElement("div");
-    label.textContent = isErr ? T("运行时错误❌", "Task failed ❌") : T("任务完成！ 🎉", "Task complete! 🎉");
+    label.textContent = isErr ? T("Ошибка выполнения ❌", "Task failed ❌") : T("Задача завершена! 🎉", "Task complete! 🎉");
     label.setAttribute("style",
       "margin-top:20px;color:#fff;" +
       "font:600 20px/1.3 system-ui,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none;");
@@ -315,7 +315,7 @@
     setTimeout(function () { try { el.remove(); } catch(e) {} }, 300);
   }
 
-  /* --- 聊天模式：直接在信件中插入 GIF --- */
+  /* --- In-chat mode: вставляем гифку прямо в переписку --- */
 
   var CONVO_SEL = '[data-testid="conversation-view"]';
   var VIEWPORT_SEL = '[data-testid="autoscroll-viewport"]';
@@ -323,16 +323,16 @@
   function convoEl() {
     try { return document.querySelector(CONVO_SEL); } catch (e) { return null; }
   }
-  /* 级联在屏幕上打开。正是这个 id 将 GIF 链接到聊天：
-     其他聊天中的任务（以及刚刚打开的历史记录）不会显示它。 */
+  /* Каскад, открытый на экране. Именно этот id привязывает гифку к чату:
+     задачи в других чатах (и просто открытая история) её не показывают. */
   function convoId() {
     var el = convoEl();
     try { return (el && el.getAttribute("data-cascade-id")) || ""; } catch (e) { return ""; }
   }
 
-  /* 返回{主机，滚动条}：
-     主机 — 在哪里插入 GIF（在智能体的最后一步内），
-     scroller - 要滚动的内容（仅滚动内容，而不是页面）。 */
+  /* Возвращает {host, scroller}:
+     host     — куда вставлять гифку (внутрь последнего хода агента),
+     scroller — что прокручивать (только он, не страница). */
   function findChatContainer() {
     var vp = null;
     try { vp = document.querySelector(VIEWPORT_SEL); } catch (e) {}
@@ -346,13 +346,13 @@
     return null;
   }
 
-  /* 智能体的最后一步被拉伸到磁带的整个高度：在束中，外部
-     移动容器获得`min-height: calc(100cqh - 50px)`（在视口
-     `container-type: size`）。因此，在列表之后插入的所有内容
-     消息出现在屏幕的最底部 - gif“脱落”自
-     文字显示在半个屏幕上。内部`[data-turn-content]` - 正常
-     flex 列根据内容的高度，因此 gif 彼此靠近
-     在最后一个答案下。 */
+  /* Последний ход агента растянут на всю высоту ленты: в бандле внешний
+     контейнер хода получает `min-height: calc(100cqh - 50px)` (у вьюпорта
+     `container-type: size`). Поэтому всё, что вставлено ПОСЛЕ списка
+     сообщений, оказывалось у самого низа экрана — гифка «отрывалась» от
+     текста на пол-экрана. Внутренний `[data-turn-content]` — обычный
+     flex-столбец по высоте содержимого, поэтому гифка встаёт вплотную
+     под последним ответом. */
   var TURN_SEL = "[data-turn-content]";
   function lastTurnContent() {
     var list;
@@ -367,7 +367,7 @@
   function insertGifToElement(chat, dataUrl, isErr) {
     if (!chat || !chat.host) return false;
     var host = chat.host, scroller = chat.scroller || host;
-    // 删除之前的 gif（无论它在哪里）
+    // Убираем предыдущую гифку (где бы она ни лежала)
     var stale;
     try { stale = document.querySelectorAll(".agy-fun-chat"); } catch (e) { stale = []; }
     for (var s = 0; s < stale.length; s++) {
@@ -384,23 +384,23 @@
 
     var img = document.createElement("img");
     img.src = dataUrl;
-    img.alt = isErr ? T("运行时错误！", "Task failed!") : T("任务完成！", "Task done!");
+    img.alt = isErr ? T("Ошибка выполнения!", "Task failed!") : T("Задача выполнена!", "Task done!");
     img.setAttribute("style",
       "max-width:260px;max-height:190px;border-radius:12px;object-fit:cover;display:block;background:#18181b;");
 
     var caption = document.createElement("div");
-    caption.textContent = isErr ? T("运行时错误❌", "Task failed ❌") : T("任务完成🎉", "Task done 🎉");
+    caption.textContent = isErr ? T("Ошибка выполнения ❌", "Task failed ❌") : T("Задача выполнена 🎉", "Task done 🎉");
     caption.setAttribute("style",
       "margin-top:6px;font:500 12px/1.3 system-ui,sans-serif;color:var(--text-secondary,#94a3b8);text-align:center;");
 
     wrap.appendChild(img);
     wrap.appendChild(caption);
 
-    /* 插入智能体的最后一步。该节点位于它拥有的树中
-       React：它的任何重新渲染（移动的完成、状态的到达
-       工具）扔掉我们的元素，GIF 通过
-       立即的。因此，同一节点将返回其位置，直到
-       其 35 秒期限将到期。 */
+    /* Вставка в последний ход агента. Узел живёт в дереве, которым владеет
+       React: любой его re-render (финализация хода, приход статуса
+       инструментов) выбрасывает наши элементы, и гифка исчезает через
+       мгновение. Поэтому тот же самый узел возвращается на место, пока не
+       истечёт его 35-секундный срок. */
     function place() {
       var turn = lastTurnContent();
       if (turn) {
@@ -422,14 +422,14 @@
     if (!place()) return false;
 
     dbg("chatInsert:inserted ok");
-    // 仅即时滚动消息列表。期间平滑滚动
-    // WebView 将键盘动画应用到整个页面 - 聊天“结束了”
-    // 从容器中。我们根本不碰该页面。
+    // Только мгновенный скролл списка сообщений. smooth-скролл во время
+    // анимации клавиатуры WebView применял ко всей странице — чат «отрывался»
+    // от контейнера. Страницу не трогаем вообще.
     try { scroller.scrollTop = scroller.scrollHeight; } catch (e) {}
 
-    // 35秒后自动删除；在此之前 - 保存树中的节点。
-    // 一个节点只能返回到同一个级联：否则，当移动到
-    // 在另一封信中，该动图“粘在”了别人的最后一步。
+    // Авто-удаление через 35 секунд; до этого — удержание узла в дереве.
+    // Возвращать узел можно только в тот же каскад: иначе при переходе в
+    // другую переписку гифка «прилипала» к чужому последнему ходу.
     var born = Date.now(), replaced = 0, atId = convoId();
     wrap._agyKeep = setInterval(function () {
       try {
@@ -456,9 +456,9 @@
     return true;
   }
 
-  /* 始终调用 done(placed)：true - 聊天中的 GIF，false - 放置
-     无处可去（没有聊天或其他级联打开）。然后funShow会显示
-     定期覆盖而不是沉默。 */
+  /* done(placed) вызывается всегда: true — гифка в чате, false — ставить
+     некуда (открыт не чат или другой каскад). Тогда funShow покажет
+     обычный оверлей вместо молчания. */
   function chatInsert(expectedCascadeId, done, isErr) {
     done = done || function () {};
     var chat = findChatContainer();
@@ -583,31 +583,33 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     TRIGGER：用户提交的任务完成
+     ТРИГГЕР: завершение задачи, которую отправил пользователь
      ───────────────────────────────────────────────────────────────
-     它仅通过实际发送消息来触发：
-       • 单击输入块内的发送按钮（发送按钮），
-       • 在输入字段中输入 - 仅当该字段确实为空时，
-       • RPC SendUserCascadeMessage（如果 fetch 看到它）。
-     然后我们等到智能体实际工作（Composer Stop 按钮/
-     智能体加载/GetTurnDiff）并在 SETTLE_MS 上保持沉默。
-     GIF仅在同一个级联（data-cascade-id）中显示，
-     因此，仅仅打开旧信件并不会导致这种情况。
+     Взводится ТОЛЬКО реальной отправкой сообщения:
+       • клик по кнопке отправки внутри блока ввода (send-button),
+       • Enter в поле ввода — и только если поле действительно опустело,
+       • RPC SendUserCascadeMessage (если fetch его видит).
+     Потом ждём, пока агент реально поработает (Stop-кнопка композера /
+     agent-loading / GetTurnDiff) и замолчит на SETTLE_MS.
+     Гифка показывается только в том же каскаде (data-cascade-id),
+     поэтому простое открытие старой переписки её не вызывает.
      ═══════════════════════════════════════════════════════════════ */
-  var SETTLE_MS = 4200;                 // 这么多的沉默=任务完成
-  var ARM_TTL_MS = 4 * 3600 * 1000;     // 针对“永恒”排的保险
+  var SETTLE_MS = 4200;                 // столько тишины = задача завершена
+  var ARM_TTL_MS = 4 * 3600 * 1000;     // страховка от «вечного» взвода
   var arm = null;                       // { at, cascadeId, seenBusy, lastActivity }
   var armTicker = null;
 
-  /* 智能体在工作吗？ Composer 在工作时显示取消按钮
-     （data-tooltip-id =“input-send-button-cancel-tooltip”），对应 -
-     智能体加载指示器。当以下情况时，两者都不出现：
-     历史的发现。 */
+  /* Агент работает? Композер на время работы показывает кнопку Cancel
+     (data-tooltip-id="input-send-button-cancel-tooltip"), в переписке —
+     индикатор agent-loading. Ни тот, ни другой не появляется при
+     открытии истории. */
   function isAgentBusy() {
     try {
       return !!document.querySelector(
         '[data-tooltip-id="input-send-button-cancel-tooltip"],' +
+        '[data-testid="input-cancel-button"],' +
         '[data-testid="send-button-pending"],' +
+        '[data-testid="send-button-loading"],' +
         '[data-testid="agent-loading"]');
     } catch (e) { return false; }
   }
@@ -619,33 +621,56 @@
     } catch (e) { return ""; }
   }
 
-  function armTrigger(source) {
-    if (!notificationsEnabled()) return;
-    var now = Date.now();
-    var id = convoId();
-    arm = {
-      at: now,
-      cascadeId: (id && id !== "conversation") ? id : "",
-      seenBusy: false,
-      failed: false,
-      lastActivity: now
-    };
-    dbg("arm:" + source + " id=" + (arm.cascadeId || "?"));
-    if (!armTicker) armTicker = setInterval(armTick, 700);
-    refreshAllStatus();
-  }
-
-  function disarm(reason) {
-    if (!arm) return;
-    arm = null;
-    if (armTicker) { clearInterval(armTicker); armTicker = null; }
-    dbg("disarm:" + reason);
-    refreshAllStatus();
-  }
-
   var PROSE_OR_CODE = '[data-markdown-root], .prose, pre, code, [data-testid="user-message"], .agy-fun-chat, textarea, input';
-  var ERR_NODE_SEL = '[data-testid*="error" i], [role="alert"], [class*="error-banner" i], [class*="ErrorBanner"]';
-  var ERR_TEXT_RE = /(?:Agent terminated due to error|Error:\s*request failed|Request failed\s*\(code|Rate limit|Quota exceeded|Resource exhausted|Failed to fetch|NetworkError|Network error|Connection (?:lost|failed|refused|reset)|Service unavailable|Timed out|Internal server error|HTTP\s*(?:400|401|403|404|408|429|500|502|503|504)|loop detected|request_loop_detected|Превышен лимит|Исчерпан лимит|Ошибка запроса|Ошибка сети|Нет соединения|Потеряно соединение|Сервер недоступен|Агент остановлен из-за ошибки)/i;
+  var ERR_NODE_SEL = '[data-testid*="error" i], [role="alert"], [class*="error-banner" i], [class*="ErrorBanner"], .text-error, .text-vscode-errorForeground';
+  var GLOBAL_ERR_SEL =
+    '[data-testid="input-box-notification-card"][data-agy-error-card="1"],' +
+    '[data-testid="input-box-notification-card"],' +
+    '[data-agy-fix18-kind],' +
+    '#agy-empty-output-banner,' +
+    '[data-testid="chat-composer-error"],' +
+    '[data-testid="chat-composer-media-error"],' +
+    '[data-testid="chat-composer-dictation-error"],' +
+    '[data-testid="sidecar-error-banner"],' +
+    '[data-testid="credentials-error-banner"],' +
+    '[data-testid="pending-coordinator-error"],' +
+    '[data-testid*="error" i]:not(.agy-fun-chat),' +
+    '[role="alert"]:not(.agy-fun-chat)';
+  var ERR_TEXT_RE = /(?:Agent (?:execution )?terminated due to error|Agent execution failed|The agent has encountered an internal error|Something went wrong|Error ID:\s*\S+|Error:\s*request failed|Request failed\s*\(code|Rate limit|Quota exceeded|Resource exhausted|Your quota for .{0,80}has been reached|You have exhausted your (?:capacity|quota)|Our servers are experiencing high traffic|model output must contain either output text or tool calls|empty_model_output|Failed to fetch|NetworkError|Network error|Connection (?:lost|failed|refused|reset)|Service unavailable|Timed out|Internal server error|HTTP\s*(?:400|401|403|404|408|429|500|502|503|504)|loop detected|request_loop_detected|Выполнение агента завершилось с ошибкой|Агент остановлен из-за ошибки|Произошла внутренняя ошибка агента|Что-то пошло не так|Идентификатор ошибки:\s*\S+|Ваша квота для .{0,80}исчерпана|Квота для этой модели исчерпана|Ресурс исчерпан|Превышен лимит|Исчерпан лимит|Превышен срок ожидания|Доступ запрещ[её]н|Ошибка запроса|Ошибка сети|Нет соединения|Потеряно соединение|Сервер недоступен|пустой (?:ответ|вывод) модели|модель вернула пустой)/i;
+
+  var engineFinishTimer = null;
+  var recentEngineError = null;
+  var lastErrDetected = false;
+
+  function isVisibleEl(el) {
+    if (!el) return false;
+    if (el.isConnected === false) return false;
+    try {
+      if (el.style) {
+        if (el.style.display === "none" || el.style.visibility === "hidden" || el.style.opacity === "0") return false;
+      }
+      if (typeof window.getComputedStyle === "function") {
+        var cs = window.getComputedStyle(el);
+        if (cs && (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0")) return false;
+      }
+      if (el.getBoundingClientRect) {
+        var r = el.getBoundingClientRect();
+        if (r && r.height === 0 && r.width === 0) return false;
+        if (r && r.height === 0) return false;
+      }
+    } catch (_) {}
+    return true;
+  }
+
+  function nodeSig(el) {
+    if (!el) return "";
+    try {
+      var id = el.id || "";
+      var tid = (el.getAttribute && el.getAttribute("data-testid")) || "";
+      var txt = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 140);
+      return (el.tagName || "") + "|" + id + "|" + tid + "|" + txt;
+    } catch (_) { return ""; }
+  }
 
   function nonProseText(root) {
     if (!root) return "";
@@ -663,26 +688,154 @@
     return out.slice(-1500);
   }
 
-  function detectTurnError() {
+  function snapshotErrorState() {
+    var nodes = typeof WeakSet !== "undefined" ? new WeakSet() : null;
+    var sigs = typeof Set !== "undefined" ? new Set() : null;
     try {
-      // 我们只看最后一步（否则聊天历史中的旧横幅
-      // 将在每个后续成功响应时触发）。
-      var latest = document.querySelector('[data-turn-content="latest"]') || lastTurnContent();
-      if (!latest) return false;
+      var latest = lastTurnContent();
+      if (latest) {
+        var ln = latest.querySelectorAll(ERR_NODE_SEL);
+        for (var i = 0; i < ln.length; i++) {
+          if (isVisibleEl(ln[i])) {
+            if (nodes) nodes.add(ln[i]);
+            if (sigs) sigs.add(nodeSig(ln[i]));
+          }
+        }
+      }
+      var gn = document.querySelectorAll(GLOBAL_ERR_SEL);
+      for (var g = 0; g < gn.length; g++) {
+        if (isVisibleEl(gn[g])) {
+          if (nodes) nodes.add(gn[g]);
+          if (sigs) sigs.add(nodeSig(gn[g]));
+        }
+      }
+    } catch (_) {}
+    var startTurn = lastTurnContent();
+    return {
+      nodes: nodes,
+      sigs: sigs,
+      startTurnEl: startTurn,
+      startTurnTextLen: nonProseText(startTurn).length
+    };
+  }
 
-      var errNodes = latest.querySelectorAll(ERR_NODE_SEL);
-      for (var i = 0; i < errNodes.length; i++) {
-        var en = errNodes[i];
-        if (en.closest && en.closest(PROSE_OR_CODE)) continue;
-        if ((en.textContent || "").trim()) return true;
+  function isPreExisting(el, armRef) {
+    if (!armRef || !el) return false;
+    try {
+      if (armRef.preExistingNodes && armRef.preExistingNodes.has(el)) return true;
+      if (armRef.preExistingSigs && armRef.preExistingSigs.has(nodeSig(el))) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function prunePreExisting(armRef) {
+    if (!armRef || !armRef.preExistingSigs || !armRef.preExistingSigs.size) return;
+    try {
+      var liveSigs = new Set();
+      var gn = document.querySelectorAll(GLOBAL_ERR_SEL);
+      for (var g = 0; g < gn.length; g++) {
+        if (isVisibleEl(gn[g])) liveSigs.add(nodeSig(gn[g]));
+      }
+      var latest = lastTurnContent();
+      if (latest) {
+        var ln = latest.querySelectorAll(ERR_NODE_SEL);
+        for (var i = 0; i < ln.length; i++) {
+          if (isVisibleEl(ln[i])) liveSigs.add(nodeSig(ln[i]));
+        }
+      }
+      armRef.preExistingSigs.forEach(function (sig) {
+        if (!liveSigs.has(sig)) armRef.preExistingSigs.delete(sig);
+      });
+    } catch (_) {}
+  }
+
+  function armTrigger(source) {
+    if (!notificationsEnabled()) return;
+    if (engineFinishTimer) { clearTimeout(engineFinishTimer); engineFinishTimer = null; }
+    var now = Date.now();
+    var id = convoId();
+    var snap = snapshotErrorState();
+    recentEngineError = null;
+    arm = {
+      at: now,
+      cascadeId: (id && id !== "conversation") ? id : "",
+      seenBusy: false,
+      failed: false,
+      lastActivity: now,
+      preExistingNodes: snap.nodes,
+      preExistingSigs: snap.sigs,
+      startTurnEl: snap.startTurnEl,
+      startTurnTextLen: snap.startTurnTextLen
+    };
+    dbg("arm:" + source + " id=" + (arm.cascadeId || "?"));
+    if (!armTicker) armTicker = setInterval(armTick, 700);
+    refreshAllStatus();
+  }
+
+  function disarm(reason) {
+    if (!arm) return;
+    arm = null;
+    if (armTicker) { clearInterval(armTicker); armTicker = null; }
+    dbg("disarm:" + reason);
+    refreshAllStatus();
+  }
+
+  function detectTurnError(armRef) {
+    try {
+      // 1. Проверяем ТОЛЬКО последний ход (lastTurnContent берёт последний узел),
+      // пропуская старый ход до начала работы агента по новому запросу.
+      var latest = lastTurnContent();
+      var skipLatest = !!(armRef && latest && latest === armRef.startTurnEl && !armRef.seenBusy);
+      if (latest && !skipLatest) {
+        var errNodes = latest.querySelectorAll(ERR_NODE_SEL);
+        for (var i = 0; i < errNodes.length; i++) {
+          var en = errNodes[i];
+          if (!en || (en.closest && en.closest(PROSE_OR_CODE))) continue;
+          if (!isVisibleEl(en) || isPreExisting(en, armRef)) continue;
+          if ((en.textContent || "").trim()) {
+            lastErrDetected = true;
+            return true;
+          }
+        }
+
+        // Проверяем текст только в UI-обвязке хода (вне markdown-ответа и кода),
+        // чтобы упоминания ошибок в обычном ответе агента не вызывали гифку ошибки.
+        var uiTxt = nonProseText(latest);
+        if (armRef && latest === armRef.startTurnEl && armRef.startTurnTextLen > 0) {
+          uiTxt = uiTxt.slice(armRef.startTurnTextLen);
+        }
+        if (uiTxt && ERR_TEXT_RE.test(uiTxt)) {
+          lastErrDetected = true;
+          return true;
+        }
       }
 
-      // 我们仅在移动的 UI 绑定中检查文本（在 Markdown 响应和代码之外），
-      // 在智能体的正常响应中提及“HTTP 400”或“loop_Detected”
-      // 没有导致错误gif。
-      var uiTxt = nonProseText(latest);
-      if (uiTxt && ERR_TEXT_RE.test(uiTxt)) {
-        return true;
+      // 2. Глобальные карточки и баннеры ошибок вне последнего хода
+      // (включая input-box-notification-card, chat-composer-error, fix18, empty-output-banner).
+      var globals = document.querySelectorAll(GLOBAL_ERR_SEL);
+      for (var g = 0; g < globals.length; g++) {
+        var gn = globals[g];
+        if (!gn || (gn.closest && gn.closest(PROSE_OR_CODE))) continue;
+        if (!isVisibleEl(gn) || isPreExisting(gn, armRef)) continue;
+        var gt = (gn.textContent || "").trim();
+        if (!gt) continue;
+        if (gn.getAttribute("data-agy-error-card") === "1" ||
+            gn.hasAttribute("data-agy-fix18-kind") ||
+            gn.id === "agy-empty-output-banner") {
+          lastErrDetected = true;
+          return true;
+        }
+        if (gn.getAttribute("data-testid") === "input-box-notification-card") {
+          if (ERR_TEXT_RE.test(gt)) {
+            lastErrDetected = true;
+            return true;
+          }
+          continue;
+        }
+        if (ERR_TEXT_RE.test(gt) || /error|ошибка|сбой|failed|unavailable|timeout|empty_model_output/i.test(gt)) {
+          lastErrDetected = true;
+          return true;
+        }
       }
     } catch (_) {}
     return false;
@@ -735,20 +888,22 @@
       var id = convoId();
       if (id && id !== "conversation") arm.cascadeId = id;
     }
-    /* 该错误可能会在 RPC 响应（或一般的 RPC）之前出现在 DOM 中
-       没有经过 fetch - WebSocket）。因此，我们总是在寻找错误，而不是
-       只有在智能体“工作”之后。 */
-    if (!arm.failed && detectTurnError()) {
+    /* Ошибка могла появиться в DOM раньше отклика RPC (или RPC вообще
+       шёл не через fetch — WebSocket). Поэтому ошибку ищем всегда, а не
+       только после того, как агент «поработал». */
+    if (!arm.failed && detectTurnError(arm)) {
       arm.failed = true;
+      arm.seenBusy = true;
       arm.lastActivity = now;
       dbg("tick:error-detected");
     }
     if (isAgentBusy()) {
       arm.seenBusy = true;
+      prunePreExisting(arm);
       if (!arm.failed) arm.lastActivity = now;
       if (arm.failed && now - arm.at > 30000) {
-        /* 错误已经可见，但忙碌指示灯没有熄灭：show
-           GIF，无需等待它自行消失。 */
+        /* Ошибка уже видна, но индикатор занятости не гаснет: показываем
+           гифку, не дожидаясь, пока он исчезнет сам. */
         dbg("trigger:err-override-busy");
         var doneE = arm;
         disarm("completed");
@@ -757,15 +912,15 @@
       }
       return;
     }
-    if (!arm.seenBusy) return;
+    if (!arm.seenBusy && !arm.failed) return;
     if (!arm.failed && now - arm.lastActivity < SETTLE_MS) return;
-    /* 如果出现错误，不要指望完全沉默 SETTLE_MS：可能会出现横幅
-       立即（400），忙灯不灭。 */
+    /* При ошибке не ждём полной тишины SETTLE_MS: баннер мог появиться
+       мгновенно (400), а индикатор занятости — не погаснуть. */
     if (arm.failed && now - arm.lastActivity < 1200) return;
 
     var done = arm;
     disarm("completed");
-    var isErr = !!(done.failed || detectTurnError());
+    var isErr = !!(done.failed || detectTurnError(done));
     dbg("trigger:task-completed err=" + isErr);
     announce(done.cascadeId, { isErr: isErr });
   }
@@ -775,6 +930,69 @@
     arm.lastActivity = Date.now();
     arm.seenBusy = true;
   }
+
+  /* Авторитативные события от ядра UI (generated/main.js: wEd / Bmb)
+     и от agy_resilient.js (agy:empty-model-output). */
+  try {
+    window.addEventListener("agy:empty-model-output", function () {
+      recentEngineError = { at: Date.now(), cascadeId: convoId() };
+      if (arm) {
+        arm.failed = true;
+        arm.seenBusy = true;
+        arm.lastActivity = Date.now();
+      }
+      dbg("ev:empty-model-output");
+    });
+
+    window.addEventListener("agy:turn-finished", function (ev) {
+      if (!notificationsEnabled()) { disarm("disabled"); return; }
+      var d = (ev && ev.detail) || {};
+      var cid = d.cascadeId || "";
+      if (d.isCanceled) {
+        if (engineFinishTimer) { clearTimeout(engineFinishTimer); engineFinishTimer = null; }
+        disarm("user-canceled");
+        dbg("ev:turn-canceled");
+        return;
+      }
+      if (arm && arm.cascadeId && cid && arm.cascadeId !== cid) return;
+      var recentErr = !!(recentEngineError && Date.now() - recentEngineError.at < 15000 &&
+        (!cid || !recentEngineError.cascadeId || recentEngineError.cascadeId === cid));
+      var engineErr = !!(d.isErr || (arm && arm.failed) || recentErr);
+      var snapArm = arm;
+      var targetCid = cid || (snapArm && snapArm.cascadeId) || convoId();
+      disarm("engine-turn-finished");
+      if (engineFinishTimer) { clearTimeout(engineFinishTimer); engineFinishTimer = null; }
+      dbg("ev:turn-finished err=" + engineErr + " reason=" + d.reason);
+      engineFinishTimer = setTimeout(function () {
+        engineFinishTimer = null;
+        if (!notificationsEnabled()) return;
+        var stillRecent = !!(recentEngineError && Date.now() - recentEngineError.at < 15000);
+        var finalErr = !!(engineErr || stillRecent || detectTurnError(snapArm));
+        recentEngineError = null;
+        dbg("trigger:engine-turn err=" + finalErr);
+        announce(targetCid, { isErr: finalErr });
+      }, engineErr ? 120 : 450);
+    });
+
+    window.addEventListener("agy:cascade-finished", function (ev) {
+      if (!notificationsEnabled() || !arm) return;
+      var d = (ev && ev.detail) || {};
+      var cid = d.cascadeId || "";
+      if (arm.cascadeId && cid && arm.cascadeId !== cid) return;
+      // В активном чате на экране сработает agy:turn-finished (wEd);
+      // этот хук страхует фон и переключение на другой экран/чат.
+      if (isForeground() && (!cid || cid === convoId())) return;
+      if (d.isCanceled) {
+        disarm("cascade-canceled");
+        return;
+      }
+      var isErr = !!(d.isErr || arm.failed);
+      var targetCid = cid || arm.cascadeId;
+      disarm("cascade-finished");
+      dbg("trigger:cascade-finished err=" + isErr);
+      announce(targetCid, { isErr: isErr });
+    });
+  } catch (e) {}
 
   var GRACE_MS = 1500;
   try {
@@ -831,9 +1049,11 @@
     }
   } catch (e) {}
 
-  /* 发送按钮是手机上最可靠的信号。 */
+  /* Кнопка отправки — самый надёжный сигнал на телефоне. */
   document.addEventListener("click", function (e) {
     try {
+      var retryBtn = e.target && e.target.closest && e.target.closest('[data-testid="chat-composer-retry"]');
+      if (retryBtn && !retryBtn.disabled) { armTrigger("retry"); return; }
       var b = e.target && e.target.closest && e.target.closest('[data-testid="send-button"]');
       if (!b || b.disabled) return;
       if (!b.closest('[data-testid="agent-input-box"]')) return;
@@ -841,17 +1061,17 @@
     } catch (err) {}
   }, true);
 
-  /* 输入作曲家：只有当消息实际上消失时我们才会触发（字段
-     空的）。以前，在任何字段中输入（搜索、重命名）都会触发
-     触发并没有删除它 - 因此，打开时会弹出 gif
-     旧信件。 */
+  /* Enter в композере: взводим только если сообщение реально ушло (поле
+     опустело). Раньше Enter в ЛЮБОМ поле (поиск, переименование) взводил
+     триггер и не снимал его — из-за этого гифка выскакивала при открытии
+     старой переписки. */
   document.addEventListener("keydown", function (e) {
     try {
       if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
       var tg = e.target;
       if (!tg || !tg.closest || !tg.closest('[data-testid="agent-input-box"]')) return;
       if (!(tg.tagName === "TEXTAREA" || tg.isContentEditable || tg.getAttribute("role") === "textbox")) return;
-      if (!readComposer(tg)) return;      // 空 Enter - 不发送
+      if (!readComposer(tg)) return;      // пустой Enter — не отправка
       setTimeout(function () {
         try { if (!tg.isConnected) return; } catch (err) {}
         if (readComposer(tg) === "") armTrigger("enter");
@@ -860,9 +1080,9 @@
     } catch (err) {}
   }, true);
 
-  /* --- “外观”中的设置块 ---
-     使用插入到外观屏幕中的安装主机 div.agy-fun-done-host
-     （如品牌/定制），加上标题上的投票后备。 */
+  /* --- Блок настроек в «Оформление» (Appearance) ---
+     Использует mount-хост div.agy-fun-done-host, вставленный в экран Appearance
+     (как у brand/customizations), плюс polling-fallback на заголовок. */
   function buildSettingsBox() {
     var box = document.createElement("div");
     box.id = "agy-fun-done-settings";
@@ -871,8 +1091,8 @@
       "background:var(--background,transparent);color:var(--foreground,#eee);font:14px system-ui,sans-serif;");
 
     var okGifLabels = { michael: "😐 Nice", nice: "👏 DiCaprio", bateman: "😏 Bateman", deadpool: "🗡 Deadpool", jeremiah: "🤠 Jeremiah" };
-    var okSndLabels = { "app-done": "🔔 " + T("标准", "Default"), chime: "🌀 Portal", pop: "🛎 Bell", excellent: "🏆 Excellent" };
-    var errGifLabels = { facepalm: "🤦 Facepalm", gosling: "❄️ Gosling", misha: "😐 " + T("米沙", "Misha"), dunk: "🏀 Dunk" };
+    var okSndLabels = { "app-done": "🔔 " + T("Стандартный", "Default"), chime: "🌀 Portal", pop: "🛎 Bell", excellent: "🏆 Excellent" };
+    var errGifLabels = { facepalm: "🤦 Facepalm", gosling: "❄️ Gosling", misha: "😐 " + T("Миша", "Misha"), dunk: "🏀 Dunk" };
     var errSndLabels = { terminated: "🤖 Terminated", winxp: "🪟 WinXP", mgs: "❗ MGS", spongebob: "🎺 SpongeBob" };
 
     function gifGrid(map, labels, attr) {
@@ -896,47 +1116,47 @@
         '<input id="' + idPrefix + '-file" type="file" accept="' + accept + '" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">' +
         '<span id="' + idPrefix + '-badge" style="display:none;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:12px;background:rgba(79,124,255,.15);border:1px solid var(--primary,#4f7cff)">' +
           '<span id="' + idPrefix + '-name" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>' +
-          '<button type="button" id="' + idPrefix + '-clear" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 2px;font-size:13px" title="' + T("删除", "Remove") + '">✕</button>' +
+          '<button type="button" id="' + idPrefix + '-clear" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 2px;font-size:13px" title="' + T("Удалить", "Remove") + '">✕</button>' +
         '</span></div>';
     }
 
     box.innerHTML =
-      '<div style="font-weight:600;margin-bottom:8px">🎉 ' + T("完成任务时的 GIF 和声音", "GIF & sound on task completion") + '</div>' +
+      '<div style="font-weight:600;margin-bottom:8px">🎉 ' + T("Гифка и звук при завершении задачи", "GIF & sound on task completion") + '</div>' +
       '<label style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
-      '<input type="checkbox" id="agy-fd-on"> ' + T("当应用程序在屏幕上时显示 GIF", "Show the GIF while the app is on screen") + '</label>' +
+      '<input type="checkbox" id="agy-fd-on"> ' + T("Показывать гифку, когда приложение на экране", "Show the GIF while the app is on screen") + '</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px">' +
-      '<input type="checkbox" id="agy-fd-chat"> ' + T("在聊天中显示 GIF（通信方式，非全屏）", "Show the GIF inline in the chat (instead of full screen)") + '</label>' +
+      '<input type="checkbox" id="agy-fd-chat"> ' + T("Показывать гифку в чате (в переписке, а не на весь экран)", "Show the GIF inline in the chat (instead of full screen)") + '</label>' +
       '<div style="display:flex;gap:6px;margin-bottom:12px;padding:3px;border-radius:10px;background:var(--secondary,#222);border:1px solid var(--border,#444)">' +
-        '<button type="button" data-fun-tab="ok" style="flex:1;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600">✅ ' + T("如果成功", "On success") + '</button>' +
-        '<button type="button" data-fun-tab="err" style="flex:1;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600">❌ ' + T("如果有错误", "On error") + '</button>' +
+        '<button type="button" data-fun-tab="ok" style="flex:1;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600">✅ ' + T("При успехе", "On success") + '</button>' +
+        '<button type="button" data-fun-tab="err" style="flex:1;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600">❌ ' + T("При ошибке", "On error") + '</button>' +
       '</div>' +
       '<div data-fun-pane="ok">' +
         gifGrid(PRESETS, okGifLabels, "data-preset") +
-        pickerRow("agy-fd-gif", "image/gif,image/webp,image/png,image/jpeg", T("从您的设备中选择一个 GIF", "Choose GIF from device")) +
+        pickerRow("agy-fd-gif", "image/gif,image/webp,image/png,image/jpeg", T("Выбрать гифку с устройства", "Choose GIF from device")) +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-        '<input id="agy-fd-url" placeholder="' + T("链接到您的 GIF (https://...)", "Link to your own GIF (https://...)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
-        '<button type="button" id="agy-fd-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("好的", "OK") + '</button></div>' +
-        '<div style="font-weight:600;margin:10px 0 8px">🔊 ' + T("成功的声音", "Success sound") + '</div>' +
+        '<input id="agy-fd-url" placeholder="' + T("Ссылка на свою гифку (https://...)", "Link to your own GIF (https://...)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
+        '<button type="button" id="agy-fd-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("ОК", "OK") + '</button></div>' +
+        '<div style="font-weight:600;margin:10px 0 8px">🔊 ' + T("Звук при успехе", "Success sound") + '</div>' +
         soundGrid(SOUNDS, okSndLabels, "data-sound") +
-        pickerRow("agy-fd-sound", "audio/*,.mp3,.wav,.ogg,.m4a", T("从设备中选择声音", "Choose sound from device")) +
+        pickerRow("agy-fd-sound", "audio/*,.mp3,.wav,.ogg,.m4a", T("Выбрать звук с устройства", "Choose sound from device")) +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-        '<input id="agy-fd-sound-url" placeholder="' + T("链接到您的声音 (https://...mp3)", "Link to your own sound (https://...mp3)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
-        '<button type="button" id="agy-fd-sound-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("好的", "OK") + '</button></div>' +
-        '<button type="button" id="agy-fd-test" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">▶ ' + T("树立榜样（成功）", "Preview (success)") + '</button>' +
+        '<input id="agy-fd-sound-url" placeholder="' + T("Ссылка на свой звук (https://...mp3)", "Link to your own sound (https://...mp3)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
+        '<button type="button" id="agy-fd-sound-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("ОК", "OK") + '</button></div>' +
+        '<button type="button" id="agy-fd-test" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">▶ ' + T("Показать пример (успех)", "Preview (success)") + '</button>' +
       '</div>' +
       '<div data-fun-pane="err" style="display:none">' +
         gifGrid(ERR_PRESETS, errGifLabels, "data-err-preset") +
-        pickerRow("agy-fe-gif", "image/gif,image/webp,image/png,image/jpeg", T("从设备中选择错误 gif", "Choose error GIF from device")) +
+        pickerRow("agy-fe-gif", "image/gif,image/webp,image/png,image/jpeg", T("Выбрать гифку ошибки с устройства", "Choose error GIF from device")) +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-        '<input id="agy-fe-url" placeholder="' + T("错误动图的链接 (https://...)", "Link to error GIF (https://...)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
-        '<button type="button" id="agy-fe-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("好的", "OK") + '</button></div>' +
-        '<div style="font-weight:600;margin:10px 0 8px">🔊 ' + T("错误声音", "Error sound") + '</div>' +
+        '<input id="agy-fe-url" placeholder="' + T("Ссылка на гифку ошибки (https://...)", "Link to error GIF (https://...)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
+        '<button type="button" id="agy-fe-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("ОК", "OK") + '</button></div>' +
+        '<div style="font-weight:600;margin:10px 0 8px">🔊 ' + T("Звук при ошибке", "Error sound") + '</div>' +
         soundGrid(ERR_SOUNDS, errSndLabels, "data-err-sound") +
-        pickerRow("agy-fe-sound", "audio/*,.mp3,.wav,.ogg,.m4a", T("从设备中选择错误声音", "Choose error sound from device")) +
+        pickerRow("agy-fe-sound", "audio/*,.mp3,.wav,.ogg,.m4a", T("Выбрать звук ошибки с устройства", "Choose error sound from device")) +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-        '<input id="agy-fe-sound-url" placeholder="' + T("错误声音链接 (https://...mp3)", "Link to error sound (https://...mp3)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
-        '<button type="button" id="agy-fe-sound-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("好的", "OK") + '</button></div>' +
-        '<button type="button" id="agy-fe-test" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">▶ ' + T("显示示例（错误）", "Preview (error)") + '</button>' +
+        '<input id="agy-fe-sound-url" placeholder="' + T("Ссылка на звук ошибки (https://...mp3)", "Link to error sound (https://...mp3)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
+        '<button type="button" id="agy-fe-sound-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("ОК", "OK") + '</button></div>' +
+        '<button type="button" id="agy-fe-test" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">▶ ' + T("Показать пример (ошибка)", "Preview (error)") + '</button>' +
       '</div>' +
       '<div id="agy-fd-status" style="margin-top:10px;font-size:12px;color:var(--muted-foreground,#888)"></div>';
 
@@ -973,10 +1193,10 @@
       var enabled = notificationsEnabled();
       var unlocked = audioUnlocked;
       var parts = [];
-      parts.push(enabled ? T("显示屏已打开", "enabled") : T("显示已关闭", "disabled"));
-      parts.push(unlocked ? T("声音解锁", "sound unlocked")
-                          : T("声音等待触摸", "sound waits for a tap"));
-      if (arm) parts.push(T("扳机已翘起", "trigger armed"));
+      parts.push(enabled ? T("показ включён", "enabled") : T("показ выключен", "disabled"));
+      parts.push(unlocked ? T("звук разблокирован", "sound unlocked")
+                          : T("звук ждёт касания", "sound waits for a tap"));
+      if (arm) parts.push(T("триггер взведён", "trigger armed"));
       el.textContent = parts.join(" · ");
       el.style.color = enabled ? "var(--muted-foreground,#888)" : "var(--primary,#4f7cff)";
     }
@@ -1133,23 +1353,26 @@
   window.__agyFunDoneMount = function (el) {
     if (!el) return;
     var existing = el.querySelector("#agy-fun-done-settings");
-    if (existing) return;      // React 重新安装了同一主机 - 该块已经在里面
+    if (existing) return;      // React перемонтировал тот же хост — блок уже внутри
     el.style.cssText = "padding:4px 4px 24px;max-width:620px;box-sizing:border-box";
     var box = buildSettingsBox();
     refreshSelection(box, false);
     el.appendChild(box);
   };
 
-  /* 检查设备的诊断：
-       __agyFunDiag() - 当前状态和最后 20 个步骤；
-       __agyFunFire() - 强制显示（如完成任务时）。 */
+  /* Диагностика для проверки на устройстве:
+       __agyFunDiag()  — текущее состояние и последние 20 шагов;
+       __agyFunFire()  — принудительный показ (как при завершении задачи). */
   try {
     window.__agyFunDiag = function () {
       return {
         enabled: get("agy.funDoneEnabled", "1") !== "0",
         inChat: get("agy.funDoneInChat", "1") !== "0",
-        gif: gifSrc(),
-        sound: soundSrc(),
+        gif: gifSrc(false),
+        sound: soundSrc(false),
+        errGif: gifSrc(true),
+        errSound: soundSrc(true),
+        lastErrDetected: lastErrDetected,
         audioUnlocked: audioUnlocked,
         soundQueued: soundQueued,
         visible: isForeground(),
@@ -1170,14 +1393,10 @@
   // React's ref may run before this deferred script has loaded.
   // Mount on the dedicated Appearance host once it becomes available.
   function mountAppearanceSettings() {
+    /* fix14: host lives in General > Notifications (agy_fix14_settings.js);
+       no Appearance fallback, or the gif block returns to Appearance. */
     var host = document.querySelector(".agy-fun-done-host");
-    if (!host) {
-      var appearance = document.querySelector(".agy-brand-host");
-      if (!appearance) return;
-      host = document.createElement("div");
-      host.className = "agy-fun-done-host";
-      appearance.insertAdjacentElement("afterend", host);
-    }
+    if (!host) return;
     window.__agyFunDoneMount(host);
   }
 

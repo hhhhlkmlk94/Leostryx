@@ -9,13 +9,13 @@
 <!-- AGY-LANG -->
 ## 0. Language — always answer in the language the user writes in
 
-**zh**
+**RU**
 
-- **以用户书写的语言回答。** 用中文请求 → 用中文回答；用英语请求 → 用英语回答。未经许可请勿切换到其他语言，也不要用英语回答中文问题。
-- 应用程序、系统和内置文档的界面语言并不重要：只有用户的最后一条消息才重要。不同语言的新消息会更改同一消息的响应语言。
-- 如果一条消息中有多种语言，请重点关注请求本身的语言。保留技术标识符、命令、路径、文件名、代码和日志片段的原始形式 - 它们将不会被翻译。
-- 该规则适用于您代表用户编写的所有内容：在其项目中提交消息、帖子 `CHANGELOG.md`、论坛和发布的文本、文档、代码中的注释以及任务中的答案。
-- 内置文档有意采用双语（`CHANGELOG.md`、`README.md` 使用对`<!-- EN -->` … `<!-- /EN -->`）。编辑此类文件时，请一致更新两半，而不仅仅是您触及的那一半。
+- **Отвечайте на том языке, на котором пишет пользователь.** Запрос по-русски → ответ по-русски; запрос по-английски → ответ по-английски. Не переходите на другой язык самовольно и не отвечайте по-английски на русский вопрос.
+- Язык интерфейса приложения, системы и встроенной документации роли не играет: имеет значение только последнее сообщение пользователя. Новое сообщение на другом языке меняет язык ответа с этого же сообщения.
+- Если в одном сообщении несколько языков, ориентируйтесь на язык самой просьбы. Технические идентификаторы, команды, пути, имена файлов, код и фрагменты логов оставляйте в исходном виде — их не переводят.
+- Правило распространяется на всё, что вы пишете от имени пользователя: сообщения коммитов в его проекте, записи `CHANGELOG.md`, тексты для форума и релизов, документацию, комментарии в его коде и ответы в его задачах.
+- Встроенная документация двуязычна намеренно (`CHANGELOG.md`, `README.md` используют пары `<!-- EN -->` … `<!-- /EN -->`). Правя такой файл, обновляйте обе половины согласованно, а не только ту, которую тронули.
 
 **EN**
 
@@ -61,8 +61,6 @@
   Native compiled binaries must reside in `$PREFIX/bin` or internal storage (`$HOME/`).
 - **Path Quoting:**
   Shared storage paths frequently contain spaces (e.g. `/storage/emulated/0/Documents/antigravity release/`). Always quote file paths in commands.
-- **Temporary Files — always use `${TMPDIR:-$PREFIX/tmp}`:**
-  Never hardcode `/tmp`: it may be absent or non-writable on Android. Use `${TMPDIR:-$PREFIX/tmp}` in scripts and commands, and create temporary files through it, e.g. `tmp="$(mktemp -d "${TMPDIR:-$PREFIX/tmp}/work.XXXXXX")"` or `"${TMPDIR:-$PREFIX/tmp}/out.log"`. Both the app-injected cache (`$TMPDIR`) and `$PREFIX/tmp` are writable; `00-env.sh` exports `TMPDIR="${TMPDIR:-$PREFIX/tmp}"`, so one rule covers every shell. (This fork's 00-env also adds a `/tmp` → `$TMPDIR` fallback when it can, but scripts must still use `$TMPDIR`.)
 - **Git on Android Shared Storage:**
   Git in `/storage/emulated/0/...` may trigger `fatal: detected dubious ownership`. Always configure safe directory and avoid nonexistent Termux system config:
   ```bash
@@ -133,25 +131,21 @@ The agent has native access to Shizuku's elevated ADB shell (`uid=2000(shell)`):
      rish -c "settings get global airplane_mode_on"
      ```
 
-### Shizuku Troubleshooting
-- **In-app:** open **Settings → Tools** and use the **Shizuku** card. **Check Shizuku status** (检测 Shizuku 状态) runs the status probe and shows `ok` / `unavailable` / `unauthorized` / `service-stopped` / `timeout` / `error` with guidance; **Open Shizuku** (打开 Shizuku) brings the Shizuku app to the foreground.
-- **When `rish` times out, reports `Server is not running`, or says it is unauthorized:** start Shizuku and its service, confirm this app is authorized in Shizuku, disable battery optimization for Shizuku (and Leostryx), then retry `rish -c id`. If it still fails, re-check the status card before retrying commands.
-
 ---
 
-## 4.1 聊天中文件和 APK 的链接
+## 4.1 Ссылки на файлы и APK в чате
 
-应用会把路径变成可点击的卡片，包含操作
-**“打开文件夹”**和（对于`*.apk`）**“安装APK”**。为此，请遵循以下规则：
+Приложение делает пути кликабельными: тап по пути открывает карточку с действиями
+**«Открыть папку»** и (для `*.apk`) **«Установить APK»**. Чтобы это работало, соблюдай правила:
 
-- 始终在单独的行上打印**完整的绝对路径**，没有降价链接或
-  缩写：`/storage/emulated/0/Leostryx Projects/Leostryx-3.1.12-bypass.apk`。
-- 一条路径 - 一条线。不要将路径与以逗号分隔的说明粘合在一起，也不要移动它。
-- 路径必须位于`/storage/emulated/0/`（或`/sdcard/`）之下。私有目录中的路径
-  应用程序（`/data/data/...`，`/data/user/0/...`）卡将无法打开。
-- 发送之前，请确保文件存在：`ls -l "<路径>"`。
-- 对于构建，列出 APK（`standard` 和 `bypass`）和文件 `SHA256SUMS-<版本>.txt`
-  单独的行 - 用户必须单击每个路径，而不是一般文本。
+- Всегда выводи **полный абсолютный путь** отдельной строкой, без markdown-ссылок и без
+  сокращений: `/storage/emulated/0/Leostryx Projects/Leostryx-3.1.12-bypass.apk`.
+- Один путь — одна строка. Не склеивай путь с пояснением через запятую и не переноси его.
+- Путь должен быть под `/storage/emulated/0/` (или `/sdcard/`). Пути в приватных каталогах
+  приложения (`/data/data/...`, `/data/user/0/...`) карточка открыть не сможет.
+- Перед отправкой убедись, что файл существует: `ls -l "<путь>"`.
+- Для сборок перечисляй оба APK (`standard` и `bypass`) и файл `SHA256SUMS-<версия>.txt`
+  отдельными строками — пользователь должен нажимать на каждый путь, а не на общий текст.
 
 ### Clickable file and APK links in chat
 
@@ -180,7 +174,7 @@ The app turns paths into tappable cards with **“Open folder”** and, for `*.a
 
 Antigravity includes an ultra-lightweight background scheduler, watcher, and AI task manager:
 - **Footprint:** <10MB RAM, 0.0% CPU idle.
-- **Persistence — manual start only:** the daemon starts **STOPPED** by default and does **not** auto-start or stay resident on its own. Run `agy-daemon start` first (check with `agy-daemon status`). Only while started does it run under Android Foreground Service Partial WakeLock (executes even with screen off or locked).
+- **Persistence:** Runs alongside `CoreServerService` under Android Foreground Service Partial WakeLock (executes even with screen off or locked).
 
 ### Service Lifecycle
 ```bash
@@ -207,8 +201,6 @@ agy-daemon task add --name "Nightly Clean" --cron "0 3 * * *" --command "rm -rf 
 agy-daemon task add --name "Watch PRs" --github-pr "owner/repo" --interval 5m --command "agy-notify post -t 'New PR' -m 'PR detected'"
 agy-daemon task add --name "File Watcher" --watch-file "/path/to/project/build.gradle" --command "pkg selftest"
 agy-daemon task add --name "Battery Alert" --battery-below 15 --command "agy-notify post -t 'Low Battery' -m 'Save your work'"
-# Disk-space alert: fires when usage reaches/exceeds the percentage (check interval default 300s; --disk-path / --disk-cooldown also available):
-agy-daemon task add --name "Disk alert" --disk-above 90 --command "agy-notify post -t 'Leostryx: 磁盘空间不足' -m '数据分区使用率超过 90%'"
 
 # Manage tasks:
 agy-daemon task pause <task_id_or_name>
@@ -274,15 +266,15 @@ Several Gradle distributions and several Android Gradle Plugin versions coexist 
 <!-- AGY-BUILD-VERSION -->
 ## 10. Build Versioning & Change Approval
 
-**zh**
+**RU**
 
-- **每个构建版本都会提升一次。** 该数字在宣布构建时是固定的，并且在 APK 构建、签名和验证之前，它不会更改。
-- **构建过程中发现的修复和功能包含在当前版本中。** 不要“跳转”数字，也不要将其推迟到下一个：否则在 `CHANGELOG.md` 中将会出现任何 APK 中都没有的版本，并且文本将与实际情况有所偏差。
-- **在向正在进行的构建添加功能或修复之前，询问用户。** 简要说明：正在更改的内容、原因、风险是什么以及什么会延迟更改。如果没有明确确认，新功能不会出现在当前版本中。可以在不询问的情况下进行破坏程序集本身的更正（损坏的符号链接、掉落的工具） - 但请在报告中注明它们。
-- **`CHANGELOG.md` 仅在成功构建后写入。** 当 `dist/signed/Leostryx-<version>-*.apk` 存在、已签名并已通过 `apksigner verify` 时，版本部分才会出现。首先是工件 - 然后是录音，而不是相反。
-- **三个源必须匹配：** `CHANGELOG.md` 中的版本标头、已编译 APK 的名称 `Leostryx-<version>-<variant>.apk` 和 `SHA256SUMS-<version>.txt`。这种差异是一个装配错误，而不是一个小细节：停下来让它们匹配。
-- **升级是一个单独的决定，而不是副作用。** 如果工作超出了当前构建的范围（新功能，而不是修复），请在开始新部分之前询问是否升级。
-- 在一个版本中，更改按含义（`已修复`、`新增`、`变更`）分组，而不是按提交日期分组 - 论坛读者会看到一个完整的列表。
+- **Версия поднимается ровно один раз за сборку.** Номер фиксируется, когда сборка объявлена, и до тех пор, пока APK не собран, подписан и проверен, он не меняется.
+- **Фиксы и фичи, найденные по ходу сборки, входят в текущую версию.** Не «перепрыгивайте» номер и не откладывайте их в следующую: иначе в `CHANGELOG.md` появятся версии, которых нет ни в одном APK, и текст разойдётся с реальностью.
+- **Перед добавлением фичи или фикса в идущую сборку — спросите пользователя.** Кратко: что меняется, зачем, какой риск и что это задержит. Без явного подтверждения новая функциональность в текущий билд не попадает. Исправления, ломающие саму сборку (сломанный симлинк, падающий инструмент), можно вносить без вопроса — но отметить их в отчёте.
+- **`CHANGELOG.md` пишется только после успешной сборки.** Секция версии появляется, когда `dist/signed/Leostryx-<version>-*.apk` существует, подписан и прошёл `apksigner verify`. Сначала артефакт — потом запись, никогда наоборот.
+- **Три источника обязаны совпадать:** заголовок версии в `CHANGELOG.md`, имя собранного APK `Leostryx-<version>-<variant>.apk` и `SHA256SUMS-<version>.txt`. Расхождение — это ошибка сборки, а не мелочь: остановитесь и приведите их в соответствие.
+- **Поднятие номера — отдельное решение, а не побочный эффект.** Если работа выходит за рамки текущей сборки (новая функциональность, а не исправление), спросите, поднимать ли версию, и только затем начинайте новую секцию.
+- Внутри одной версии изменения группируются по смыслу (`Исправлено`, `Добавлено`, `Изменено`), а не по датам коммитов — читатель форума видит один цельный список.
 
 **EN**
 

@@ -1,75 +1,79 @@
-#!/usr/bin/env bash
-# agy-clean-shizuku: remove orphaned Shizuku UserServices for this app.
-set -u
+#!/bin/bash
+# agy-clean-shizuku: Automatic cleaner for orphaned Shizuku UserServices
 
-if ! command -v rish >/dev/null 2>&1 || ! rish -c id >/dev/null 2>&1; then
+# Check if rish is available
+if ! command -v rish >/dev/null 2>&1; then
     exit 0
 fi
 
-python3 - <<'PY'
-import os
+# Ensure Shizuku is running
+if ! rish -c "id" >/dev/null 2>&1; then
+    exit 0
+fi
+
+python3 - << 'EOF'
 import subprocess
 
-app_id = (os.environ.get("AGY_APPLICATION_ID") or "").strip()
-if not app_id:
-    prefix = os.environ.get("PREFIX", "")
-    # PREFIX normally ends in /files/usr; the package directory is its parent.
-    app_id = os.path.basename(prefix.removesuffix("/files/usr").rstrip("/"))
-if not app_id or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._" for c in app_id):
-    raise SystemExit("agy-clean-shizuku: AGY_APPLICATION_ID is unavailable or invalid")
-
-
-def parse_elapsed(value):
+def parse_elapsed(s):
+    # Formats: "ss", "mm:ss", "hh:mm:ss", "d-hh:mm:ss"
     days = 0
-    if "-" in value:
-        d, value = value.split("-", 1)
-        days = int(d)
-    parts = [int(p) for p in value.split(":")]
+    if '-' in s:
+        d_part, s = s.split('-', 1)
+        days = int(d_part)
+    parts = [int(p) for p in s.split(':')]
     if len(parts) == 1:
-        seconds = parts[0]
+        sec = parts[0]
     elif len(parts) == 2:
-        seconds = parts[0] * 60 + parts[1]
+        sec = parts[0] * 60 + parts[1]
     elif len(parts) == 3:
-        seconds = parts[0] * 3600 + parts[1] * 60 + parts[2]
+        sec = parts[0] * 3600 + parts[1] * 60 + parts[2]
     else:
-        raise ValueError("invalid elapsed time")
-    return days * 86400 + seconds
-
+        sec = 0
+    return days * 86400 + sec
 
 def get_processes():
-    res = subprocess.run(
-        ["rish", "-c", "ps -A -o UID,PID,PPID,ELAPSED,NAME"],
-        capture_output=True, text=True, timeout=10, check=True,
-    )
-    result = []
-    for line in res.stdout.splitlines()[1:]:
-        parts = line.split()
-        if len(parts) >= 5:
-            try:
-                result.append({"uid": parts[0], "pid": int(parts[1]), "ppid": int(parts[2]),
-                               "elapsed": parse_elapsed(parts[3]), "name": parts[4]})
-            except ValueError:
-                continue
-    return result
+    try:
+        res = subprocess.run(['rish', '-c', 'ps -A -o UID,PID,PPID,ELAPSED,NAME'], capture_output=True, text=True, timeout=10)
+        lines = res.stdout.strip().split('\n')
+        procs = []
+        for line in lines[1:]:
+            parts = line.split()
+            if len(parts) >= 5:
+                procs.append({
+                    'uid': parts[0],
+                    'pid': int(parts[1]),
+                    'ppid': int(parts[2]),
+                    'elapsed': parse_elapsed(parts[3]),
+                    'name': parts[4]
+                })
+        return procs
+    except Exception as e:
+        return []
 
-try:
-    procs = get_processes()
-except (OSError, subprocess.SubprocessError):
-    raise SystemExit(0)
+procs = get_processes()
+if not procs:
+    exit(0)
 
-main_elapsed = None
-service_name = app_id + ":shizuku"
-for proc in procs:
-    if proc["name"] == app_id and proc["uid"] not in ("2000", "shell"):
-        main_elapsed = proc["elapsed"] if main_elapsed is None else min(main_elapsed, proc["elapsed"])
+# Check main app
+PKG = 'com.agyru.t2'
+main_apps = {}
+for p in procs:
+    if p['name'] == PKG and p['uid'] not in ('2000', 'shell'):
+        main_apps[PKG] = p['elapsed']
 
-pids = [p["pid"] for p in procs if p["name"] == service_name and
-        (main_elapsed is None or p["elapsed"] > main_elapsed + 60)]
-if pids:
-    # Pass validated decimal PIDs as individual arguments, never through a shell.
-    subprocess.run(["rish", "-c", "kill -9 " + " ".join(str(p) for p in pids)],
-                   capture_output=True, check=False)
-    print(f"[agy-clean-shizuku] Terminated {len(pids)} orphaned Shizuku process(es): {' '.join(map(str, pids))}")
+pids_to_kill = []
+
+for p in procs:
+    if p['name'] == PKG + ':shizuku':
+        if PKG not in main_apps:
+            pids_to_kill.append(p['pid'])
+        elif p['elapsed'] > main_apps[PKG] + 60:
+            pids_to_kill.append(p['pid'])
+
+if pids_to_kill:
+    pid_str = " ".join(str(p) for p in pids_to_kill)
+    print(f"[agy-clean-shizuku] Terminated {len(pids_to_kill)} orphaned Shizuku process(es): {pid_str}")
+    subprocess.run(['rish', '-c', f'kill -9 {pid_str}'], capture_output=True)
 else:
     print("[agy-clean-shizuku] Shizuku process table is clean (no orphaned processes).")
-PY
+EOF
