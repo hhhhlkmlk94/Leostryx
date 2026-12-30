@@ -8,10 +8,10 @@
 
   // Hashes are refreshed automatically by rebuild.py (refresh_index_cache_bust).
   var FILES = {
-    tools: "./agy_tools.js?v=1a312bcc",
-    customizations: "./agy_customizations.js?v=9f3f8c6b",
-    mcp: "./agy_mcp.js?v=64006959",
-    exportSession: "./agy_export_session.js?v=1d0506bd"
+    tools: "./agy_tools.js?v=69604c4a",
+    customizations: "./agy_customizations.js?v=3fba9e90",
+    mcp: "./agy_mcp.js?v=fe20b60f",
+    exportSession: "./agy_export_session.js?v=7b465525"
   };
 
   var inflight = {};
@@ -20,10 +20,10 @@
   function isRu() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (_) {}
-    return /^ru\b/i.test(navigator.language || "");
+    return !/^en\b/i.test(navigator.language || "");
   }
 
   function resolveUrl(rel) {
@@ -109,7 +109,7 @@
     var ph = document.createElement("div");
     ph.setAttribute("data-agy-lazy-placeholder", "1");
     ph.style.cssText = "padding:24px;text-align:center;opacity:.65;font-size:13px;";
-    ph.textContent = isRu() ? "Загрузка…" : "Loading…";
+    ph.textContent = isRu() ? "加载中…" : "Loading…";
     el.appendChild(ph);
   }
 
@@ -120,10 +120,10 @@
     box.style.cssText = "padding:24px;text-align:center;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:10px;";
     var msg = document.createElement("div");
     msg.style.cssText = "opacity:.8;";
-    msg.textContent = isRu() ? "Не удалось загрузить раздел настроек." : "Failed to load settings section.";
+    msg.textContent = isRu() ? "无法加载设置部分。" : "Failed to load settings section.";
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = isRu() ? "Повторить" : "Retry";
+    btn.textContent = isRu() ? "再试一次" : "Retry";
     btn.style.cssText = "padding:7px 14px;border-radius:8px;border:1px solid var(--border,rgba(148,163,184,0.3));background:var(--secondary,rgba(148,163,184,0.16));color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;";
     btn.addEventListener("click", retry);
     box.appendChild(msg);
@@ -182,27 +182,27 @@
     if (remountTimer) { clearInterval(remountTimer); remountTimer = 0; }
   }
 
-  // ErrorBoundary "Send feedback" / "Отправить отзыв" handler:
+  // ErrorBoundary "Send feedback" / "发送反馈" handler:
   // When the React tree has already crashed, main.js tries to open the "Provide Feedback"
   // settings screen inside the dead tree (no-op). Intercept clicks here and send via email.
   document.addEventListener("click", function (ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
     if (!btn) return;
     var label = String(btn.textContent || "").trim().toLowerCase();
-    if (label !== "отправить отзыв" && label !== "send feedback") return;
+    if (label !== "发送反馈" && label !== "send feedback") return;
     var wrap = btn.closest("div.max-w-2xl, div.h-\\[100dvh\\]");
     var h1 = wrap ? wrap.querySelector("h1") : null;
     var h1Text = h1 ? String(h1.textContent || "").trim().toLowerCase() : "";
-    if (!h1Text || (h1Text.indexOf("что-то пошло не так") === -1 && h1Text.indexOf("something went wrong") === -1)) return;
+    if (!h1Text || (h1Text.indexOf("出了点问题") === -1 && h1Text.indexOf("something went wrong") === -1)) return;
     ev.preventDefault();
     ev.stopPropagation();
     var pre = wrap ? wrap.querySelector("pre") : null;
     var errText = pre ? String(pre.textContent || "").trim() : "Unknown crash";
     var subject = "[Leostryx] Crash Report";
-    var body = "Ошибка в приложении Leostryx:\n" + errText +
+    var body = "Leostryx 应用出错：\n" + errText +
       "\n\n---\nURL: " + String(location.href || "") +
       "\nUA: " + String(navigator.userAgent || "") +
-      "\nВремя: " + new Date().toISOString();
+      "\n时间： " + new Date().toISOString();
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(subject + "\n\n" + body).catch(function () {});
@@ -226,7 +226,7 @@
       } catch (_) {}
     }, 350);
     var prev = btn.textContent;
-    btn.textContent = isRu() ? "Открываем почту…" : "Opening mail…";
+    btn.textContent = isRu() ? "正在打开邮件…" : "Opening mail…";
     setTimeout(function () { btn.textContent = prev; }, 2200);
   }, true);
 

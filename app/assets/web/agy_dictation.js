@@ -34,7 +34,7 @@
   // ---- Settings & LocalStorage Logic (Preserved) ----
   function T(ru, en) {
     var l;
-    try { l = (document.documentElement.getAttribute("data-agy-language") || "ru").toLowerCase(); } catch (e) { l = "ru"; }
+    try { l = (document.documentElement.getAttribute("data-agy-language") || "zh").toLowerCase(); } catch (e) { l = "zh"; }
     return l.indexOf("en") === 0 ? en : ru;
   }
 
@@ -61,7 +61,7 @@
       for (var k in d) if (o[k] == null) o[k] = d[k];
       if (o.engine === "whisper") o.engine = "auto";
       if (!["auto", "parakeet", "gigaam", "system"].includes(o.engine)) o.engine = "auto";
-      if (!["auto", "ru", "en"].includes(o.lang)) o.lang = "auto";
+      if (!["auto", "zh", "ru", "en"].includes(o.lang)) o.lang = "auto";
       return o;
     } catch (e) {
       return defaults();
@@ -98,13 +98,13 @@
     var E = "(?=$|[^\\p{L}\\p{N}_])";
 
     // 1. Spoken case commands (Russian & English)
-    s = s.replace(new RegExp(B + "(?:с\\s+большой\\s+буквы|с\\s+заглавной\\s+буквы|большая\\s+буква|заглавная\\s+буква)\\s+([\\p{L}\\p{N}_-]+)" + E, "giu"), function (_, w) {
+    s = s.replace(new RegExp(B + "(?:首\s*字母大写|大写开头|大写字母)\s+([\p{L}\p{N}_-]+)" + E, "giu"), function (_, w) {
       return w.charAt(0).toUpperCase() + w.slice(1);
     });
-    s = s.replace(new RegExp(B + "(?:с\\s+маленькой\\s+буквы|с\\s+прописной\\s+буквы|маленькая\\s+буква|строчная\\s+буква)\\s+([\\p{L}\\p{N}_-]+)" + E, "giu"), function (_, w) {
+    s = s.replace(new RegExp(B + "(?:小\s*写|小写字母|小写开头)\s+([\p{L}\p{N}_-]+)" + E, "giu"), function (_, w) {
       return w.toLowerCase();
     });
-    s = s.replace(new RegExp(B + "(?:все\\s+большие|все\\s+заглавные|капсом)\\s+([\\p{L}\\p{N}_-]+)" + E, "giu"), function (_, w) {
+    s = s.replace(new RegExp(B + "(?:全\s*大写|全部大写|大写)\s+([\p{L}\p{N}_-]+)" + E, "giu"), function (_, w) {
       return w.toUpperCase();
     });
     s = s.replace(new RegExp(B + "(?:capital|capitalize)\\s+([\\p{L}\\p{N}_-]+)" + E, "giu"), function (_, w) {
@@ -118,21 +118,21 @@
     });
 
     // 2. Multi-word spoken punctuation
-    s = s.replace(new RegExp(B + "(?:точка\\s+с\\s+запятой)" + E, "giu"), ";");
-    s = s.replace(new RegExp(B + "(?:вопросительный\\s+знак|вопросительный)" + E, "giu"), "?");
-    s = s.replace(new RegExp(B + "(?:восклицательный\\s+знак|восклицательный)" + E, "giu"), "!");
-    s = s.replace(new RegExp(B + "(?:многоточие|три\\s+точки)" + E, "giu"), "...");
-    s = s.replace(new RegExp(B + "(?:двоеточие)" + E, "giu"), ":");
-    s = s.replace(new RegExp(B + "(?:новая\\s+строка|с\\s+новой\\s+строки|новый\\s+абзац|с\\s+нового\\s+абзаца|перенос\\s+строки)" + E, "giu"), "\n");
-    s = s.replace(new RegExp(B + "(?:открыть\\s+скобку|открывающаяся\\s+скобка|открывается\\s+скобка|левая\\s+скобка)" + E, "giu"), " (");
-    s = s.replace(new RegExp(B + "(?:закрыть\\s+скобку|закрывающаяся\\s+скобка|закрывается\\s+скобка|правая\\s+скобка)" + E, "giu"), ") ");
-    s = s.replace(new RegExp(B + "(?:открыть\\s+кавычки|открывающиеся\\s+кавычки|кавычки\\s+открываются)" + E, "giu"), " «");
-    s = s.replace(new RegExp(B + "(?:закрыть\\s+кавычки|закрывающиеся\\s+кавычки|кавычки\\s+закрываются)" + E, "giu"), "» ");
-    s = s.replace(new RegExp(B + "(?:тире|дефис)" + E, "giu"), " — ");
+    s = s.replace(new RegExp(B + "(?:分号)" + E, "giu"), ";");
+    s = s.replace(new RegExp(B + "(?:问号)" + E, "giu"), "?");
+    s = s.replace(new RegExp(B + "(?:感叹号)" + E, "giu"), "!");
+    s = s.replace(new RegExp(B + "(?:省略号|三点)" + E, "giu"), "...");
+    s = s.replace(new RegExp(B + "(?:冒号)" + E, "giu"), ":");
+    s = s.replace(new RegExp(B + "(?:换\s*行|新\s*行|新\s*段落|另起一行)" + E, "giu"), "\n");
+    s = s.replace(new RegExp(B + "(?:左括号|打开括号|开启括号)" + E, "giu"), " (");
+    s = s.replace(new RegExp(B + "(?:右括号|闭合括号|关闭括号)" + E, "giu"), ") ");
+    s = s.replace(new RegExp(B + "(?:左引号|打开引号|开启引号)" + E, "giu"), " «");
+    s = s.replace(new RegExp(B + "(?:左引号|打开引号|开启引号)" + E, "giu"), "» ");
+    s = s.replace(new RegExp(B + "(?:破折号|连字符)" + E, "giu"), " — ");
 
     // Single-word Russian punctuation
-    s = s.replace(new RegExp(B + "(?:точка|точку)" + E, "giu"), ".");
-    s = s.replace(new RegExp(B + "(?:запятая|запятую)" + E, "giu"), ",");
+    s = s.replace(new RegExp(B + "(?:句号)" + E, "giu"), ".");
+    s = s.replace(new RegExp(B + "(?:逗号)" + E, "giu"), ",");
 
     // English punctuation
     s = s.replace(new RegExp(B + "semicolon" + E, "giu"), ";");
@@ -538,6 +538,7 @@
     _getLang() {
       try {
         var cfg = loadCfg();
+        if (cfg.lang === 'zh') return 'zh-CN';
         if (cfg.lang === 'ru') return 'ru-RU';
         if (cfg.lang === 'en') return 'en-US';
         /* auto: язык интерфейса — тот же источник истины, что у перевода.
@@ -550,9 +551,9 @@
         }
         if (!ui) ui = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || '';
         if (!ui && typeof navigator !== 'undefined') ui = navigator.language || '';
-        return /^en(?:-|$)/i.test(String(ui)) ? 'en-US' : 'ru-RU';
+        return /^en(?:-|$)/i.test(String(ui)) ? 'en-US' : 'zh-CN';
       } catch (e) {
-        return 'ru-RU';
+        return 'zh-CN';
       }
     }
 
@@ -561,7 +562,7 @@
       if (typeof window === 'undefined') return true;
 
       const bridge = window.AgyLocalStt;
-      const preferred = this.lang?.startsWith("ru") ? "gigaam" : "parakeet";
+      const preferred = this.lang?.startsWith("zh") ? "system" : (this.lang?.startsWith("en") ? "parakeet" : "system");
       /* Язык важнее явного выбора движка: Parakeet — только английский,
        * GigaAM — только русский. Если в настройках остался parakeet, а
        * язык русский, русская речь НЕ идёт в английскую модель (это и
@@ -594,7 +595,7 @@
         }
         eng = {
           local: true,
-          start: () => bridge.start(selected, selected === "parakeet" ? "en-US" : "ru-RU"),
+          start: () => bridge.start(selected, this.lang?.startsWith("zh") ? "zh-CN" : (selected === "parakeet" ? "en-US" : "ru-RU")),
           stop: () => bridge.stop(),
           cancel: () => bridge.cancel(),
           pollStt: () => bridge.pollStt(),
@@ -731,12 +732,12 @@
       const progress = /^downloading:(\d+)$/.exec(value);
       downloading ||= !!progress;
       action.disabled = !!progress || value === "ready" || value === "unavailable";
-      action.textContent = value === "ready" ? T("Скачано", "Installed") :
-        progress ? progress[1] + "%" : value === "error" ? T("Повторить", "Retry") : T("Скачать", "Download");
-      status.textContent = value === "ready" ? T("Готово к работе офлайн", "Ready to use offline") :
-        progress ? T("Загрузка", "Downloading") :
-        value === "error" ? T("Загрузка не удалась", "Download failed") :
-        value === "unavailable" ? T("Модуль недоступен", "Engine unavailable") : "";
+      action.textContent = value === "ready" ? T("已下载", "Installed") :
+        progress ? progress[1] + "%" : value === "error" ? T("再试一次", "Retry") : T("下载", "Download");
+      status.textContent = value === "ready" ? T("准备离线工作", "Ready to use offline") :
+        progress ? T("加载中", "Downloading") :
+        value === "error" ? T("上传失败", "Download failed") :
+        value === "unavailable" ? T("模块不可用", "Engine unavailable") : "";
     }
     if (downloading && host.isConnected && !host.agyDownloadTimer) {
       host.agyDownloadTimer = setTimeout(() => {
@@ -749,42 +750,43 @@
   function render(host) {
     var c = loadCfg();
     var h = '<div class="agy-dictation">' +
-      '<div class="agy-dc-title">' + esc(T("Распознавание речи", "Speech recognition")) + "</div>" +
+      '<div class="agy-dc-title">' + esc(T("语音识别", "Speech recognition")) + "</div>" +
       '<div class="agy-dc-sub">' + esc(T(
-        "Голосовой ввод в чате. Для провайдерских моделей распознаёт локально на устройстве, без ключа.",
+        "聊天中的语音输入。对于服务商模型，它可以在设备上进行本地识别，无需密钥。",
         "In-chat voice input. For provider models it recognises locally on-device, no API key.")) + "</div>";
 
     // Enable
-    h += '<label class="agy-dc-master"><span>' + esc(T("Включить голосовой ввод", "Enable voice input")) + "</span>" +
+    h += '<label class="agy-dc-master"><span>' + esc(T("启用语音输入", "Enable voice input")) + "</span>" +
       '<input type="checkbox" data-set="enabled"' + (c.enabled ? " checked" : "") + "></label>";
 
     // Engine
-    h += '<div class="agy-dc-group"><div class="agy-dc-gtitle">' + esc(T("Движок распознавания", "Recognition engine")) + "</div>";
-    h += radioRow("engine", "auto", c.engine, T("Авто", "Auto"),
-      T("Готовая офлайн-модель или Android Speech", "Installed offline model or Android Speech"));
+    h += '<div class="agy-dc-group"><div class="agy-dc-gtitle">' + esc(T("识别引擎", "Recognition engine")) + "</div>";
+    h += radioRow("engine", "auto", c.engine, T("自动", "Auto"),
+      T("现成的离线模型或Android语音", "Installed offline model or Android Speech"));
     h += radioRow("engine", "parakeet", c.engine, "Parakeet 110M INT8",
-      T("Английский с пунктуацией, офлайн", "English with punctuation, offline"));
+      T("带标点的英语，离线", "English with punctuation, offline"));
     h += radioRow("engine", "gigaam", c.engine, "GigaAM v3 E2E INT8",
-      T("Русский с пунктуацией, офлайн", "Russian with punctuation, offline"));
+      T("带标点符号的俄语，离线", "Russian with punctuation, offline"));
     h += radioRow("engine", "system", c.engine, "Android Speech",
-      T("Системный распознаватель", "System recognizer"));
+      T("系统解析器", "System recognizer"));
     h += "</div>";
 
-    h += '<div class="agy-dc-group"><div class="agy-dc-gtitle">' + esc(T("Скачать модели", "Download models")) + '</div>';
+    h += '<div class="agy-dc-group"><div class="agy-dc-gtitle">' + esc(T("下载模型", "Download models")) + '</div>';
     h += downloadRow("parakeet", "Parakeet · 104 MB");
     h += downloadRow("gigaam", "GigaAM · 320 MB");
-    h += '<div class="agy-dc-note">' + esc(T("Интернет нужен только для скачивания. API-ключи не нужны.",
+    h += '<div class="agy-dc-note">' + esc(T("仅在下载时需要互联网。不需要 API 密钥。",
       "Internet is only required for the download. No API keys needed.")) + '</div></div>';
 
     // Language
-    h += '<div class="agy-dc-group"><div class="agy-dc-gtitle">' + esc(T("Язык", "Language")) + "</div>";
-    h += radioRow("lang", "auto", c.lang, T("По языку интерфейса", "Follow interface language"), "");
-    h += radioRow("lang", "ru", c.lang, T("Русский", "Russian"), "");
-    h += radioRow("lang", "en", c.lang, T("Английский", "English"), "");
+    h += '<div class="agy-dc-group"><div class="agy-dc-gtitle">' + esc(T("语言", "Language")) + "</div>";
+    h += radioRow("lang", "auto", c.lang, T("跟随界面语言", "Follow interface language"), "");
+    h += radioRow("lang", "zh", c.lang, T("中文", "Chinese"), "");
+    h += radioRow("lang", "ru", c.lang, T("俄语", "Russian"), "");
+    h += radioRow("lang", "en", c.lang, T("英语", "English"), "");
     h += "</div>";
 
     h += '<div class="agy-dc-note">' + esc(T(
-      "В стандартном режиме (не провайдеры) диктовка идёт через ядро и этим настройкам не подчиняется.",
+      "在标准模式（非服务商）下，听写通过内核，不受这些设置的约束。",
       "In standard mode (non-provider) dictation goes through the core and ignores these settings.")) + "</div>";
     h += "</div>";
     host.innerHTML = h;

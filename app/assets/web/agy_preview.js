@@ -12,10 +12,10 @@
   function isRu() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (_) {}
-    return /^ru\b/i.test((window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru");
+    return !/^en\b/i.test((window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru");
   }
 
   function T(ru, en) { return isRu() ? ru : en; }
@@ -67,12 +67,12 @@
   function openPreview(url, title) {
     var parsed = parseLocalPreviewUrl(url);
     if (!parsed) {
-      showToast(T("Этот адрес нельзя открыть в изолированном превью.", "This address cannot be opened in isolated preview."), true);
+      showToast(T("此地址无法在隔离预览中打开。", "This address cannot be opened in isolated preview."), true);
       return { ok: false, code: "INVALID_URL" };
     }
     var bridge = window.AgyPreview;
     if (!bridge || typeof bridge.open !== "function") {
-      showToast(T("Мост изолированного превью недоступен в этой сборке.", "Isolated preview bridge is unavailable in this build."), true);
+      showToast(T("此构建中隔离预览桥不可用。", "Isolated preview bridge is unavailable in this build."), true);
       return { ok: false, code: "NO_BRIDGE" };
     }
     try {
@@ -80,15 +80,15 @@
       var res = rawRes ? JSON.parse(rawRes) : { ok: false, code: "EMPTY_RESPONSE" };
       if (!res.ok) {
         var fallbackMsg =
-          res.code === "HTTPS_ONLY" ? T("Превью поддерживает только plain HTTP. Попросите агента запустить сервер по HTTP на этом порту.", "Preview only supports plain HTTP. Ask the agent to serve HTTP on this port.")
-          : res.code === "PORT_BLOCKED" ? T("Этот служебный порт недоступен для превью.", "This system port is blocked for preview.")
-          : res.code === "NON_LOOPBACK" ? T("Превью доступно только для localhost / 127.0.0.1.", "Preview only supports localhost / 127.0.0.1.")
-          : (res.message || T("Не удалось открыть превью.", "Failed to open preview."));
+          res.code === "HTTPS_ONLY" ? T("预览仅支持 plain HTTP。请让智能体在该端口上以 HTTP 启动服务器。", "Preview only supports plain HTTP. Ask the agent to serve HTTP on this port.")
+          : res.code === "PORT_BLOCKED" ? T("该服务端口不可用于预览。", "This system port is blocked for preview.")
+          : res.code === "NON_LOOPBACK" ? T("预览仅支持 localhost / 127.0.0.1。", "Preview only supports localhost / 127.0.0.1.")
+          : (res.message || T("无法打开预览。", "Failed to open preview."));
         showToast(fallbackMsg, true);
       }
       return res;
     } catch (e) {
-      showToast(T("Ошибка открытия превью: ", "Failed to open preview: ") + (e && e.message || e), true);
+      showToast(T("打开预览出错： ", "Failed to open preview: ") + (e && e.message || e), true);
       return { ok: false, code: "EXCEPTION" };
     }
   }
@@ -148,7 +148,7 @@
       existing.type = "button";
       existing.setAttribute("data-agy-preview-popout", "1");
       existing.setAttribute("data-agy-no-translate", "");
-      existing.title = T("Открыть в отдельном превью", "Open in isolated preview");
+      existing.title = T("在独立预览中打开", "Open in isolated preview");
       existing.setAttribute("aria-label", existing.title);
       existing.style.cssText =
         "display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;" +

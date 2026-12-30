@@ -37,7 +37,7 @@
       var b = document.createElement("button");
       b.id = "agy-fix15-exit-desktop";
       b.type = "button";
-      b.textContent = ru() ? "Выйти из десктопного режима" : "Exit desktop mode";
+      b.textContent = ru() ? "退出桌面模式" : "Exit desktop mode";
       b.addEventListener("click", function (e) {
         e.preventDefault(); e.stopPropagation(); exitDesktop();
       }, true);
@@ -53,7 +53,7 @@
       var back = document.createElement("button");
       back.id = "agy-fix15-settings-back";
       back.type = "button";
-      back.textContent = ru() ? "‹ Разделы" : "‹ Sections";
+      back.textContent = ru() ? "‹ 分区" : "‹ Sections";
       back.addEventListener("click", function (e) {
         e.preventDefault(); e.stopPropagation();
         setSettingsMode("list");

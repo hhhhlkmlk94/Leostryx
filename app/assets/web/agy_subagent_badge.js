@@ -20,10 +20,10 @@
   function isRu() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (_) {}
-    return /^ru\b/i.test(navigator.language || "");
+    return !/^en\b/i.test(navigator.language || "");
   }
   function T(r, e) { return isRu() ? r : e; }
 
@@ -187,9 +187,9 @@
     }
 
     if (!info || !info.model) {
-      badge.textContent = T("Модель не указана", "Model unknown");
+      badge.textContent = T("模型未指定", "Model unknown");
       badge.classList.remove("is-diff");
-      badge.title = T("Данные генерации субагента ещё не получены", "No subagent generation metadata yet");
+      badge.title = T("尚未收到子智能体生成数据", "No subagent generation metadata yet");
       return;
     }
 
@@ -198,9 +198,9 @@
     var flags = (diff ? " ≠" : "") + (info.changed ? " ↻" : "");
     badge.textContent = info.model + flags;
 
-    var tipParts = [T("Фактическая модель: ", "Actual model: ") + info.model];
-    if (diff) tipParts.push(T("≠ отличается от модели родительского чата (" + parentInfo.model + ")", "≠ differs from parent chat model (" + parentInfo.model + ")"));
-    if (info.changed) tipParts.push(T("↻ смена модели по шагам: ", "↻ model timeline: ") + info.timeline.join(" → "));
+    var tipParts = [T("实际模型：", "Actual model: ") + info.model];
+    if (diff) tipParts.push(T("≠ 与父聊天模型不同（" + parentInfo.model + ")", "≠ differs from parent chat model (" + parentInfo.model + ")"));
+    if (info.changed) tipParts.push(T("↻ 逐步改变模型：", "↻ model timeline: ") + info.timeline.join(" → "));
     badge.title = tipParts.join("\n");
   }
 

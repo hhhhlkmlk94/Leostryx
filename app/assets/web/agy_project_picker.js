@@ -3,11 +3,11 @@
   'use strict';
   if (!window.HTMLDialogElement?.prototype.showModal) return;
   let active = false;
-  const text = (ru, en) => /^ru\b/i.test(window.__agyI18n?.getLanguage?.() || window.__APP_CONFIG__?.locale || navigator.language) ? ru : en;
+  const text = (ru, en) => !/^en\b/i.test(window.__agyI18n?.getLanguage?.() || window.__APP_CONFIG__?.locale || navigator.language) ? ru : en;
 
   async function prepare(options, dir, name) {
     let path = dir;
-    const invalid = () => new Error(text('Проверьте название папки', 'Check the folder name'));
+    const invalid = () => new Error(text('请检查文件夹名称', 'Check the folder name'));
     if (name !== null) {
       name = name.trim();
       if (!name || name === '.' || name === '..' || /[\/\\\x00-\x1f]/.test(name)) throw invalid();
@@ -18,7 +18,7 @@
     }
     const info = await options.statPath(path);
     if (!info.exists || !info.isDirectory) {
-      throw new Error(text('Папка недоступна. Проверьте путь и права.', 'Folder unavailable. Check the path and permissions.'));
+      throw new Error(text('文件夹不可访问。请检查路径和权限。', 'Folder unavailable. Check the path and permissions.'));
     }
     return path;
   }
@@ -186,7 +186,7 @@
       folders.scrollTop = 0;
       if (dir !== '/') button(folders, '..', dir.slice(0,dir.lastIndexOf('/')) || '/').className = 'up';
       const message = document.createElement('p');
-      message.textContent = text('Загрузка…','Loading…');
+      message.textContent = text('加载中…','Loading…');
       folders.append(message);
       try {
         const items = await options.fetchDirectoryContents(dir);
@@ -194,9 +194,9 @@
         const rows = document.createDocumentFragment();
         for (const item of items) if (item.isDir && item.id !== dir) button(rows, item.label, item.id);
         if (rows.childElementCount) message.replaceWith(rows);
-        else message.textContent = text('Нет подпапок','No subfolders');
+        else message.textContent = text('没有子文件夹','No subfolders');
       } catch (error) {
-        message.textContent = text('Не удалось прочитать папку','Cannot read directory');
+        message.textContent = text('无法读取文件夹','Cannot read directory');
       }
     }
     document.body.append(host);
@@ -221,7 +221,7 @@
       async function submit(name) {
         if (busy) return;
         busy = input.readOnly = choose.disabled = create.disabled = true;
-        status.textContent = text('Проверяю папку…','Checking folder…');
+        status.textContent = text('正在检查文件夹…','Checking folder…');
         try {
           finish(await prepare(options, dir, name));
         } catch (error) {

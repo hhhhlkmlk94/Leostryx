@@ -24,7 +24,7 @@
     try {
       var ov = localStorage.getItem("agy_locale_override");
       if (ov === "en") return false;
-      if (ov === "ru") return true;
+      if (ov === "ru") return true; if (ov === "zh") return false;
       var l = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru";
       return String(l).toLowerCase().indexOf("ru") === 0;
     } catch (_) { return true; }

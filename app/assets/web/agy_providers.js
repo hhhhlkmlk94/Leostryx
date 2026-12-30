@@ -11,7 +11,7 @@
   if (window.__agyProvidersReady) return;
   window.__agyProvidersReady = true;
 
-  function ru() { try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "ru" : true; } catch (e) { return true; } }
+  function ru() { try { return window.__agyI18n ? window.__agyI18n.getLanguage() === "zh" : true; } catch (e) { return true; } }
   function T(r, e) { return ru() ? r : e; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // A capability toggle chip for a selected model (images / tools / reasoning).
@@ -22,15 +22,15 @@
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   var TYPES = [
-    { id: "openai", ru: "OpenAI-совместимый", en: "OpenAI-compatible", base: "https://api.openai.com/v1", hint: T("OpenAI, DeepSeek, Groq, xAI, Mistral, OpenRouter, локальные серверы.", "OpenAI, DeepSeek, Groq, xAI, Mistral, OpenRouter, local servers.") },
-    { id: "responses", ru: "OpenAI Responses API", en: "OpenAI Responses API", base: "https://api.xingchiapi.com/v1", hint: T("Провайдеры с POST /v1/responses.", "Providers exposing POST /v1/responses.") },
-    { id: "anthropic", ru: "Claude-совместимый (Anthropic)", en: "Claude-compatible (Anthropic)", base: "https://api.anthropic.com", hint: T("Anthropic и прокси с форматом Messages API.", "Anthropic and proxies speaking the Messages API.") },
-    { id: "gemini", ru: "Gemini-совместимый", en: "Gemini-compatible", base: "https://generativelanguage.googleapis.com/v1beta", hint: T("Google AI Studio и прокси с generateContent.", "Google AI Studio and generateContent proxies.") }
+    { id: "openai", ru: "兼容 OpenAI", en: "OpenAI-compatible", base: "https://api.openai.com/v1", hint: T("OpenAI、DeepSeek、Groq、xAI、Mistral、OpenRouter、本地服务器。", "OpenAI, DeepSeek, Groq, xAI, Mistral, OpenRouter, local servers.") },
+    { id: "responses", ru: "OpenAI Responses API", en: "OpenAI Responses API", base: "https://api.xingchiapi.com/v1", hint: T("提供 POST /v1/responses 的服务商。", "Providers exposing POST /v1/responses.") },
+    { id: "anthropic", ru: "克劳德兼容（人择）", en: "Claude-compatible (Anthropic)", base: "https://api.anthropic.com", hint: T("具有消息 API 格式的人性化和智能体。", "Anthropic and proxies speaking the Messages API.") },
+    { id: "gemini", ru: "双子座兼容", en: "Gemini-compatible", base: "https://generativelanguage.googleapis.com/v1beta", hint: T("Google AI Studio 和带有generateContent 的智能体。", "Google AI Studio and generateContent proxies.") }
   ];
   // Types that are no longer offered in the picker but must still resolve for
   // connections saved by older builds (their requests are plain OpenAI-format).
   var LEGACY_TYPES = [
-    { id: "mimo", ru: "Xiaomi MiMo (OpenAI-совместимый)", en: "Xiaomi MiMo (OpenAI-compatible)", base: "https://token-plan-sgp.xiaomimimo.com/v1", hint: T("Наследуемый тип. Добавьте Xiaomi MiMo как OpenAI-совместимый провайдер.", "Legacy type. Add Xiaomi MiMo as an OpenAI-compatible provider.") }
+    { id: "mimo", ru: "小米 MiMo（兼容 OpenAI）", en: "Xiaomi MiMo (OpenAI-compatible)", base: "https://token-plan-sgp.xiaomimimo.com/v1", hint: T("继承型。添加小米 MiMo 作为 OpenAI 兼容服务商。", "Legacy type. Add Xiaomi MiMo as an OpenAI-compatible provider.") }
   ];
   function typeOf(id) { return TYPES.concat(LEGACY_TYPES).filter(function (t) { return t.id === id; })[0] || TYPES[0]; }
 
@@ -61,8 +61,8 @@
   function applyRestart(targetLabel) {
     if (restarting) return;
     var label = targetLabel || (readPersisted()?.useProviders
-      ? T("ваши модели", "your models")
-      : T("встроенные модели Google Gemini", "built-in Google Gemini models"));
+      ? T("你的模型", "your models")
+      : T("内置 Google Gemini 模型", "built-in Google Gemini models"));
     var restartPath = location.pathname + location.search + location.hash;
     var restartTs = Date.now();
     // Отметка для следующей загрузки страницы: этот reload вызван рестартом
@@ -203,13 +203,13 @@
     var pick = account ? "data-account-effort-pick" : "data-effort-pick";
     return '<div class="agy-pv-dd agy-pv-eff-dd' + (open ? " open" : "") + '" style="position:relative;display:inline-block;">' +
                 '<button type="button" class="agy-pv-eff-sel agy-pv-ddbtn" aria-expanded="' + open + '" ' + toggle + '="' + esc(m) + '" style="min-width:74px;display:inline-flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;">' +
-                  '<span>' + esc(effCur || T("авто", "auto")) + '</span>' +
+                  '<span>' + esc(effCur || T("汽车", "auto")) + '</span>' +
                   '<span style="opacity:0.65;font-size:10px;">▾</span>' +
                 '</button>' +
                 (open
                   ? '<div class="agy-pv-ddlist agy-pv-eff-ddlist" style="position:absolute;left:0;top:calc(100% + 4px);min-width:0;width:100%;box-sizing:border-box;z-index:1200;background:var(--agy-dropdown-surface, var(--leostryx-select-surface)) !important;border:1px solid var(--agy-glass-border);box-shadow:var(--agy-glass-shadow);border-radius:10px;padding:4px;">' +
                     ["", ...levels].map(function (lv) {
-                      var lbl = lv || T("авто", "auto");
+                      var lbl = lv || T("汽车", "auto");
                       var active = effCur === lv;
                       return '<button type="button" class="agy-pv-ddopt' + (active ? " on" : "") + '" ' + pick + '="' + esc(m) + '" data-effort-val="' + esc(lv) + '" style="display:block;width:100%;text-align:left;padding:6px 10px;border-radius:7px;font-size:12px;background:' + (active ? "var(--agy-glass-item-active)" : "transparent") + ';color:var(--foreground);border:none;cursor:pointer;">' + esc(lbl) + '</button>';
                     }).join("") +
@@ -242,7 +242,7 @@
     if (localRefreshing) return;
     if (typeof window.__agyRefreshLocalModels !== "function") {
       localRefreshErr = true;
-      localRefreshMsg = T("Канал обновления моделей недоступен.", "Model refresh channel is unavailable.");
+      localRefreshMsg = T("模型更新通道不可用。", "Model refresh channel is unavailable.");
       render();
       return;
     }
@@ -254,16 +254,16 @@
       localRefreshing = false;
       if (res && res.ok) {
         localRefreshErr = false;
-        localRefreshMsg = T("Модели обновлены: ", "Models refreshed: ") + (typeof res.count === "number" ? res.count : localModels().length);
+        localRefreshMsg = T("更新模型：", "Models refreshed: ") + (typeof res.count === "number" ? res.count : localModels().length);
       } else if (!res || !res.stale) {
         localRefreshErr = true;
-        localRefreshMsg = (res && res.message) || T("Не удалось обновить список моделей.", "Failed to refresh models.");
+        localRefreshMsg = (res && res.message) || T("更新模型列表失败。", "Failed to refresh models.");
       }
       render();
     }).catch(function () {
       localRefreshing = false;
       localRefreshErr = true;
-      localRefreshMsg = T("Не удалось обновить список моделей.", "Failed to refresh models.");
+      localRefreshMsg = T("更新模型列表失败。", "Failed to refresh models.");
       render();
     });
   }
@@ -274,10 +274,10 @@
     var models = localModels();
     var hidden = hiddenAccountModels();
     var bodyContent = models.length
-      ? '<div class="agy-pv-meta">' + esc(T("Лимиты Leostryx для этого подключения", "Leostryx limits for this connection")) +
-          ' · ' + esc(T("контекст ", "context ") + localContextLimit.toLocaleString()) +
-          ' · ' + esc(T("вывод ", "output ") + localOutputLimit.toLocaleString()) + '</div>' +
-        '<div class="agy-pv-meta">' + esc(T("Каталог аккаунта не сообщает характеристики моделей.", "The account catalog does not report model specifications.")) + '</div>' +
+      ? '<div class="agy-pv-meta">' + esc(T("Leostryx 对此连接的限制", "Leostryx limits for this connection")) +
+          ' · ' + esc(T("语境", "context ") + localContextLimit.toLocaleString()) +
+          ' · ' + esc(T("结论", "output ") + localOutputLimit.toLocaleString()) + '</div>' +
+        '<div class="agy-pv-meta">' + esc(T("帐户目录不报告模型的特征。", "The account catalog does not report model specifications.")) + '</div>' +
         '<div class="agy-pv-models">' + models.map(function (model) {
           var id = esc(model.id), checked = !hidden.has(model.id);
           return '<div class="agy-pv-model-card">' +
@@ -285,28 +285,28 @@
             id + '"' + (checked ? " checked" : "") + '><span>' + esc(model.name || model.id) +
             '</span></label></div>' +
             '<div class="agy-pv-caps-wrap" style="display:flex">' + modelCapabilityTags(true, true, true) +
-            '<div class="agy-pv-eff-row"><span class="agy-pv-eff-lbl">' + esc(T("Мышление:", "Effort:")) + '</span>' +
+            '<div class="agy-pv-eff-row"><span class="agy-pv-eff-lbl">' + esc(T("思维：", "Effort:")) + '</span>' +
               (editingAccount ? effortDropdown(model.id, accountEffort(model.id) || "", localEffortLevels,
-                openAccountEffort === model.id, true) : esc(accountEffort(model.id) || T("авто", "auto"))) +
+                openAccountEffort === model.id, true) : esc(accountEffort(model.id) || T("汽车", "auto"))) +
               (editingAccount ? '<span class="agy-pv-eff-lbl">' + localEffortLevels.join(", ") + '</span>' : '') +
             '</div></div></div>';
         }).join("") + '</div>'
-      : '<div class="agy-pv-meta">' + esc(T("Модели пока не загружены. Нажмите «Обновить модели».", "No models loaded yet. Tap Refresh models.")) + '</div>';
+      : '<div class="agy-pv-meta">' + esc(T("模型尚未上传。单击更新模型。", "No models loaded yet. Tap Refresh models.")) + '</div>';
     return '<div class="agy-pv-card" data-agy-local-account tabindex="-1">' +
       '<div class="agy-pv-main"><div class="agy-pv-name">ChatGPT <span class="agy-pv-tag">' +
-      esc(T("Вход через браузер", "Browser sign-in")) + '</span></div>' +
-      '<div class="agy-pv-meta">' + esc(account.name || T("Аккаунт подключён", "Account connected")) + '</div>' +
+      esc(T("通过浏览器登录", "Browser sign-in")) + '</span></div>' +
+      '<div class="agy-pv-meta">' + esc(account.name || T("账户已连接", "Account connected")) + '</div>' +
       '<div class="agy-pv-meta" data-agy-local-model-count>' + esc(accountModelCount(models, hidden)) + '</div></div>' +
       '<div class="agy-pv-btns"><button type="button" class="agy-pv-btn sec" data-agy-local-edit>' +
-      esc(T(editingAccount ? "Готово" : "Изменить", editingAccount ? "Done" : "Edit")) + '</button></div></div>' +
+      esc(T(editingAccount ? "就绪" : "编辑", editingAccount ? "Done" : "Edit")) + '</button></div></div>' +
       '<section class="agy-pv-model-info agy-pv-local-catalog" data-agy-local-catalog>' +
         '<div class="agy-pv-model-info-head">' +
           '<button type="button" class="agy-pv-summary-btn" data-agy-local-toggle aria-expanded="' + String(localCatalogOpen) + '" aria-controls="agy-local-models-body">' +
             '<span class="agy-pv-summary-caret" aria-hidden="true">' + (localCatalogOpen ? "▾" : "▸") + '</span>' +
-            '<span>' + esc(T("Добавленные модели", "Added models")) + ' (' + models.length + ')</span>' +
+            '<span>' + esc(T("新增模型", "Added models")) + ' (' + models.length + ')</span>' +
           '</button>' +
           '<button type="button" class="agy-pv-btn sec agy-pv-refresh-btn" data-agy-local-refresh' + (localRefreshing ? ' disabled' : '') + '>' +
-            esc(localRefreshing ? T("Обновление…", "Refreshing…") : T("Обновить модели", "Refresh models")) +
+            esc(localRefreshing ? T("更新中…", "Refreshing…") : T("更新模型", "Refresh models")) +
           '</button>' +
         '</div>' +
         (localRefreshMsg ? '<div class="' + (localRefreshErr ? 'agy-pv-warn' : 'agy-pv-meta') + ' agy-pv-refresh-msg">' + esc(localRefreshMsg) + '</div>' : '') +
@@ -317,7 +317,7 @@
   }
 
   function accountModelCount(models, hidden) {
-    return T("моделей: ", "models: ") + models.filter(function (model) { return !hidden.has(model.id); }).length + "/" + models.length;
+    return T("模型：", "models: ") + models.filter(function (model) { return !hidden.has(model.id); }).length + "/" + models.length;
   }
 
   function changeAccountModel(event) {
@@ -769,17 +769,17 @@
 
   function catalogLimit(value) {
     return positiveTokenLimit(value) ? Number(value).toLocaleString() :
-      T("API не указал", "Not reported by API");
+      T("未指定API", "Not reported by API");
   }
 
   function catalogCapabilities(facts) {
-    if (!facts) return T("API не указал", "Not reported by API");
+    if (!facts) return T("未指定API", "Not reported by API");
     var status = function (value) {
-      return value === true ? T("да", "yes") : value === false ? T("нет", "no") : T("нет данных", "unknown");
+      return value === true ? T("是的", "yes") : value === false ? T("不", "no") : T("没有数据", "unknown");
     };
-    return T("Изображения: ", "Images: ") + status(facts.images) + " · " +
-      T("Инструменты: ", "Tools: ") + status(facts.tools) + " · " +
-      T("Мышление: ", "Reasoning: ") + status(facts.reasoning);
+    return T("图片：", "Images: ") + status(facts.images) + " · " +
+      T("工具：", "Tools: ") + status(facts.tools) + " · " +
+      T("思维：", "Reasoning: ") + status(facts.reasoning);
   }
 
   function modelFactsLine(connection, id, facts) {
@@ -788,31 +788,31 @@
     if (facts?.context || facts?.output || facts?.inputModes?.length ||
         [facts?.images, facts?.tools, facts?.reasoning].some(value => typeof value === "boolean")) {
       var supplied = [];
-      if (facts.context) supplied.push(T("контекст ", "context ") + catalogLimit(facts.context));
-      if (facts.output) supplied.push(T("вывод ", "output ") + catalogLimit(facts.output));
+      if (facts.context) supplied.push(T("语境", "context ") + catalogLimit(facts.context));
+      if (facts.output) supplied.push(T("结论", "output ") + catalogLimit(facts.output));
       if (facts.inputModes?.length) supplied.push(facts.inputModes.join(", "));
       if ([facts.images, facts.tools, facts.reasoning].some(value => typeof value === "boolean")) {
         supplied.push(catalogCapabilities(facts));
       }
       rows.push(T("API: ", "API: ") + supplied.join(" · "));
     } else {
-      rows.push(T("API не указал характеристики.", "The API did not report specifications."));
+      rows.push(T("API 没有指定特征。", "The API did not report specifications."));
     }
     if (reference?.source && reference.source !== "auto-detected" && (!facts?.context || !facts?.output)) {
       var fallback = [];
-      if (!facts?.context && reference.ctx) fallback.push(T("контекст ", "context ") + catalogLimit(reference.ctx));
-      if (!facts?.output && reference.maxOutput) fallback.push(T("вывод ", "output ") + catalogLimit(reference.maxOutput));
-      if (fallback.length) rows.push(T("Справочник Leostryx: ", "Leostryx reference: ") + fallback.join(" · "));
+      if (!facts?.context && reference.ctx) fallback.push(T("语境", "context ") + catalogLimit(reference.ctx));
+      if (!facts?.output && reference.maxOutput) fallback.push(T("结论", "output ") + catalogLimit(reference.maxOutput));
+      if (fallback.length) rows.push(T("Leostryx 目录：", "Leostryx reference: ") + fallback.join(" · "));
     }
     return rows.map(function (row) { return '<div class="agy-pv-meta">' + esc(row) + '</div>'; }).join("");
   }
 
   function modelCapabilityTags(images, tools, reasoning) {
-    return '<div class="agy-pv-caps agy-account-caps" aria-label="' + esc(T("Настройки Leostryx", "Leostryx settings")) + '">' +
-      [[T("Картинки", "Images"), images], [T("Инструменты", "Tools"), tools], ["Reasoning", reasoning]]
+    return '<div class="agy-pv-caps agy-account-caps" aria-label="' + esc(T("Leostryx 设置", "Leostryx settings")) + '">' +
+      [[T("图片", "Images"), images], [T("工具", "Tools"), tools], ["Reasoning", reasoning]]
         .map(function (item) {
           return '<span class="agy-pv-cap' + (item[1] ? ' on' : '') + '">' +
-            esc(item[0] + (item[1] ? '' : T(" выкл", " off"))) + '</span>';
+            esc(item[0] + (item[1] ? '' : T("离开", " off"))) + '</span>';
         }).join("") + '</div>';
   }
 
@@ -967,14 +967,14 @@
       fb = u.origin + "/v1";
     } catch (e) { return false; }
     if (fb === base) return false;
-    fetchMsg = T("Список моделей для этого API недоступен — пробую каталог того же сервера…",
+    fetchMsg = T("此 API 的模型列表不可用 - 我正在尝试同一服务器的目录...",
                  "No model list for this API — trying the same server's catalog…");
     render();
     startFetch(conn, "openai", fb);
     return true;
   }
   function loadModels(conn) {
-    fetchMsg = T("Загрузка списка моделей…", "Loading models…");
+    fetchMsg = T("正在加载模型列表...", "Loading models…");
     render();
     fetchFallbackTried = false;
     startFetch(conn, conn.type, normBase(conn.baseUrl || typeOf(conn.type).base, conn.type));
@@ -1010,21 +1010,21 @@
       return res.text().then(function (b) { applyModels(conn, res.status, b); });
     }).catch(function (e) {
       if (tryFallback(conn)) return;
-      applyModels(conn, 0, "ERR:" + e + T(" (возможно, провайдер блокирует запрос из приложения — нужен нативный мост)", " (the provider may block in-app requests — native bridge needed)"));
+      applyModels(conn, 0, "ERR:" + e + T("（也许服务商正在阻止来自应用程序的请求 - 需要本机桥）", " (the provider may block in-app requests — native bridge needed)"));
     });
   }
   function applyModels(conn, status, body) {
     if (status < 200 || status >= 400) {
       if (tryFallback(conn)) return;
-      fetchMsg = T("Ошибка ", "Error ") + (status || "") + ": " + cleanBody(body) +
-        T(". Если список моделей недоступен — добавьте модели вручную в поле ниже.",
+      fetchMsg = T("错误", "Error ") + (status || "") + ": " + cleanBody(body) +
+        T("。如果模型列表不可用，请在下面的字段中手动添加模型。",
           ". If the model list is unavailable, add models manually below.");
       render(); return;
     }
     var parsed = parseModels(fetchListType || conn.type, body, conn.baseUrl || typeOf(conn.type).base);
     if (!parsed || !parsed.ids.length) {
       if (tryFallback(conn)) return;
-      fetchMsg = T("Список моделей пуст или не распознан.", "No models returned or response not recognized."); render(); return;
+      fetchMsg = T("模型列表为空或无法识别。", "No models returned or response not recognized."); render(); return;
     }
     var oldMeta = conn.modelMeta || {};
     var retained = (conn.models || []).filter(function (id) {
@@ -1058,9 +1058,9 @@
     conn.modelMeta = parsed.meta;
     if (!conn.selected) conn.selected = [];
     save();
-    fetchMsg = T("Загружено моделей: ", "Loaded models: ") + parsed.ids.length +
+    fetchMsg = T("加载的模型：", "Loaded models: ") + parsed.ids.length +
       (fetchListType && fetchListType !== conn.type ?
-        T(" (через OpenAI-совместимый каталог того же сервера)", " (via the same server's OpenAI-compatible catalog)") : "");
+        T("（通过同一服务器的 OpenAI 兼容目录）", " (via the same server's OpenAI-compatible catalog)") : "");
     render();
   }
 
@@ -1086,14 +1086,14 @@
   function render() {
     if (!root || !root.isConnected) return;
     var savedScroll = saveScroll();
-    var h = '<div class="agy-pv-head"><div class="agy-pv-title">' + esc(T("Провайдеры", "Providers")) + "</div>" +
-      '<div class="agy-pv-sub">' + esc(T("Подключение сторонних моделей по API: Claude-, OpenAI- и Gemini-совместимые. Работает как режим: включите — работают ваши провайдеры, выключите — стандартные модели Google (ограничение ядра: одновременно нельзя).", "Connect third-party models by API: Claude-, OpenAI- and Gemini-compatible. Works as a mode: on = your providers, off = the standard Google models (the core can't do both at once).")) + "</div></div>";
-    h += '<section class="agy-pv-card agy-pv-browser-card"><div class="agy-pv-main"><div class="agy-pv-name">' + esc(T("Вход через браузер", "Browser sign-in")) + '</div>' +
-      '<div class="agy-pv-meta">' + esc(T("Аккаунты моделей и вход через браузер", "Model accounts and browser sign-in")) + '</div></div>' +
-      '<div class="agy-pv-btns"><button type="button" class="agy-pv-btn sec" data-agy-ssh>' + esc(T("Открыть", "Open")) + '</button></div></section>';
-    if (!bridge) h += '<div class="agy-pv-warn">' + esc(T("Нативный мост недоступен — ключи хранятся только в этой сессии, загрузка моделей может блокироваться провайдером.", "Native bridge unavailable — keys are kept only in this session and model loading may be blocked by the provider.")) + "</div>";
+    var h = '<div class="agy-pv-head"><div class="agy-pv-title">' + esc(T("服务商", "Providers")) + "</div>" +
+      '<div class="agy-pv-sub">' + esc(T("通过 API 连接第三方模型：兼容 Claude、OpenAI 和 Gemini。它的工作原理就像一种模式：打开它 - 您的服务商工作，关闭它 - 标准 Google 模型（内核限制：您不能同时执行此操作）。", "Connect third-party models by API: Claude-, OpenAI- and Gemini-compatible. Works as a mode: on = your providers, off = the standard Google models (the core can't do both at once).")) + "</div></div>";
+    h += '<section class="agy-pv-card agy-pv-browser-card"><div class="agy-pv-main"><div class="agy-pv-name">' + esc(T("通过浏览器登录", "Browser sign-in")) + '</div>' +
+      '<div class="agy-pv-meta">' + esc(T("模型帐户和浏览器登录", "Model accounts and browser sign-in")) + '</div></div>' +
+      '<div class="agy-pv-btns"><button type="button" class="agy-pv-btn sec" data-agy-ssh>' + esc(T("打开", "Open")) + '</button></div></section>';
+    if (!bridge) h += '<div class="agy-pv-warn">' + esc(T("本机桥不可用 - 密钥仅存储在该会话中，模型加载可能会被提供者阻止。", "Native bridge unavailable — keys are kept only in this session and model loading may be blocked by the provider.")) + "</div>";
 
-    if (restarting) h += '<div class="agy-pv-status">' + esc(T("Ядро перезапускается, чтобы применить изменения… (несколько секунд)", "Restarting the core to apply changes… (a few seconds)")) + "</div>";
+    if (restarting) h += '<div class="agy-pv-status">' + esc(T("内核重新​​启动以应用更改...（几秒钟）", "Restarting the core to apply changes… (a few seconds)")) + "</div>";
 
     if (editing) {
       h += form(editing);
@@ -1104,31 +1104,31 @@
     }
 
     var anySelected = selectedLocalModels().length > 0 || state.connections.some(function (c) { return (c.selected || []).length; });
-    h += '<label class="agy-pv-switch"><span>' + esc(T("Режим провайдеров", "Providers mode")) +
-      '<small>' + esc(T("Вкл — работают ваши провайдеры (стандартные модели Google при этом скрываются). Выкл — стандартные модели. При переключении ядро перезапускается само.", "On — your providers work (standard Google models are hidden). Off — the standard models. The core restarts automatically on switch.")) + "</small></span>" +
+    h += '<label class="agy-pv-switch"><span>' + esc(T("提供者模式", "Providers mode")) +
+      '<small>' + esc(T("开启 - 您的服务商正在工作（Google 的标准模型已隐藏）。非标准模型。切换时，内核会自行重新启动。", "On — your providers work (standard Google models are hidden). Off — the standard models. The core restarts automatically on switch.")) + "</small></span>" +
       '<input type="checkbox" data-master="1"' + (state.useProviders ? " checked" : "") + (anySelected || state.useProviders ? "" : " disabled") + "></label>";
 
     if (state.useProviders && anySelected) {
-      h += '<div class="agy-pv-note">' + esc(T("Выбранные модели — в селекторе чата, раздел «Пользовательский» (вместе с режимом рассуждения). Если изменили провайдера или модели — нажмите «Применить», чтобы ядро перечитало настройки.", "The selected models are in the chat model selector, \"Custom\" section (with the reasoning mode). If you changed a provider or models, tap \"Apply\" so the core re-reads the settings.")) + "</div>";
-      h += '<div class="agy-pv-row"><button type="button" class="agy-pv-btn sec" data-act="restart">' + esc(T("Применить (перезапустить ядро)", "Apply (restart core)")) + "</button></div>";
+      h += '<div class="agy-pv-note">' + esc(T("选定的模型位于聊天选择器的“自定义”部分（以及推理模式）。如果您更改了服务商或模型，请单击“应用”以便内核重新读取设置。", "The selected models are in the chat model selector, \"Custom\" section (with the reasoning mode). If you changed a provider or models, tap \"Apply\" so the core re-reads the settings.")) + "</div>";
+      h += '<div class="agy-pv-row"><button type="button" class="agy-pv-btn sec" data-act="restart">' + esc(T("应用（重启内核）", "Apply (restart core)")) + "</button></div>";
     }
 
     var compOn = state.compactHistory !== false;
     var THRESH_OPTIONS = [
-      { val: 12, ru: "12 сообщений", en: "12 messages" },
-      { val: 16, ru: "16 сообщений", en: "16 messages", subRu: "рекомендуется", subEn: "recommended" },
-      { val: 24, ru: "24 сообщения", en: "24 messages" },
-      { val: 32, ru: "32 сообщения", en: "32 messages" }
+      { val: 12, ru: "12 条消息", en: "12 messages" },
+      { val: 16, ru: "16 条消息", en: "16 messages", subRu: "受到推崇的", subEn: "recommended" },
+      { val: 24, ru: "24 条消息", en: "24 messages" },
+      { val: 32, ru: "32 条消息", en: "32 messages" }
     ];
     var RECENT_OPTIONS = [
-      { val: 4, ru: "4 сообщения", en: "4 messages" },
-      { val: 6, ru: "6 сообщений", en: "6 messages" },
-      { val: 8, ru: "8 сообщений", en: "8 messages", subRu: "рекомендуется", subEn: "recommended" },
-      { val: 10, ru: "10 сообщений", en: "10 messages" },
-      { val: 12, ru: "12 сообщений", en: "12 messages" }
+      { val: 4, ru: "4 条消息", en: "4 messages" },
+      { val: 6, ru: "6 条消息", en: "6 messages" },
+      { val: 8, ru: "8 条消息", en: "8 messages", subRu: "受到推崇的", subEn: "recommended" },
+      { val: 10, ru: "10 条消息", en: "10 messages" },
+      { val: 12, ru: "12 条消息", en: "12 messages" }
     ];
 
-    var threshList = '<div class="agy-compact-ddlist-title">' + esc(T("Порог сжатия", "Threshold")) + '</div>' +
+    var threshList = '<div class="agy-compact-ddlist-title">' + esc(T("压缩阈值", "Threshold")) + '</div>' +
       THRESH_OPTIONS.map(function (opt) {
         var isSel = state.compactThreshold === opt.val;
         return '<div class="agy-pv-opt' + (isSel ? " sel" : "") + '" data-thresh-pick="' + opt.val + '">' +
@@ -1140,7 +1140,7 @@
           '</div>';
       }).join("");
 
-    var recentList = '<div class="agy-compact-ddlist-title">' + esc(T("Окно свежих", "Recent window")) + '</div>' +
+    var recentList = '<div class="agy-compact-ddlist-title">' + esc(T("新鲜之窗", "Recent window")) + '</div>' +
       RECENT_OPTIONS.map(function (opt) {
         var isSel = state.compactKeepRecent === opt.val;
         return '<div class="agy-pv-opt' + (isSel ? " sel" : "") + '" data-recent-pick="' + opt.val + '">' +
@@ -1154,28 +1154,28 @@
 
     h += '<div class="agy-pv-card agy-pv-compactor-card">' +
       '<div class="agy-pv-compactor-header">' +
-        '<div class="agy-pv-name">' + esc(T("Оптимизация контекста чата", "Chat Context Optimization")) + '</div>' +
+        '<div class="agy-pv-name">' + esc(T("聊天上下文优化", "Chat Context Optimization")) + '</div>' +
         '<label class="agy-pv-compactor-toggle">' +
-          '<span class="agy-pv-compactor-toggle-lbl">' + esc(compOn ? T("Вкл", "On") : T("Выкл", "Off")) + '</span>' +
+          '<span class="agy-pv-compactor-toggle-lbl">' + esc(compOn ? T("在", "On") : T("离开", "Off")) + '</span>' +
           '<input type="checkbox" data-compact="1"' + (compOn ? " checked" : "") + '>' +
         '</label>' +
       '</div>' +
       '<div class="agy-pv-compactor-body">' +
         '<div class="agy-pv-meta agy-pv-compactor-text">' +
-          esc(T("Сжимает старые сообщения и сохраняет свежие.", "Summarizes older messages and keeps recent ones.")) +
+          esc(T("压缩旧消息并保存新消息。", "Summarizes older messages and keeps recent ones.")) +
         '</div>' +
         (compOn ? (
           '<div class="agy-compact-btns">' +
             '<div class="agy-compact-dd' + (threshOpen ? " open" : "") + '">' +
-              '<button type="button" class="agy-pv-btn sec agy-compact-btn" data-toggle-thresh="1" aria-expanded="' + threshOpen + '" title="' + esc(T("Порог сжатия истории", "Compaction threshold")) + '">' +
-                '<span>' + esc(T("Порог: ", "Threshold: ")) + '<b>' + state.compactThreshold + '</b></span>' +
+              '<button type="button" class="agy-pv-btn sec agy-compact-btn" data-toggle-thresh="1" aria-expanded="' + threshOpen + '" title="' + esc(T("历史压缩阈值", "Compaction threshold")) + '">' +
+                '<span>' + esc(T("临界点：", "Threshold: ")) + '<b>' + state.compactThreshold + '</b></span>' +
                 '<span class="agy-pv-ddcar">▾</span>' +
               '</button>' +
               (threshOpen ? '<div class="agy-pv-ddlist agy-compact-ddlist agy-pv-dense-menu" style="background:var(--agy-context-menu-bg) !important;background-color:var(--agy-context-menu-bg) !important;opacity:1 !important">' + threshList + '</div>' : "") +
             '</div>' +
             '<div class="agy-compact-dd' + (recentOpen ? " open" : "") + '">' +
-              '<button type="button" class="agy-pv-btn sec agy-compact-btn" data-toggle-recent="1" aria-expanded="' + recentOpen + '" title="' + esc(T("Окно свежих реплик", "Recent messages window")) + '">' +
-                '<span>' + esc(T("Окно: ", "Window: ")) + '<b>' + state.compactKeepRecent + '</b></span>' +
+              '<button type="button" class="agy-pv-btn sec agy-compact-btn" data-toggle-recent="1" aria-expanded="' + recentOpen + '" title="' + esc(T("新鲜复产物窗口", "Recent messages window")) + '">' +
+                '<span>' + esc(T("窗户：", "Window: ")) + '<b>' + state.compactKeepRecent + '</b></span>' +
                 '<span class="agy-pv-ddcar">▾</span>' +
               '</button>' +
               (recentOpen ? '<div class="agy-pv-ddlist agy-compact-ddlist agy-pv-dense-menu" style="background:var(--agy-context-menu-bg) !important;background-color:var(--agy-context-menu-bg) !important;opacity:1 !important">' + recentList + '</div>' : "") +
@@ -1186,35 +1186,35 @@
     '</div>';
 
     h += accountCard();
-    if (!state.connections.length && !window.__agyLocalProviderAccount?.binding) h += '<div class="agy-pv-empty">' + esc(T("Подключений пока нет.", "No connections yet.")) + "</div>";
+    if (!state.connections.length && !window.__agyLocalProviderAccount?.binding) h += '<div class="agy-pv-empty">' + esc(T("还没有连接。", "No connections yet.")) + "</div>";
     state.connections.forEach(function (c) {
       var ty = typeOf(c.type);
       var sel = (c.selected || []).length, tot = (c.models || []).length;
       h += '<div class="agy-pv-card"><div class="agy-pv-main">' +
         '<div class="agy-pv-name">' + esc(c.name || ty.ru) + ' <span class="agy-pv-tag">' + esc(T(ty.ru, ty.en)) + "</span></div>" +
         '<div class="agy-pv-meta">' + esc(c.baseUrl || ty.base) + "</div>" +
-        '<div class="agy-pv-meta">' + esc(c.apiKey ? T("Ключ: ••••", "Key: ••••") + String(c.apiKey).slice(-4) : T("Ключ не задан", "No key")) +
-        (tot ? " · " + esc(T("моделей: ", "models: ") + sel + "/" + tot) : "") + "</div></div>" +
-        '<div class="agy-pv-btns"><button type="button" class="agy-pv-btn sec" data-edit="' + c.id + '">' + esc(T("Изменить", "Edit")) + "</button></div></div>";
+        '<div class="agy-pv-meta">' + esc(c.apiKey ? T("钥匙： ••••", "Key: ••••") + String(c.apiKey).slice(-4) : T("未指定密钥", "No key")) +
+        (tot ? " · " + esc(T("模型：", "models: ") + sel + "/" + tot) : "") + "</div></div>" +
+        '<div class="agy-pv-btns"><button type="button" class="agy-pv-btn sec" data-edit="' + c.id + '">' + esc(T("编辑", "Edit")) + "</button></div></div>";
       if (sel) {
-        h += '<details class="agy-pv-model-info"><summary>' + esc(T("Добавленные модели", "Added models")) + ' (' + sel + ')</summary>';
+        h += '<details class="agy-pv-model-info"><summary>' + esc(T("新增模型", "Added models")) + ' (' + sel + ')</summary>';
         (c.selected || []).forEach(function (id) {
           var md = effectiveInfo(c, id, c.modelMeta && c.modelMeta[id]);
-          var effort = md.effort || T("авто", "auto");
+          var effort = md.effort || T("汽车", "auto");
           h += '<div class="agy-pv-model-card agy-pv-readonly"><div class="agy-pv-model"><strong>' + esc(id) +
             '</strong></div><div class="agy-pv-caps-wrap" style="display:flex">' +
             modelCapabilityTags(md.images !== false, md.tools !== false, md.thinking !== false) +
-            '<div class="agy-pv-eff-row"><span class="agy-pv-eff-lbl">' + esc(T("Мышление: ", "Effort: ")) +
+            '<div class="agy-pv-eff-row"><span class="agy-pv-eff-lbl">' + esc(T("思维：", "Effort: ")) +
             '</span>' + esc(effort) + '</div><div class="agy-pv-meta">' +
-            esc(T("Лимиты Leostryx: контекст ", "Leostryx limits: context ") + catalogLimit(md.ctx) +
-              T(" · вывод ", " · output ") + catalogLimit(md.maxOutput)) + '</div>' +
+            esc(T("Leostryx 的限制：背景", "Leostryx limits: context ") + catalogLimit(md.ctx) +
+              T("· 结论", " · output ") + catalogLimit(md.maxOutput)) + '</div>' +
             modelFactsLine(c, id, md.apiFacts) + '</div></div>';
         });
         h += '</details>';
       }
 
     });
-    h += '<div class="agy-pv-bar"><button type="button" class="agy-pv-btn" data-add="1">' + esc(T("Добавить подключение", "Add connection")) + "</button></div>";
+    h += '<div class="agy-pv-bar"><button type="button" class="agy-pv-btn" data-add="1">' + esc(T("添加连接", "Add connection")) + "</button></div>";
     root.innerHTML = h;
     restoreScroll(savedScroll);
     requestAnimationFrame(function () { restoreScroll(savedScroll); });
@@ -1229,20 +1229,20 @@
         esc(T(t.ru, t.en)) + (c.type === t.id ? '<span class="agy-pv-ok">✓</span>' : "") + "</div>";
     }).join("");
     var h = '<div class="agy-pv-form">' +
-      '<label class="agy-pv-field"><span>' + esc(T("Тип API", "API type")) + "</span>" +
+      '<label class="agy-pv-field"><span>' + esc(T("API类型", "API type")) + "</span>" +
       '<div class="agy-pv-dd' + (typeOpen ? " open" : "") + '">' +
         '<button type="button" class="agy-pv-ddbtn" data-typetoggle="1">' +
           '<span>' + esc(T(ty.ru, ty.en)) + '</span><span class="agy-pv-ddcar">▾</span></button>' +
         (typeOpen ? '<div class="agy-pv-ddlist agy-pv-dense-menu">' + opts + "</div>" : "") +
       "</div></label>" +
       '<div class="agy-pv-hint">' + esc(ty.hint) + "</div>" +
-      '<label class="agy-pv-field"><span>' + esc(T("Название", "Name")) + '</span><input data-f="name" value="' + esc(c.name || "") + '" placeholder="' + esc(T("Например, Мой Claude", "e.g. My Claude")) + '"></label>' +
+      '<label class="agy-pv-field"><span>' + esc(T("名称", "Name")) + '</span><input data-f="name" value="' + esc(c.name || "") + '" placeholder="' + esc(T("例如，我的克劳德", "e.g. My Claude")) + '"></label>' +
       '<label class="agy-pv-field"><span>Base URL</span><input data-f="baseUrl" value="' + esc(c.baseUrl || "") + '" placeholder="' + esc(ty.base) + '" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
-      '<label class="agy-pv-field"><span>' + esc(T("API-ключ", "API key")) + '</span><input data-f="apiKey" type="password" value="' + esc(c.apiKey || "") + '" placeholder="sk-…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
-      '<div class="agy-pv-row"><button type="button" class="agy-pv-btn" data-act="loadmodels">' + esc(T("Загрузить модели", "Load models")) + "</button>" +
-      '<button type="button" class="agy-pv-btn sec" data-act="save">' + esc(T("Сохранить", "Save")) + "</button>" +
-      '<button type="button" class="agy-pv-btn sec" data-act="cancel">' + esc(T("Отмена", "Cancel")) + "</button></div>";
-    if (fetchMsg) h += '<div class="agy-pv-status" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>' + esc(fetchMsg) + '</span>' + (/пуст|No models|Ошибка|Error/i.test(fetchMsg) ? '<button type="button" class="agy-pv-btn sec" data-act="loadmodels" style="padding:4px 10px;font-size:12px;">' + esc(T("Повторить запрос", "Retry request")) + "</button>" : "") + "</div>";
+      '<label class="agy-pv-field"><span>' + esc(T("API密钥", "API key")) + '</span><input data-f="apiKey" type="password" value="' + esc(c.apiKey || "") + '" placeholder="sk-…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
+      '<div class="agy-pv-row"><button type="button" class="agy-pv-btn" data-act="loadmodels">' + esc(T("下载模型", "Load models")) + "</button>" +
+      '<button type="button" class="agy-pv-btn sec" data-act="save">' + esc(T("保存", "Save")) + "</button>" +
+      '<button type="button" class="agy-pv-btn sec" data-act="cancel">' + esc(T("正在取消", "Cancel")) + "</button></div>";
+    if (fetchMsg) h += '<div class="agy-pv-status" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>' + esc(fetchMsg) + '</span>' + (/пуст|No models|Ошибка|Error/i.test(fetchMsg) ? '<button type="button" class="agy-pv-btn sec" data-act="loadmodels" style="padding:4px 10px;font-size:12px;">' + esc(T("重试请求", "Retry request")) + "</button>" : "") + "</div>";
     if ((c.models || []).length) {
       h += '<div class="agy-pv-models">';
       c.models.forEach(function (m) {
@@ -1258,40 +1258,40 @@
           '<div class="agy-pv-model">' +
             '<label class="agy-pv-sel"><input type="checkbox" data-model="' + esc(m) + '"' + (on ? " checked" : "") + "> <span>" + esc(m) + "</span></label>" +
             '<div class="agy-pv-model-right">' +
-              (ctxLbl ? '<span class="agy-pv-badge" title="' + esc(T("Контекст модели", "Model context window")) + '">' + esc(ctxLbl) + "</span>" : "") +
-              '<button type="button" class="agy-pv-btn-del" data-delmodel="' + esc(m) + '" title="' + esc(T("Убрать модель", "Remove model")) + '">✕</button>' +
+              (ctxLbl ? '<span class="agy-pv-badge" title="' + esc(T("模型上下文", "Model context window")) + '">' + esc(ctxLbl) + "</span>" : "") +
+              '<button type="button" class="agy-pv-btn-del" data-delmodel="' + esc(m) + '" title="' + esc(T("删除模型", "Remove model")) + '">✕</button>' +
             '</div>' +
           '</div>' +
           '<div class="agy-pv-caps-wrap" style="display:' + (on ? "flex" : "none") + ';">' +
             '<div class="agy-pv-caps">' +
-              capChip("img", m, imgOn, T("картинки", "images"), T("Модель видит изображения", "Model sees images")) +
-              capChip("tools", m, toolsOn, T("инструменты", "tools"), T("Вызовы инструментов / функций", "Tool / function calls")) +
-              capChip("think", m, thinkOn, "reasoning", T("Режим рассуждений", "Reasoning mode")) +
+              capChip("img", m, imgOn, T("图片", "images"), T("模型看到图像", "Model sees images")) +
+              capChip("tools", m, toolsOn, T("工具", "tools"), T("工具/函数调用", "Tool / function calls")) +
+              capChip("think", m, thinkOn, "reasoning", T("推理模式", "Reasoning mode")) +
             '</div>' +
             '<div class="agy-pv-eff-row">' +
-              '<span class="agy-pv-eff-lbl">' + esc(T("Мышление:", "Effort:")) + '</span>' +
+              '<span class="agy-pv-eff-lbl">' + esc(T("思维：", "Effort:")) + '</span>' +
               effortDropdown(m, effCur, apiEffortLevels, effortOpenModel === m, false) +
-              '<input class="agy-pv-eff-inp" data-efforts="' + esc(m) + '" value="' + esc(effList) + '" placeholder="' + esc(T("уровни: low, medium, high", "levels: low, medium, high")) + '" autocapitalize="off" autocorrect="off" spellcheck="false" title="' + esc(T("Уровни рассуждения провайдера через запятую", "Provider reasoning levels comma-separated")) + '">' +
+              '<input class="agy-pv-eff-inp" data-efforts="' + esc(m) + '" value="' + esc(effList) + '" placeholder="' + esc(T("级别：低、中、高", "levels: low, medium, high")) + '" autocapitalize="off" autocorrect="off" spellcheck="false" title="' + esc(T("提供者推理级别以逗号分隔", "Provider reasoning levels comma-separated")) + '">' +
             '</div>' +
             '<div class="agy-provider-budget">' +
-              '<label><span class="agy-pv-eff-lbl">' + esc(T("Контекст:", "Context:")) + '</span>' +
-              '<input class="agy-pv-eff-inp" type="number" data-limit-ctx="' + esc(m) + '" value="' + esc(md.ctx || md.reportedCtx || 131072) + '" placeholder="131072" title="' + esc(T("Контекстное окно модели в токенах", "Model context window in tokens")) + '"></label>' +
-              '<label><span class="agy-pv-eff-lbl">' + esc(T("Вывод:", "Output:")) + '</span>' +
-              '<input class="agy-pv-eff-inp" type="number" data-limit-out="' + esc(m) + '" value="' + esc(md.configuredMaxOutput || md.reportedMaxOutput || 8192) + '" placeholder="8192" title="' + esc(T("Максимальный вывод модели в токенах", "Max output tokens")) + '"></label>' +
+              '<label><span class="agy-pv-eff-lbl">' + esc(T("语境：", "Context:")) + '</span>' +
+              '<input class="agy-pv-eff-inp" type="number" data-limit-ctx="' + esc(m) + '" value="' + esc(md.ctx || md.reportedCtx || 131072) + '" placeholder="131072" title="' + esc(T("标记中的模型上下文窗口", "Model context window in tokens")) + '"></label>' +
+              '<label><span class="agy-pv-eff-lbl">' + esc(T("输出：", "Output:")) + '</span>' +
+              '<input class="agy-pv-eff-inp" type="number" data-limit-out="' + esc(m) + '" value="' + esc(md.configuredMaxOutput || md.reportedMaxOutput || 8192) + '" placeholder="8192" title="' + esc(T("最大模型输出（以令牌为单位）", "Max output tokens")) + '"></label>' +
             '</div>' + modelFactsLine(c, m, md.apiFacts) +
           '</div>' +
         '</div>';
       });
       h += '</div>' +
-        '<div class="agy-pv-hint" style="margin-top:4px;">' + esc(T("Уровни рассуждения подставляются шлюзом для моделей с включенным reasoning. Если провайдер их не заявил, оставьте поле пустым.", "Reasoning effort levels are forwarded by the gateway when reasoning is enabled. Leave empty if unstated by provider.")) + '</div>';
+        '<div class="agy-pv-hint" style="margin-top:4px;">' + esc(T("推理级别由启用推理的模型的网关替代。如果服务商没有说明，请将该字段留空。", "Reasoning effort levels are forwarded by the gateway when reasoning is enabled. Leave empty if unstated by provider.")) + '</div>';
     }
-    h += '<div class="agy-pv-hint">' + esc(T("Если провайдер не отдаёт список моделей — добавьте ID вручную (например, mimo-v2.6-pro).", "If the provider has no model list, add model IDs manually (e.g. mimo-v2.6-pro).")) + "</div>" +
+    h += '<div class="agy-pv-hint">' + esc(T("如果服务商未提供模型列表，请手动添加 ID（例如 mimo-v2.6-pro）。", "If the provider has no model list, add model IDs manually (e.g. mimo-v2.6-pro).")) + "</div>" +
       '<div class="agy-pv-row" style="display:flex;align-items:center;gap:6px;">' +
-      '<input data-manual="1" placeholder="' + esc(T("ID модели", "Model ID")) + '" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:2;min-width:110px;">' +
-      '<input data-manual-ctx="1" type="number" placeholder="' + esc(T("Контекст", "Context")) + '" title="' + esc(T("Контекст (по умолчанию 131 072)", "Context window (default 131,072)")) + '" style="flex:1;min-width:65px;max-width:90px;">' +
-      '<input data-manual-out="1" type="number" placeholder="' + esc(T("Вывод", "Output")) + '" title="' + esc(T("Макс. вывод (по умолчанию 8 192)", "Max output (default 8,192)")) + '" style="flex:1;min-width:55px;max-width:80px;">' +
-      '<button type="button" class="agy-pv-btn sec" data-act="addmodel">' + esc(T("Добавить", "Add")) + "</button></div>";
-    if (!c.__new) h += '<div class="agy-pv-row"><button type="button" class="agy-pv-btn danger" data-act="delete">' + esc(T("Удалить подключение", "Delete connection")) + "</button></div>";
+      '<input data-manual="1" placeholder="' + esc(T("模型编号", "Model ID")) + '" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:2;min-width:110px;">' +
+      '<input data-manual-ctx="1" type="number" placeholder="' + esc(T("上下文", "Context")) + '" title="' + esc(T("上下文（默认 131,072）", "Context window (default 131,072)")) + '" style="flex:1;min-width:65px;max-width:90px;">' +
+      '<input data-manual-out="1" type="number" placeholder="' + esc(T("输出", "Output")) + '" title="' + esc(T("最大限度。输出（默认8192）", "Max output (default 8,192)")) + '" style="flex:1;min-width:55px;max-width:80px;">' +
+      '<button type="button" class="agy-pv-btn sec" data-act="addmodel">' + esc(T("添加", "Add")) + "</button></div>";
+    if (!c.__new) h += '<div class="agy-pv-row"><button type="button" class="agy-pv-btn danger" data-act="delete">' + esc(T("删除连接", "Delete connection")) + "</button></div>";
     return h + "</div>";
   }
 
@@ -1592,7 +1592,7 @@
           if (customOut > 0) { detected.reportedMaxOutput = customOut; detected.maxOutput = customOut; }
           detected.factsSource = "user-configured";
           editing.modelMeta[mid] = detected;
-          fetchMsg = T("Добавлена модель: ", "Model added: ") + mid;
+          fetchMsg = T("添加模型：", "Model added: ") + mid;
         }
         editing.selected = editing.selected || [];
         if (!editing.selected.includes(mid)) editing.selected.push(mid);
@@ -1614,15 +1614,15 @@
       if (i >= 0) state.connections[i] = editing; else state.connections.push(editing);
       save(); editing = null; fetchMsg = "";
       try { syncModels(); } catch (_e) {}
-      try { if (state.useProviders) applyRestart(T("ваши модели", "your models")); } catch (_e) {}
+      try { if (state.useProviders) applyRestart(T("你的模型", "your models")); } catch (_e) {}
       render(); /*agy-save-guard*/
     } else if (act === "delete") {
       state.connections = state.connections.filter(function (c) { return c.id !== editing.id; });
       save(); syncModels(); editing = null; fetchMsg = "";
-      if (state.useProviders) applyRestart(T("ваши модели", "your models"));
+      if (state.useProviders) applyRestart(T("你的模型", "your models"));
       render();
     } else if (act === "restart") {
-      applyRestart(T("ваши модели", "your models")); render();
+      applyRestart(T("你的模型", "your models")); render();
     }
   }
 
@@ -1662,7 +1662,7 @@
     load();
     // Баг 2: короткие метки — длинные делали dropdown слишком широким
     if (state.useProviders) {
-      return T("Пользовательские", "Custom");
+      return T("风俗", "Custom");
     }
     return T("Google Gemini", "Google Gemini");
   };
@@ -1671,7 +1671,7 @@
     load();
     var anySelected = selectedLocalModels().length > 0 || state.connections.some(function (c) { return (c.selected || []).length; });
     if (!state.useProviders && !anySelected) {
-      showToast(T("Сначала настройте провайдера и выберите модель в Настройки › Провайдеры",
+      showToast(T("请先在 设置 › 服务商 中配置服务商并选择模型",
                   "Configure a provider and select a model in Settings › Providers first"), true);
       return;
     }
@@ -1709,8 +1709,8 @@
     save();
     syncModels();
     applyRestart(state.useProviders
-      ? T("ваши модели", "your models")
-      : T("встроенные модели Google Gemini", "built-in Google Gemini models"));
+      ? T("你的模型", "your models")
+      : T("内置 Google Gemini 模型", "built-in Google Gemini models"));
     if (root && root.isConnected) render();
   };
 

@@ -138,28 +138,28 @@
   function ruLang() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (e) {}
     try {
       var l = window.AgyLang && window.AgyLang.getLang && window.AgyLang.getLang();
-      if (l === "ru") return true;
+      if (l === "zh") return true;
       if (l === "en") return false;
     } catch (e) {}
-    return /^ru\b/i.test(navigator.language || "");
+    return !/^en\b/i.test(navigator.language || "");
   }
   function T(r, e) { return ruLang() ? r : e; }
   window.__agyT = T;
 
   /* The two Gemini announcement cards are supplied by the core in English. */
   var announcementTranslations = {
-    "Gemini 4 Carbon now available!": "Gemini 4 Carbon теперь доступна!",
-    "Both Carbon and Argon are now included as part of the entire Gemini entitlement, so you can use them for much longer.": "Carbon и Argon теперь входят в общий лимит Gemini, поэтому ими можно пользоваться значительно дольше.",
-    "Introducing Gemini 4 Neon": "Представляем Gemini 4 Neon",
-    "Our best balance of intelligence, cost, and latency. Get building today with Neon.": "Оптимальный баланс возможностей, стоимости и скорости ответа. Начните работать с Neon уже сегодня.",
-    "Notification Preferences": "Настройки уведомлений",
-    "Choose whether to be notified when the agent needs your attention or completes a task.": "Выберите, получать ли уведомления, когда агенту требуется ваше внимание или когда он завершает задачу.",
-    "Allow Gemini to notify you when the agent needs your attention or completes a task.": "Разрешите уведомления, когда агенту требуется ваше внимание или когда он завершает задачу."
+    "Gemini 4 Carbon now available!": "Gemini 4 Carbon 现已上线！",
+    "Both Carbon and Argon are now included as part of the entire Gemini entitlement, so you can use them for much longer.": "Carbon 和 Argon 现在计入 Gemini 的共享额度，因此可以更长时间地使用它们。",
+    "Introducing Gemini 4 Neon": "隆重推出 Gemini 4 Neon",
+    "Our best balance of intelligence, cost, and latency. Get building today with Neon.": "能力、成本与响应速度的最佳平衡。今天就开始使用 Neon。",
+    "Notification Preferences": "通知首选项",
+    "Choose whether to be notified when the agent needs your attention or completes a task.": "选择是否在智能体需要你关注或完成任务时接收通知。",
+    "Allow Gemini to notify you when the agent needs your attention or completes a task.": "允许在智能体需要你关注或完成任务时发送通知。"
   };
   function translateAnnouncements(root) {
     if (!ruLang() || !root || !root.isConnected) return;
@@ -316,8 +316,8 @@
           (safeTitle ? '<div style="font-weight:600;font-size:15px;color:var(--foreground,#eee);">' + safeTitle + '</div>' : '') +
           '<div style="font-size:13.5px;line-height:1.45;color:var(--foreground,#ddd);white-space:pre-wrap;word-break:break-word;">' + safeMsg + '</div>' +
           '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">' +
-            '<button type="button" class="agy-dialog-cancel" style="background:var(--muted, #2a2a2e);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.3));border-radius:10px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;">' + T("Отмена", "Cancel") + '</button>' +
-            '<button type="button" class="agy-dialog-ok" style="background:var(--primary, #0b84ff);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;">' + T("Подтвердить", "Confirm") + '</button>' +
+            '<button type="button" class="agy-dialog-cancel" style="background:var(--muted, #2a2a2e);color:var(--foreground, #eee);border:1px solid var(--border, rgba(127,127,127,.3));border-radius:10px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;">' + T("正在取消", "Cancel") + '</button>' +
+            '<button type="button" class="agy-dialog-ok" style="background:var(--primary, #0b84ff);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;">' + T("验证", "Confirm") + '</button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(dlg);
@@ -563,8 +563,8 @@
   function label() {
     var lang = "";
     try { lang = (window.AgyLang && window.AgyLang.getLang()) || ""; } catch (e) {}
-    if (lang === "system" || !lang) lang = /^ru\b/i.test(navigator.language || "") ? "ru" : "en";
-    return lang === "ru" ? "Обновление…" : "Refreshing…";
+    if (lang === "system" || !lang) lang = !/^en\b/i.test(navigator.language || "") ? "ru" : "en";
+    return lang === "zh" ? "更新中…" : "Refreshing…";
   }
 
   function place() {
@@ -840,7 +840,7 @@
    * imperceptible. CRITICAL: only call this on an element that is ALREADY its own
    * compositing layer (transform/filter/opacity/fixed). Never on <body> or a big
    * content scroller — toggling opacity there restructures child layers and makes
-   * them flash black ("черные пятна"). That is why the earlier broad version was
+   * them flash black ("黑斑"). That is why the earlier broad version was
    * wrong: here we repaint ONLY the specific layer that blacked out. */
   // Do not mutate compositing transforms on live app layers. Concurrent
   // repaint timers can overwrite an animation or change stacking order.
@@ -1476,10 +1476,10 @@
      never elongates, item text shortened so it fits, side chosen
      by available space (right on a tablet when it fits there). */
   var F14_FORK_SHORT = {
-    "Создать ответвление в текущей папке": "Текущая папка",
-    "Создать ответвление в текущем рабочем пространстве": "Текущее пространство",
-    "Создать ответвление в новом рабочем пространстве": "Новое пространство",
-    "Создать ответвление в общем рабочем пространстве": "Общее пространство",
+    "在当前文件夹中创建分支": "当前文件夹",
+    "在当前工作区创建 fork": "当前工作空间",
+    "在新工作区中创建 fork": "新工作空间",
+    "在共享工作区中创建 fork": "共享工作空间",
     "Fork conversation in this folder": "This folder",
     "Fork in this folder": "This folder",
     "Fork in current workspace": "Current workspace",
@@ -1494,7 +1494,7 @@
       var t = (node.nodeValue || "").trim();
       if (F14_FORK_SHORT[t]) node.nodeValue = node.nodeValue.replace(t, F14_FORK_SHORT[t]);
       else if (/^Создать ответвление в /.test(t))
-        node.nodeValue = node.nodeValue.replace(t, t.replace(/^Создать ответвление в /, "В "));
+        node.nodeValue = node.nodeValue.replace(t, t.replace(/^Создать ответвление в /, "在 "));
     }
   }
   /* fix17 п.1: Fork submenu — настоящий корень глубже regex fix16.
@@ -1872,7 +1872,7 @@
     }
   });
 
-  /* The reasoning ("Размышление"/Thinking) block is a maxHeight collapsible with
+  /* The reasoning ("思考中"/Thinking) block is a maxHeight collapsible with
    * its own scroll/transform panel; on this WebView that panel renders fully
    * black while it streams or when expanded. Repaint its compositing layers as it
    * updates. */
@@ -2125,10 +2125,10 @@
       if (text.length > 450 || text.length < 20) continue;
       var hasModelNotice =
         (text.indexOf('opus 5.5') >= 0 || text.indexOf('sonnet 5.5') >= 0) &&
-        (text.indexOf('2 ноября') >= 0 || text.indexOf('november 2') >= 0);
+        (text.indexOf('11月2日') >= 0 || text.indexOf('november 2') >= 0);
       var hasNotifNotice =
-        (text.indexOf('настройки уведомлений') >= 0 || text.indexOf('notification preferences') >= 0) &&
-        (text.indexOf('получать ли уведомления') >= 0 || text.indexOf('choose whether to be notified') >= 0 || text.indexOf('разрешите уведомления') >= 0);
+        (text.indexOf('通知设置') >= 0 || text.indexOf('notification preferences') >= 0) &&
+        (text.indexOf('是否接收通知') >= 0 || text.indexOf('choose whether to be notified') >= 0 || text.indexOf('允许通知') >= 0);
       if (!hasModelNotice && !hasNotifNotice) continue;
 
       var container = node;
@@ -2428,7 +2428,7 @@
   var lastProgressNotify = 0;
   var progressNotifiedThisRun = false;
   var progressRunningLast = false;
-  // Shield "Не спрашивать" (auto) mode = terminal auto-execution EAGER (3)
+  // Shield "始终继续" (auto) mode = terminal auto-execution EAGER (3)
   // in the agyShieldOv mirror. In that mode no approval notification should
   // ever be sent — at most a passive progress message.
   function shieldAutoMode() {
@@ -2464,13 +2464,13 @@
       if (approveBtn) {
         var now = Date.now();
         var container = approveBtn.closest("[class*='step'],[class*='card'],[role='dialog']") || approveBtn.parentElement;
-        var textSnippet = container ? (container.textContent || "").replace(/\s+/g, " ").trim().slice(0, 160) : T("Требуется подтверждение действия агента", "The agent requires your confirmation");
+        var textSnippet = container ? (container.textContent || "").replace(/\s+/g, " ").trim().slice(0, 160) : T("需要确认智能体的操作", "The agent requires your confirmation");
         // Deduplicate by snippet: the same pending approval notifies ONCE.
         // Re-allow the same snippet only after 5 minutes (user dismissed it).
         if (textSnippet !== lastApprovalSnippet || (now - lastNotifiedApproval > 300000)) {
           lastApprovalSnippet = textSnippet;
           lastNotifiedApproval = now;
-          window.AgyShade.notify("agent_approval", T("Leostryx — Требуется подтверждение", "Leostryx — Confirmation required"), textSnippet, true);
+          window.AgyShade.notify("agent_approval", T("Leostryx — 需要确认", "Leostryx — Confirmation required"), textSnippet, true);
         }
       } else if (document.hidden) {
         // Approval resolved (or none pending): drop stale approval / progress notifications.
@@ -2492,7 +2492,7 @@
             if (!isStreaming) {
               lastNotifiedMessage = respText;
               var snippet = respText.slice(0, 150) + (respText.length > 150 ? "..." : "");
-              window.AgyShade.notify("agent_reply", T("Leostryx — Ответ агента", "Leostryx — Agent reply"), snippet, false);
+              window.AgyShade.notify("agent_reply", T("Leostryx — 智能体回复", "Leostryx — Agent reply"), snippet, false);
             }
           }
         }
@@ -2513,14 +2513,14 @@
   };
 
   var CHAT_SUBAGENTS = [
-    { id: "self", name: "self", title: T("Текущий агент", "Current agent"), desc: T("Копия контекста и инструментов", "Copy of context and tools"), svg: SVG_ICONS.bot },
-    { id: "research", name: "research", title: T("Исследователь", "Researcher"), desc: T("Поиск в кодовой базе и сети", "Codebase and web search"), svg: SVG_ICONS.search },
-    { id: "android-debugger", name: "android-debugger", title: T("Android отладчик", "Android debugger"), desc: T("Краши, logcat, JNI, jadx-agy", "Crashes, logcat, JNI, jadx-agy"), svg: SVG_ICONS.bug },
-    { id: "code-reviewer", name: "code-reviewer", title: T("Код-ревью", "Code review"), desc: T("Поиск багов и утечек памяти", "Bug and memory-leak hunting"), svg: SVG_ICONS.code },
-    { id: "docs-architect", name: "docs-architect", title: T("Архитектор доков", "Docs architect"), desc: T("README, CHANGELOG, Mermaid", "README, CHANGELOG, Mermaid"), svg: SVG_ICONS.doc },
-    { id: "security-auditor", name: "security-auditor", title: T("Аудитор безопасности", "Security auditor"), desc: T("OWASP Top 10, уязвимости", "OWASP Top 10, vulnerabilities"), svg: SVG_ICONS.shield },
-    { id: "test-engineer", name: "test-engineer", title: T("Инженер тестов", "Test engineer"), desc: T("Модульные и интеграционные тесты", "Unit and integration tests"), svg: SVG_ICONS.test },
-    { id: "image-generator", name: "image-generator", title: T("Генератор картинок", "Image generator"), desc: T("Создание и редактирование изображений", "Image creation and editing"), svg: SVG_ICONS.image }
+    { id: "self", name: "self", title: T("当前智能体", "Current agent"), desc: T("上下文与工具的副本", "Copy of context and tools"), svg: SVG_ICONS.bot },
+    { id: "research", name: "research", title: T("研究员", "Researcher"), desc: T("搜索代码库和网络", "Codebase and web search"), svg: SVG_ICONS.search },
+    { id: "android-debugger", name: "android-debugger", title: T("Android 调试器", "Android debugger"), desc: T("崩溃、logcat、JNI、jadx-agy", "Crashes, logcat, JNI, jadx-agy"), svg: SVG_ICONS.bug },
+    { id: "code-reviewer", name: "code-reviewer", title: T("代码审查", "Code review"), desc: T("查找缺陷与内存泄漏", "Bug and memory-leak hunting"), svg: SVG_ICONS.code },
+    { id: "docs-architect", name: "docs-architect", title: T("文档架构师", "Docs architect"), desc: T("README, CHANGELOG, Mermaid", "README, CHANGELOG, Mermaid"), svg: SVG_ICONS.doc },
+    { id: "security-auditor", name: "security-auditor", title: T("安全审核员", "Security auditor"), desc: T("OWASP Top 10，漏洞", "OWASP Top 10, vulnerabilities"), svg: SVG_ICONS.shield },
+    { id: "test-engineer", name: "test-engineer", title: T("测试工程师", "Test engineer"), desc: T("单元与集成测试", "Unit and integration tests"), svg: SVG_ICONS.test },
+    { id: "image-generator", name: "image-generator", title: T("图像生成器", "Image generator"), desc: T("创建与编辑图片", "Image creation and editing"), svg: SVG_ICONS.image }
   ];
 
   function getSubagentsCatalog() {
@@ -2532,7 +2532,7 @@
         if (Array.isArray(extra)) {
           extra.forEach(function (x) {
             if (x && x.name && !list.some(function (i) { return i.name === x.name; })) {
-              list.push({ id: x.name, name: x.name, title: x.title || x.name, desc: x.desc || T("Кастомный субагент", "Custom subagent"), svg: SVG_ICONS.cpu });
+              list.push({ id: x.name, name: x.name, title: x.title || x.name, desc: x.desc || T("自定义子智能体", "Custom subagent"), svg: SVG_ICONS.cpu });
             }
           });
         }
@@ -2572,8 +2572,8 @@
     hdr.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;" +
       "border-bottom:1px solid rgba(127,127,127,.18);margin-bottom:4px;font-size:13px;font-weight:600;color:var(--foreground,#eee)";
     hdr.innerHTML = "<span style='display:inline-flex;align-items:center;gap:6px'>" + SVG_ICONS.bot +
-      "<span>" + T("Субагенты", "Subagents") + "</span></span>" +
-      "<span style='font-size:11px;font-weight:400;color:#888'>" + T("нажмите для вызова", "tap to invoke") + "</span>";
+      "<span>" + T("子智能体", "Subagents") + "</span></span>" +
+      "<span style='font-size:11px;font-weight:400;color:#888'>" + T("点击调用", "tap to invoke") + "</span>";
     pop.appendChild(hdr);
 
     var list = getSubagentsCatalog();
@@ -2668,8 +2668,8 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.id = "agy-subagent-btn";
-    btn.title = T("Субагенты (вызов в чате)", "Subagents (invoke in chat)");
-    btn.setAttribute("aria-label", T("Субагенты", "Subagents"));
+    btn.title = T("子智能体（在会话中调用）", "Subagents (invoke in chat)");
+    btn.setAttribute("aria-label", T("子智能体", "Subagents"));
     btn.className = "agy-subagent-btn p-1.5 rounded-full text-secondary-foreground hover:bg-secondary cursor-pointer";
     btn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;" +
       "padding:0;border:0;border-radius:9999px;background:transparent;cursor:pointer;line-height:1;" +

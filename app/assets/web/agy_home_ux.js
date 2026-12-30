@@ -9,10 +9,10 @@
   function isRu() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (_) {}
-    return /^ru\b/i.test((window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru");
+    return !/^en\b/i.test((window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru");
   }
   function T(ru, en) { return isRu() ? ru : en; }
 
@@ -56,12 +56,12 @@
       if (!cid || seen[cid]) continue;
       seen[cid] = 1;
       var link = row.querySelector("a, [title]") || row;
-      var title = (link.textContent || "").trim().slice(0, 80) || T("Диалог", "Conversation");
+      var title = (link.textContent || "").trim().slice(0, 80) || T("对话", "Conversation");
       out.push({
         cascadeId: cid,
         title: title,
-        label: T("Требуется ответ", "Input required"),
-        detail: T("Нажмите, чтобы открыть и подтвердить", "Tap to open and review")
+        label: T("需要回答", "Input required"),
+        detail: T("点击以打开并确认", "Tap to open and review")
       });
     }
     return out;
@@ -97,7 +97,7 @@
       if (!panel) {
         panel = document.createElement("section");
         panel.id = "agy-needs-you-panel";
-        panel.setAttribute("aria-label", T("Ждут вашего ответа", "Needs you"));
+        panel.setAttribute("aria-label", T("等待您的回答", "Needs you"));
         list.parentNode.insertBefore(panel, list);
       } else if (panel.nextSibling !== list) {
         list.parentNode.insertBefore(panel, list);
@@ -108,7 +108,7 @@
         panel.replaceChildren();
         var hdr = document.createElement("div");
         hdr.className = "agy-ny-hdr";
-        hdr.textContent = T("Ждут вашего ответа (" + rawItems.length + ")", "Needs you (" + rawItems.length + ")");
+        hdr.textContent = T("等待您的回答（" + rawItems.length + ")", "Needs you (" + rawItems.length + ")");
         panel.appendChild(hdr);
         rawItems.slice(0, 6).forEach(function (it) {
           var row = document.createElement("div");
@@ -119,16 +119,16 @@
           meta.className = "agy-ny-meta";
           var title = document.createElement("div");
           title.className = "agy-ny-title";
-          title.textContent = it.title || T("Диалог", "Conversation");
+          title.textContent = it.title || T("对话", "Conversation");
           var detail = document.createElement("div");
           detail.className = "agy-ny-detail";
-          detail.textContent = it.detail || it.label || T("Агент ждёт подтверждения", "Agent is waiting for confirmation");
+          detail.textContent = it.detail || it.label || T("智能体等待确认", "Agent is waiting for confirmation");
           meta.appendChild(title);
           meta.appendChild(detail);
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "agy-ny-open";
-          btn.textContent = T("Открыть", "Open");
+          btn.textContent = T("打开", "Open");
           btn.addEventListener("click", function (ev) {
             ev.preventDefault();
             ev.stopPropagation();
@@ -151,10 +151,10 @@
         emptyCta = document.createElement("div");
         emptyCta.id = "agy-empty-chats-cta";
         var msg = document.createElement("div");
-        msg.textContent = T("Пока нет диалогов. Начните новый разговор с агентом.", "No conversations yet. Start a new chat with the agent.");
+        msg.textContent = T("暂无对话。请开始与智能体的新对话。", "No conversations yet. Start a new chat with the agent.");
         var cta = document.createElement("button");
         cta.type = "button";
-        cta.textContent = T("Новый чат", "New chat");
+        cta.textContent = T("新聊天", "New chat");
         cta.addEventListener("click", function () {
           var newBtn = document.querySelector('[data-testid="new-conversation-button"], [aria-label*="Новый" i], [aria-label*="New chat" i]');
           if (newBtn) newBtn.click();
@@ -190,17 +190,17 @@
       existing.setAttribute("data-agy-no-translate", "");
       var lbl = document.createElement("span");
       lbl.className = "agy-steer-lbl";
-      lbl.textContent = T("Во время работы:", "While working:");
+      lbl.textContent = T("运行期间：", "While working:");
       var bQueue = document.createElement("button");
       bQueue.type = "button";
       bQueue.className = "agy-steer-btn";
       bQueue.setAttribute("data-mode", "WHEN_IDLE");
-      bQueue.textContent = T("В очередь", "Queue");
+      bQueue.textContent = T("队列", "Queue");
       var bSteer = document.createElement("button");
       bSteer.type = "button";
       bSteer.className = "agy-steer-btn";
       bSteer.setAttribute("data-mode", "NEXT_INVOCATION");
-      bSteer.textContent = T("Направить сразу", "Steer now");
+      bSteer.textContent = T("立即发送", "Steer now");
       [bQueue, bSteer].forEach(function (b) {
         b.addEventListener("click", function (ev) {
           ev.preventDefault();

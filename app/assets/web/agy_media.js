@@ -16,7 +16,7 @@
   }
 
   var CSS = [
-    '/* Скрытие битых картинок видео-вложений в поле ввода и в сообщениях чата */',
+    '/* 在输入字段和聊天消息中隐藏视频附件的损坏图像 */',
     '[data-testid="input-attachment"] img[alt*="video" i],',
     '[data-testid="input-attachment"] img[alt*="Video" i],',
     '[data-testid="input-attachment-open"][aria-label*="video" i] img,',

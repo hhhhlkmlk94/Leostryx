@@ -45,8 +45,8 @@
 }
 @keyframes agy-usage-spin { to { transform: rotate(360deg); } }
 
-/* Russian does not use Title Case: Tailwind `capitalize` turns "По умолчанию"
-   into "По Умолчанию". Only text-transform, only for the Russian UI. */
+/* Russian does not use Title Case: Tailwind `capitalize` turns "默认深色"
+   into "默认". Only text-transform, only for the Russian UI. */
 html[data-agy-language="ru"] .capitalize {
   text-transform: none !important;
 }
@@ -2533,20 +2533,20 @@ html.theme-oled [data-testid="bottom-sheet"] [data-testid="in-tab-sidebar-overla
   transition: none !important;
 }
 
-/* Command Palette ("Открыть файл" / "Search files...") must render ABOVE the
+/* Command Palette ("查看文件" / "Search files...") must render ABOVE the
    aux-pane drawer (z-index 6000) instead of behind it in chat. */
 .fixed:has(input[placeholder*="Search"]),
-.fixed:has(input[placeholder*="Поиск"]),
+.fixed:has(input[placeholder*="搜索中"]),
 [class*="z-"]:has(> div input[placeholder*="Search"]),
-[class*="z-"]:has(> div input[placeholder*="Поиск"]),
+[class*="z-"]:has(> div input[placeholder*="搜索中"]),
 [role="dialog"]:has(input[placeholder*="Search"]),
-[role="dialog"]:has(input[placeholder*="Поиск"]),
+[role="dialog"]:has(input[placeholder*="搜索中"]),
 [data-radix-dialog-content]:has(input[placeholder*="Search"]),
-[data-radix-dialog-content]:has(input[placeholder*="Поиск"]) {
+[data-radix-dialog-content]:has(input[placeholder*="搜索中"]) {
   z-index: 6500 !important;
 }
 [data-base-ui-inert]:has(+ [role="dialog"] input[placeholder*="Search"]),
-[data-base-ui-inert]:has(+ [role="dialog"] input[placeholder*="Поиск"]) {
+[data-base-ui-inert]:has(+ [role="dialog"] input[placeholder*="搜索中"]) {
   z-index: 6499 !important;
 }
 

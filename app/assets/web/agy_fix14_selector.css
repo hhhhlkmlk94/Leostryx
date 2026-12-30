@@ -103,9 +103,9 @@
    п.11 / fix16 п.3: thinking-mode submenu header.
    The mobile submenu view renders a sticky header (back chevron +
    TK title = model name) and the effort list below repeats its own
-   "Режим мышления" header. provider_model_groups.js retitles the
+   "思考模式" header. provider_model_groups.js retitles the
    sticky header to the thinking label and tags both elements; the
-   duplicate inner header is hidden, leaving only "‹ Режим мышления".
+   duplicate inner header is hidden, leaving only "‹ 思考模式".
    fix16: the fix14 transparent rule never painted — adapt.css 18f
    ([data-testid="bottom-sheet"] div.sticky.top-0.z-10, specificity
    0-4-1) and 19e set background:var(--background) !important on

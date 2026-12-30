@@ -28,7 +28,7 @@
     if (!col) return;
     col.classList.add("agy-fix14-general");
     if (!col.querySelector(".agy-fix14-sec-head")) {
-      var h = heading(ru() ? "Безопасность и разрешения" : "Security & permissions", "agy-fix14-sec-head");
+      var h = heading(ru() ? "安全与权限" : "Security & permissions", "agy-fix14-sec-head");
       col.insertBefore(h, perm);
     }
     /* BU container = sibling holding the section headings */
@@ -43,7 +43,7 @@
     var sound = document.getElementById("notifications-sound");
     var a11y = document.getElementById("accessibility");
     if (notif && !bu.querySelector(".agy-fix14-notif-head")) {
-      var nh = heading(ru() ? "Уведомления" : "Notifications", "agy-fix14-notif-head");
+      var nh = heading(ru() ? "通知" : "Notifications", "agy-fix14-notif-head");
       var sec = sectionOf(notif);
       if (sec) bu.insertBefore(nh, sec);
     }
@@ -51,16 +51,16 @@
       var ssec = sectionOf(sound);
       var fun = document.createElement("div");
       fun.className = "agy-fun-done-host agy-fix14-fun";
-      var langHead = heading(ru() ? "Язык" : "Language", "agy-fix14-lang-head");
+      var langHead = heading(ru() ? "语言" : "Language", "agy-fix14-lang-head");
       var card = document.createElement("div");
       card.className = "agy-fix14-lang agy-card";
       var row = document.createElement("div");
       row.className = "agy-fix14-lang-row";
       var label = document.createElement("span");
-      label.textContent = ru() ? "Язык интерфейса" : "Interface Language";
+      label.textContent = ru() ? "界面语言" : "Interface Language";
       var sel = document.createElement("select");
       sel.className = "agy-fix14-lang-select";
-      [["auto", "Auto"], ["ru", "Русский"], ["en", "English"]].forEach(function (o) {
+      [["auto", "Auto"], ["zh", "简体中文"], ["en", "English"]].forEach(function (o) {
         var op = document.createElement("option");
         op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
       });
@@ -88,7 +88,7 @@
         var t = (heads[j].textContent || "").trim();
         if (/Поле ввода|Input/i.test(t)) {
           var isec = sectionOf(heads[j]);
-          if (isec) bu.insertBefore(heading(ru() ? "Ввод и голос" : "Input & voice", "agy-fix14-input-head"), isec);
+          if (isec) bu.insertBefore(heading(ru() ? "输入与语音" : "Input & voice", "agy-fix14-input-head"), isec);
           break;
         }
       }
@@ -102,7 +102,7 @@
     var spans = host.querySelectorAll("span");
     for (var i = 0; i < spans.length; i++) {
       var t = (spans[i].textContent || "").trim();
-      if (t === "Язык интерфейса" || t === "Interface Language") {
+      if (t === "界面语言" || t === "Interface Language") {
         var row = spans[i].parentElement;
         if (row && row !== host) row.style.setProperty("display", "none", "important");
       }

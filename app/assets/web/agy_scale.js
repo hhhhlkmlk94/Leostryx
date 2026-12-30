@@ -13,10 +13,10 @@
   function isRu() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (_) {}
-    return /^ru\b/i.test(navigator.language || "");
+    return !/^en\b/i.test(navigator.language || "");
   }
   function T(r, e) { return isRu() ? r : e; }
 
@@ -73,7 +73,7 @@
 
     var title = document.createElement("div");
     title.style.cssText = "font-size:14px;font-weight:600;";
-    title.textContent = T("Масштаб интерфейса", "Interface scale");
+    title.textContent = T("接口尺寸", "Interface scale");
 
     var valBadge = document.createElement("span");
     valBadge.style.cssText =
@@ -87,7 +87,7 @@
     var desc = document.createElement("div");
     desc.style.cssText = "font-size:12px;opacity:.75;margin-bottom:10px;";
     desc.textContent = T(
-      "Масштабирует текст и отступы интерфейса (75%–130%). Применяется сразу.",
+      "缩放文本和界面填充 (75%–130%)。立即申请。",
       "Scales UI typography and spacing (75%–130%). Applies immediately."
     );
 
@@ -115,7 +115,7 @@
     [85, 95, 100, 110, 120].forEach(function (p) {
       var b = document.createElement("button");
       b.type = "button";
-      b.textContent = p === 100 ? T("100% (по умолч.)", "100% (default)") : (p + "%");
+      b.textContent = p === 100 ? T("100%（默认）", "100% (default)") : (p + "%");
       b.style.cssText =
         "font-size:12px;padding:4px 10px;border-radius:8px;cursor:pointer;" +
         "border:1px solid var(--border, rgba(148,163,184,.28));" +

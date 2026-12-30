@@ -55,7 +55,7 @@
   }
 
   var THINKING_TEXTS = {
-    'Режим мышления': 1, 'Уровень рассуждений': 1,
+    '思考模式': 1, '推理强度': 1,
     'Reasoning effort': 1, 'Thinking': 1, 'Thinking mode': 1
   };
 
@@ -158,7 +158,7 @@
       if (!span) continue;
       var innerSpan = inner.querySelector('span');
       var label = ((innerSpan ? innerSpan.textContent : inner.textContent) || '').trim();
-      if (!THINKING_TEXTS[label]) label = 'Режим мышления';
+      if (!THINKING_TEXTS[label]) label = '思考模式';
       if (span.textContent !== label) span.textContent = label;
       if (header.getAttribute('data-agy-thinking-header') !== '1') {
         header.setAttribute('data-agy-thinking-header', '1');

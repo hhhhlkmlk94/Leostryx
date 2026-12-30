@@ -42,16 +42,16 @@
   function ru() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function")
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
     } catch (e) {}
     try {
       var ov = localStorage.getItem("agy_locale_override");
-      if (ov === "ru") return true;
+      if (ov === "zh") return true;
       if (ov === "en") return false;
     } catch (e) {}
     try {
       var lang = document.documentElement.getAttribute("lang") || "";
-      if (/^ru\b/i.test(lang)) return true;
+      if (!/^en\b/i.test(lang)) return true;
       if (/^en\b/i.test(lang)) return false;
     } catch (e) {}
     return true; /* канон приложения — русский по умолчанию (как fix15) */
@@ -226,35 +226,35 @@
     ctx = ctx || {};
     switch (kind) {
       case "empty": return {
-        title: T("Модель вернула пустой ответ", "The model returned an empty response"),
-        body: T("Ход завершился без текста и без вызовов инструментов (empty_model_output). Это сбой на стороне модели, а не вашей задачи. Повторите запрос или смените модель.",
+        title: T("模型返回了空响应", "The model returned an empty response"),
+        body: T("本轮结束时既无文本也无工具调用（empty_model_output）。这是模型侧的故障，而非您的任务问题。请重试请求或更换模型。",
                 "The turn ended with no text and no tool calls (empty_model_output). This is a model-side failure, not your task. Retry the request or switch the model."),
         actions: ["retry", "model"]
       };
       case "search": return {
-        title: T("Поиск search_web недоступен для этого ключа", "search_web is unavailable for this key"),
-        body: T("Сервер ответил 404 «Model unavailable for this key»: модель поиска не подключена к вашему ключу/тарифу. Само объявление тула чинится в ядре/на сервере, из приложения — никак. Обход: попросите агента искать через exa или agy-browser.",
+        title: T("该密钥无法使用 search_web 搜索", "search_web is unavailable for this key"),
+        body: T("服务器返回 404「Model unavailable for this key」：搜索模型未接入您的密钥/套餐。工具声明本身需在核心/服务端修复，从应用侧无能为力。变通办法：请智能体改用 exa 或 agy-browser 搜索。",
                 "The server replied 404 “Model unavailable for this key”: the search model is not enabled for your key/plan. The tool declaration itself is fixed in the core/server, not from the app. Workaround: ask the agent to search via exa or agy-browser."),
         actions: ["exa", "model"]
       };
       case "restart": return {
-        title: T("Субагенты остановлены перезапуском сервера", "Subagents stopped due to a server restart"),
-        body: T("Сервер перезапустился, и все запущенные субагенты были остановлены. Их работа не продолжится сама — авто-восстановление из приложения недоступно. Перезапустите задачу: агент подхватит контекст чата, но субагентов запустит заново.",
+        title: T("子智能体因服务器重启而停止", "Subagents stopped due to a server restart"),
+        body: T("服务器已重启，所有正在运行的子智能体已被停止。它们的工作不会自行继续 — 应用内无法自动恢复。请重新启动任务：智能体会接着聊天上下文，但子智能体会重新启动。",
                 "The server restarted and all running subagents were stopped. Their work will not resume on its own — auto-recovery is not available from the app. Restart the task: the agent keeps the chat context but will spawn subagents anew."),
         actions: ["restartTask"]
       };
       case "schedule": return {
-        title: T("Конфликт досрочного завершения расписания", "Schedule early-termination conflict"),
-        body: T("«Conflicting early termination»: задача расписания уже завершена или её досрочная остановка конфликтует с текущим состоянием. Не создавайте дубль — попросите агента проверить список расписаний и статус этой задачи, затем отменить или пересоздать её осознанно.",
+        title: T("定时任务提前终止冲突", "Schedule early-termination conflict"),
+        body: T("“Conflicting early termination”：定时任务已完成，或其提前终止与当前状态冲突。请勿重复创建 — 让智能体检查定时任务列表和该任务状态，然后再有意识地取消或重建它。",
                 "“Conflicting early termination”: the scheduled task has already finished, or stopping it early conflicts with its current state. Do not create a duplicate — ask the agent to check the schedule list and this task's status, then cancel or recreate it deliberately."),
         actions: ["scheduleCheck"]
       };
       case "binary": return {
-        title: T("Файл сохранён, но модель его не читает", "File saved, but the model cannot read it"),
+        title: T("文件已保存，但模型无法读取它", "File saved, but the model cannot read it"),
         body: (ctx.path
-          ? T("Бинарный файл не поддерживается моделью напрямую — она не видит его содержимое. Файл на месте: ", "A binary file is not supported by the model directly — it cannot see its contents. The file is here: ") + ctx.path + ". " +
-            T("Попросите агента обработать его инструментами (терминал, расшифровка, распаковка), а не вложением в чат.", "Ask the agent to process it with tools (terminal, decryption, unpacking) instead of as a chat attachment.")
-          : T("Бинарный файл не поддерживается моделью напрямую — она не видит его содержимое. Путь файла в интерфейсе не виден; проверьте папку загрузок/вложений. Попросите агента обработать файл инструментами (терминал, расшифровка, распаковка), а не вложением в чат.",
+          ? T("模型无法直接读取二进制文件 — 它看不到文件内容。文件仍在： ", "A binary file is not supported by the model directly — it cannot see its contents. The file is here: ") + ctx.path + ". " +
+            T("请让智能体用工具（终端、解码、解包）处理它，而不是作为聊天附件发送。", "Ask the agent to process it with tools (terminal, decryption, unpacking) instead of as a chat attachment.")
+          : T("模型无法直接读取二进制文件 — 它看不到文件内容。界面中看不到文件路径；请查看下载/附件文件夹。请让智能体用工具（终端、解码、解包）处理该文件，而不是作为聊天附件发送。",
               "A binary file is not supported by the model directly — it cannot see its contents. The file path is not visible in the UI; check your downloads/attachments folder. Ask the agent to process it with tools (terminal, decryption, unpacking) instead of as a chat attachment.")),
         actions: ctx.path ? ["copyPath", "binaryAsk"] : ["binaryAsk"]
       };
@@ -263,13 +263,13 @@
   }
 
   var ACTION_LABEL = {
-    retry: function () { return T("Повторить", "Retry"); },
-    model: function () { return T("Сменить модель", "Switch model"); },
-    exa: function () { return T("Попросить через exa", "Ask via exa"); },
-    restartTask: function () { return T("Перезапустить задачу", "Restart the task"); },
-    scheduleCheck: function () { return T("Проверить расписания", "Check schedules"); },
-    copyPath: function () { return T("Скопировать путь", "Copy path"); },
-    binaryAsk: function () { return T("Попросить обработать файл", "Ask to process the file"); }
+    retry: function () { return T("再试一次", "Retry"); },
+    model: function () { return T("更换模型", "Switch model"); },
+    exa: function () { return T("通过 exa 请求", "Ask via exa"); },
+    restartTask: function () { return T("重新启动任务", "Restart the task"); },
+    scheduleCheck: function () { return T("检查定时任务", "Check schedules"); },
+    copyPath: function () { return T("复制路径", "Copy path"); },
+    binaryAsk: function () { return T("请智能体处理文件", "Ask to process the file"); }
   };
 
   function runAction(action, card, hintEl, ctx) {
@@ -277,46 +277,46 @@
     if (action === "retry") {
       var btn = findRetryButton();
       if (btn) { btn.click(); dismiss(card); return; }
-      var r = focusComposer(T("Продолжи с того места, где остановился. Предыдущий ответ был пустым.",
+      var r = focusComposer(T("从上次中断处继续。上一条回复为空。",
                               "Continue from where you stopped. The previous response was empty."));
       hint(r === "prefilled"
-        ? T("Кнопки повтора в интерфейсе нет — текст подставлен в поле ввода, нажмите отправку.",
+        ? T("界面中没有重试按钮 — 文本已填入输入框，请点击发送。",
             "There is no retry button in the UI — the text is in the input box, press send.")
-        : T("Кнопки повтора в интерфейсе нет — отправьте сообщение ещё раз из поля ввода.",
+        : T("界面中没有重试按钮 — 请在输入框中重新发送消息。",
             "There is no retry button in the UI — send the message again from the input box."));
       return;
     }
     if (action === "model") {
       var trig = findModelTrigger();
       if (trig) { trig.click(); return; }
-      hint(T("Селектор модели сейчас не виден на экране — откройте его в поле ввода чата.",
+      hint(T("当前屏幕上看不到模型选择器 — 请在聊天输入框中打开它。",
              "The model selector is not visible on screen right now — open it in the chat input area."));
       return;
     }
     if (action === "exa") {
-      var r2 = focusComposer(T("Не используй search_web (он недоступен для этого ключа) — ищи через exa или agy-browser и продолжи задачу.",
+      var r2 = focusComposer(T("不要使用 search_web（该密钥不可用）— 请改用 exa 或 agy-browser 搜索并继续任务。",
                                "Do not use search_web (unavailable for this key) — search via exa or agy-browser and continue the task."));
       hint(r2 === "prefilled"
-        ? T("Текст подставлен в поле ввода — нажмите отправку.", "The text is in the input box — press send.")
-        : T("Напишите агенту в поле ввода, чтобы искал через exa / agy-browser.",
+        ? T("文本已填入输入框 — 请点击发送。", "The text is in the input box — press send.")
+        : T("请在输入框中告知智能体改用 exa / agy-browser 搜索。",
             "Tell the agent in the input box to search via exa / agy-browser."));
       return;
     }
     if (action === "restartTask") {
-      var r3 = focusComposer(T("Сервер перезапускался и субагенты были остановлены. Перезапусти задачу с текущего места: проверь, что уже сделано, и продолжи.",
+      var r3 = focusComposer(T("服务器曾重启，子智能体已被停止。请从当前位置重新启动任务：检查已完成的部分并继续。",
                                "The server restarted and subagents were stopped. Restart the task from the current point: check what is already done and continue."));
       hint(r3 === "prefilled"
-        ? T("Текст подставлен в поле ввода — нажмите отправку.", "The text is in the input box — press send.")
-        : T("Напишите агенту в поле ввода, чтобы перезапустил задачу.",
+        ? T("文本已填入输入框 — 请点击发送。", "The text is in the input box — press send.")
+        : T("请在输入框中告知智能体重新启动任务。",
             "Tell the agent in the input box to restart the task."));
       return;
     }
     if (action === "scheduleCheck") {
-      var r4 = focusComposer(T("Проверь список расписаний и статус задачи, по которой был конфликт досрочного завершения (conflicting early termination). Дубль не создавай — сначала покажи, что с ней сейчас.",
+      var r4 = focusComposer(T("请检查定时任务列表以及发生提前终止冲突（conflicting early termination）的任务状态。不要重复创建 — 先说明它当前的情况。",
                                "Check the schedule list and the status of the task that hit the conflicting early termination. Do not create a duplicate — first show its current state."));
       hint(r4 === "prefilled"
-        ? T("Текст подставлен в поле ввода — нажмите отправку.", "The text is in the input box — press send.")
-        : T("Напишите агенту в поле ввода, чтобы проверил расписания.",
+        ? T("文本已填入输入框 — 请点击发送。", "The text is in the input box — press send.")
+        : T("请在输入框中告知智能体检查定时任务列表。",
             "Tell the agent in the input box to check the schedules."));
       return;
     }
@@ -339,18 +339,18 @@
           ta.remove();
         } catch (e) {}
       }
-      hint(ok ? T("Путь скопирован.", "Path copied.")
-              : T("Не удалось скопировать — путь указан в тексте карточки.",
+      hint(ok ? T("路径已被复制。", "Path copied.")
+              : T("复制失败 — 路径已在卡片文本中给出。",
                   "Copy failed — the path is in the card text."));
       return;
     }
     if (action === "binaryAsk") {
       var p = ctx && ctx.path ? " " + ctx.path : "";
-      var r5 = focusComposer(T("Обработай бинарный файл инструментами (терминал/расшифровка/распаковка), модель его напрямую не читает:" + p,
+      var r5 = focusComposer(T("请用工具（终端/解码/解包）处理该二进制文件，模型无法直接读取它：" + p,
                                "Process the binary file with tools (terminal/decryption/unpacking); the model cannot read it directly:" + p));
       hint(r5 === "prefilled"
-        ? T("Текст подставлен в поле ввода — нажмите отправку.", "The text is in the input box — press send.")
-        : T("Напишите агенту в поле ввода, чтобы обработал файл инструментами.",
+        ? T("文本已填入输入框 — 请点击发送。", "The text is in the input box — press send.")
+        : T("请在输入框中告知智能体用工具处理该文件。",
             "Tell the agent in the input box to process the file with tools."));
     }
   }
@@ -386,7 +386,7 @@
     close.type = "button";
     close.className = "agy-fix18-close";
     close.textContent = "✕";
-    close.setAttribute("aria-label", T("Закрыть", "Close"));
+    close.setAttribute("aria-label", T("忽略", "Close"));
     close.addEventListener("click", function () { dismiss(card); });
     head.appendChild(dot); head.appendChild(title); head.appendChild(close);
 
@@ -554,7 +554,7 @@
       shown: diag.shown, kinds: diag.kinds, lastKind: diag.lastKind,
       silentTurns: diag.silentTurns, seen: Object.keys(seen).length,
       retryButton: !!findRetryButton(), modelTrigger: !!findModelTrigger(),
-      composer: !!composerEl(), lang: ru() ? "ru" : "en"
+      composer: !!composerEl(), lang: ru() ? "zh" : "en"
     };
   };
   window.__agyFix18Test = function (kind) {

@@ -3,17 +3,17 @@
 
   const storageKey = "leostryx.remoteControl.profiles.v1";
   const profileLimit = 20;
-  const ru = () => (window.__agyI18n?.getLanguage?.() || navigator.language).toLowerCase().startsWith("ru");
+  const ru = () => !String(window.__agyI18n?.getLanguage?.() || navigator.language || "").toLowerCase().startsWith("en");
   const t = (russian, english) => ru() ? russian : english;
   let activeMount;
 
   const strings = {
-    unset: () => t("Сервер не выбран", "No server selected"),
-    newServer: () => t("Добавить сервер", "Add server"),
-    choose: () => t("Выбрать сервер", "Choose server"),
-    disconnected: () => t("Не подключён", "Disconnected"),
-    offline: () => t("Подключение к серверу пока недоступно в этой сборке.", "Server connections are unavailable in this build."),
-    selectAfter: () => t("Доступно после подключения", "Available after connecting")
+    unset: () => t("未选择服务器", "No server selected"),
+    newServer: () => t("添加服务器", "Add server"),
+    choose: () => t("选择服务器", "Choose server"),
+    disconnected: () => t("未连接", "Disconnected"),
+    offline: () => t("在此版本中尚无法连接到服务器。", "Server connections are unavailable in this build."),
+    selectAfter: () => t("连接后可用", "Available after connecting")
   };
 
   function node(tag, text, className) {
@@ -40,7 +40,7 @@
 
   function profileFrom(raw) {
     const name = (raw.name || "").trim();
-    if (!name || name.length > 60) throw new Error(t("Укажи название сервера.", "Enter a server name."));
+    if (!name || name.length > 60) throw new Error(t("输入服务器名称。", "Enter a server name."));
     if (raw.transport === "t3") {
       const input = (raw.endpoint || "").trim();
       try {
@@ -49,23 +49,23 @@
             input.includes("?") || input.includes("#") || /[\s\\]/.test(input) || url.pathname !== "/") throw new Error();
         return {name, transport: "t3", endpoint: url.origin};
       } catch {
-        throw new Error(t("Укажи HTTPS-адрес сервера без пути, ссылки сопряжения и данных входа.", "Enter the server HTTPS address without a path, pairing link or sign-in details."));
+        throw new Error(t("指定 HTTPS 服务器地址，不带路径、配对链接和登录信息。", "Enter the server HTTPS address without a path, pairing link or sign-in details."));
       }
     }
     const port = Number(raw.port);
     const user = (raw.user || "").trim();
     if (!/^[a-zA-Z0-9_.-]{1,64}$/.test(user) || user.startsWith("-")) {
-      throw new Error(t("Укажи имя пользователя SSH.", "Enter the SSH username."));
+      throw new Error(t("提供您的 SSH 用户名。", "Enter the SSH username."));
     }
     if (!/^\d{1,5}$/.test(String(raw.port)) || !Number.isInteger(port) || port < 1 || port > 65535) {
-      throw new Error(t("Порт SSH должен быть от 1 до 65535.", "SSH port must be between 1 and 65535."));
+      throw new Error(t("SSH 端口必须介于 1 和 65535 之间。", "SSH port must be between 1 and 65535."));
     }
     try {
       const host = (raw.host || "").trim();
       if (host.length > 253) throw new Error();
       return {name, transport: "ssh", host: sshHost(host), port, user};
     } catch {
-      throw new Error(t("Укажи домен или IP-адрес сервера без пути.", "Enter the server hostname or IP address without a path."));
+      throw new Error(t("指定服务器的域或 IP 地址，不带路径。", "Enter the server hostname or IP address without a path."));
     }
   }
 
@@ -95,7 +95,7 @@
     let state;
     try { state = load(); }
     catch {
-      root.append(node("p", t("Не удалось открыть сохранённые профили.", "Saved profiles could not be opened."), "agy-rc-error"));
+      root.append(node("p", t("无法打开保存的配置文件。", "Saved profiles could not be opened."), "agy-rc-error"));
       return;
     }
 
@@ -206,9 +206,9 @@
         const cp = document.createElement("button");
         cp.type = "button";
         cp.className = "agy-pc-fv-btn";
-        cp.textContent = t("Копировать", "Copy");
+        cp.textContent = t("复制", "Copy");
         cp.addEventListener("click", () => {
-          try { navigator.clipboard.writeText(content); cp.textContent = t("Скопировано", "Copied"); setTimeout(() => { cp.textContent = t("Копировать", "Copy"); }, 1200); } catch {}
+          try { navigator.clipboard.writeText(content); cp.textContent = t("已复制", "Copied"); setTimeout(() => { cp.textContent = t("复制", "Copy"); }, 1200); } catch {}
         });
         acts.append(cp);
       }
@@ -224,11 +224,11 @@
       if (isBinary) {
         const p = document.createElement("p");
         const kb = sizeBytes ? " · " + Math.max(1, Math.round(sizeBytes / 1024)) + " KB" : "";
-        p.textContent = t("Бинарный файл (", "Binary file (") + (mime || "application/octet-stream") + kb + t(") — текстовый предпросмотр недоступен.", ") — text preview unavailable.");
+        p.textContent = t("二进制文件（", "Binary file (") + (mime || "application/octet-stream") + kb + t("）— 无法进行文本预览。", ") — text preview unavailable.");
         body.append(p);
       } else {
         const pre = document.createElement("pre");
-        pre.textContent = content || t("(пустой файл)", "(empty file)");
+        pre.textContent = content || t("（空文件）", "(empty file)");
         body.append(pre);
       }
       box.append(head, body);
@@ -272,15 +272,15 @@
 
     function demoError(problem) {
       const messages = {
-        DEMO_STORAGE_LIMIT: t("Память демочата заполнена.", "The demo chat storage is full."),
-        DEMO_SESSION_LIMIT: t("Достигнут лимит демосессий.", "Demo session limit reached."),
-        DEMO_TURN_LIMIT: t("В этой демосессии заполнена история. Открой новую сессию.", "This demo session is full. Start a new session."),
-        SESSION_BUSY: t("Агент уже выполняет задачу.", "The agent is already working."),
-        APPROVAL_EXPIRED: t("Подтверждение больше недоступно.", "This approval is no longer available."),
-        HISTORY_GAP: t("Не удалось восстановить историю демосессии.", "The demo session could not be restored.")
+        DEMO_STORAGE_LIMIT: t("演示聊天内存已满。", "The demo chat storage is full."),
+        DEMO_SESSION_LIMIT: t("已达到演示会话限制。", "Demo session limit reached."),
+        DEMO_TURN_LIMIT: t("这个演示充满了历史。打开一个新会话。", "This demo session is full. Start a new session."),
+        SESSION_BUSY: t("智能体已经在执行任务。", "The agent is already working."),
+        APPROVAL_EXPIRED: t("确认不再可用。", "This approval is no longer available."),
+        HISTORY_GAP: t("无法恢复演示会话的历史记录。", "The demo session could not be restored.")
       };
       return Object.hasOwn(messages, problem.message) ? messages[problem.message]
-        : t("Не удалось сохранить изменения демосессии.", "Demo session changes could not be saved.");
+        : t("无法保存演示会话更改。", "Demo session changes could not be saved.");
     }
 
     function enterDemo() {
@@ -427,21 +427,21 @@
       const draftKey = demo.session || `new:${demo.project}:${demo.agent}`;
       const provider = service.agents.find(agent => agent.id === demo.agent);
       const labels = {
-        inspect: t("Анализ проекта", "Project analysis"),
-        logs: t("Чтение журнала", "Reading logs"),
-        tests: t("Запуск тестов", "Running tests")
+        inspect: t("项目分析", "Project analysis"),
+        logs: t("读一本杂志", "Reading logs"),
+        tests: t("运行测试", "Running tests")
       };
       const header = node("header", undefined, "agy-rc-header");
-      header.append(heading(t("Удалённое управление", "Remote Control")), button(t("Выход из демо", "Exit demo"), () => {
+      header.append(heading(t("遥控", "Remote Control")), button(t("退出演示", "Exit demo"), () => {
         demo.open = false;
         open("chat");
       }));
       const session = node("section", undefined, "agy-rc-card agy-rc-session");
       const server = node("div", undefined, "agy-rc-server");
       const identity = node("div", undefined, "agy-rc-server-name");
-      identity.append(node("strong", t("Демосервер", "Demo server")),
-        node("small", t("Локальный пример · без VPS", "Local demo · no VPS")));
-      const badge = node("span", demo.connected ? t("Демо", "Demo") : strings.disconnected(), "agy-rc-status");
+      identity.append(node("strong", t("演示服务器", "Demo server")),
+        node("small", t("本地示例 · 无 VPS", "Local demo · no VPS")));
+      const badge = node("span", demo.connected ? t("演示", "Demo") : strings.disconnected(), "agy-rc-status");
       server.append(identity, badge);
       const fields = node("div", undefined, "agy-rc-fields");
       function picker(label, options, selected, onChange) {
@@ -460,27 +460,27 @@
         fields.append(wrapper);
         return control;
       }
-      picker(t("Проект", "Project"), service.projects, demo.project, project => demoChoice(project, demo.agent, null));
-      picker(t("Агент", "Agent"), service.agents.map(agent => ({id: agent.id, name: agent.name + " · " + agent.model})),
+      picker(t("项目", "Project"), service.projects, demo.project, project => demoChoice(project, demo.agent, null));
+      picker(t("智能体", "Agent"), service.agents.map(agent => ({id: agent.id, name: agent.name + " · " + agent.model})),
         demo.agent, agent => demoChoice(demo.project, agent, null));
       function sessions() {
-        return [{id: "", name: t("Новая сессия", "New session")}, ...service.list(demo.project, demo.agent)
-          .map(item => ({id: item.id, name: item.title || t("Сессия без названия", "Untitled session")}))];
+        return [{id: "", name: t("新会话", "New session")}, ...service.list(demo.project, demo.agent)
+          .map(item => ({id: item.id, name: item.title || t("没有标题的会话", "Untitled session")}))];
       }
-      picker(t("Сессия", "Session"), sessions(), demo.session,
+      picker(t("会议", "Session"), sessions(), demo.session,
         id => demoChoice(demo.project, demo.agent, id || null));
       session.append(server, fields);
 
       const info = node("div", undefined, "agy-rc-demo-info");
       info.append(node("span", demo.connected
-        ? t("Действия и ответы в демо имитируются.", "Actions and replies are simulated.")
-        : t("Связь прервана. Вернись в демо, чтобы получить пропущенные события.", "Disconnected. Reconnect to replay missed events.")),
-        button(demo.connected ? t("Имитировать обрыв", "Simulate disconnect") : t("Переподключиться", "Reconnect"), () => {
+        ? t("演示中的操作和响应是模拟的。", "Actions and replies are simulated.")
+        : t("连接已中断。返回演示以获取丢失的事件。", "Disconnected. Reconnect to replay missed events.")),
+        button(demo.connected ? t("模拟休息", "Simulate disconnect") : t("重新连接", "Reconnect"), () => {
           demo.connected = !demo.connected;
           render();
         }));
       const conversation = node("section", undefined, "agy-rc-demo-conversation");
-      conversation.setAttribute("aria-label", t("История сообщений", "Message history"));
+      conversation.setAttribute("aria-label", t("消息记录", "Message history"));
       const status = node("p", undefined, "agy-rc-muted agy-rc-demo-status");
       status.setAttribute("role","status");
       const error = errorBox();
@@ -488,13 +488,13 @@
       const input = node("textarea");
       input.rows = 2;
       input.maxLength = 10000;
-      input.placeholder = t("Сообщение агенту…", "Message the agent…");
+      input.placeholder = t("给智能体留言...", "Message the agent…");
       input.setAttribute("aria-label", input.placeholder);
       input.value = demo.drafts.get(draftKey) || "";
-      const send = node("button", t("Отправить", "Send"), "agy-rc-button agy-rc-primary");
+      const send = node("button", t("发送", "Send"), "agy-rc-button agy-rc-primary");
       send.type = "submit";
       send.disabled = true;
-      const stop = button(t("Остановить", "Stop"), () => run(() => service.stop(demo.session, demo.view.active.id)));
+      const stop = button(t("停止", "Stop"), () => run(() => service.stop(demo.session, demo.view.active.id)));
       stop.hidden = true;
       composer.append(input, send, stop);
 
@@ -504,23 +504,23 @@
         stop.hidden = !active;
         stop.disabled = !demo.connected;
         input.readOnly = !demo.connected;
-        const terminal = {completed: t("Задача завершена · демо", "Task completed · demo"),
-          interrupted: t("Задача остановлена · демо", "Task stopped · demo"), failed: t("Задача завершилась ошибкой · демо", "Task failed · demo")};
-        const nextStatus = !demo.connected ? t("Демосеанс отключён", "Demo connection offline") : active
-          ? (active.status === "waiting_for_approval" ? t("Ожидает подтверждения", "Waiting for approval") :
-             t("Агент работает · демо", "Agent working · demo")) + " · " + clock(Date.now() - active.startedAt)
-          : terminal[demo.view?.last?.status] || t("Демо готово", "Demo ready");
+        const terminal = {completed: t("任务完成演示", "Task completed · demo"),
+          interrupted: t("任务停止·演示", "Task stopped · demo"), failed: t("任务失败并出现错误演示", "Task failed · demo")};
+        const nextStatus = !demo.connected ? t("演示会话已禁用", "Demo connection offline") : active
+          ? (active.status === "waiting_for_approval" ? t("等待确认", "Waiting for approval") :
+             t("智能体运行演示", "Agent working · demo")) + " · " + clock(Date.now() - active.startedAt)
+          : terminal[demo.view?.last?.status] || t("演示准备就绪", "Demo ready");
         if (status.textContent !== nextStatus) status.textContent = nextStatus;
       }
 
       function availableText(entry) {
-        if (entry.status === "completed") return t("Готово", "Completed");
-        if (entry.status === "running") return t("В работе", "Running");
-        if (entry.status === "approved") return t("Разрешено", "Approved");
-        if (entry.status === "denied") return t("Отклонено", "Denied");
-        if (entry.status === "expired") return t("Запрос истёк", "Request expired");
-        if (entry.status === "failed") return t("Ошибка", "Failed");
-        return t("Остановлено", "Stopped");
+        if (entry.status === "completed") return t("就绪", "Completed");
+        if (entry.status === "running") return t("进行中", "Running");
+        if (entry.status === "approved") return t("允许", "Approved");
+        if (entry.status === "denied") return t("已拒绝", "Denied");
+        if (entry.status === "expired") return t("请求已过期", "Request expired");
+        if (entry.status === "failed") return t("出错", "Failed");
+        return t("已停止", "Stopped");
       }
 
       const rendered = new Map();
@@ -541,7 +541,7 @@
             else safeMessage(value.text, body);
           };
         } else if (entry.kind === "tool") {
-          const name = node("strong", labels[entry.label] || entry.label || t("Инструмент", "Tool"));
+          const name = node("strong", labels[entry.label] || entry.label || t("工具", "Tool"));
           const result = node("small");
           article.append(name, result);
           update = value => {
@@ -549,11 +549,11 @@
             article.dataset.status = value.status;
           };
         } else {
-          article.append(node("strong", t("Подтверждение действия", "Action approval")),
-            node("p", t("Разрешить имитацию команды ", "Allow the simulated command ") + "npm test?"));
+          article.append(node("strong", t("动作确认", "Action approval")),
+            node("p", t("允许命令模仿", "Allow the simulated command ") + "npm test?"));
           const actions = node("div", undefined, "agy-rc-actions");
-          const deny = button(t("Отклонить", "Deny"), () => run(() => service.respond(demo.session, entry.id, false)));
-          const approve = button(t("Разрешить", "Allow"), () => run(() => service.respond(demo.session, entry.id, true)), "agy-rc-primary");
+          const deny = button(t("拒绝", "Deny"), () => run(() => service.respond(demo.session, entry.id, false)));
+          const approve = button(t("允许", "Allow"), () => run(() => service.respond(demo.session, entry.id, true)), "agy-rc-primary");
           actions.append(deny, approve);
           const result = node("small");
           article.append(actions, result);
@@ -561,7 +561,7 @@
             actions.hidden = value.status !== "pending";
             approve.disabled = deny.disabled = !demo.connected;
             result.textContent = value.status === "pending" && value.deadline
-              ? t("Действует до ", "Expires at ") + new Date(value.deadline).toLocaleTimeString()
+              ? t("有效期至", "Expires at ") + new Date(value.deadline).toLocaleTimeString()
               : availableText(value);
           };
         }
@@ -570,7 +570,7 @@
         return update;
       }
 
-      const empty = node("p", t("Напиши сообщение, чтобы увидеть ход работы агента.", "Send a message to see how the agent works."), "agy-rc-demo-empty");
+      const empty = node("p", t("写一条消息来查看智能体的工作进度。", "Send a message to see how the agent works."), "agy-rc-demo-empty");
       conversation.append(empty);
       function timeline() {
         const bottom = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 60;
@@ -662,7 +662,7 @@
       const reqId = "ra_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
       const timer = setTimeout(() => {
         authWaiters.delete(reqId);
-        resolve({ ok: false, code: "TIMEOUT", message: t("Время ожидания подтверждения истекло.", "Verification timed out.") });
+        resolve({ ok: false, code: "TIMEOUT", message: t("确认等待已超时。", "Verification timed out.") });
       }, 60000);
       authWaiters.set(reqId, {
         timer,
@@ -672,7 +672,7 @@
         }
       });
       try {
-        b.authenticate(reqId, t("Подтверждение Remote Control", "Verify Remote Control"), reason || t("Подтвердите личность перед подключением", "Verify your identity before connecting"));
+        b.authenticate(reqId, t("Remote Control 确认", "Verify Remote Control"), reason || t("连接前验证身份", "Verify your identity before connecting"));
       } catch (e) {
         clearTimeout(timer);
         authWaiters.delete(reqId);
@@ -910,7 +910,7 @@
         if (!item || !item.url) return null;
         return {
           id: item.id || ("pc_" + idx + "_" + String(item.at || 0)),
-          name: item.name || t("Компьютер", "Computer"),
+          name: item.name || t("电脑", "Computer"),
           url: item.url,
           token: item.token || "",
           pairedAt: item.pairedAt || item.at || Date.now(),
@@ -948,14 +948,14 @@
     const header = node("div", undefined, "agy-qr-head");
     const titleWrap = node("div", undefined, "agy-qr-titlewrap");
     titleWrap.append(
-      node("strong", t("Сканер QR-кода", "QR Scanner")),
-      node("small", t("ПК · SSH · Leostryx", "PC · SSH · Leostryx"), "agy-qr-sub")
+      node("strong", t("二维码扫描器", "QR Scanner")),
+      node("small", t("电脑 · SSH · Leostryx", "PC · SSH · Leostryx"), "agy-qr-sub")
     );
     const closeX = document.createElement("button");
     closeX.type = "button";
     closeX.className = "agy-qr-close";
     closeX.textContent = "✕";
-    closeX.setAttribute("aria-label", t("Закрыть", "Close"));
+    closeX.setAttribute("aria-label", t("忽略", "Close"));
     header.append(titleWrap, closeX);
 
     // Sleek camera viewfinder with corner brackets & animated scan line
@@ -977,14 +977,14 @@
     const cBR = node("i", undefined, "c br");
     const laser = node("div", undefined, "agy-qr-laser");
     reticle.append(cTL, cTR, cBL, cBR, laser);
-    const status = node("div", t("Подключаю камеру…", "Starting camera…"), "agy-qr-status");
+    const status = node("div", t("正在连接相机…", "Starting camera…"), "agy-qr-status");
     frame.append(video, reticle, status);
 
     const fileInput = document.createElement("input");
     fileInput.type = "file";
     fileInput.accept = "image/*";
     fileInput.style.display = "none";
-    const pickPhoto = button(t("🖼 Из фото", "🖼 Photo"), () => fileInput.click(), "agy-qr-secbtn");
+    const pickPhoto = button(t("🖼 来自照片", "🖼 Photo"), () => fileInput.click(), "agy-qr-secbtn");
     const manual = document.createElement("input");
     manual.type = "text";
     manual.inputMode = "url";
@@ -992,7 +992,7 @@
     manual.autocapitalize = "off";
     manual.spellcheck = false;
     manual.className = "agy-qr-input";
-    manual.placeholder = t("Вставьте leostryx://pair?… или URL", "Paste leostryx://pair?… or URL");
+    manual.placeholder = t("粘贴 leostryx://pair?… 或 URL", "Paste leostryx://pair?… or URL");
     const err = errorBox();
 
     let stream = null;
@@ -1024,13 +1024,13 @@
       const parsed = parseRemoteQrPayload(trimmed);
       if (!parsed) {
         showError(err, t(
-          "Не удалось распознать ссылку. Поддерживаются http/https, leostryx://pair?…, ssh://user@host:port и JSON.",
+          "无法识别链接。支持 http/https、leostryx://pair?…、ssh://user@host:port 和 JSON。",
           "Could not recognize link. Supported: http/https, leostryx://pair?…, ssh://user@host:port, and JSON."
         ));
         return false;
       }
       if (fromScanner) {
-        status.textContent = t("QR найден — подключаюсь…", "QR found — connecting…");
+        status.textContent = t("已找到 QR — 正在连接…", "QR found — connecting…");
       }
       let entry = null;
       if (parsed.kind === "companion") {
@@ -1038,7 +1038,7 @@
         const list = loadCompanionList().filter(x => String(x.url || "").replace(/\/+$/, "") !== String(parsed.url || "").replace(/\/+$/, ""));
         entry = {
           id: "pc_" + Date.now().toString(36),
-          name: parsed.name || t("Компьютер", "Computer"),
+          name: parsed.name || t("电脑", "Computer"),
           url: parsed.url,
           token: parsed.token || "",
           pairedAt: Date.now(),
@@ -1062,11 +1062,11 @@
       return true;
     }
 
-    const applyManual = button(t("Подключить", "Connect"), () => acceptPayload(manual.value), "agy-rc-primary agy-qr-pairbtn");
-    const pasteBtn = button(t("📋 Из буфера", "📋 Paste"), async () => {
+    const applyManual = button(t("连接", "Connect"), () => acceptPayload(manual.value), "agy-rc-primary agy-qr-pairbtn");
+    const pasteBtn = button(t("📋 来自剪贴板", "📋 Paste"), async () => {
       const txt = await readClipboardText();
       if (!txt) {
-        showError(err, t("Буфер обмена пуст или недоступен — вставьте ссылку вручную.", "Clipboard is empty or unavailable — paste the link manually."));
+        showError(err, t("剪贴板为空或不可用 — 请手动粘贴链接。", "Clipboard is empty or unavailable — paste the link manually."));
         return;
       }
       manual.value = txt;
@@ -1077,7 +1077,7 @@
     manualRow.append(manual, applyManual);
     const toolRow = node("div", undefined, "agy-qr-toolrow");
     toolRow.append(pasteBtn, pickPhoto);
-    const divider = node("div", t("или вставьте ссылку", "or paste link"), "agy-qr-divider");
+    const divider = node("div", t("或粘贴链接", "or paste link"), "agy-qr-divider");
 
     manual.addEventListener("keydown", ev => {
       if (ev.key === "Enter") { ev.preventDefault(); acceptPayload(manual.value); }
@@ -1094,7 +1094,7 @@
       if (!f) return;
       const det = await createQrDetector();
       if (!det) {
-        showError(err, t("BarcodeDetector недоступен в этом WebView — вставьте ссылку из буфера или вручную.", "BarcodeDetector is unavailable in this WebView — paste the link from clipboard or manually."));
+        showError(err, t("此 WebView 中 BarcodeDetector 不可用 — 请从剪贴板粘贴链接或手动输入。", "BarcodeDetector is unavailable in this WebView — paste the link from clipboard or manually."));
         return;
       }
       try {
@@ -1102,16 +1102,16 @@
         const codes = await det.detect(bmp);
         if (typeof bmp.close === "function") bmp.close();
         if (codes && codes[0] && codes[0].rawValue) acceptPayload(codes[0].rawValue, true);
-        else showError(err, t("На выбранном изображении QR-код не найден.", "No QR code found in the selected image."));
+        else showError(err, t("所选图片中未找到二维码。", "No QR code found in the selected image."));
       } catch {
-        showError(err, t("Ошибка чтения изображения.", "Failed to scan image."));
+        showError(err, t("读取图片时出错。", "Failed to scan image."));
       }
     });
 
     (async () => {
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
         frame.classList.add("no-cam");
-        status.textContent = t("Камера недоступна — выберите фото или вставьте ссылку", "Camera unavailable — pick a photo or paste link");
+        status.textContent = t("相机不可用 — 请选择照片或粘贴链接", "Camera unavailable — pick a photo or paste link");
         return;
       }
       try {
@@ -1122,10 +1122,10 @@
         const det = await createQrDetector();
         if (!det) {
           frame.classList.add("no-laser");
-          status.textContent = t("Автосканирование недоступно — выберите фото или вставьте ссылку", "Live scan unsupported — pick a photo or paste link");
+          status.textContent = t("自动扫描不可用 — 请选择照片或粘贴链接", "Live scan unsupported — pick a photo or paste link");
           return;
         }
-        status.textContent = t("Наведите рамку на QR-код", "Align QR code in frame");
+        status.textContent = t("将取景框对准二维码", "Align QR code in frame");
         scanTimer = setInterval(async () => {
           if (closed || scanningBusy || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
           scanningBusy = true;
@@ -1136,7 +1136,7 @@
         }, 300);
       } catch {
         frame.classList.add("no-cam");
-        status.textContent = t("Нет доступа к камере — выберите фото или вставьте ссылку", "Camera denied — pick a photo or paste link");
+        status.textContent = t("无法访问相机 — 请选择照片或粘贴链接", "Camera denied — pick a photo or paste link");
       }
     })();
   }
@@ -1176,13 +1176,13 @@
       const chosenProfile = state.profiles.find(item => item.id === state.selected);
       const meta = node("div", undefined, "agy-rc-ssh-meta");
       meta.append(
-        node("strong", t("Серверы SSH / VPS", "SSH / VPS Servers")),
+        node("strong", t("SSH / VPS 服务器", "SSH / VPS Servers")),
         node("small", state.profiles.length
-          ? t(`Серверов: ${state.profiles.length}` + (chosenProfile ? ` · ${chosenProfile.name}` : ""),
+          ? t(`服务器：${state.profiles.length}` + (chosenProfile ? ` · ${chosenProfile.name}` : ""),
               `Servers: ${state.profiles.length}` + (chosenProfile ? ` · ${chosenProfile.name}` : ""))
-          : t("Серверы не добавлены", "No servers added"))
+          : t("尚未添加服务器", "No servers added"))
       );
-      const settingsBtn = button(t("Настройки", "Settings"), () => window.__agyOpenSsh?.("ssh"), "agy-rc-btn-sm");
+      const settingsBtn = button(t("设置", "Settings"), () => window.__agyOpenSsh?.("ssh"), "agy-rc-btn-sm");
       navigation.append(meta, settingsBtn);
       navSection.append(navigation);
       root.append(navSection);
@@ -1190,9 +1190,9 @@
 
     function servers() {
       const header = node("header", undefined, "agy-rc-header");
-      const back = button(t("К чату", "Back to chat"), goBack);
+      const back = button(t("去聊天", "Back to chat"), goBack);
       const identity = node("div", undefined, "agy-rc-identity");
-      identity.append(heading(t("Серверы", "Servers")));
+      identity.append(heading(t("服务器", "Servers")));
       header.append(identity, back);
       const list = node("ul", undefined, "agy-rc-list");
       const error = errorBox();
@@ -1202,12 +1202,12 @@
         details.append(node("strong", profile.name), node("small", subtitle(profile)));
         const buttons = node("div", undefined, "agy-rc-actions");
         const chosen = state.selected === profile.id;
-        const select = button(chosen ? t("Текущий", "Selected") : t("Выбрать", "Select"), () => {
+        const select = button(chosen ? t("当前的", "Selected") : t("选择", "Select"), () => {
           try { save({...state, selected: profile.id}); open("chat"); }
-          catch { showError(error, t("Не удалось сохранить выбор.", "Could not save selection.")); }
+          catch { showError(error, t("无法保存选择。", "Could not save selection.")); }
         }, chosen ? "" : "agy-rc-primary");
         select.disabled = chosen;
-        buttons.append(select, button(t("Изменить", "Edit"), () => { active = profile; open("form"); }));
+        buttons.append(select, button(t("编辑", "Edit"), () => { active = profile; open("form"); }));
         row.append(details, buttons);
         list.append(row);
       }
@@ -1219,10 +1219,10 @@
 
     function form() {
       const header = node("header", undefined, "agy-rc-header");
-      header.append(heading(active ? t("Настройки сервера", "Server settings") : strings.newServer()));
+      header.append(heading(active ? t("服务器设置", "Server settings") : strings.newServer()));
       const panel = node("form", undefined, "agy-rc-card agy-rc-form");
       const error = errorBox();
-      const typeLabel = node("label", t("Тип подключения", "Connection type"), "agy-rc-label");
+      const typeLabel = node("label", t("连接类型", "Connection type"), "agy-rc-label");
       const transport = node("select");
       for (const [id, name] of [["ssh", "SSH"], ["t3", "T3 Code (HTTPS)"]]) {
         const option = node("option", name);
@@ -1248,31 +1248,31 @@
         return {wrap, input};
       }
 
-      const name = field("name", t("Название", "Name"), t("Мой VPS", "My VPS"), 60, active?.name);
+      const name = field("name", t("名称", "Name"), t("我的虚拟专用服务器", "My VPS"), 60, active?.name);
       const ssh = node("div", undefined, "agy-rc-form-fields");
-      const host = field("host", t("Адрес сервера", "Server address"), "vps.example.org", 253, active?.host);
-      const port = field("port", t("Порт SSH", "SSH port"), "22", 5, active?.port || 22);
-      const user = field("user", t("Пользователь SSH", "SSH username"), "leostryx", 64, active?.user);
+      const host = field("host", t("服务器地址", "Server address"), "vps.example.org", 253, active?.host);
+      const port = field("port", t("SSH端口", "SSH port"), "22", 5, active?.port || 22);
+      const user = field("user", t("SSH用户", "SSH username"), "leostryx", 64, active?.user);
       ssh.append(host.wrap, port.wrap, user.wrap);
 
-      const endpoint = field("endpoint", t("Адрес сервера T3 Code", "T3 Code server address"), "https://t3.example.org", 512, active?.endpoint);
+      const endpoint = field("endpoint", t("T3代码服务器地址", "T3 Code server address"), "https://t3.example.org", 512, active?.endpoint);
       const hint = node("p", undefined, "agy-rc-muted");
       function showTransport() {
         const t3 = transport.value === "t3";
         ssh.hidden = t3;
         endpoint.wrap.hidden = !t3;
         hint.textContent = t3
-          ? t("Укажи адрес своего сервера T3 Code. Сопряжение появится при подключении.", "Enter your T3 Code server address. Pairing will be available with server connections.")
-          : t("Профиль сохраняет адрес и пользователя. Ключ SSH и проверка хоста будут доступны при подключении.", "The profile saves the address and username. SSH keys and host verification will be available with server connections.");
+          ? t("输入您的 T3 代码服务器的地址。连接后会出现配对。", "Enter your T3 Code server address. Pairing will be available with server connections.")
+          : t("配置文件存储地址和用户。 SSH 密钥和主机验证将在连接后可用。", "The profile saves the address and username. SSH keys and host verification will be available with server connections.");
         error.hidden = true;
       }
       transport.addEventListener("change", showTransport);
       showTransport();
 
       const actions = node("div", undefined, "agy-rc-actions");
-      if (active) actions.append(button(t("Удалить профиль", "Remove profile"), () => open("delete"), "agy-rc-danger"));
-      actions.append(button(t("Отмена", "Cancel"), () => open(state.profiles.length ? "servers" : "chat")));
-      const submit = node("button", t("Сохранить", "Save"), "agy-rc-button agy-rc-primary");
+      if (active) actions.append(button(t("删除个人资料", "Remove profile"), () => open("delete"), "agy-rc-danger"));
+      actions.append(button(t("正在取消", "Cancel"), () => open(state.profiles.length ? "servers" : "chat")));
+      const submit = node("button", t("保存", "Save"), "agy-rc-button agy-rc-primary");
       submit.type = "submit";
       actions.append(submit);
       panel.addEventListener("submit", event => {
@@ -1289,7 +1289,7 @@
           const profiles = active ? state.profiles.map(item => item.id === id ? {...profile, id} : item)
             : [...state.profiles, {...profile, id}];
           save({profiles, selected: id});
-        } catch { showError(error, t("Не удалось сохранить профиль.", "Could not save the profile.")); return; }
+        } catch { showError(error, t("保存个人资料失败。", "Could not save the profile.")); return; }
         open("chat");
       });
       panel.append(name.wrap, typeLabel, ssh, endpoint.wrap, hint, error, actions);
@@ -1300,15 +1300,15 @@
       const panel = node("section", undefined, "agy-rc-card agy-rc-form");
       const error = errorBox();
       const actions = node("div", undefined, "agy-rc-actions");
-      actions.append(button(t("Отмена", "Cancel"), () => open("form")),
-        button(t("Удалить", "Remove"), () => {
+      actions.append(button(t("正在取消", "Cancel"), () => open("form")),
+        button(t("卸载", "Remove"), () => {
           const profiles = state.profiles.filter(item => item.id !== active.id);
           try { save({profiles, selected: state.selected === active.id ? profiles[0]?.id || "" : state.selected}); }
-          catch { showError(error, t("Не удалось удалить профиль.", "Could not remove the profile.")); return; }
+          catch { showError(error, t("删除个人资料失败。", "Could not remove the profile.")); return; }
           active = null;
           open(profiles.length ? "servers" : "chat");
         }, "agy-rc-danger"));
-      panel.append(heading(t("Удалить профиль?", "Remove the profile?")), node("p", active.name), error, actions);
+      panel.append(heading(t("删除个人资料？", "Remove the profile?")), node("p", active.name), error, actions);
       root.append(panel);
     }
 
@@ -1320,9 +1320,9 @@
       summary.className = "agy-rc-sec-summary";
       const ident = readIdentity();
       const sumLeft = node("span", undefined, "agy-rc-sec-summary-left");
-      sumLeft.append(rcIcon("shield", 16), node("span", t("Безопасность устройства", "Device security")));
+      sumLeft.append(rcIcon("shield", 16), node("span", t("设备安全", "Device security")));
       const sumSub = node("span", (ident && ident.lockRequired)
-        ? t("PIN / биометрия", "PIN / biometric")
+        ? t("PIN / 生物识别", "PIN / biometric")
         : "Keystore", "agy-rc-sec-summary-sub");
       const chev = node("span", undefined, "agy-rc-sec-chev");
       chev.append(rcIcon("chev", 15));
@@ -1331,11 +1331,11 @@
       const body = node("div", undefined, "agy-rc-sec-body");
       const error = errorBox();
       const lockRow = node("div", undefined, "agy-rc-sec-row");
-      const lockLabel = node("span", t("Запрашивать биометрию / PIN перед подключением", "Require biometric / PIN before connecting"));
+      const lockLabel = node("span", t("连接前要求生物识别 / PIN", "Require biometric / PIN before connecting"));
       const toggle = document.createElement("input");
       toggle.type = "checkbox";
       toggle.checked = !!(ident && ident.lockRequired);
-      const secSettingsBtn = button(t("Открыть настройки безопасности", "Open security settings"), () => {
+      const secSettingsBtn = button(t("打开安全设置", "Open security settings"), () => {
         try { window.AgyRemoteAuth?.openSecuritySettings?.(); } catch {}
       }, "agy-rc-btn-sm");
       secSettingsBtn.hidden = !!(ident && ident.isDeviceSecure !== false);
@@ -1343,28 +1343,28 @@
         const b = window.AgyRemoteAuth;
         if (!b || typeof b.setLockRequired !== "function") {
           toggle.checked = false;
-          showError(error, t("Модуль блокировки недоступен.", "Security bridge unavailable."));
+          showError(error, t("锁定模块不可用。", "Security bridge unavailable."));
           return;
         }
         try {
           const res = JSON.parse(b.setLockRequired(toggle.checked) || "{}");
           if (!res.ok) {
             toggle.checked = false;
-            showError(error, res.message || t("Сначала настройте PIN, пароль или биометрию на устройстве.", "Set up a screen lock or biometric first."));
+            showError(error, res.message || t("请先在设备上设置 PIN、密码或生物识别。", "Set up a screen lock or biometric first."));
             secSettingsBtn.hidden = false;
           } else {
             error.hidden = true;
-            sumSub.textContent = toggle.checked ? t("PIN / биометрия", "PIN / biometric") : "Keystore";
+            sumSub.textContent = toggle.checked ? t("PIN / 生物识别", "PIN / biometric") : "Keystore";
           }
         } catch { toggle.checked = false; }
       });
       lockRow.append(lockLabel, toggle);
       body.append(
-        node("p", t("Ключ устройства хранится в Android Keystore (EC P-256).", "Device key is stored in Android Keystore (EC P-256)."), "agy-rc-muted"),
-        node("div", ident && ident.ok ? `ID: ${ident.deviceId}\nSHA-256: ${ident.fingerprint}` : t("Android Keystore недоступен в этом окружении.", "Android Keystore unavailable in this environment."), "agy-rc-fp"),
+        node("p", t("设备密钥保存在 Android Keystore (EC P-256) 中。", "Device key is stored in Android Keystore (EC P-256)."), "agy-rc-muted"),
+        node("div", ident && ident.ok ? `ID: ${ident.deviceId}\nSHA-256: ${ident.fingerprint}` : t("此环境中 Android Keystore 不可用。", "Android Keystore unavailable in this environment."), "agy-rc-fp"),
         lockRow, secSettingsBtn, error,
-        button(t("Сбросить ключ и отозвать устройство", "Reset key & revoke device"), () => {
-          if (!window.confirm(t("Сбросить ключ устройства? Все сопряжения будут помечены как отозванные и потребуют повторного QR-пейринга.", "Reset device key? All pairings will be marked revoked and require re-pairing via QR."))) return;
+        button(t("重置密钥并撤销设备", "Reset key & revoke device"), () => {
+          if (!window.confirm(t("重置设备密钥？所有配对都将标记为已撤销，需要重新扫码配对。", "Reset device key? All pairings will be marked revoked and require re-pairing via QR."))) return;
           try { window.AgyRemoteAuth?.revokeDeviceIdentity?.(); } catch {}
           const revoked = loadCompanionList().map(x => ({ ...x, revoked: true }));
           saveCompanionList(revoked);
@@ -1656,7 +1656,7 @@
       pcState.access = (restoreState && restoreState.access) || "ask";
       pcState.messages = [];
       pcState.running = false;
-      pcState.statusText = t("Подключение к ПК…", "Connecting to PC…");
+      pcState.statusText = t("正在连接电脑…", "Connecting to PC…");
       pcState.errText = "";
       pcState.busy = false;
       saveLastPcSession();
@@ -1674,18 +1674,18 @@
       const titleCol = node("div", undefined, "agy-pc-titlecol");
       const titleRow = node("div", undefined, "agy-pc-titlerow");
       const dot = node("span", undefined, "agy-pc-dot");
-      titleRow.append(dot, node("h1", entry.name || t("ПК (Antigravity)", "PC (Antigravity)"), "agy-pc-title"));
+      titleRow.append(dot, node("h1", entry.name || t("电脑 (Antigravity)", "PC (Antigravity)"), "agy-pc-title"));
       const subRow = node("div", undefined, "agy-pc-subrow");
-      const statusLabel = node("span", pcState.statusText || t("Подключение…", "Connecting…"), "agy-pc-status-text");
+      const statusLabel = node("span", pcState.statusText || t("正在连接…", "Connecting…"), "agy-pc-status-text");
       const hostTag = node("span", String(entry.url || "").replace(/^https?:\/\//i, "").replace(/\/+$/, ""), "agy-pc-host");
       subRow.append(statusLabel, node("span", "·", "agy-pc-sep"), hostTag);
       titleCol.append(titleRow, subRow);
 
       const topActions = node("div", undefined, "agy-pc-topactions");
       const refreshBtn = button("↻", () => loadPcHealthAndCascades(), "agy-pc-iconbtn");
-      refreshBtn.title = t("Обновить", "Refresh");
-      refreshBtn.setAttribute("aria-label", t("Обновить", "Refresh"));
-      const listBtn = button(t("Устройства", "Devices"), () => {
+      refreshBtn.title = t("更新", "Refresh");
+      refreshBtn.setAttribute("aria-label", t("更新", "Refresh"));
+      const listBtn = button(t("设备", "Devices"), () => {
         clearInterval(pcPollTimer);
         pcPollTimer = 0;
         page = "chat";
@@ -1699,8 +1699,8 @@
         page = "chat";
         render();
       }, "agy-pc-iconbtn");
-      endBtn.title = t("Завершить сессию", "End session");
-      endBtn.setAttribute("aria-label", t("Завершить сессию", "End session"));
+      endBtn.title = t("结束会话", "End session");
+      endBtn.setAttribute("aria-label", t("结束会话", "End session"));
       topActions.append(refreshBtn, listBtn, endBtn);
       topBar.append(titleCol, topActions);
 
@@ -1751,7 +1751,7 @@
         return Math.floor(diff / 86400) + "d";
       };
 
-      // Chat bar (button to open full "Диалоги" list, active chat title, visible Rename/Delete/New buttons)
+      // Chat bar (button to open full "对话" list, active chat title, visible Rename/Delete/New buttons)
       const pickerBar = node("div", undefined, "agy-pc-pickerbar");
       const openListBtn = node("button", undefined, "agy-pc-list-toggle");
       openListBtn.type = "button";
@@ -1764,14 +1764,14 @@
         if (!cur) return;
         try {
           if (kind === "rename") {
-            const title = window.prompt(t("Новое название чата", "New chat title"), cur.title || "");
+            const title = window.prompt(t("新对话名称", "New chat title"), cur.title || "");
             if (!title || !title.trim()) return;
             await pcApi(entry, "POST", "/api/cascades/rename", { cascadeId: cur.id, title: title.trim() });
             cur.title = title.trim();
             syncChatBar();
             drawChatList();
           } else {
-            if (!window.confirm(t("Удалить чат «", "Delete chat \u00ab") + (cur.title || cur.id.slice(0, 8)) + t("» на ПК?", "\u00bb on PC?"))) return;
+            if (!window.confirm(t("删除对话「", "Delete chat \u00ab") + (cur.title || cur.id.slice(0, 8)) + t("» 在 PC 上？", "\u00bb on PC?"))) return;
             await pcApi(entry, "POST", "/api/cascades/delete", { cascadeId: cur.id });
             pcState.cascades = pcState.cascades.filter(c => c.id !== cur.id);
             if (pcState.cascadeId === cur.id) {
@@ -1793,19 +1793,19 @@
       const renBtn = node("button", undefined, "agy-pc-iconbtn agy-pc-bar-ic");
       renBtn.type = "button";
       renBtn.append(pcIcon("edit", 16));
-      renBtn.title = t("Переименовать чат", "Rename chat");
+      renBtn.title = t("重命名对话", "Rename chat");
       renBtn.addEventListener("click", () => chatOp("rename"));
 
       const delBtn = node("button", undefined, "agy-pc-iconbtn agy-pc-bar-ic");
       delBtn.type = "button";
       delBtn.append(pcIcon("trash", 16));
-      delBtn.title = t("Удалить чат", "Delete chat");
+      delBtn.title = t("删除对话", "Delete chat");
       delBtn.addEventListener("click", () => chatOp("delete"));
 
       const newChatBtn = node("button", undefined, "agy-pc-iconbtn agy-pc-bar-ic");
       newChatBtn.type = "button";
       newChatBtn.append(pcIcon("plus", 18));
-      newChatBtn.title = t("Новый чат на ПК", "New chat on PC");
+      newChatBtn.title = t("在电脑上新建对话", "New chat on PC");
       newChatBtn.addEventListener("click", () => {
         pcState.cascadeId = "";
         pcState.messages = [];
@@ -1820,14 +1820,14 @@
 
       pickerBar.append(openListBtn, renBtn, delBtn, newChatBtn);
 
-      // Full-height "Диалоги" list matching the main app (replaces the old <select> dropdown)
+      // Full-height "对话" list matching the main app (replaces the old <select> dropdown)
       const chatListPane = node("section", undefined, "agy-pc-chatlist");
       const chatListHead = node("div", undefined, "agy-pc-chatlist-head");
-      chatListHead.append(node("strong", t("Диалоги", "Conversations")));
+      chatListHead.append(node("strong", t("对话", "Conversations")));
       const clNewBtn = node("button", undefined, "agy-pc-iconbtn agy-pc-bar-ic");
       clNewBtn.type = "button";
       clNewBtn.append(pcIcon("plus", 18));
-      clNewBtn.title = t("Новый чат на ПК", "New chat on PC");
+      clNewBtn.title = t("在电脑上新建对话", "New chat on PC");
       clNewBtn.addEventListener("click", () => newChatBtn.click());
       chatListHead.append(clNewBtn);
       const chatListItems = node("div", undefined, "agy-pc-chatlist-items");
@@ -1836,8 +1836,8 @@
       const syncChatBar = () => {
         const cur = pcState.cascades.find(c => c.id === pcState.cascadeId);
         curTitleSpan.textContent = pcState.showList
-          ? t("Диалоги", "Conversations")
-          : (cur ? (cur.title || cur.id.slice(0, 8)) : (pcState.cascadeId ? pcState.cascadeId.slice(0, 8) : t("Новый чат на ПК", "New chat on PC")));
+          ? t("对话", "Conversations")
+          : (cur ? (cur.title || cur.id.slice(0, 8)) : (pcState.cascadeId ? pcState.cascadeId.slice(0, 8) : t("在电脑上新建对话", "New chat on PC")));
         const hasCur = Boolean(pcState.cascadeId && cur && !pcState.showList);
         renBtn.hidden = !hasCur;
         delBtn.hidden = !hasCur;
@@ -1846,7 +1846,7 @@
       const drawChatList = () => {
         chatListItems.replaceChildren();
         if (!pcState.cascades.length) {
-          chatListItems.append(node("div", t("Чатов на ПК пока нет. Нажмите + или напишите сообщение ниже.", "No chats on PC yet. Tap + or send a message below."), "agy-pc-sheet-empty"));
+          chatListItems.append(node("div", t("PC 上暂无会话。点击 + 或在下方输入消息。", "No chats on PC yet. Tap + or send a message below."), "agy-pc-sheet-empty"));
           return;
         }
         for (const c of pcState.cascades) {
@@ -1878,12 +1878,12 @@
           const rBtn = node("button", undefined, "agy-pc-clrow-ic");
           rBtn.type = "button";
           rBtn.append(pcIcon("edit", 15));
-          rBtn.title = t("Переименовать", "Rename");
+          rBtn.title = t("重命名", "Rename");
           rBtn.addEventListener("click", ev => { ev.stopPropagation(); chatOp("rename", c.id); });
           const dBtn = node("button", undefined, "agy-pc-clrow-ic is-del");
           dBtn.type = "button";
           dBtn.append(pcIcon("trash", 15));
-          dBtn.title = t("Удалить", "Delete");
+          dBtn.title = t("卸载", "Delete");
           dBtn.addEventListener("click", ev => { ev.stopPropagation(); chatOp("delete", c.id); });
           acts.append(rBtn, dBtn);
           row.append(main, acts);
@@ -1940,7 +1940,7 @@
             const q = qs[qIdx];
             const st = draft.picks[qIdx] || (draft.picks[qIdx] = { ids: new Set(), writeIn: "" });
             const head = node("div", undefined, "agy-pc-confirm-head agy-pc-idock-head");
-            head.append(node("strong", t("Вопрос агента", "Agent question")));
+            head.append(node("strong", t("智能体提问", "Agent question")));
             if (qs.length > 1) {
               const pager = node("div", undefined, "agy-pc-qpager");
               const prevB = node("button", "‹", "agy-pc-qpager-btn");
@@ -1977,7 +1977,7 @@
             const inp = node("input", undefined, "agy-pc-q-input no-focus-ring");
             inp.type = "text";
             inp.value = st.writeIn || "";
-            inp.placeholder = t("Свой ответ…", "Your answer…");
+            inp.placeholder = t("自定义回答…", "Your answer…");
             inp.addEventListener("input", () => { st.writeIn = inp.value; });
             card.append(inp);
             const actions = node("div", undefined, "agy-pc-confirm-actions");
@@ -2017,18 +2017,18 @@
                 }
                 const msg = String((e && e.message) || e);
                 showError(error, /502/.test(msg)
-                  ? t("ПК-мост вернул HTTP 502 на ответ агенту. Обновите LeostryxBridge.exe на ПК (исправлен формат ответа askQuestion).", "PC Bridge returned HTTP 502 on agent reply. Update LeostryxBridge.exe on PC (askQuestion response format fixed).")
+                  ? t("电脑桥接在回复智能体时返回 HTTP 502。请更新电脑上的 LeostryxBridge.exe（已修复 askQuestion 的响应格式）。", "PC Bridge returned HTTP 502 on agent reply. Update LeostryxBridge.exe on PC (askQuestion response format fixed).")
                   : msg);
               }
             };
             const isLast = qIdx === qs.length - 1;
-            const okBtn = node("button", isLast ? t("Ответить", "Submit") : t("Далее →", "Next →"), "agy-pc-confirm-ok");
+            const okBtn = node("button", isLast ? t("回答", "Submit") : t("下一步 →", "Next →"), "agy-pc-confirm-ok");
             okBtn.type = "button";
             okBtn.addEventListener("click", () => {
               if (!isLast) { draft.activeIdx++; renderQ(); }
               else answer(true);
             });
-            const noBtn = node("button", t("Пропустить", "Skip"), "agy-pc-confirm-no");
+            const noBtn = node("button", t("跳过", "Skip"), "agy-pc-confirm-no");
             noBtn.type = "button";
             noBtn.addEventListener("click", () => answer(false));
             actions.append(noBtn, okBtn);
@@ -2039,7 +2039,7 @@
         } else {
           const card = node("div", undefined, "agy-pc-confirm agy-pc-idock-card");
           const head = node("div", undefined, "agy-pc-confirm-head agy-pc-idock-head");
-          head.append(node("strong", t("Требуется подтверждение", "Confirmation required")));
+          head.append(node("strong", t("需要验证", "Confirmation required")));
           if (m.kind) head.append(node("span", String(m.kind), "agy-pc-confirm-kind"));
           card.append(head);
           if (m.description) card.append(node("p", m.description, "agy-pc-confirm-desc"));
@@ -2065,16 +2065,16 @@
               showError(error, String((e && e.message) || e));
             }
           };
-          const denyBtn = node("button", t("Отклонить", "Deny"), "agy-pc-confirm-no");
+          const denyBtn = node("button", t("拒绝", "Deny"), "agy-pc-confirm-no");
           denyBtn.type = "button";
           denyBtn.addEventListener("click", () => answer(false, "once"));
-          const onceBtn = node("button", t("Разрешить 1 раз", "Allow once"), "agy-pc-confirm-ok");
+          const onceBtn = node("button", t("允许 1 次", "Allow once"), "agy-pc-confirm-ok");
           onceBtn.type = "button";
           onceBtn.addEventListener("click", () => answer(true, "once"));
-          const convBtn = node("button", t("Для чата", "This chat"), "agy-pc-confirm-scope");
+          const convBtn = node("button", t("用于对话", "This chat"), "agy-pc-confirm-scope");
           convBtn.type = "button";
           convBtn.addEventListener("click", () => answer(true, "conversation"));
-          const alwaysBtn = node("button", t("Всегда", "Always"), "agy-pc-confirm-scope");
+          const alwaysBtn = node("button", t("始终", "Always"), "agy-pc-confirm-scope");
           alwaysBtn.type = "button";
           alwaysBtn.addEventListener("click", () => answer(true, "always"));
           actions.append(denyBtn, onceBtn, convBtn, alwaysBtn);
@@ -2087,7 +2087,7 @@
       const conversation = node("section", undefined, "agy-pc-feed");
       const error = errorBox();
       error.classList.add("agy-pc-banner-error");
-      const rescanBtn = button(t("Сканировать новый QR", "Scan new QR"), () => {
+      const rescanBtn = button(t("扫描新二维码", "Scan new QR"), () => {
         openQrScannerModal((parsed, newEntry) => {
           if (parsed && parsed.kind === "companion" && newEntry && newEntry.token) {
             openPcBridgeChat(newEntry);
@@ -2120,12 +2120,12 @@
           pcState.cascadeId = res.cascadeId || pcState.cascadeId;
           saveLastPcSession();
           pcState.running = true;
-          pcState.statusText = t("Выполняется на ПК…", "Running on PC…");
+          pcState.statusText = t("正在电脑上执行…", "Running on PC…");
           error.hidden = true;
           await pollSteps(true);
           loadPcHealthAndCascades();
         } catch (e) {
-          showError(error, t("Ошибка отправки на ПК: ", "Send failed: ") + String(e && e.message || e));
+          showError(error, t("发送到电脑时出错： ", "Send failed: ") + String(e && e.message || e));
         } finally {
           pcState.busy = false;
           updateStatus();
@@ -2136,7 +2136,7 @@
         const bar = node("div", undefined, "agy-pc-msg-actions");
         const cpBtn = node("button", undefined, "agy-pc-msg-icbtn");
         cpBtn.type = "button";
-        cpBtn.title = t("Копировать", "Copy");
+        cpBtn.title = t("复制", "Copy");
         cpBtn.setAttribute("aria-label", cpBtn.title);
         cpBtn.append(pcIcon("copy", 15));
         cpBtn.addEventListener("click", async () => {
@@ -2149,7 +2149,7 @@
         if (retryPrompt) {
           const rtBtn = node("button", undefined, "agy-pc-msg-icbtn");
           rtBtn.type = "button";
-          rtBtn.title = t("Повторить", "Retry");
+          rtBtn.title = t("再试一次", "Retry");
           rtBtn.setAttribute("aria-label", rtBtn.title);
           rtBtn.append(pcIcon("refresh", 15));
           rtBtn.addEventListener("click", () => sendPromptText(retryPrompt));
@@ -2207,7 +2207,7 @@
                   im.addEventListener("click", () => openPcImageLightbox(src, mName || "image"));
                   mGrid.append(im);
                 } else if (mm.stepIndex !== undefined && (mm.hasUri || mm.omitted)) {
-                  const ph = node("div", t("Загрузка фото…", "Loading photo…"), "agy-pc-msg-img-ph");
+                  const ph = node("div", t("正在加载照片…", "Loading photo…"), "agy-pc-msg-img-ph");
                   mGrid.append(ph);
                   if (mKey && !pcMediaFetching.has(mKey)) {
                     pcMediaFetching.add(mKey);
@@ -2221,10 +2221,10 @@
                         pcLocalMedia.set(mKey, { mimeType: res.mimeType || mime, inlineData: res.inlineData, name: res.name || mName });
                         if (pcState.cascadeId === cidSnap && root.isConnected) drawMessages();
                       } else {
-                        ph.textContent = mName || t("Фото недоступно", "Photo unavailable");
+                        ph.textContent = mName || t("照片不可用", "Photo unavailable");
                       }
                     }).catch(() => {
-                      ph.textContent = mName || t("Фото недоступно", "Photo unavailable");
+                      ph.textContent = mName || t("照片不可用", "Photo unavailable");
                     }).finally(() => { pcMediaFetching.delete(mKey); });
                   }
                 } else {
@@ -2249,7 +2249,7 @@
                     const cidSnap = pcState.cascadeId;
                     const fnameEl = card.querySelector(".agy-pc-msg-fname");
                     const prevLbl = fnameEl ? fnameEl.textContent : "";
-                    if (fnameEl) fnameEl.textContent = t("Загрузка…", "Loading…");
+                    if (fnameEl) fnameEl.textContent = t("加载中…", "Loading…");
                     try {
                       const res = await pcApi(entry, "POST", "/api/cascades/media", {
                         cascadeId: cidSnap,
@@ -2288,7 +2288,7 @@
           const row = node("div", undefined, "agy-pc-row agy-pc-row-agent");
           const card = node("div", undefined, "agy-pc-msg-error");
           const head = node("div", undefined, "agy-pc-msg-error-head");
-          head.append(node("span", "⚠"), node("strong", t("Ошибка на ПК", "PC error")));
+          head.append(node("span", "⚠"), node("strong", t("电脑上出错", "PC error")));
           card.append(head, node("p", m.text));
           const details = [m.errorCode && `Code: ${m.errorCode}`, m.shortError, m.fullError]
             .filter((value, index, values) => value && values.indexOf(value) === index);
@@ -2311,7 +2311,7 @@
         const row = node("div", undefined, "agy-pc-row agy-pc-row-agent");
         const bubble = node("div", undefined, "agy-pc-bubble agy-pc-bubble-agent");
         const head = node("div", undefined, "agy-pc-agent-head");
-        head.append(node("span", "✦", "agy-pc-spark"), node("strong", t("Antigravity · ПК", "Antigravity · PC")));
+        head.append(node("span", "✦", "agy-pc-spark"), node("strong", t("Antigravity · PC", "Antigravity · PC")));
         bubble.append(head);
         if (m.thinking) {
           const det = document.createElement("details");
@@ -2321,9 +2321,9 @@
           const sum = document.createElement("summary");
           const durRaw = String(m.thinkingDuration || "").replace(/s$/i, "");
           const durNum = parseFloat(durRaw);
-          const durLbl = Number.isFinite(durNum) && durNum > 0 ? " · " + (durNum >= 10 ? Math.round(durNum) : durNum.toFixed(1)) + t(" с", " s") : "";
+          const durLbl = Number.isFinite(durNum) && durNum > 0 ? " · " + (durNum >= 10 ? Math.round(durNum) : durNum.toFixed(1)) + t("和", " s") : "";
           const isStillThinking = !m.text && /run|progress|pend/i.test(String(m.status || ""));
-          sum.textContent = (isStillThinking ? t("Думает…", "Thinking…") : t("Размышления", "Thoughts")) + durLbl;
+          sum.textContent = (isStillThinking ? t("思考中…", "Thinking…") : t("思考过程", "Thoughts")) + durLbl;
           const tBody = node("div", undefined, "agy-pc-think-body");
           tBody.textContent = String(m.thinking);
           det.append(sum, tBody);
@@ -2360,11 +2360,11 @@
             empty.append(
               node("div", "🖥", "agy-pc-empty-icon"),
               node("strong", cid
-                ? t("В этом чате пока пусто", "No messages yet")
-                : t("Прямая связь с ПК", "Direct PC link")),
+                ? t("此对话暂无内容", "No messages yet")
+                : t("与电脑直接连接", "Direct PC link")),
               node("p", cid
-                ? t("Напишите сообщение, чтобы продолжить диалог на ПК.", "Send a message to continue on your PC.")
-                : t("Опишите задачу — агент выполнит её в Antigravity Desktop на компьютере.", "Describe a task — the agent will run it in Antigravity Desktop on your PC."))
+                ? t("输入消息以继续电脑上的对话。", "Send a message to continue on your PC.")
+                : t("描述任务 — 智能体将在电脑上的 Antigravity Desktop 中执行。", "Describe a task — the agent will run it in Antigravity Desktop on your PC."))
             );
             conversation.append(empty);
             feedShowingEmpty = true;
@@ -2421,7 +2421,7 @@
       const input = node("textarea", undefined, "agy-pc-input no-focus-ring");
       input.rows = 1;
       input.maxLength = 10000;
-      input.placeholder = t("Спросите что-нибудь; @ — упомянуть, / — действ…", "Ask anything; @ to mention, / for commands…");
+      input.placeholder = t("问点什么；@ — 提及，/ — 操作…", "Ask anything; @ to mention, / for commands…");
       input.value = pcState.draft || "";
       let lastInputH = 38;
       let resizeTimer = 0;
@@ -2455,18 +2455,18 @@
       const acPopup = node("div", undefined, "agy-pc-ac");
       acPopup.hidden = true;
       const SLASH_CMDS = [
-        ["/goal ", t("Долгая задача до полного выполнения", "Long-running task until complete")],
-        ["/browser ", t("Открыть и изучить сайт", "Browse and inspect a website")],
-        ["/grill-me ", t("Согласовать план через вопросы", "Align on a plan via questions")],
-        ["/schedule ", t("Запланировать задачу или таймер", "Schedule a recurring task or timer")],
-        ["/teamwork ", t("Работа командой агентов", "Coordinate a team of agents")],
-        ["/learn ", t("Запомнить правило или решение", "Persist a rule or solution")]
+        ["/goal ", t("长时间任务，直到完全完成", "Long-running task until complete")],
+        ["/browser ", t("打开并研究网站", "Browse and inspect a website")],
+        ["/grill-me ", t("通过提问确认计划", "Align on a plan via questions")],
+        ["/schedule ", t("安排任务或定时器", "Schedule a recurring task or timer")],
+        ["/teamwork ", t("以智能体团队协作", "Coordinate a team of agents")],
+        ["/learn ", t("记住规则或决策", "Persist a rule or solution")]
       ];
       const MENTION_ITEMS = [
-        ["@workspace ", t("Контекст текущего проекта", "Current project workspace")],
-        ["@git ", t("Статус и изменения Git", "Git status and diff")],
-        ["@files ", t("Список файлов проекта", "Project file tree")],
-        ["@terminal ", t("Вывод последнего терминала", "Recent terminal output")]
+        ["@workspace ", t("当前项目的上下文", "Current project workspace")],
+        ["@git ", t("状态与 Git 变更", "Git status and diff")],
+        ["@files ", t("项目文件列表", "Project file tree")],
+        ["@terminal ", t("最近终端输出", "Recent terminal output")]
       ];
       let acMatch = null;
       const hideAc = () => {
@@ -2577,13 +2577,13 @@
 
       const modelBtn = node("button", undefined, "agy-pc-model-trigger");
       modelBtn.type = "button";
-      modelBtn.setAttribute("aria-label", t("Модель на ПК", "PC model"));
+      modelBtn.setAttribute("aria-label", t("电脑上的模型", "PC model"));
       const modelBtnIcon = node("span", "✦", "agy-pc-spark-ic");
       const modelBtnText = node("span", "", "agy-pc-model-label");
       const modelBtnCaret = node("span", "▾", "agy-pc-caret");
       modelBtn.append(modelBtnIcon, modelBtnText, modelBtnCaret);
 
-      const levelRu = (lv) => ({ Low: t("Низк.", "Low"), Medium: t("Сред.", "Med"), High: t("Высок.", "High"), XHigh: "XHigh", auto: t("Авто", "Auto"), low: t("Низк.", "Low"), medium: t("Сред.", "Med"), high: t("Высок.", "High"), xhigh: "XHigh" }[lv] || lv);
+      const levelRu = (lv) => ({ Low: t("低", "Low"), Medium: t("中", "Med"), High: t("高", "High"), XHigh: "XHigh", auto: t("自动", "Auto"), low: t("低", "Low"), medium: t("中", "Med"), high: t("高", "High"), xhigh: "XHigh" }[lv] || lv);
       const findModelById = (id) => {
         if (!id) return null;
         return (pcState.models || []).find(m => m && m.id === id) || null;
@@ -2618,7 +2618,7 @@
             const defItem = findModelById(pcState.defaultModel);
             const defTxt = defItem ? shortModelLabel(defItem.label || defItem.id) : "";
             const thTxt = (pcState.thinking && pcState.thinking !== "auto") ? (" · " + levelRu(pcState.thinking)) : "";
-            modelBtnText.textContent = defTxt ? (t("Авто · ", "Auto · ") + defTxt + thTxt) : (t("Авто (ПК)", "Auto (PC)") + thTxt);
+            modelBtnText.textContent = defTxt ? (t("自动 · ", "Auto · ") + defTxt + thTxt) : (t("自动 (PC)", "Auto (PC)") + thTxt);
           }
         }
       };
@@ -2627,11 +2627,11 @@
 
       const buildModelSheet = (host) => {
         const head = node("div", undefined, "agy-pc-sheet-head");
-        head.append(node("strong", t("Модель", "Model")));
+        head.append(node("strong", t("模型", "Model")));
         const refBtn = node("button", undefined, "agy-pc-sheet-icon");
         refBtn.type = "button";
         refBtn.append(pcIcon("refresh", 15));
-        refBtn.title = t("Обновить список моделей", "Refresh models");
+        refBtn.title = t("更新模型列表", "Refresh models");
         refBtn.addEventListener("click", async () => {
           refBtn.disabled = true;
           try {
@@ -2652,8 +2652,8 @@
         // Auto (PC) row with defaultModel hint
         const defItem = findModelById(pcState.defaultModel);
         const autoLabel = defItem
-          ? (t("Авто (ПК) · ", "Auto (PC) · ") + shortModelLabel(defItem.label || defItem.id))
-          : t("Авто (ПК)", "Auto (PC)");
+          ? (t("自动 (PC) · ", "Auto (PC) · ") + shortModelLabel(defItem.label || defItem.id))
+          : t("自动 (PC)", "Auto (PC)");
         const autoRow = node("button", undefined, "agy-pc-mrow" + (!pcState.model ? " is-active" : ""));
         autoRow.type = "button";
         const autoLeft = node("div", undefined, "agy-pc-mrow-left");
@@ -2720,15 +2720,15 @@
         host.append(list);
 
         if (!groups.length) {
-          host.append(node("div", t("Список моделей с ПК пока пуст — нажмите ↻ или выберите «Авто (ПК)».", "No models loaded from PC yet — tap ↻ or keep Auto (PC)."), "agy-pc-sheet-empty"));
+          host.append(node("div", t("电脑上的模型列表为空 — 请点击 ↻ 或选择「自动 (电脑)」。", "No models loaded from PC yet — tap ↻ or keep Auto (PC)."), "agy-pc-sheet-empty"));
         }
 
         // Explicit thinking selector strip (for Auto (PC) and models without level suffix like Orchestrator)
         const thinkBar = node("div", undefined, "agy-pc-thinkbar");
-        thinkBar.append(node("span", t("Мышление", "Thinking"), "agy-pc-thinkbar-lbl"));
+        thinkBar.append(node("span", t("思考", "Thinking"), "agy-pc-thinkbar-lbl"));
         const thinkOpts = node("div", undefined, "agy-pc-thinkbar-opts");
         for (const [val, lbl] of [
-          ["auto", t("Авто", "Auto")],
+          ["auto", t("自动", "Auto")],
           ["low", "Low"],
           ["medium", "Medium"],
           ["high", "High"]
@@ -2753,25 +2753,25 @@
 
       // Subagents button (matching the main chat robot popover)
       const SUBAGENTS = [
-        ["self", t("Текущий агент", "Current agent"), t("Копия контекста и инструментов", "Copy of context and tools")],
-        ["research", t("Исследователь", "Researcher"), t("Поиск в кодовой базе и сети", "Codebase and web research")],
-        ["android-debugger", t("Android отладчик", "Android debugger"), t("Краши, logcat, JNI, jadx-agy", "Crashes, logcat, JNI, jadx-agy")],
-        ["code-reviewer", t("Код-ревью", "Code reviewer"), t("Поиск багов и утечек памяти", "Bugs, races, memory leaks")],
-        ["docs-architect", t("Архитектор доков", "Docs architect"), "README, CHANGELOG, Mermaid"],
-        ["security-auditor", t("Аудитор безопасности", "Security auditor"), t("OWASP Top 10, уязвимости", "OWASP Top 10, vulnerabilities")],
-        ["test-engineer", t("Инженер тестов", "Test engineer"), t("Модульные и интеграционные тесты", "Unit and integration tests")],
-        ["image-generator", t("Генератор картинок", "Image generator"), t("Создание и редактирование изображений", "Create and edit images")]
+        ["self", t("当前智能体", "Current agent"), t("上下文与工具的副本", "Copy of context and tools")],
+        ["research", t("研究员", "Researcher"), t("搜索代码库和网络", "Codebase and web research")],
+        ["android-debugger", t("Android 调试器", "Android debugger"), t("崩溃、logcat、JNI、jadx-agy", "Crashes, logcat, JNI, jadx-agy")],
+        ["code-reviewer", t("代码审查", "Code reviewer"), t("查找缺陷与内存泄漏", "Bugs, races, memory leaks")],
+        ["docs-architect", t("文档架构师", "Docs architect"), "README, CHANGELOG, Mermaid"],
+        ["security-auditor", t("安全审核员", "Security auditor"), t("OWASP Top 10，漏洞", "OWASP Top 10, vulnerabilities")],
+        ["test-engineer", t("测试工程师", "Test engineer"), t("单元与集成测试", "Unit and integration tests")],
+        ["image-generator", t("图像生成器", "Image generator"), t("创建与编辑图片", "Create and edit images")]
       ];
       const agentBtn = node("button", undefined, "agy-pc-tool-btn agy-pc-icon-ctl");
       agentBtn.type = "button";
       agentBtn.append(pcIcon("robot", 18));
-      agentBtn.title = t("Субагенты", "Subagents");
-      agentBtn.setAttribute("aria-label", t("Субагенты", "Subagents"));
+      agentBtn.title = t("子智能体", "Subagents");
+      agentBtn.setAttribute("aria-label", t("子智能体", "Subagents"));
       agentBtn.addEventListener("click", () => openSheet("agents", agentBtn, (host) => {
         const head = node("div", undefined, "agy-pc-sheet-head");
         const hTitle = node("strong", undefined, "agy-pc-sheet-htitle");
-        hTitle.append(pcIcon("robot", 17), node("span", t("Субагенты", "Subagents")));
-        head.append(hTitle, node("span", t("нажмите для вызова", "tap to invoke"), "agy-pc-sheet-sub"));
+        hTitle.append(pcIcon("robot", 17), node("span", t("子智能体", "Subagents")));
+        head.append(hTitle, node("span", t("点击调用", "tap to invoke"), "agy-pc-sheet-sub"));
         host.append(head);
         const list = node("div", undefined, "agy-pc-sheet-list");
         for (const [id, name, desc] of SUBAGENTS) {
@@ -2800,14 +2800,14 @@
       const ctxBtn = node("button", undefined, "agy-pc-tool-btn agy-pc-icon-ctl agy-pc-ctx-btn");
       ctxBtn.type = "button";
       ctxBtn.append(pcIcon("ring", 18));
-      ctxBtn.title = t("Контекст и статус", "Context & status");
-      ctxBtn.setAttribute("aria-label", t("Контекст и статус", "Context & status"));
+      ctxBtn.title = t("上下文与状态", "Context & status");
+      ctxBtn.setAttribute("aria-label", t("上下文与状态", "Context & status"));
       ctxBtn.addEventListener("click", () => openSheet("ctx", ctxBtn, (host) => {
         const totalChars = (pcState.messages || []).reduce((acc, m) => acc + String(m.text || "").length, 0);
         const approxTokens = Math.round(totalChars / 3.8);
         const info = findActiveModelInfo();
-        const modelName = info ? info.variant.label : (pcState.model || t("Авто (ПК)", "Auto (PC)"));
-        const accessLabel = { ask: t("Запрашивать подтверждение", "Request review"), auto: t("С помощью агента", "Agent-assisted"), turbo: t("Турборежим", "Turbo") }[pcState.access || "ask"];
+        const modelName = info ? info.variant.label : (pcState.model || t("自动 (PC)", "Auto (PC)"));
+        const accessLabel = { ask: t("请求审查", "Request review"), auto: t("通过智能体", "Agent-assisted"), turbo: t("涡轮模式", "Turbo") }[pcState.access || "ask"];
         const head = node("div", undefined, "agy-pc-sheet-head");
         head.append(node("strong", "● " + modelName));
         const x = node("button", "✕", "agy-pc-sheet-icon");
@@ -2821,20 +2821,20 @@
           r.append(node("span", k), node("strong", v));
           grid.append(r);
         };
-        addKv(t("Примерный контекст", "Approx. context"), "~" + approxTokens.toLocaleString() + " " + t("токенов", "tokens"));
-        addKv(t("В диалоге", "Messages"), String((pcState.messages || []).length));
-        addKv(t("Мышление", "Thinking"), pcState.thinking || "auto");
-        addKv(t("Профиль доступа", "Access profile"), accessLabel);
-        addKv(t("Мост ПК", "PC bridge"), entry.name || entry.url);
-        addKv(t("Статус", "Status"), pcState.statusText || "—");
+        addKv(t("大致背景", "Approx. context"), "~" + approxTokens.toLocaleString() + " " + t("代币", "tokens"));
+        addKv(t("对话中", "Messages"), String((pcState.messages || []).length));
+        addKv(t("思考", "Thinking"), pcState.thinking || "auto");
+        addKv(t("访问配置", "Access profile"), accessLabel);
+        addKv(t("电脑桥接", "PC bridge"), entry.name || entry.url);
+        addKv(t("状态", "Status"), pcState.statusText || "—");
         host.append(grid);
       }));
 
       // Security / access profile button (matching the main chat shield popover)
       const ACCESS_MODES = [
-        ["ask", "🛡", t("Запрашивать подтверждение", "Request review"), t("Спрашивать перед запуском команд и опасными действиями", "Ask before running commands"), t("Спрашивать", "Ask"), "OFF"],
-        ["auto", "🛡", t("С помощью агента", "Agent-assisted"), t("Баланс: автовыполнение безопасных шагов", "Balanced auto execution"), t("Авто", "Auto"), "AUTO"],
-        ["turbo", "⚡", t("Турборежим", "Turbo mode"), t("Выполнять команды терминала без подтверждения", "Run commands without asking"), t("Не спрашивать", "Always proceed"), "EAGER"]
+        ["ask", "🛡", t("请求审查", "Request review"), t("执行命令和危险操作前询问", "Ask before running commands"), t("询问", "Ask"), "OFF"],
+        ["auto", "🛡", t("通过智能体", "Agent-assisted"), t("平衡：自动执行安全步骤", "Balanced auto execution"), t("自动", "Auto"), "AUTO"],
+        ["turbo", "⚡", t("涡轮模式", "Turbo mode"), t("无需确认即执行终端命令", "Run commands without asking"), t("始终继续", "Always proceed"), "EAGER"]
       ];
       const accessBtn = node("button", undefined, "agy-pc-tool-btn agy-pc-icon-ctl agy-pc-access-btn");
       accessBtn.type = "button";
@@ -2844,14 +2844,14 @@
         accessBtn.classList.toggle("is-turbo", mode === "turbo");
         accessBtn.classList.toggle("is-auto", mode === "auto");
         accessBtn.classList.toggle("is-ask", mode === "ask");
-        const modeLbl = mode === "turbo" ? t("Турбо", "Turbo") : (mode === "auto" ? t("Авто", "Auto") : t("Спрашивать", "Ask"));
-        accessBtn.title = t("Профиль безопасности: ", "Security profile: ") + modeLbl;
+        const modeLbl = mode === "turbo" ? t("Turbo", "Turbo") : (mode === "auto" ? t("自动", "Auto") : t("询问", "Ask"));
+        accessBtn.title = t("安全配置： ", "Security profile: ") + modeLbl;
         accessBtn.setAttribute("aria-label", accessBtn.title);
       };
       updateAccessBtn();
       accessBtn.addEventListener("click", () => openSheet("access", accessBtn, (host) => {
         const head = node("div", undefined, "agy-pc-sheet-head");
-        head.append(node("strong", t("Профиль безопасности", "Security profile")));
+        head.append(node("strong", t("安全预设", "Security profile")));
         host.append(head);
         const list = node("div", undefined, "agy-pc-sheet-list");
         for (const [val, ic, title, desc, cmdLbl] of ACCESS_MODES) {
@@ -2880,16 +2880,16 @@
           r.append(node("span", k), node("strong", v));
           detail.append(r);
         };
-        addKv(t("Автовыполнение команд", "Auto-run commands"), cur[4]);
-        addKv(t("Передача на ПК", "Forwarded to PC"), "autoExecutionPolicy: " + cur[5]);
+        addKv(t("命令自动执行", "Auto-run commands"), cur[4]);
+        addKv(t("传输到电脑", "Forwarded to PC"), "autoExecutionPolicy: " + cur[5]);
         host.append(detail);
       }));
 
       const sendBtn = node("button", undefined, "agy-pc-send");
       sendBtn.type = "button";
       sendBtn.append(pcIcon("send", 18));
-      sendBtn.title = t("Отправить", "Send");
-      sendBtn.setAttribute("aria-label", t("Отправить", "Send"));
+      sendBtn.title = t("发送", "Send");
+      sendBtn.setAttribute("aria-label", t("发送", "Send"));
       const stopBtn = button("", async () => {
         if (!pcState.cascadeId) return;
         try {
@@ -2901,8 +2901,8 @@
         }
       }, "agy-pc-stop");
       stopBtn.append(pcIcon("stop", 16));
-      stopBtn.title = t("Остановить", "Stop");
-      stopBtn.setAttribute("aria-label", t("Остановить", "Stop"));
+      stopBtn.title = t("停止", "Stop");
+      stopBtn.setAttribute("aria-label", t("停止", "Stop"));
       stopBtn.hidden = !pcState.running;
 
       // + attach, mic dictation (parity with the main chat composer)
@@ -2929,8 +2929,8 @@
           }
           const x = node("button", "✕", "agy-pc-attach-rm");
           x.type = "button";
-          x.title = t("Убрать вложение", "Remove attachment");
-          x.setAttribute("aria-label", t("Убрать вложение", "Remove attachment"));
+          x.title = t("移除附件", "Remove attachment");
+          x.setAttribute("aria-label", t("移除附件", "Remove attachment"));
           x.addEventListener("click", () => { pcState.attachments.splice(i, 1); drawAttach(); updateStatus(); });
           tile.append(x);
           attachRow.append(tile);
@@ -2940,7 +2940,7 @@
       const addFiles = async (files) => {
         const TEXT_EXT = /\.(txt|md|json|py|js|mjs|cjs|ts|tsx|jsx|java|kt|kts|xml|yml|yaml|csv|log|sh|bash|html|htm|css|scss|c|cc|cpp|h|hpp|go|rs|sql|ini|conf|cfg|toml|gradle|properties|env|diff|patch|svg)$/i;
         for (const f of Array.from(files || [])) {
-          if (f.size > 10 * 1024 * 1024) { showError(error, t("Файл больше 10 МБ: ", "File over 10 MB: ") + f.name); continue; }
+          if (f.size > 10 * 1024 * 1024) { showError(error, t("文件大于 10 MB：", "File over 10 MB: ") + f.name); continue; }
           const mime = String(f.type || "").toLowerCase();
           const name = f.name || "file";
           if (mime.startsWith("image/")) {
@@ -2985,11 +2985,11 @@
       const plusBtn = node("button", undefined, "agy-pc-tool-btn");
       plusBtn.type = "button";
       plusBtn.append(pcIcon("plus", 19));
-      plusBtn.title = t("Добавить контекст", "Add context");
-      plusBtn.setAttribute("aria-label", t("Добавить контекст", "Add context"));
+      plusBtn.title = t("添加上下文", "Add context");
+      plusBtn.setAttribute("aria-label", t("添加上下文", "Add context"));
       plusBtn.addEventListener("click", () => openSheet("plus", plusBtn, (host) => {
         const head = node("div", undefined, "agy-pc-sheet-head");
-        head.append(node("strong", t("Добавить контекст", "Add context")));
+        head.append(node("strong", t("添加上下文", "Add context")));
         host.append(head);
         const list = node("div", undefined, "agy-pc-sheet-list");
         const addItem = (icName, title, fn) => {
@@ -3001,20 +3001,20 @@
           b.addEventListener("click", () => { closeSheet(); fn(); });
           list.append(b);
         };
-        addItem("paperclip", t("Файлы и фото", "Files and photos"), () => fileInput.click());
-        addItem("at", t("Упоминания", "Mentions"), () => {
+        addItem("paperclip", t("文件和照片", "Files and photos"), () => fileInput.click());
+        addItem("at", t("提及", "Mentions"), () => {
           const prefix = input.value && !/\s$/.test(input.value) ? " " : "";
           input.value += prefix + "@";
           input.focus();
           updateAc();
         });
-        addItem("slash", t("Действия", "Actions"), () => {
+        addItem("slash", t("操作", "Actions"), () => {
           const prefix = input.value && !/\s$/.test(input.value) ? " " : "";
           input.value += prefix + "/";
           input.focus();
           updateAc();
         });
-        addItem("clip", t("Вставить из буфера", "Paste from clipboard"), async () => {
+        addItem("clip", t("从剪贴板粘贴", "Paste from clipboard"), async () => {
           try {
             const txt = await navigator.clipboard.readText();
             if (txt) {
@@ -3024,7 +3024,7 @@
               updateStatus();
             }
           } catch {
-            showError(error, t("Не удалось прочитать буфер обмена", "Cannot read clipboard"));
+            showError(error, t("无法读取剪贴板", "Cannot read clipboard"));
           }
         });
         host.append(list);
@@ -3032,7 +3032,7 @@
       const micBtn = node("button", undefined, "agy-pc-tool-btn");
       micBtn.type = "button";
       micBtn.append(pcIcon("mic", 18));
-      micBtn.title = t("Голосовой ввод", "Voice input");
+      micBtn.title = t("录制音频", "Voice input");
       let dictating = false;
       let dictSessionId = null;
       const stopDict = () => {
@@ -3050,7 +3050,7 @@
       };
       micBtn.addEventListener("click", () => {
         const D = window.AgyDictation;
-        if (!D) { showError(error, t("Диктовка недоступна", "Dictation unavailable")); return; }
+        if (!D) { showError(error, t("听写不可用", "Dictation unavailable")); return; }
         try {
           if (dictating) { stopDict(); return; }
           const mgr = typeof D === "function" ? new D() : D;
@@ -3068,7 +3068,7 @@
           dictating = true;
           micBtn.classList.add("rec");
           micBtn.replaceChildren(pcIcon("wave", 18));
-          dictStatus.textContent = t("🎙 Слушаю…", "🎙 Listening…");
+          dictStatus.textContent = t("🎙 正在聆听…", "🎙 Listening…");
           dictStatus.hidden = false;
           dictSessionId = mgr.startDictation({
             chatId: "pc-bridge", continuous: false,
@@ -3104,16 +3104,16 @@
       }
 
       function updateStatus() {
-        const txt = pcState.statusText || t("Мост ПК", "PC Bridge");
+        const txt = pcState.statusText || t("电脑桥接", "PC Bridge");
         if (txt !== lastStatusText) {
           lastStatusText = txt;
           statusLabel.textContent = txt;
         }
         const low = txt.toLowerCase();
         let nextDot = "";
-        if (pcState.running || low.includes("выполняет") || low.includes("running")) nextDot = "run";
-        else if (low.includes("нет связи") || low.includes("unreachable") || low.includes("не запущен") || low.includes("not running") || low.includes("устарел") || low.includes("expired")) nextDot = "err";
-        else if (low.includes("онлайн") || low.includes("online") || low.includes("подключ") || low.includes("connected") || low.includes("найден") || low.includes("ready")) nextDot = "ok";
+        if (pcState.running || low.includes("执行中") || low.includes("running")) nextDot = "run";
+        else if (low.includes("无连接") || low.includes("unreachable") || low.includes("未启动") || low.includes("not running") || low.includes("已过时") || low.includes("expired")) nextDot = "err";
+        else if (low.includes("在线") || low.includes("online") || low.includes("连接") || low.includes("connected") || low.includes("已找到") || low.includes("ready")) nextDot = "ok";
         if (nextDot !== lastDotCls) {
           lastDotCls = nextDot;
           dot.classList.remove("ok", "run", "err");
@@ -3138,8 +3138,8 @@
           if (data && data.unchanged) {
             pcState.running = !!data.running;
             pcState.statusText = pcState.running
-              ? t("Выполняется на ПК…", "Running on PC…")
-              : t("Онлайн · ПК", "Online · PC");
+              ? t("正在电脑上执行…", "Running on PC…")
+              : t("在线 · 电脑", "Online · PC");
             error.hidden = true;
             updateStatus();
             return;
@@ -3159,15 +3159,15 @@
           pcState.messages = fresh;
           pcState.running = !!data.running;
           pcState.statusText = pcState.running
-            ? t("Выполняется на ПК…", "Running on PC…")
-            : t("Онлайн · ПК", "Online · PC");
+            ? t("正在电脑上执行…", "Running on PC…")
+            : t("在线 · 电脑", "Online · PC");
           error.hidden = true;
           drawInteractDock();
           drawMessages();
           updateStatus();
         } catch (e) {
-          pcState.statusText = t("Нет связи с ПК", "PC unreachable");
-          showError(error, t("Нет связи с мостом на ПК: ", "Cannot reach PC bridge: ") + String(e && e.message || e));
+          pcState.statusText = t("与电脑失去连接", "PC unreachable");
+          showError(error, t("与电脑上的桥接失去连接： ", "Cannot reach PC bridge: ") + String(e && e.message || e));
           updateStatus();
         }
       }
@@ -3176,8 +3176,8 @@
         try {
           const h = await pcApi(entry, "GET", "/api/health");
           pcState.statusText = h.desktopFound
-            ? t("Онлайн · ПК", "Online · PC")
-            : t("Desktop не запущен", "Desktop not running");
+            ? t("在线 · 电脑", "Online · PC")
+            : t("Desktop 未启动", "Desktop not running");
           const c = await pcApi(entry, "GET", "/api/cascades");
           pcState.cascades = Array.isArray(c.cascades) ? c.cascades : [];
           // Load live models list from PC (best-effort, does not fail health if older bridge)
@@ -3199,16 +3199,16 @@
         } catch (e) {
           const msg = String(e && e.message || e);
           if (/unauthorized|401/i.test(msg)) {
-            pcState.statusText = t("Токен устарел", "Token expired");
+            pcState.statusText = t("令牌已过期", "Token expired");
             pcState.errText = t(
-              "Мост на ПК отклонил токен (Unauthorized). Закройте лишние окна start_windows.bat на ПК, оставьте одно и отсканируйте QR-код из него.",
+              "电脑上的桥接拒绝了令牌 (Unauthorized)。请关闭电脑上多余的 start_windows.bat 窗口，只保留一个，并扫描其中的二维码。",
               "PC bridge rejected the token (Unauthorized). Close extra start_windows.bat windows on PC, keep one running, and scan its QR code."
             );
             rescanBtn.hidden = false;
           } else {
-            pcState.statusText = t("Нет связи с ПК", "PC unreachable");
+            pcState.statusText = t("与电脑失去连接", "PC unreachable");
             pcState.errText = t(
-              "Не удалось подключиться к мосту на ПК. Проверьте: 1) один Wi-Fi, 2) запущен start_windows.bat, 3) открыт порт в Брандмауэре Windows. Детали: ",
+              "无法连接到电脑上的桥接。请检查：1) 同一 Wi-Fi，2) 已运行 start_windows.bat，3) Windows 防火墙已开放端口。详情： ",
               "Cannot reach PC bridge. Check: 1) same Wi-Fi, 2) start_windows.bat is running, 3) port allowed in Windows Firewall. Details: "
             ) + msg;
             rescanBtn.hidden = true;
@@ -3260,7 +3260,7 @@
         try { drawMessages(); } catch {}
         pcState.busy = true;
         pcState.running = true;
-        pcState.statusText = t("Отправка на ПК…", "Sending to PC…");
+        pcState.statusText = t("正在发送到电脑…", "Sending to PC…");
         updateStatus();
         try {
           const res = await pcApi(entry, "POST", "/api/cascades/send", {
@@ -3271,7 +3271,7 @@
             access: pcState.access || undefined,
             media
           }, (idx, total) => {
-            pcState.statusText = t("Отправка ", "Sending ") + idx + "/" + total + "…";
+            pcState.statusText = t("发送中 ", "Sending ") + idx + "/" + total + "…";
             updateStatus();
           });
           pcState.cascadeId = res.cascadeId || pcState.cascadeId;
@@ -3280,7 +3280,7 @@
           }
           pcState.showList = false;
           syncChatView();
-          pcState.statusText = t("Выполняется на ПК…", "Running on PC…");
+          pcState.statusText = t("正在电脑上执行…", "Running on PC…");
           error.hidden = true;
           await pollSteps(true);
           loadPcHealthAndCascades();
@@ -3293,7 +3293,7 @@
           drawAttach();
           autoResize();
           try { drawMessages(); } catch {}
-          showError(error, t("Ошибка отправки на ПК: ", "Send failed: ") + String(e && e.message || e));
+          showError(error, t("发送到电脑时出错： ", "Send failed: ") + String(e && e.message || e));
         } finally {
           pcState.busy = false;
           updateStatus();
@@ -3375,9 +3375,9 @@
     function companion() {
       const compSection = node("section", undefined, "agy-rc-section");
       const secHead = node("div", undefined, "agy-rc-sec-head");
-      secHead.append(heading(t("Antigravity на ПК", "Antigravity on PC")));
+      secHead.append(heading(t("PC 上的 Antigravity", "Antigravity on PC")));
       if (activePc && !activePc.revoked) {
-        secHead.append(button(t("← В чат", "← Back to chat"), () => {
+        secHead.append(button(t("← 返回会话", "← Back to chat"), () => {
           page = "pcChat";
           render();
         }, "agy-rc-back-pill"));
@@ -3399,31 +3399,31 @@
       const showStatus = msg => { statusMsg.hidden = !msg; statusMsg.textContent = msg || ""; };
       const openLink = async (raw, entry) => {
         if (entry && entry.revoked) {
-          showError(error, t("Это устройство отозвано — отсканируйте новый QR-код на ПК.", "This device was revoked — scan a new QR code on PC."));
+          showError(error, t("此设备已被撤销 — 请在 PC 上扫描新的二维码。", "This device was revoked — scan a new QR code on PC."));
           return;
         }
         const parsed = parseRemoteQrPayload(raw);
         if (!parsed) {
-          showError(error, t("Не удалось распознать ссылку. Поддерживаются http/https, leostryx://pair?…, ssh://user@host:port и JSON.", "Could not recognize link. Supported: http/https, leostryx://pair?…, ssh://user@host:port, and JSON."));
+          showError(error, t("无法识别链接。支持 http/https、leostryx://pair?…、ssh://user@host:port 和 JSON。", "Could not recognize link. Supported: http/https, leostryx://pair?…, ssh://user@host:port, and JSON."));
           return;
         }
         error.hidden = true;
         if (parsed.kind === "ssh") {
           addSshProfileFromQr(parsed);
-          showStatus(t("Профиль SSH добавлен: ", "SSH profile added: ") + parsed.name);
+          showStatus(t("已添加 SSH 配置： ", "SSH profile added: ") + parsed.name);
           window.__agyOpenSsh?.("ssh");
           return;
         }
-        const gate = await ensureUnlocked(t("Подключение к компьютеру", "Connect to computer"));
+        const gate = await ensureUnlocked(t("连接到电脑", "Connect to computer"));
         if (!gate.ok) {
-          showError(error, gate.message || t("Подключение отменено: требуется подтверждение.", "Connection cancelled: verification required."));
+          showError(error, gate.message || t("连接已取消：需要确认。", "Connection cancelled: verification required."));
           return;
         }
         const ident = readIdentity();
         const freshList = loadCompanionList();
         const nextItem = {
           id: (entry && entry.id) || ("pc_" + Date.now().toString(36)),
-          name: (entry && entry.name) || parsed.name || t("Компьютер", "Computer"),
+          name: (entry && entry.name) || parsed.name || t("电脑", "Computer"),
           url: parsed.url,
           token: (parsed.token !== undefined ? parsed.token : "") || (entry && entry.token) || "",
           pairedAt: Date.now(),
@@ -3439,7 +3439,7 @@
         const opened = inApp || openExternalUrl(parsed.url);
         render();
         if (!opened) {
-          showError(error, t("Не удалось открыть ссылку автоматически — скопируйте её и откройте в браузере.", "Could not open the link automatically — copy and open it in a browser."));
+          showError(error, t("无法自动打开链接 — 请复制后在浏览器中打开。", "Could not open the link automatically — copy and open it in a browser."));
         }
       };
       input.addEventListener("keydown", ev => {
@@ -3455,18 +3455,18 @@
           const isHttp = /^http:\/\//i.test(item.url || "");
           const isBridge = !!item.token;
           const badgeText = item.revoked
-            ? t("Отозвано", "Revoked")
-            : (isBridge ? t("Мост ПК", "PC Bridge") : (isHttp ? t("HTTP", "HTTP") : t("Готово", "Ready")));
+            ? t("已撤销", "Revoked")
+            : (isBridge ? t("电脑桥接", "PC Bridge") : (isHttp ? t("HTTP", "HTTP") : t("就绪", "Ready")));
           const badgeCls = item.revoked ? "revoked" : (isBridge ? "ok" : (isHttp ? "warn" : "ok"));
           top.append(
-            node("strong", item.name || t("Компьютер", "Computer")),
+            node("strong", item.name || t("电脑", "Computer")),
             node("span", badgeText, "agy-rc-badge " + badgeCls)
           );
           const sub = node("small", item.url, "agy-rc-muted agy-rc-dev-url");
           sub.title = item.url || "";
           const row = node("div", undefined, "agy-rc-dev-actions");
           const connectBtn = button(
-            item.revoked ? t("Отозвано", "Revoked") : t("Подключиться", "Connect"),
+            item.revoked ? t("已撤销", "Revoked") : t("连接", "Connect"),
             () => openLink(item.url, item),
             "agy-rc-primary agy-rc-btn-sm agy-rc-dev-connect"
           );
@@ -3477,35 +3477,35 @@
             extEl.href = item.url;
             extEl.target = "_blank";
             extEl.rel = "noopener noreferrer";
-            extEl.title = t("Открыть в браузере", "Open in browser");
+            extEl.title = t("在浏览器中打开", "Open in browser");
             extEl.setAttribute("aria-label", extEl.title);
             extEl.append(rcIcon("ext", 15));
             extEl.addEventListener("click", ev => {
               if (item.revoked) {
                 ev.preventDefault();
-                showError(error, t("Это устройство отозвано — отсканируйте новый QR-код на ПК.", "This device was revoked — scan a new QR code on PC."));
+                showError(error, t("此设备已被撤销 — 请在 PC 上扫描新的二维码。", "This device was revoked — scan a new QR code on PC."));
                 return;
               }
-              showStatus(t("Открываю ссылку во внешнем браузере…", "Opening link in external browser…"));
+              showStatus(t("正在外部浏览器中打开链接…", "Opening link in external browser…"));
             });
             row.append(extEl);
           }
           const copyBtn = node("button", undefined, "agy-rc-button agy-rc-icbtn");
           copyBtn.type = "button";
-          copyBtn.title = t("Копировать ссылку", "Copy link");
+          copyBtn.title = t("复制链接", "Copy link");
           copyBtn.setAttribute("aria-label", copyBtn.title);
           copyBtn.append(rcIcon("copy", 15));
           copyBtn.addEventListener("click", async () => {
             const ok = await copyText(item.url);
-            showStatus(ok ? t("Ссылка скопирована.", "Link copied.") : t("Не удалось скопировать.", "Copy failed."));
+            showStatus(ok ? t("链接已复制到剪贴板。", "Link copied.") : t("复制失败。", "Copy failed."));
           });
           const renBtn = node("button", undefined, "agy-rc-button agy-rc-icbtn");
           renBtn.type = "button";
-          renBtn.title = t("Переименовать", "Rename");
+          renBtn.title = t("重命名", "Rename");
           renBtn.setAttribute("aria-label", renBtn.title);
           renBtn.append(rcIcon("edit", 15));
           renBtn.addEventListener("click", () => {
-            const nm = window.prompt(t("Новое имя компьютера:", "New computer name:"), item.name || "");
+            const nm = window.prompt(t("新电脑名称：", "New computer name:"), item.name || "");
             if (nm && nm.trim()) {
               saveCompanionList(loadCompanionList().map(x => x.id === item.id ? { ...x, name: nm.trim().slice(0, 48) } : x));
               render();
@@ -3513,7 +3513,7 @@
           });
           const rmBtn = node("button", undefined, "agy-rc-button agy-rc-icbtn agy-rc-danger");
           rmBtn.type = "button";
-          rmBtn.title = item.revoked ? t("Удалить", "Remove") : t("Отозвать", "Revoke");
+          rmBtn.title = item.revoked ? t("卸载", "Remove") : t("撤销", "Revoke");
           rmBtn.setAttribute("aria-label", rmBtn.title);
           rmBtn.append(rcIcon(item.revoked ? "trash" : "ban", 15));
           rmBtn.addEventListener("click", () => {
@@ -3533,25 +3533,25 @@
       const inputRow = node("div", undefined, "agy-rc-pair-input-row");
       const pasteBtn = node("button", undefined, "agy-rc-button agy-rc-icbtn");
       pasteBtn.type = "button";
-      pasteBtn.title = t("Вставить из буфера", "Paste from clipboard");
+      pasteBtn.title = t("从剪贴板粘贴", "Paste from clipboard");
       pasteBtn.setAttribute("aria-label", pasteBtn.title);
       pasteBtn.append(rcIcon("clip", 15));
       pasteBtn.addEventListener("click", async () => {
         const txt = await readClipboardText();
         if (!txt) {
-          showError(error, t("Буфер обмена пуст или недоступен.", "Clipboard is empty or unavailable."));
+          showError(error, t("剪贴板为空或不可用。", "Clipboard is empty or unavailable."));
           return;
         }
         input.value = txt;
         error.hidden = true;
-        showStatus(t("Ссылка вставлена — нажмите «По ссылке».", "Link pasted — tap By link."));
+        showStatus(t("链接已粘贴 — 请点击「通过链接」。", "Link pasted — tap By link."));
       });
       inputRow.append(input, pasteBtn);
 
       const pairBtns = node("div", undefined, "agy-rc-pair-btns");
       const qrBtn = node("button", undefined, "agy-rc-button agy-rc-primary agy-rc-btn-sm");
       qrBtn.type = "button";
-      qrBtn.append(rcIcon("qr", 15), node("span", t("QR-код", "QR code")));
+      qrBtn.append(rcIcon("qr", 15), node("span", t("二维码", "QR code")));
       qrBtn.addEventListener("click", () => openQrScannerModal((parsed, entry) => {
         if (parsed && parsed.kind === "companion") openLink(parsed.url, entry);
         else if (parsed && parsed.kind === "ssh") { render(); window.__agyOpenSsh?.("ssh"); }
@@ -3559,13 +3559,13 @@
       }));
       const linkBtn = node("button", undefined, "agy-rc-button agy-rc-btn-sm");
       linkBtn.type = "button";
-      linkBtn.append(rcIcon("link", 15), node("span", t("По ссылке", "By link")));
+      linkBtn.append(rcIcon("link", 15), node("span", t("通过链接", "By link")));
       linkBtn.addEventListener("click", () => openLink(input.value, null));
       pairBtns.append(qrBtn, linkBtn);
 
       panel.append(inputRow, pairBtns, statusMsg, error);
       if (!saved.length) {
-        panel.append(node("p", t("Откройте Remote Control на ПК и отсканируйте QR-код или вставьте ссылку.", "Open Remote Control on your PC and scan the QR code or paste the link."), "agy-rc-muted agy-rc-pair-hint"));
+        panel.append(node("p", t("请在电脑上打开 Remote Control，扫描二维码或粘贴链接。", "Open Remote Control on your PC and scan the QR code or paste the link."), "agy-rc-muted agy-rc-pair-hint"));
       }
       compSection.append(secHead, panel);
       root.append(compSection);
@@ -3626,5 +3626,5 @@
     }
   };
   window.__agyRemoteControlBack = () => activeMount?.root.isConnected && activeMount.goBack();
-  window.__agyRemoteControlTitle = () => t("Удалённое управление", "Remote Control");
+  window.__agyRemoteControlTitle = () => t("遥控", "Remote Control");
 })();

@@ -27,7 +27,7 @@
   var T = function (ru, en) {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru" ? ru : en;
+        return window.__agyI18n.getLanguage() === "zh" ? ru : en;
       }
     } catch (e) {}
     return ru;
@@ -451,17 +451,17 @@
      cb(externalPath|null, errorText). */
   function exportFile(path, mode, cb) {
     var st = bridge("start");
-    if (!st) { cb(null, T("Мост AgyTools недоступен.", "AgyTools bridge unavailable.")); return; }
+    if (!st) { cb(null, T("AgyTools 桥不可用。", "AgyTools bridge unavailable.")); return; }
     var proj = "";
     try { proj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
     var jobId = st.start("exportfile", proj + "|" + path + "|" + mode);
-    if (!jobId || /^ERR/.test(jobId)) { cb(null, T("Не удалось запустить экспорт файла.", "Could not start file export.")); return; }
+    if (!jobId || /^ERR/.test(jobId)) { cb(null, T("无法启动文件导出。", "Could not start file export.")); return; }
     pollFileLine(jobId, function (res) {
       var log = String((res && res.log) || "");
       var m = /^@@file-(?:exported|resolved) (.+)$/m.exec(log);
       if (m) { cb(m[1].trim(), ""); return; }
       var em = /^@@error (.+)$/m.exec(log);
-      cb(null, em ? em[1].trim() : T("Файл не найден: ", "File not found: ") + path);
+      cb(null, em ? em[1].trim() : T("未找到文件： ", "File not found: ") + path);
     }, 0);
   }
 
@@ -479,10 +479,10 @@
 
   function saveToDownload(path) {
     closeSheet();
-    flash(T("Сохраняю в Download/Leostryx/…", "Saving to Download/Leostryx/…"));
+    flash(T("正在保存到 Download/Leostryx/…", "Saving to Download/Leostryx/…"));
     exportFile(clean(path), "download", function (ext, err) {
-      if (ext) flash(T("Сохранено: ", "Saved: ") + ext);
-      else flash(err || T("Не удалось сохранить файл.", "Could not save file."));
+      if (ext) flash(T("已保存：", "Saved: ") + ext);
+      else flash(err || T("无法保存文件。", "Could not save file."));
     });
   }
 
@@ -492,15 +492,15 @@
     if (!isExternalPath(normPath) || rawPath.charAt(0) !== "/") {
       /* Песочница/имя без пути: сначала экспорт копии в Download/Leostryx/,
          иначе DocumentsUI в /data/user/0/... не зайдёт. */
-      flash(T("Экспортирую файл в Download/Leostryx/…", "Exporting file to Download/Leostryx/…"));
+      flash(T("正在将文件导出到 Download/Leostryx/…", "Exporting file to Download/Leostryx/…"));
       resolveForExternal(rawPath, function (ext, err) {
         if (ext) openPath(ext);
-        else flash(err || T("Файл не найден: ", "File not found: ") + rawPath);
+        else flash(err || T("未找到文件： ", "File not found: ") + rawPath);
       });
       closeSheet();
       return;
     }
-    flash(T("Открываю папку в проводнике…", "Opening folder in file manager…"));
+    flash(T("我在资源管理器中打开该文件夹...", "Opening folder in file manager…"));
 
     // 1. Попытка через нативный мост AgyTools
     var b = bridge("openPath");
@@ -551,12 +551,12 @@
     try { savedProj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
 
     if (!b) {
-      flash(T("Нативный установщик недоступен в этой сборке.", "Native installer is unavailable in this build."));
+      flash(T("本机安装程序在此版本中不可用。", "Native installer is unavailable in this build."));
       closeSheet();
       return;
     }
 
-    flash(T("Открываю установщик APK…", "Opening APK installer…"));
+    flash(T("我打开 APK 安装程序...", "Opening APK installer…"));
     closeSheet();
 
     var launch = function (finalPath) {
@@ -564,13 +564,13 @@
         try {
           b.installApk(p);
         } catch (e) {
-          flash(T("Не удалось запустить установщик APK.", "Failed to launch APK installer."));
+          flash(T("APK 安装程序无法启动。", "Failed to launch APK installer."));
         }
       };
       if (isExternalPath(finalPath)) { doInstall(finalPath); return; }
       /* APK из песочницы: экспорт копии в Download/Leostryx/ перед установкой;
          если экспорт не удался — пробуем оригинал (FileProvider может отдать). */
-      flash(T("Экспортирую APK в Download/Leostryx/…", "Exporting APK to Download/Leostryx/…"));
+      flash(T("正在将 APK 导出到 Download/Leostryx/…", "Exporting APK to Download/Leostryx/…"));
       exportFile(finalPath, "resolve", function (ext) { doInstall(ext || finalPath); });
     };
 
@@ -593,7 +593,7 @@
       if (found) {
         launch(found);
       } else {
-        flash(T("APK-файл не найден: ", "APK file not found: ") + rawPath);
+        flash(T("未找到 APK 文件：", "APK file not found: ") + rawPath);
       }
     }, 0);
   }
@@ -625,7 +625,7 @@
     var proj = "";
     try { proj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
     if (typeof window.__agyReadFileBase64 === "function" && window.__agyMedia && typeof window.__agyMedia.openLightbox === "function") {
-      flash(T("Открываю изображение…", "Opening image…"));
+      flash(T("正在打开图片…", "Opening image…"));
       window.__agyReadFileBase64(rawPath, proj, 8 * 1024 * 1024).then(function (res) {
         if (res && res.ok && res.data) {
           try {
@@ -658,16 +658,16 @@
     /* 1. Основной путь: нативный Android Intent (ACTION_VIEW + AppFileProvider) через WebChannel.
        Работает без Shizuku, для любых путей (песочница, /storage/emulated/0, кириллица, пробелы). */
     if (typeof window.__agyOpenFile === "function") {
-      flash(T("Открываю файл…", "Opening file…"));
+      flash(T("正在打开文件…", "Opening file…"));
       window.__agyOpenFile(rawPath, proj).then(function (res) {
         if (res && res.ok) return;
         var err = (res && res.error) || "";
         if (err === "FILE_NOT_FOUND") {
-          flash(T("Файл не найден: ", "File not found: ") + (rawPath.split("/").pop() || rawPath));
+          flash(T("未找到文件： ", "File not found: ") + (rawPath.split("/").pop() || rawPath));
           return;
         }
         if (err === "NO_APP_FOUND") {
-          flash(T("Нет приложения для открытия этого файла.", "No app found to open this file."));
+          flash(T("没有可打开此文件的应用。", "No app found to open this file."));
           return;
         }
         if (err === "NO_CHANNEL") {
@@ -685,25 +685,25 @@
 
   function openInSystemAppLegacy(rawPath) {
     if (rawPath.charAt(0) !== "/" || !isExternalPath(resolveAbsolutePath(rawPath))) {
-      flash(T("Готовлю файл для открытия…", "Preparing file to open…"));
+      flash(T("正在准备要打开的文件…", "Preparing file to open…"));
       resolveForExternal(rawPath, function (ext, err) {
         if (ext) openInSystemAppLegacy(ext);
-        else flash(err || T("Файл не найден: ", "File not found: ") + rawPath);
+        else flash(err || T("未找到文件： ", "File not found: ") + rawPath);
       });
       return;
     }
     var resolved = resolveAbsolutePath(rawPath);
     var st = bridge("start");
     if (!st) {
-      flash(T("Мост AgyTools недоступен.", "AgyTools bridge unavailable."));
+      flash(T("AgyTools 桥不可用。", "AgyTools bridge unavailable."));
       return;
     }
     var proj = "";
     try { proj = localStorage.getItem("agyProjectPath") || ""; } catch (_) {}
-    flash(T("Открываю файл в приложении…", "Opening file in app…"));
+    flash(T("我在应用程序中打开该文件...", "Opening file in app…"));
     var jobId = st.start("openfile", proj + "|" + resolved);
     if (!jobId || /^ERR/.test(jobId)) {
-      flash(T("Не удалось запустить открытие файла.", "Failed to open file."));
+      flash(T("无法开始打开文件。", "Failed to open file."));
       return;
     }
     pollFileLine(jobId, function (res) {
@@ -712,15 +712,15 @@
       var em = /^@@error (.+)$/m.exec(log);
       var msg = em ? em[1].trim() : "";
       if (/not running|rish not found|timeout/i.test(msg)) {
-        flash(T("Для резервного открытия нужен запущенный Shizuku.", "Start Shizuku for fallback file opening."));
+        flash(T("备用打开方式需要运行中的 Shizuku。", "Start Shizuku for fallback file opening."));
       } else if (/sandbox file/i.test(msg)) {
         /* Резерв: экспорт копии и повторное открытие уже внешнего файла. */
         exportFile(resolved, "resolve", function (ext, err) {
           if (ext && ext !== resolved) openInSystemAppLegacy(ext);
-          else flash(err || T("Файл внутри песочницы, экспорт не удался.", "Sandbox file, export failed."));
+          else flash(err || T("文件位于沙箱内，导出失败。", "Sandbox file, export failed."));
         });
       } else if (msg) {
-        flash(T("Не удалось открыть файл: ", "Could not open file: ") + msg);
+        flash(T("无法打开文件：", "Could not open file: ") + msg);
       }
     }, 0);
   }
@@ -745,14 +745,14 @@
           '<div class="agy-path-value" data-path></div>' +
         '</div>' +
         '<div class="agy-path-row">' +
-          '<button type="button" class="agy-path-btn" data-act="openfile">' + T("Открыть", "Open") + '</button>' +
-          '<button type="button" class="agy-path-btn" data-act="open">' + T("Открыть папку", "Open folder") + '</button>' +
-          (apk ? '<button type="button" class="agy-path-btn agy-path-btn--primary" data-act="install">' + T("Установить", "Install") + '</button>' : '') +
-          '<button type="button" class="agy-path-btn" data-act="download">' + T("Сохранить в Download", "Save to Download") + '</button>' +
-          '<button type="button" class="agy-path-btn" data-act="copy">' + T("Копировать путь", "Copy path") + '</button>' +
+          '<button type="button" class="agy-path-btn" data-act="openfile">' + T("打开", "Open") + '</button>' +
+          '<button type="button" class="agy-path-btn" data-act="open">' + T("打开文件夹", "Open folder") + '</button>' +
+          (apk ? '<button type="button" class="agy-path-btn agy-path-btn--primary" data-act="install">' + T("安装", "Install") + '</button>' : '') +
+          '<button type="button" class="agy-path-btn" data-act="download">' + T("保存到 Download", "Save to Download") + '</button>' +
+          '<button type="button" class="agy-path-btn" data-act="copy">' + T("复制路径", "Copy path") + '</button>' +
         '</div>' +
         (apk ? '<div class="agy-path-hint">' +
-          T("Для установки система может запросить разрешение «Установка неизвестных приложений» для Leostryx.",
+          T("对于安装，系统可能会请求Leostryx的“安装未知应用程序”权限。",
             "The system may ask for “Install unknown apps” permission for Leostryx.") + '</div>' : '') +
       '</div>';
 
@@ -780,7 +780,7 @@
       else if (act === "install") installApk(fullPath);
       else if (act === "download") saveToDownload(fullPath);
       else if (act === "copy") {
-        flash(copy(resolved || fullPath) ? T("Путь скопирован.", "Path copied.") : T("Не удалось скопировать.", "Copy failed."));
+        flash(copy(resolved || fullPath) ? T("路径已被复制。", "Path copied.") : T("复制失败。", "Copy failed."));
         closeSheet();
       }
       else closeSheet();
@@ -967,7 +967,7 @@
       if (ide) {
         ide.open({ dir: initialDir || "", showDrawer: true });
       } else {
-        flash(T("Не удалось загрузить редактор кода.", "Could not load code editor."));
+        flash(T("无法加载代码编辑器。", "Could not load code editor."));
       }
     });
   }
@@ -985,14 +985,14 @@
     box.className = "agy-path-sheet";
     box.innerHTML =
       '<div class="agy-path-card">' +
-        '<div class="agy-path-label">' + T("Переход к ошибке", "Jump to error") + '</div>' +
+        '<div class="agy-path-label">' + T("跳转到错误处", "Jump to error") + '</div>' +
         '<div class="agy-path-value" data-path></div>' +
-        '<div class="agy-err-code" data-code><div class="agy-err-line">' + T("Загрузка строки…", "Loading line…") + '</div></div>' +
+        '<div class="agy-err-code" data-code><div class="agy-err-line">' + T("加载线...", "Loading line…") + '</div></div>' +
         '<div class="agy-path-row">' +
-          '<button class="agy-path-btn agy-path-btn--primary" data-act="editor">' + T("Открыть в редакторе", "Open in editor") + '</button>' +
-          '<button class="agy-path-btn" data-act="open">' + T("Открыть папку", "Open folder") + '</button>' +
-          '<button class="agy-path-btn agy-path-btn--ghost" data-act="copy">' + T("Копировать", "Copy") + '</button>' +
-          '<button class="agy-path-btn agy-path-btn--ghost" data-act="close">' + T("Закрыть", "Close") + '</button>' +
+          '<button class="agy-path-btn agy-path-btn--primary" data-act="editor">' + T("在编辑器中打开", "Open in editor") + '</button>' +
+          '<button class="agy-path-btn" data-act="open">' + T("打开文件夹", "Open folder") + '</button>' +
+          '<button class="agy-path-btn agy-path-btn--ghost" data-act="copy">' + T("复制", "Copy") + '</button>' +
+          '<button class="agy-path-btn agy-path-btn--ghost" data-act="close">' + T("忽略", "Close") + '</button>' +
         '</div>' +
       '</div>';
 
@@ -1013,7 +1013,7 @@
       else if (act === "open") openPath(resolvedPath);
       else if (act === "copy") {
         var loc = resolvedPath + ":" + line + (ref.col ? ":" + ref.col : "");
-        flash(copy(loc) ? T("Путь скопирован.", "Path copied.") : T("Не удалось скопировать.", "Copy failed."));
+        flash(copy(loc) ? T("路径已被复制。", "Path copied.") : T("复制失败。", "Copy failed."));
       } else closeSheet();
     }, true);
 
@@ -1030,12 +1030,12 @@
 
     var st = bridge("start");
     if (!st) {
-      codeEl.textContent = T("Нативный мост недоступен.", "Native bridge unavailable.");
+      codeEl.textContent = T("本机桥不可用。", "Native bridge unavailable.");
       return;
     }
     var jobId = st.start("fileline", line + "|" + savedProj + "|" + ref.path);
     if (!jobId || /^ERR/.test(jobId)) {
-      codeEl.textContent = T("Не удалось прочитать файл.", "Could not read file.");
+      codeEl.textContent = T("读取文件失败。", "Could not read file.");
       return;
     }
     pollFileLine(jobId, function (res) {
@@ -1053,7 +1053,7 @@
       if (err || !lines.length) {
         var msg = document.createElement("div");
         msg.className = "agy-err-line";
-        msg.textContent = err || T("Файл не найден.", "File not found.");
+        msg.textContent = err || T("未找到文件。", "File not found.");
         codeEl.appendChild(msg);
         return;
       }
@@ -1316,7 +1316,7 @@
         ? "[" + name + " · " + sizeStr + "](file://" + encodeURI(resolvedPath) + ") "
         : "`" + name + " (" + sizeStr + ")` ";
       insertTextIntoComposer(ref);
-      flash(T("Тяжёлый файл добавлен ссылкой: " + name, "Large file linked: " + name));
+      flash(T("添加了重文件并添加了链接：" + name, "Large file linked: " + name));
     };
     if (!st) { doneInsert(""); return; }
     var jobId = st.start("fileresolve", proj + "|" + name + "|" + String(file.size || 0));
@@ -1413,8 +1413,8 @@
           codeBtn = document.createElement("button");
           codeBtn.type = "button";
           codeBtn.setAttribute("data-agy-code-editor-btn", "1");
-          codeBtn.setAttribute("aria-label", T("Редактор кода", "Code editor"));
-          codeBtn.setAttribute("title", T("Редактор кода", "Code editor"));
+          codeBtn.setAttribute("aria-label", T("代码编辑器", "Code editor"));
+          codeBtn.setAttribute("title", T("代码编辑器", "Code editor"));
           codeBtn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--muted-foreground,#9ca3af);cursor:pointer;flex:none;padding:0;margin:0 2px;";
           codeBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>';
           codeBtn.addEventListener("click", function (ev) {
@@ -1433,8 +1433,8 @@
           var agBtn = document.createElement("button");
           agBtn.type = "button";
           agBtn.setAttribute("data-agy-agents-btn", "1");
-          agBtn.setAttribute("aria-label", T("Инструкции (AGENTS.md)", "Instructions (AGENTS.md)"));
-          agBtn.setAttribute("title", T("Инструкции (AGENTS.md)", "Instructions (AGENTS.md)"));
+          agBtn.setAttribute("aria-label", T("说明（AGENTS.md）", "Instructions (AGENTS.md)"));
+          agBtn.setAttribute("title", T("说明（AGENTS.md）", "Instructions (AGENTS.md)"));
           agBtn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--muted-foreground,#9ca3af);cursor:pointer;flex:none;padding:0;margin:0 2px;";
           agBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>';
           agBtn.addEventListener("click", function (ev) {
@@ -1500,7 +1500,7 @@
   window.__agyPathsClose = function () {
     if (window.__agyAgentsEditor && window.__agyAgentsEditor.isOpen()) {
       if (window.__agyAgentsEditor.isDirty && window.__agyAgentsEditor.isDirty()) {
-        if (!window.confirm(T("Есть несохранённые изменения в AGENTS.md. Закрыть без сохранения?", "Unsaved changes in AGENTS.md. Close without saving?"))) return true;
+        if (!window.confirm(T("AGENTS.md 中有未保存的更改。不保存就关闭？", "Unsaved changes in AGENTS.md. Close without saving?"))) return true;
       }
       return window.__agyAgentsEditor.close();
     }

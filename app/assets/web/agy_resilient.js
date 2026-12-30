@@ -117,7 +117,7 @@
     b.style.border = "1px solid rgba(255,255,255,0.3)";
     b.innerHTML =
       '<span style="display:inline-block;animation:agyPulse 1s infinite;">⚡</span> ' +
-      '<span>' + T("Связь прервана. Авто-переподключение...", "Connection lost. Auto-reconnecting...") +
+      '<span>' + T("连接已中断。自动重新连接...", "Connection lost. Auto-reconnecting...") +
       ' (' + attempt + '/' + maxAttempts + ')</span>';
     b.style.pointerEvents = "auto";
     b.style.opacity = "1";
@@ -135,7 +135,7 @@
     b.style.border = "1px solid rgba(255,255,255,0.3)";
     b.innerHTML =
       '<span>✓</span> ' +
-      '<span>' + T("Связь восстановлена! Агент продолжает выполнение.", "Connection restored! Agent resuming...") + '</span>';
+      '<span>' + T("连接已恢复！智能体继续执行。", "Connection restored! Agent resuming...") + '</span>';
     b.style.pointerEvents = "auto";
     b.style.opacity = "1";
     b.style.transform = "translateX(-50%) translateY(0)";
@@ -370,7 +370,7 @@
       document.body.appendChild(emptyBannerEl);
     }
     emptyBannerEl.textContent = T(
-      "empty_model_output: модель вернула только reasoning без текста и tool_calls — ядро отклонило пустой ответ. Повтори запрос или смени effort/модель.",
+      "empty_model_output: 模型只返回了 reasoning，没有文本和 tool_calls — 内核拒绝了空响应。请重试请求或更改 effort/模型。",
       "empty_model_output: the model returned reasoning only, with no text and no tool_calls — the core rejected the empty response. Retry, or change effort/model.");
     emptyBannerEl.style.pointerEvents = "auto";
     emptyBannerEl.style.opacity = "1";

@@ -1,6 +1,6 @@
 /*
  * Leostryx Web Action (agy_web_action.js) — fix5
- * Replaces "Браузер" / "/browser" in popup menus with the built-in visible agy-browser MCP dialog.
+ * Replaces "浏览器" / "/browser" in popup menus with the built-in visible agy-browser MCP dialog.
  * fix5: bilingual RU/EN, strict agent-input-box Lexical composer integration,
  * strict isUrl() excluding common filenames, theme CSS variables + light/dark fallback,
  * z-index above all portals + safe-area-inset-bottom, uses shared window.__agyDomBus,
@@ -20,13 +20,13 @@
   function isRu() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === 'function') {
-        return window.__agyI18n.getLanguage() === 'ru';
+        return window.__agyI18n.getLanguage() === 'zh';
       }
       var ov = localStorage.getItem('agy_locale_override');
       if (ov === 'en') return false;
-      if (ov === 'ru') return true;
+      if (ov === 'zh') return true;
       var loc = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || 'ru';
-      return String(loc).toLowerCase().indexOf('ru') === 0;
+      return String(loc).toLowerCase().indexOf('en') !== 0;
     } catch (e) {
       return true;
     }
@@ -57,12 +57,12 @@
     if (mode === 'url' || (mode !== 'search' && isUrl(q))) {
       var u = /^https?:\/\//i.test(q) ? q : ('https://' + q);
       return T(
-        'Открой ' + u + ' через call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_open", Arguments: {"url": "' + u + '"}), прочитай заголовок и основное содержимое через call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_read") и кратко перескажи. Если agy-browser не сработает, используй call_mcp_tool (ServerName: "exa", ToolName: "web_fetch_exa").',
+        '打开 ' + u + ' 通过 call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_open", Arguments: {"url": "' + u + '"})，通过 call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_read") 读取标题和主要内容并简要转述。如果 agy-browser 不起作用，请使用 call_mcp_tool (ServerName: "exa", ToolName: "web_fetch_exa")。',
         'Open ' + u + ' via call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_open", Arguments: {"url": "' + u + '"}), read the title and main content via call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_read"), and summarize briefly. If agy-browser fails, fall back to call_mcp_tool (ServerName: "exa", ToolName: "web_fetch_exa").'
       );
     }
     return T(
-      'Найди в интернете "' + q + '" через call_mcp_tool (ServerName: "exa", ToolName: "web_search_exa", Arguments: {"query": "' + q + '"}) или search_web, затем открой наиболее подходящую страницу через call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_open"), прочитай заголовок и основное содержимое (ToolName: "browser_read") и кратко ответь.',
+      '在网上搜索 "' + q + '" 通过 call_mcp_tool (ServerName: "exa", ToolName: "web_search_exa", Arguments: {"query": "' + q + '"}) 或 search_web，然后通过 call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_open") 打开最合适的页面，读取标题和主要内容 (ToolName: "browser_read") 并简要回答。',
       'Search the web for "' + q + '" via call_mcp_tool (ServerName: "exa", ToolName: "web_search_exa", Arguments: {"query": "' + q + '"}) or search_web, then open the best matching page via call_mcp_tool (ServerName: "agy-browser", ToolName: "browser_open"), read its title and main content (ToolName: "browser_read"), and answer briefly.'
     );
   }
@@ -127,7 +127,7 @@
     var cur = el;
     for (var i = 0; i < 6 && cur && cur !== document.body; i++, cur = cur.parentElement) {
       var t = cur.textContent || '';
-      if (t.length < 400 && (t.indexOf('Добавить контекст') !== -1 || t.indexOf('Add Context') !== -1 || t.indexOf('Add context') !== -1)) {
+      if (t.length < 400 && (t.indexOf('添加上下文') !== -1 || t.indexOf('Add Context') !== -1 || t.indexOf('Add context') !== -1)) {
         return true;
       }
     }
@@ -137,12 +137,12 @@
   function isBrowserMenuText(txt) {
     if (!txt || txt.length > 160) return false;
     var low = txt.trim().toLowerCase();
-    if (low === 'браузер' || low === 'browser' || low === '/browser' || low === '/web') return true;
-    if (low.indexOf('веб-агент для браузера') !== -1) return true;
-    if (low.indexOf('работа с веб-страницами') !== -1) return true;
-    if (low.indexOf('встроенный браузер') !== -1) return true;
+    if (low === '浏览器' || low === 'browser' || low === '/browser' || low === '/web') return true;
+    if (low.indexOf('浏览器网页智能体') !== -1) return true;
+    if (low.indexOf('网页处理') !== -1) return true;
+    if (low.indexOf('内置浏览器') !== -1) return true;
     if (low.indexOf('invoke a browser agent for web tasks') !== -1) return true;
-    if (low.indexOf('/browser') !== -1 && (low.indexOf('браузер') !== -1 || low.indexOf('browser') !== -1 || low.indexOf('web') !== -1)) return true;
+    if (low.indexOf('/browser') !== -1 && (low.indexOf('浏览器') !== -1 || low.indexOf('browser') !== -1 || low.indexOf('web') !== -1)) return true;
     return false;
   }
 
@@ -178,7 +178,7 @@
   function relabelBrowserMenuItems() {
     var items = document.querySelectorAll(MENU_ITEM_SELECTOR);
     if (!items.length) return;
-    var label = T('Встроенный браузер (agy-browser)', 'Built-in browser (agy-browser)');
+    var label = T('内置浏览器 (agy-browser)', 'Built-in browser (agy-browser)');
     for (var i = 0; i < items.length; i++) {
       var el = items[i];
       if (el.getAttribute('data-agy-web-replaced') === '1') continue;
@@ -275,11 +275,11 @@
     sheet.id = 'agy-web-sheet';
 
     var h = document.createElement('h4');
-    h.textContent = T('Браузер (agy-browser)', 'Browser (agy-browser)');
+    h.textContent = T('浏览器 (agy-browser)', 'Browser (agy-browser)');
 
     var p = document.createElement('p');
     p.textContent = T(
-      'Введите запрос или ссылку — команда подставится в чат автоматически. Если agy-browser недоступен, агент использует поиск exa/search_web. Также работает /web запрос.',
+      '输入查询或链接 — 命令会自动填入会话。如果 agy-browser 不可用，智能体会使用 exa/search_web 搜索。也支持 /web 查询。',
       'Enter a query or URL — the prompt is inserted into chat automatically. If agy-browser is unavailable, the agent falls back to exa/search_web. /web query also works.'
     );
 
@@ -287,7 +287,7 @@
     inp.id = 'agy-web-input';
     inp.type = 'text';
     inp.autocomplete = 'off';
-    inp.placeholder = T('Например: Slipknot или https://antigravity.google', 'e.g. Slipknot or https://antigravity.google');
+    inp.placeholder = T('例如：Slipknot 或 https://antigravity.google', 'e.g. Slipknot or https://antigravity.google');
 
     var row = document.createElement('div');
     row.className = 'agy-web-row';
@@ -295,12 +295,12 @@
     var bSearch = document.createElement('button');
     bSearch.type = 'button';
     bSearch.className = 'agy-web-btn agy-web-btn-primary';
-    bSearch.textContent = T('Найти', 'Search');
+    bSearch.textContent = T('查找', 'Search');
 
     var bUrl = document.createElement('button');
     bUrl.type = 'button';
     bUrl.className = 'agy-web-btn agy-web-btn-sec';
-    bUrl.textContent = T('Открыть URL', 'Open URL');
+    bUrl.textContent = T('打开网址', 'Open URL');
 
     var bCancel = document.createElement('button');
     bCancel.type = 'button';

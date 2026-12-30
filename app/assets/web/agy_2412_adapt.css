@@ -48,7 +48,7 @@ body[data-agy-theme] .surface-composer > .surface-composer-card,
   overscroll-behavior: contain !important;
 }
 /* 1. No dimming, no blur: every overlay scrim stays fully transparent
-      (3.2.8 "чистая прозрачность") - the page behind an open overlay is
+      (3.2.8 "纯透明") - the page behind an open overlay is
       never darkened or frosted. Covers Base UI backdrops plus the
       scrim divs main.js renders with plain utility classes:
       - mobile layer-jump (bg-black/45), sidebar popover (bg-black/40)
@@ -488,8 +488,8 @@ body.light .agy-sel-btn {
 }
 
 /* 9. Filter/sort menus: current-value hints stay visible (3.2.6: label may
-      wrap, value at the right never squeezes to zero). "Сортировка проектов"
-      and "Автозакрепление" are native and wired — nothing is hidden here. */
+      wrap, value at the right never squeezes to zero). "项目排序"
+      and "自动固定" are native and wired — nothing is hidden here. */
 [role="menu"] [role="menuitem"] > span:first-child,
 [role="menu"] [role="menuitemradio"] > span:first-child,
 [role="menu"] [role="option"] > span:first-child {
@@ -1553,7 +1553,7 @@ div[data-radix-popper-content-wrapper] .border-border.w-max button {
    always inside [data-testid="bottom-sheet"] (mobile settings render
    in a dialog), so 18f never matched and the universal inner-layer
    rule made the header transparent — scrolled content showed through
-   and covered "Назад". Match the header wherever it lives, keep it
+   and covered "回去". Match the header wherever it lives, keep it
    opaque and above content, kill the scroller top mask that faded
    it, and hide the duplicate in-screen Back only in the same
    dialog/sheet that has the sticky header. */
@@ -2156,7 +2156,7 @@ div.flex.flex-col.gap-8:has(> .agy-brand-host) {
 }
 
 /* 35. Add-context menu: same narrow geometry in both core modes.
-   In providers mode the Drive trailing "Настроить" widened the menu
+   In providers mode the Drive trailing "配置" widened the menu
    and sat outside the surface; the menu is now fixed narrow, rows
    full width, trailing action stays inside its row on the right. */
 .agy-addctx-menu {

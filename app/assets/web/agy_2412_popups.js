@@ -374,38 +374,38 @@
     try {
       var ov = localStorage.getItem("agy_locale_override");
       if (ov === "en") return false;
-      if (ov === "ru") return true;
+      if (ov === "zh") return true;
       var l = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru";
-      return String(l).toLowerCase().indexOf("ru") === 0;
+      return String(l).toLowerCase().indexOf("en") !== 0;
     } catch (_) { return true; }
   }
   var SHIELD_RU = {
-    "Allow": "Разрешить",
-    "Deny": "Запретить",
-    "Ask": "Спрашивать",
-    "Ask every time": "Спрашивать",
-    "Always ask": "Спрашивать",
-    "Always proceed": "Не спрашивать",
-    "Always run": "Не спрашивать",
-    "Auto": "Авто",
-    "Off": "Выключена",
-    "On": "Включена",
-    "Disabled": "Выключена",
-    "Enabled": "Включена",
-    "Default": "По умолчанию",
-    "Turbo": "Турборежим",
-    "Turbo mode": "Турборежим",
-    "Unrestricted": "Турборежим",
-    "Full machine": "Полный доступ",
-    "Review": "С подтверждением",
-    "Custom": "Свой профиль"
+    "Allow": "允许",
+    "Deny": "拒绝",
+    "Ask": "询问",
+    "Ask every time": "询问",
+    "Always ask": "询问",
+    "Always proceed": "始终继续",
+    "Always run": "始终继续",
+    "Auto": "自动",
+    "Off": "离开",
+    "On": "启用",
+    "Disabled": "离开",
+    "Enabled": "启用",
+    "Default": "默认深色",
+    "Turbo": "涡轮模式",
+    "Turbo mode": "涡轮模式",
+    "Unrestricted": "涡轮模式",
+    "Full machine": "完全访问权限",
+    "Review": "需审核",
+    "Custom": "自定义"
   };
   try {
     var _ruNow = isRuLocale();
-    if (document.documentElement) document.documentElement.setAttribute("data-agy-language", _ruNow ? "ru" : "en");
+    if (document.documentElement) document.documentElement.setAttribute("data-agy-language", _ruNow ? "zh" : "en");
     if (!window.__agyI18n) {
       window.__agyI18n = {
-        getLanguage: function () { return isRuLocale() ? "ru" : "en"; },
+        getLanguage: function () { return isRuLocale() ? "zh" : "en"; },
         getMode: function () { try { return localStorage.getItem("agy_locale_override") || "auto"; } catch (_) { return "auto"; } },
         translate: function (s) { return isRuLocale() && SHIELD_RU[s] ? SHIELD_RU[s] : s; }
       };
@@ -413,8 +413,8 @@
   } catch (_) {}
 
   /* ---- Filter menu: native entries stay visible ----
-     "Сортировка проектов" (sort-folders-submenu-trigger, folder-sort-option-*)
-     and "Автозакрепление" (view-option-auto-pin) are fully wired in the new
+     "项目排序" (sort-folders-submenu-trigger, folder-sort-option-*)
+     and "自动固定" (view-option-auto-pin) are fully wired in the new
      main.js (value/onValueChange and checked/onCheckedChange), so they are
      NOT hidden anymore — the beta used to drop them, which read as lost
      grouping/sorting. Width is handled by .agy-2412-narrow/-filtermenu.
@@ -426,51 +426,51 @@
 
   /* ---- Translate Add Context -> Actions (/slash) descriptions to Russian ---- */
   var SLASH_DESC_RU = {
-    "goal": "Длительное автономное выполнение задачи до полного достижения цели",
-    "schedule": "Запустить инструкцию по расписанию (cron) или по одноразовому таймеру",
-    "browser": "Встроенный браузер (agy-browser)",
-    "grill-me": "Интерактивное интервью для уточнения плана и архитектурных решений",
-    "teamwork-preview": "Запустить команду автономных агентов для совместной работы над проектом",
-    "learn": "Запомнить исправление или настройку для всех будущих задач",
-    "help": "Показать справку по возможностям и командам Leostryx",
-    "compact": "Сжать историю переписки для экономии контекста",
-    "clear": "Очистить текущий диалог и начать заново",
-    "review": "Провести код-ревью текущих изменений в репозитории",
-    "bug": "Найти и исправить ошибку в коде или логах",
-    "plan": "Составить подробный план реализации перед внесением правок",
-    "fast": "Быстрый ответ без глубокого многошагового планирования",
-    "mcp": "Управление и вызов инструментов подключённых MCP-серверов",
-    "plugins": "Просмотр и управление установленными плагинами",
-    "skills": "Просмотр и запуск специализированных навыков агента",
-    "workflows": "Запуск сохранённых рабочих процессов (workflows)",
-    "rules": "Просмотр и настройка правил поведения агента",
-    "init": "Инициализировать конфигурацию и инструкции проекта",
-    "context": "Показать или настроить текущий контекст диалога",
-    "model": "Выбрать или переключить активную модель",
-    "status": "Показать текущее состояние сессии и фоновых задач",
-    "reset": "Сбросить состояние текущей сессии",
-    "test": "Написать или запустить тесты проекта",
-    "fix": "Найти и исправить ошибки сборки, линтера или тестов",
-    "explain": "Подробно объяснить выбранный фрагмент кода или архитектуру",
-    "docs": "Сгенерировать или обновить документацию и README",
-    "commit": "Подготовить сообщение коммита и зафиксировать изменения",
-    "pr": "Подготовить описание Pull Request по текущим изменениям",
-    "diff": "Показать и разобрать текущие изменения (git diff)",
-    "search": "Поиск по файлам и символам кодовой базы",
-    "terminal": "Открыть или выполнить команду в терминале",
-    "memory": "Управление сохранённой памятью и заметками агента",
-    "think": "Включить режим углублённого рассуждения для сложной задачи",
-    "voice": "Голосовой ввод и диктовка запроса"
+    "goal": "长时间自主执行任务，直至完全达成目标",
+    "schedule": "按计划 (cron) 或一次性定时器运行指令",
+    "browser": "内置浏览器 (agy-browser)",
+    "grill-me": "通过交互式问答明确方案与架构决策",
+    "teamwork-preview": "启动自主智能体团队协作处理项目",
+    "learn": "记住此修正或设置，用于以后所有任务",
+    "help": "查看 Leostryx 功能与命令帮助",
+    "compact": "压缩对话历史以节省上下文",
+    "clear": "清空当前对话并重新开始",
+    "review": "对仓库当前改动进行代码评审",
+    "bug": "查找并修复代码或日志中的错误",
+    "plan": "在改动前制定详细的实现方案",
+    "fast": "快速回答，不进行深度多步规划",
+    "mcp": "管理并调用已连接 MCP 服务器的工具",
+    "plugins": "查看并管理已安装的插件",
+    "skills": "查看并运行智能体专用技能",
+    "workflows": "运行已保存的工作流 (workflows)",
+    "rules": "查看并设置智能体行为规则",
+    "init": "初始化项目配置与指令",
+    "context": "查看或设置当前对话上下文",
+    "model": "选择或切换当前模型",
+    "status": "查看当前会话与后台任务状态",
+    "reset": "重置当前会话状态",
+    "test": "编写或运行项目测试",
+    "fix": "查找并修复构建、lint 或测试错误",
+    "explain": "详细解释所选代码片段或架构",
+    "docs": "生成或更新文档与 README",
+    "commit": "生成提交信息并提交改动",
+    "pr": "根据当前改动生成 Pull Request 描述",
+    "diff": "查看并分析当前改动 (git diff)",
+    "search": "在代码库中搜索文件与符号",
+    "terminal": "打开终端或执行终端命令",
+    "memory": "管理智能体的已保存记忆与笔记",
+    "think": "为复杂任务开启深度推理模式",
+    "voice": "语音输入与口述请求"
   };
   var SLASH_HDR_RU = {
-    "system": "Системные",
-    "commands": "Команды",
-    "actions": "Действия",
-    "skills": "Навыки",
-    "workflows": "Рабочие процессы",
-    "built-in": "Встроенные",
-    "recent": "Недавние",
-    "suggested": "Рекомендуемые"
+    "system": "系统",
+    "commands": "命令",
+    "actions": "操作",
+    "skills": "技能",
+    "workflows": "工作流",
+    "built-in": "内置",
+    "recent": "最近",
+    "suggested": "推荐"
   };
   function translateSlashActions() {
     if (!isRuLocale()) return;
@@ -514,7 +514,7 @@
      agy_ru.css universal inner-layer rule carries ID selectors in its
      :is() list (specificity 1,0,0) and forces every inner div inside a
      dialog/sheet transparent, including this header — scrolled content
-     showed through and covered "Назад". Inline !important beats it
+     showed through and covered "回去". Inline !important beats it
      (and the rule itself excludes [style*="background"]). */
   function fixSettingsHeaders() {
     try {
@@ -640,19 +640,19 @@
 
     var title = document.createElement("div");
     title.style.cssText = "font-size:14px;font-weight:600;color:var(--foreground);";
-    title.textContent = T("Уведомления и ответы из шторки", "Notifications & shade replies");
+    title.textContent = T("通知与通知栏回复", "Notifications & shade replies");
     var desc = document.createElement("div");
     desc.style.cssText = "font-size:12px;color:var(--muted-foreground);line-height:1.4;";
     desc.textContent = T(
-      "Уведомления Android об ответах, вопросах и запросах подтверждения агента. Отвечать и выбирать вариант можно прямо из шторки.",
+      "Android 通知用于智能体的回答、提问和确认请求。可直接在通知栏中回复并选择选项。",
       "Android notifications for agent replies, questions, and confirmations. Reply or pick an option directly from the shade."
     );
     card.appendChild(title);
     card.appendChild(desc);
-    card.appendChild(chkRow("enabled", T("Включить уведомления в шторке Android", "Enable Android shade notifications")));
-    card.appendChild(chkRow("onReply", T("Уведомлять при ответе и завершении задачи", "Notify on agent reply & task completion")));
-    card.appendChild(chkRow("onQuestion", T("Уведомлять при вопросе агента и запросе подтверждения (с быстрым ответом)", "Notify on agent questions & confirmations (with quick reply)")));
-    card.appendChild(chkRow("inForeground", T("Показывать уведомления, даже когда приложение открыто", "Show notifications even while app is open")));
+    card.appendChild(chkRow("enabled", T("在 Android 通知栏中启用通知", "Enable Android shade notifications")));
+    card.appendChild(chkRow("onReply", T("回答和任务完成时通知", "Notify on agent reply & task completion")));
+    card.appendChild(chkRow("onQuestion", T("智能体提问和请求确认时通知（支持快速回复）", "Notify on agent questions & confirmations (with quick reply)")));
+    card.appendChild(chkRow("inForeground", T("即使应用已打开也显示通知", "Show notifications even while app is open")));
 
     // Developer broadcast notices toggle (stored in localStorage.agy_notice_enabled)
     (function () {
@@ -667,7 +667,7 @@
         try { localStorage.setItem("agy_notice_enabled", inp.checked ? "1" : "0"); } catch (_) {}
       });
       var sp = document.createElement("span");
-      sp.textContent = T("Новости и предупреждения разработчика", "Developer news & warnings");
+      sp.textContent = T("开发者资讯与警告", "Developer news & warnings");
       lbl.appendChild(inp);
       lbl.appendChild(sp);
       card.appendChild(lbl);
@@ -677,15 +677,15 @@
     row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;";
     var btnTest = document.createElement("button");
     btnTest.type = "button";
-    btnTest.textContent = T("Проверить уведомление", "Test notification");
+    btnTest.textContent = T("测试通知", "Test notification");
     btnTest.style.cssText = "padding:7px 12px;border-radius:9px;border:none;background:var(--primary,#8b94ff);color:#fff;font-size:12.5px;font-weight:500;cursor:pointer;";
     btnTest.addEventListener("click", function () {
       try {
         if (window.AgyShade && typeof window.AgyShade.notify === "function") {
           window.AgyShade.notify(
             "agy_test_" + Date.now(),
-            T("Leostryx — Проверка уведомлений", "Leostryx — Test notification"),
-            T("Уведомления работают! Можете ответить прямо из шторки.", "Notifications work! You can reply directly from the shade."),
+            T("Leostryx — 通知测试", "Leostryx — Test notification"),
+            T("通知正常工作！可直接在通知栏中回复。", "Notifications work! You can reply directly from the shade."),
             true
           );
         }
@@ -693,7 +693,7 @@
     });
     var btnSys = document.createElement("button");
     btnSys.type = "button";
-    btnSys.textContent = T("Настройки Android", "Android settings");
+    btnSys.textContent = T("Android 设置", "Android settings");
     btnSys.style.cssText = "padding:7px 12px;border-radius:9px;border:none;background:transparent;color:var(--foreground);font-size:12.5px;font-weight:500;cursor:pointer;";
     btnSys.addEventListener("click", function () {
       /* fix7 (video 04:13): button was dead — it called
@@ -733,7 +733,7 @@
         if (document.visibilityState === "visible") {
           var msg = (localStorage.getItem("agy_locale_override") === "en")
             ? "System settings did not open. Open Android Settings → Apps → Leostryx → Notifications."
-            : "Системные настройки не открылись. Откройте Настройки Android → Приложения → Leostryx → Уведомления.";
+            : "无法打开系统设置。请打开 Android 设置 → 应用 → Leostryx → 通知。";
           if (typeof window.__agyAlert === "function") window.__agyAlert(msg);
           else btnSys.textContent = msg;
         }
@@ -765,7 +765,7 @@
       var ru = isRuLocale();
       window.AgyShade.notify(
         "agent_question",
-        ru ? "Leostryx — Вопрос агента" : "Leostryx — Agent question",
+        ru ? "Leostryx — 智能体提问" : "Leostryx — Agent question",
         txt.slice(0, 220),
         true
       );
@@ -830,7 +830,7 @@
   }
 
   /* ---- Desktop mode on phones: the right side panel overlays the chat ----
-     (photo: "правая боковая панель не оптимизирована под мобильный вид").
+     (photo: "右侧边栏未针对移动端优化").
      On narrow viewports the docked aux pane is promoted to a full-width
      overlay and its resize sash is hidden; side-by-side split stays on wide
      screens. */
@@ -861,7 +861,7 @@
     } catch (_) {}
   }
 
-  /* ---- "Расширенные настройки": browser (JavaScript) settings card ----
+  /* ---- "高级设置": browser (JavaScript) settings card ----
      The expander renders this host; the card reuses the shield's pick logic
      (window.__agyShieldPick) so every change is written to the core config. */
   var advSig = null;
@@ -885,7 +885,7 @@
     card.style.cssText = "margin-top:2px;padding:14px;border-radius:14px;border:none;background:var(--card,rgba(255,255,255,0.03));display:flex;flex-direction:column;gap:10px;";
     var title = document.createElement("div");
     title.style.cssText = "font-size:13px;font-weight:600;color:var(--foreground);";
-    title.textContent = T("Настройки браузера (JavaScript)", "Browser settings (JavaScript)");
+    title.textContent = T("浏览器设置 (JavaScript)", "Browser settings (JavaScript)");
     card.appendChild(title);
     var rowLbl = document.createElement("div");
     rowLbl.style.cssText = "font-size:13px;color:var(--foreground);";
@@ -917,7 +917,7 @@
     }
     var hint = document.createElement("div");
     hint.style.cssText = "font-size:11.5px;line-height:1.55;color:var(--muted-foreground,rgba(255,255,255,0.55));";
-    hint.textContent = T("Те же настройки есть в щите панели ввода: профиль безопасности, доступ к файлам вне папок, доступ в интернет, автовыполнение команд терминала, песочница и JavaScript в браузере.",
+    hint.textContent = T("同样的设置也在输入面板的抽屉里：安全预设、文件夹外文件访问、互联网访问、终端命令自动执行、沙箱和浏览器 JavaScript。",
                          "The same settings live in the composer shield: security preset, non-workspace file access, internet access, terminal auto execution, sandbox and browser JavaScript.");
     card.appendChild(hint);
     host.appendChild(card);
@@ -970,7 +970,7 @@
     } catch (_) {}
   }
 
-  /* fix7 (video 04:25): "Модели и использование" rendered as flat text
+  /* fix7 (video 04:25): "模型及用途" rendered as flat text
      with no island card. Tag the quota block (heading + following
      content in the same column) with the island class used by the
      neighbouring settings screens. */
@@ -981,7 +981,7 @@
         var h = heads[i];
         if (h.childElementCount > 0) continue;
         var t = (h.textContent || "").trim();
-        if (t !== "Квота моделей" && t !== "Model quota" && t !== "Models quota") continue;
+        if (t !== "模型配额" && t !== "Model quota" && t !== "Models quota") continue;
         var block = h.parentElement;
         for (var d = 0; block && d < 4; d++, block = block.parentElement) {
           if (block.classList.contains("agy-models-island")) return;
@@ -993,7 +993,7 @@
              just heading + "quota unavailable" (verified on device).
              Guard against swallowing the whole page title block. */
           if (txt.length > 25 && txt.length < 4000 &&
-              txt.indexOf("Модели и использование") < 0 &&
+              txt.indexOf("模型及用途") < 0 &&
               txt.indexOf("Models & usage") < 0 &&
               block.getBoundingClientRect().width > 200) {
             block.classList.add("agy-models-island");
@@ -1010,10 +1010,10 @@
      Plan / AI credits / Gemini models / Claude models), add-context
      menu tagging (same narrow geometry in both core modes), chat
      width mirror so the choice survives core switching (п.36). */
-  var ISLAND_HEADS = ["План", "Plan", "AI-кредиты", "AI credits",
-    "Модели Gemini", "Gemini models", "Модели Claude", "Claude models",
-    "Модели Claude и GPT", "Claude and GPT models", "Модели GPT", "GPT models",
-    "Квота моделей", "Model quota"];
+  var ISLAND_HEADS = ["计划", "Plan", "模型点数", "AI credits",
+    "双子座模型", "Gemini models", "Claude 模型", "Claude models",
+    "克劳德和 GPT 模型", "Claude and GPT models", "GPT 模型", "GPT models",
+    "模型配额", "Model quota"];
   function mountIslands() {
     try {
       var scope = document.querySelector('[data-testid="settings-main-scroller"]') || document.body;
@@ -1034,7 +1034,7 @@
           if (block.querySelector(".agy-card")) break;
           var txt = block.textContent || "";
           if (txt.length > 25 && txt.length < 4000 &&
-              txt.indexOf("Модели и использование") < 0 &&
+              txt.indexOf("模型及用途") < 0 &&
               txt.indexOf("Models & usage") < 0 &&
               block.getBoundingClientRect().width > 200) {
             block.classList.add("agy-island");
@@ -1051,9 +1051,9 @@
       for (var i = 0; i < menus.length; i++) {
         var m = menus[i];
         var txt = m.textContent || "";
-        var isAdd = txt.indexOf("Добавить контекст") >= 0 ||
+        var isAdd = txt.indexOf("添加上下文") >= 0 ||
           txt.indexOf("Add context") >= 0 ||
-          (txt.indexOf("Диск") >= 0 && txt.indexOf("Настроить") >= 0) ||
+          (txt.indexOf("磁盘") >= 0 && txt.indexOf("配置") >= 0) ||
           (txt.indexOf("Drive") >= 0 && txt.indexOf("Configure") >= 0);
         if (!isAdd) continue;
         m.classList.add("agy-addctx-menu");
@@ -1062,7 +1062,7 @@
           var kids = items[j].children;
           for (var k = 0; k < kids.length; k++) {
             var kt = (kids[k].textContent || "").trim();
-            if (kt === "Настроить" || kt === "Configure" || kt === "Set up") {
+            if (kt === "配置" || kt === "Configure" || kt === "Set up") {
               kids[k].classList.add("agy-addctx-trailing");
             }
           }
@@ -1072,8 +1072,8 @@
       var sheets = document.querySelectorAll('[data-testid="bottom-sheet"]');
       for (var n = 0; n < sheets.length; n++) {
         var st = sheets[n].textContent || "";
-        if ((st.indexOf("Открыть папку") >= 0 || st.indexOf("Open folder") >= 0) &&
-            (st.indexOf("Копировать путь") >= 0 || st.indexOf("Copy path") >= 0)) {
+        if ((st.indexOf("打开文件夹") >= 0 || st.indexOf("Open folder") >= 0) &&
+            (st.indexOf("复制路径") >= 0 || st.indexOf("Copy path") >= 0)) {
           sheets[n].classList.add("agy-file-menu");
         }
       }
@@ -1081,13 +1081,13 @@
   }
 
   var CHAT_WIDTHS = {
-    "Узкая": [2, "24px", "min(40rem,calc(100vw - 64px))"],
+    "窄": [2, "24px", "min(40rem,calc(100vw - 64px))"],
     "Narrow": [2, "24px", "min(40rem,calc(100vw - 64px))"],
-    "Средняя": [1, "12px", "min(48rem,calc(100vw - 32px))"],
+    "平均的": [1, "12px", "min(48rem,calc(100vw - 32px))"],
     "Medium": [1, "12px", "min(48rem,calc(100vw - 32px))"],
-    "Широкая": [3, "4px", "min(60rem,calc(100vw - 16px))"],
+    "宽": [3, "4px", "min(60rem,calc(100vw - 16px))"],
     "Wide": [3, "4px", "min(60rem,calc(100vw - 16px))"],
-    "Растянуть": [4, "0px", "100%"],
+    "填充": [4, "0px", "100%"],
     "Stretch": [4, "0px", "100%"]
   };
   var _lastChatWidth = -1;
@@ -1120,8 +1120,8 @@
       var row = btn;
       for (var d = 0; row && d < 6; d++, row = row.parentElement) {
         var rt = row.textContent || "";
-        if (rt.indexOf("Ширина диалога") >= 0 || rt.indexOf("Conversation width") >= 0 ||
-            rt.indexOf("Ширина чата") >= 0 || rt.indexOf("Chat width") >= 0) {
+        if (rt.indexOf("对话宽度") >= 0 || rt.indexOf("Conversation width") >= 0 ||
+            rt.indexOf("聊天宽度") >= 0 || rt.indexOf("Chat width") >= 0) {
           localStorage.setItem("agyChatWidth", String(w[0]));
           applyChatWidth(w[0]);
           return;

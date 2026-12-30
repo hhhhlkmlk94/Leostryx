@@ -77,8 +77,8 @@
         " && rm -f " + dir + "/" + name + ".b64" +
         " && cp " + dir + "/" + name + " /storage/emulated/0/Download/Leostryx/" + name + " 2>/dev/null; true");
       var ok = cmds.every(runTerm);
-      var text = ok ? ("Голосовое сообщение: " + path + " (копия в Download/Leostryx/" + name + ")")
-                    : ("Голосовое сообщение записано: " + name);
+      var text = ok ? ("语音消息：" + path + " （副本位于 Download/Leostryx/" + name + ")")
+                    : ("语音消息已录制：" + name);
       var editor = document.querySelector('[data-testid="agent-input-box"] [contenteditable="true"], [data-testid="agent-input-box"] textarea');
       if (editor) {
         editor.focus();
@@ -95,13 +95,13 @@
     audio.controls = true; audio.src = url; audio.style.flex = "1";
     var name = "voice_" + new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15) + ".webm";
     panel.replaceChildren(audio,
-      btn("Отправить", function () { saveAndInsert(blob, name); closePanel(); }),
-      btn("Удалить", closePanel));
+      btn("发送", function () { saveAndInsert(blob, name); closePanel(); }),
+      btn("卸载", closePanel));
   }
   function start() {
     if (rec) return;
     if (!navigator.mediaDevices || !window.MediaRecorder) {
-      alert("Запись голоса недоступна в этой сборке.");
+      alert("此构建中无法录制语音。");
       return;
     }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
@@ -114,14 +114,14 @@
         if (blob.size > 0) preview(blob); else closePanel();
       };
       makePanel();
-      var pauseBtn = btn("Пауза", function () {
+      var pauseBtn = btn("暂停", function () {
         if (!rec) return;
-        if (rec.state === "recording") { rec.pause(); pauseAt = Date.now(); pauseBtn.textContent = "Продолжить"; }
-        else if (rec.state === "paused") { pausedMs += Date.now() - pauseAt; pauseAt = 0; rec.resume(); pauseBtn.textContent = "Пауза"; }
+        if (rec.state === "recording") { rec.pause(); pauseAt = Date.now(); pauseBtn.textContent = "继续"; }
+        else if (rec.state === "paused") { pausedMs += Date.now() - pauseAt; pauseAt = 0; rec.resume(); pauseBtn.textContent = "暂停"; }
       });
       panel.append(pauseBtn,
-        btn("Отмена", function () { chunks = []; if (rec) { rec.onstop = closePanel; rec.stop(); } else closePanel(); }),
-        btn("Стоп", function () { if (rec && rec.state !== "inactive") rec.stop(); }));
+        btn("正在取消", function () { chunks = []; if (rec) { rec.onstop = closePanel; rec.stop(); } else closePanel(); }),
+        btn("停止", function () { if (rec && rec.state !== "inactive") rec.stop(); }));
       try {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         var src = audioCtx.createMediaStreamSource(s);
@@ -141,7 +141,7 @@
       startedAt = Date.now(); pausedMs = 0; pauseAt = 0;
       rec.start(1000);
       tick();
-    }).catch(function () { alert("Нет доступа к микрофону."); });
+    }).catch(function () { alert("无法访问麦克风。"); });
   }
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && rec && rec.state === "recording") rec.stop();
@@ -154,8 +154,8 @@
         var b = document.createElement("button");
         b.type = "button";
         b.dataset.testid = "leostryx-voice-record";
-        b.setAttribute("aria-label", "Записать голосовое сообщение");
-        b.title = "Голосовое сообщение";
+        b.setAttribute("aria-label", "录制语音备忘录");
+        b.title = "语音消息";
         b.className = mic.className;
         b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg>';
         b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); start(); };

@@ -12,7 +12,7 @@
   var SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
 
   function ru() {
-    try { if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") return window.__agyI18n.getLanguage() === "ru"; var ov = localStorage.getItem("agy_locale_override"); if (ov === "en") return false; if (ov === "ru") return true; var loc = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru"; return String(loc).toLowerCase().indexOf("ru") === 0; }
+    try { if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") return window.__agyI18n.getLanguage() === "zh"; var ov = localStorage.getItem("agy_locale_override"); if (ov === "en") return false; if (ov === "zh") return true; var loc = (window.__APP_CONFIG__ && window.__APP_CONFIG__.locale) || navigator.language || "ru"; return String(loc).toLowerCase().indexOf("ru") === 0; }
     catch (e) { return true; }
   }
   function T(r, e) { return ru() ? r : e; }
@@ -33,8 +33,8 @@
   /* --- reliable persistence for policy fields -----------------------------
    * In 2.4.1 the JS settings store cannot round-trip userSettings policy
    * fields (its proto schema predates internetAccessPolicy), so a pick used
-   * to write nothing and the row snapped back ("Доступ в интернет" always
-   * returned to "Всегда спрашивать"; the agent kept asking for approvals
+   * to write nothing and the row snapped back ("互联网接入" always
+   * returned to "始终询问"; the agent kept asking for approvals
    * although the shield showed the right values). Every pick now:
    *   1. normalises enum values (numbers AND config strings like
    *      "AGENT_SETTING_POLICY_ALLOW" match the option list);
@@ -116,7 +116,7 @@
     bridgePolicy("init," + fields.join(","), function (r) {
       policyLoading = false;
       if (!r || !r.log || String(r.rc) !== "0") {
-        policyError = T("Не удалось прочитать настройки ядра. Показанные значения могут быть устаревшими.", "Could not read core settings. Displayed values may be stale.");
+        policyError = T("无法读取内核设置。显示的值可能已过时。", "Could not read core settings. Displayed values may be stale.");
         if (pop) render(); return;
       }
       policyError = "";
@@ -140,7 +140,7 @@
     bridgePolicy(cfg.field + "=" + cfgStr(cfg, v), function (r) {
       if (!r || String(r.rc) !== "0") {
         ovDelete(id);
-        policyError = T("Не удалось сохранить настройку. Проверьте состояние ядра.", "Could not save the setting. Check the core state.");
+        policyError = T("保存设置失败。检查内核状态。", "Could not save the setting. Check the core state.");
         if (pop) render();
         console.warn("Shield setting was not saved:", cfg.field);
       } else {
@@ -179,29 +179,29 @@
     var presetOpts = presets.map(function (p) {
       return { v: p, label: tr(labels[p].displayName), desc: tr(labels[p].shortDescription) };
     });
-    presetOpts.push({ v: "custom", label: T("Пользовательский", "Custom"), desc: T("Настройте отдельные параметры вручную.", "Manually customize individual settings."), passive: true });
+    presetOpts.push({ v: "custom", label: T("自定义", "Custom"), desc: T("手动配置单独的设置。", "Manually customize individual settings."), passive: true });
     return [
-      { id: "preset", title: T("Профиль безопасности", "Security preset"), value: cur, opts: presetOpts,
+      { id: "preset", title: T("安全预设", "Security preset"), value: cur, opts: presetOpts,
         pick: async function (v) {
           var p = x.gEa[v]; if (!p) return;
           await set("ENABLE_TERMINAL_SANDBOX", p.sandboxMode);
           await set("CASCADE_AUTO_EXECUTION_POLICY", p.terminal);
           await set("NON_WORKSPACE_FILE_ACCESS_POLICY", p.fileAccess);
         } },
-      { id: "file", title: T("Доступ к файлам вне папок", "Non-workspace file access"), value: file, opts: [
-          { v: ASP.ASK, label: T("Всегда спрашивать", "Always ask") },
-          { v: ASP.ALLOW, label: T("Разрешить", "Allow") },
-          { v: ASP.DENY, label: T("Запретить", "Deny") }],
+      { id: "file", title: T("访问文件夹之外的文件", "Non-workspace file access"), value: file, opts: [
+          { v: ASP.ASK, label: T("始终询问", "Always ask") },
+          { v: ASP.ALLOW, label: T("允许", "Allow") },
+          { v: ASP.DENY, label: T("拒绝", "Deny") }],
         pick: function (v) { return set("NON_WORKSPACE_FILE_ACCESS_POLICY", v); } },
-      { id: "net", title: T("Доступ в интернет", "Internet access"), value: net, opts: [
-          { v: ASP.ASK, label: T("Всегда спрашивать", "Always ask") },
-          { v: ASP.ALLOW, label: T("Разрешить", "Allow") },
-          { v: ASP.DENY, label: T("Запретить", "Deny") }],
+      { id: "net", title: T("互联网接入", "Internet access"), value: net, opts: [
+          { v: ASP.ASK, label: T("始终询问", "Always ask") },
+          { v: ASP.ALLOW, label: T("允许", "Allow") },
+          { v: ASP.DENY, label: T("拒绝", "Deny") }],
         pick: function (v) { return set("INTERNET_ACCESS_POLICY", v); } },
-      { id: "term", title: T("Автовыполнение команд терминала", "Terminal auto execution"), value: term, opts: [
-          { v: CAE.OFF, label: T("Требовать подтверждение", "Request review") },
-          { v: CAE.PROCEED_IN_SANDBOX, label: T("Выполнять в песочнице", "Proceed in sandbox") },
-          { v: CAE.EAGER, label: T("Не спрашивать", "Always proceed") }],
+      { id: "term", title: T("终端命令自动执行", "Terminal auto execution"), value: term, opts: [
+          { v: CAE.OFF, label: T("需要审核", "Request review") },
+          { v: CAE.PROCEED_IN_SANDBOX, label: T("在沙盒中继续", "Proceed in sandbox") },
+          { v: CAE.EAGER, label: T("始终继续", "Always proceed") }],
         pick: async function (v) {
           await set("CASCADE_AUTO_EXECUTION_POLICY", v);
           // Android has no bwrap: a sandboxed command fails and falls back to
@@ -216,14 +216,14 @@
             mirrorPick("sbx", true);
           }
         } },
-      { id: "sbx", title: T("Песочница", "Sandbox"), value: sandbox === true, opts: [
-          { v: false, label: T("Выключена", "Off"), desc: T("Команды выполняются напрямую. Нужно для работы без подтверждений на Android.", "Commands run directly. Required for no-approval mode on Android.") },
-          { v: true, label: T("Включена", "On"), desc: T("На Android не работает (нет bwrap): каждая команда будет запрашивать запуск вне песочницы.", "Does not work on Android (no bwrap): every command will ask to run outside the sandbox.") }],
+      { id: "sbx", title: T("沙盒", "Sandbox"), value: sandbox === true, opts: [
+          { v: false, label: T("离开", "Off"), desc: T("命令直接执行。在 Android 上无需确认即可运行。", "Commands run directly. Required for no-approval mode on Android.") },
+          { v: true, label: T("启用", "On"), desc: T("不适用于 Android（无 bwrap）：每个命令都会要求在沙箱外运行。", "Does not work on Android (no bwrap): every command will ask to run outside the sandbox.") }],
         pick: function (v) { return set("ENABLE_TERMINAL_SANDBOX", v); } },
-      { id: "js", title: T("JavaScript в браузере", "Browser JavaScript"), value: js, opts: [
-          { v: JS.DISABLED, label: T("Отключено", "Disabled") },
-          { v: JS.ALWAYS_ASK, label: T("Запрашивать подтверждение", "Ask first") },
-          { v: JS.TURBO, label: T("Не спрашивать", "Always run") }],
+      { id: "js", title: T("浏览器中的 JavaScript", "Browser JavaScript"), value: js, opts: [
+          { v: JS.DISABLED, label: T("已禁用", "Disabled") },
+          { v: JS.ALWAYS_ASK, label: T("请求审查", "Ask first") },
+          { v: JS.TURBO, label: T("始终继续", "Always run") }],
         pick: function (v) { return set("BROWSER_JS_EXECUTION_POLICY", v); } }
     ];
   }
@@ -236,7 +236,7 @@
     if (!pop) return;
     var secs = sections();
     if (!secs) {
-      pop.innerHTML = '<div class="agy-sh-empty">' + esc(T("Настройки ещё загружаются…", "Settings are still loading…")) + "</div>";
+      pop.innerHTML = '<div class="agy-sh-empty">' + esc(T("设置仍在加载中...", "Settings are still loading…")) + "</div>";
       return;
     }
     var h = "";
@@ -296,7 +296,7 @@
       openId = null; // Close before writing: the settings store may re-render synchronously.
       policyLoading = true;
       try { await s.pick(o.v); }
-      catch (err) { console.warn("Shield setting failed:", err); policyError = T("Не удалось сохранить настройку ядра.", "Could not save the core setting."); render(); return; }
+      catch (err) { console.warn("Shield setting failed:", err); policyError = T("无法保存内核配置。", "Could not save the core setting."); render(); return; }
       finally { policyLoading = false; }
       if (s.id === "preset") {
         // preset pick writes three fields at once — mirror all of them
@@ -376,7 +376,7 @@
           if ((c.selected || []).indexOf(id) >= 0 || (c.models || []).indexOf(id) >= 0) {
             var meta = (c.modelMeta && c.modelMeta[id]) ? c.modelMeta[id] : {};
             return {
-              name: c.name || (c.type === "openai" ? "OpenAI-совместимый" : c.type === "anthropic" ? "Claude (Anthropic)" : c.type === "mimo" ? "Xiaomi MiMo" : "Gemini"),
+              name: c.name || (c.type === "openai" ? "兼容 OpenAI" : c.type === "anthropic" ? "Claude (Anthropic)" : c.type === "mimo" ? "Xiaomi MiMo" : "Gemini"),
               baseUrl: c.baseUrl || "",
               meta: meta,
               ctx: Number(meta.reportedCtx) || Number(meta.ctx) || 0,
@@ -502,7 +502,7 @@
       }
     } catch (e) {}
 
-    if (compState && typeof compState.summary === "string" && compState.summary.indexOf("Контекст оптимизирован пользователем вручную.") === 0) compState = null;
+    if (compState && typeof compState.summary === "string" && compState.summary.indexOf("上下文由用户手动优化。") === 0) compState = null;
     var usage = getContextUsage(resolveActiveModelInfo().maxCtx);
     return {
       enabled: enabled,
@@ -701,7 +701,7 @@
       '</svg>';
 
     ctxBtn.innerHTML = svg;
-    ctxBtn.setAttribute("title", T("Оценка контекста: ", "Estimated context: ") + Number(usage.used).toLocaleString() + (usage.max > 0 ? " / " + Number(usage.max).toLocaleString() + " (" + pct + "% " + T("потрачено", "spent") + ")" : " · " + T("лимит неизвестен", "limit unknown")));
+    ctxBtn.setAttribute("title", T("情境评估：", "Estimated context: ") + Number(usage.used).toLocaleString() + (usage.max > 0 ? " / " + Number(usage.max).toLocaleString() + " (" + pct + "% " + T("花费", "spent") + ")" : " · " + T("极限未知", "limit unknown")));
   }
 
   function placeCtx() {
@@ -712,7 +712,7 @@
   function renderCtx() {
     if (!ctxPop) return;
     var res = resolveActiveModelInfo();
-    var modelName = res.modelName || T("Модель", "Model");
+    var modelName = res.modelName || T("模型", "Model");
     var prov = res.prov || null;
     var info = res.info;
     var maxCtx = res.maxCtx;
@@ -723,31 +723,31 @@
     var modes = info && Array.isArray(info.inputModes) ? info.inputModes : ["text", "image"];
     function hasMode(m) { return modes.indexOf(m) >= 0; }
 
-    var ctxFormatted = maxCtx > 0 ? Number(maxCtx).toLocaleString() + " " + T("токенов", "tokens") : T("Лимит неизвестен", "Limit unknown");
-    var maxOutputStr = (info && Number(info.maxOutput) > 0) ? Number(info.maxOutput).toLocaleString() + " " + T("токенов", "tokens") : T("Неизвестно", "Unknown");
+    var ctxFormatted = maxCtx > 0 ? Number(maxCtx).toLocaleString() + " " + T("代币", "tokens") : T("极限未知", "Limit unknown");
+    var maxOutputStr = (info && Number(info.maxOutput) > 0) ? Number(info.maxOutput).toLocaleString() + " " + T("代币", "tokens") : T("未知", "Unknown");
     var srcMap = {
-      "xiaomi-docs": T("официальная документация Xiaomi", "official Xiaomi documentation"),
-      "anthropic-spec": T("спецификация Anthropic Claude", "Anthropic Claude specification"),
-      "google-spec": T("спецификация Google Gemini", "Google Gemini specification"),
-      "moonshot-spec": T("спецификация Moonshot Kimi", "Moonshot Kimi specification"),
-      "openai-spec": T("спецификация OpenAI", "OpenAI specification"),
-      "deepseek-spec": T("спецификация DeepSeek", "DeepSeek specification"),
-      "qwen-spec": T("спецификация Alibaba Qwen", "Alibaba Qwen specification"),
-      "glm-spec": T("спецификация Zhipu GLM", "Zhipu GLM specification"),
-      "meta-spec": T("спецификация Meta Llama", "Meta Llama specification"),
-      "mistral-spec": T("спецификация Mistral AI", "Mistral AI specification"),
-      "xai-spec": T("спецификация xAI Grok", "xAI Grok specification"),
-      "minimax-spec": T("спецификация MiniMax", "MiniMax specification"),
-      "provider-api": T("ответ API провайдера", "provider API response"),
-      "user-configured": T("пользовательская конфигурация", "user-configured"),
-      "provider-configured": T("конфигурация провайдера", "provider-configured"),
-      "auto-detected": T("каталог характеристик моделей", "model capability catalog")
+      "xiaomi-docs": T("小米官方文档", "official Xiaomi documentation"),
+      "anthropic-spec": T("人择克劳德规范", "Anthropic Claude specification"),
+      "google-spec": T("谷歌双子座规范", "Google Gemini specification"),
+      "moonshot-spec": T("Moonshot Kimi 规格", "Moonshot Kimi specification"),
+      "openai-spec": T("OpenAI 规范", "OpenAI specification"),
+      "deepseek-spec": T("DeepSeek规范", "DeepSeek specification"),
+      "qwen-spec": T("阿里巴巴Qwen规格", "Alibaba Qwen specification"),
+      "glm-spec": T("智普GLM规范", "Zhipu GLM specification"),
+      "meta-spec": T("元骆驼规格", "Meta Llama specification"),
+      "mistral-spec": T("米斯特拉尔AI规范", "Mistral AI specification"),
+      "xai-spec": T("xAI Grok 规范", "xAI Grok specification"),
+      "minimax-spec": T("最小最大规格", "MiniMax specification"),
+      "provider-api": T("API 服务商响应", "provider API response"),
+      "user-configured": T("自定义配置", "user-configured"),
+      "provider-configured": T("服务商配置", "provider-configured"),
+      "auto-detected": T("模型特征目录", "model capability catalog")
     };
     var isAccount = !!(res.selectedSpec && res.selectedSpec.connectionId === "leostryx-chatgpt-account");
-    var src = (info && srcMap[info.source]) || (info && info.source) || T("каталог характеристик моделей", "model capability catalog");
+    var src = (info && srcMap[info.source]) || (info && info.source) || T("模型特征目录", "model capability catalog");
     var compactionNote = cmp.keptId && cmp.compactedAt
-      ? T("Граница сжатия: ", "Compaction boundary: ") + String(cmp.keptId).replace(/^turn_/, "#") +
-        " · " + T("Последний срез: ", "Last slice: ") + new Date(cmp.compactedAt).toLocaleString()
+      ? T("压缩极限：", "Compaction boundary: ") + String(cmp.keptId).replace(/^turn_/, "#") +
+        " · " + T("最后剪辑：", "Last slice: ") + new Date(cmp.compactedAt).toLocaleString()
       : "";
     var color = usage.percent > 80 ? "#ef4444" : usage.percent > 50 ? "#f59e0b" : "#22c55e";
 
@@ -756,15 +756,15 @@
         '<span class="agy-ctx-dot" style="color:' + color + ';">●</span>' +
         '<span class="agy-ctx-title" title="' + esc(modelName) + '">' + esc(modelName) + '</span>' +
       '</div>' +
-      '<button type="button" class="agy-ctx-close" data-act="close" title="' + esc(T("Закрыть", "Close")) + '">✕</button>' +
+      '<button type="button" class="agy-ctx-close" data-act="close" title="' + esc(T("忽略", "Close")) + '">✕</button>' +
     '</div>' +
     '<div class="agy-ctx-tags">' +
-      '<span class="agy-ctx-tag">' + esc(prov ? prov.name : T("Модель", "Model")) + '</span>' +
+      '<span class="agy-ctx-tag">' + esc(prov ? prov.name : T("模型", "Model")) + '</span>' +
       '<span class="agy-ctx-tag green">' + esc(ctxFormatted) + '</span>' +
     '</div>' +
     '<div class="agy-ctx-usage-card">' +
       '<div class="agy-ctx-usage-head">' +
-        '<span class="agy-ctx-usage-title">' + esc((usage.isExact ? T("Последний ответ провайдера", "Last provider response") : T("Примерный контекст", "Estimated context"))) + '</span>' +
+        '<span class="agy-ctx-usage-title">' + esc((usage.isExact ? T("服务商的最后回复", "Last provider response") : T("大致背景", "Estimated context"))) + '</span>' +
         '<span class="agy-ctx-usage-val" style="color:' + color + ';">' + esc(Number(usage.used).toLocaleString() + (usage.max > 0 ? " / " + Number(usage.max).toLocaleString() + " (" + usage.percent + "%)" : " / —")) + '</span>' +
       '</div>' +
       '<div class="agy-ctx-prog-track">' +
@@ -772,46 +772,46 @@
       '</div>' +
       '<div class="agy-ctx-metrics-grid">' +
         '<div class="agy-ctx-metric-item">' +
-          '<span class="agy-ctx-metric-lbl">' + esc(T("Промпт (вход):", "Prompt (in):")) + '</span>' +
+          '<span class="agy-ctx-metric-lbl">' + esc(T("提示（输入）：", "Prompt (in):")) + '</span>' +
           '<span class="agy-ctx-metric-val">' + esc(usage.isExact ? Number(usage.inputTokens).toLocaleString() : "—") + '</span>' +
         '</div>' +
         '<div class="agy-ctx-metric-item">' +
-          '<span class="agy-ctx-metric-lbl">' + esc(T("Ответы (вывод):", "Output:")) + '</span>' +
+          '<span class="agy-ctx-metric-lbl">' + esc(T("答案（输出）：", "Output:")) + '</span>' +
           '<span class="agy-ctx-metric-val">' + esc(usage.isExact ? Number(usage.outputTokens).toLocaleString() : "—") + '</span>' +
         '</div>' +
         '<div class="agy-ctx-metric-item">' +
-          '<span class="agy-ctx-metric-lbl">' + esc(T("Свободно:", "Free:")) + '</span>' +
+          '<span class="agy-ctx-metric-lbl">' + esc(T("自由的：", "Free:")) + '</span>' +
           '<span class="agy-ctx-metric-val">' + esc(usage.max > 0 ? Number(Math.max(0, usage.max - usage.used)).toLocaleString() : "—") + '</span>' +
         '</div>' +
         '<div class="agy-ctx-metric-item">' +
-          '<span class="agy-ctx-metric-lbl">' + esc(T("В диалоге:", "In chat:")) + '</span>' +
-          '<span class="agy-ctx-metric-val">' + esc(usage.messages > 0 ? (usage.messages + " " + T(declRu(usage.messages, "реплика", "реплики", "реплик"), usage.messages === 1 ? "turn" : "turns")) : T("0 реплик", "0 turns")) + '</span>' +
+          '<span class="agy-ctx-metric-lbl">' + esc(T("对话中：", "In chat:")) + '</span>' +
+          '<span class="agy-ctx-metric-val">' + esc(usage.messages > 0 ? (usage.messages + " " + T(declRu(usage.messages, "复产物", "复产物", "复产物"), usage.messages === 1 ? "turn" : "turns")) : T("0 个副本", "0 turns")) + '</span>' +
         '</div>' +
       '</div>' +
     '</div>' +
     '<div class="agy-ctx-compactor-box">' +
-      '<div class="agy-ctx-c-title">' + esc(isAccount ? T("Сжатие истории ядром", "Core history compaction") : T("Сжатие шлюза", "Gateway compaction")) + '</div>' +
+      '<div class="agy-ctx-c-title">' + esc(isAccount ? T("内核历史压缩", "Core history compaction") : T("网关压缩", "Gateway compaction")) + '</div>' +
       '<div style="opacity:.85;margin-top:2px;">' +
-        esc(isAccount ? T("Статус сжатия здесь не отслеживается. Расход токенов — оценка.", "Compaction status is not tracked here. Token usage is an estimate.") :
-          (cmp.enabled ? T("Включено", "Enabled") : T("Выключено", "Disabled")) + ' · ' + T("Порог: ", "Threshold: ") + cmp.threshold + ' · ' + T("Окно свежих: ", "Recent window: ") + cmp.keepRecent) +
+        esc(isAccount ? T("此处不跟踪压缩状态。代币消耗 - 估计。", "Compaction status is not tracked here. Token usage is an estimate.") :
+          (cmp.enabled ? T("已启用", "Enabled") : T("离开", "Disabled")) + ' · ' + T("临界点：", "Threshold: ") + cmp.threshold + ' · ' + T("新鲜窗口：", "Recent window: ") + cmp.keepRecent) +
       '</div>' +
       (compactionNote ? '<div style="opacity:.85;margin-top:3px;">' + esc(compactionNote) + '</div>' : '') +
     '</div>' +
     '<div class="agy-ctx-rows">' +
-      '<div class="agy-ctx-row"><span class="agy-ctx-lbl">' + esc(T("Контекстное окно:", "Context window:")) + '</span><span class="agy-ctx-val">' + esc(ctxFormatted) + '</span></div>' +
-      '<div class="agy-ctx-row"><span class="agy-ctx-lbl">' + esc(T("Макс. вывод:", "Max output:")) + '</span><span class="agy-ctx-val">' + esc(maxOutputStr) + '</span></div>' +
-      '<div class="agy-ctx-row"><span class="agy-ctx-lbl">' + esc(T("Характеристики:", "Capabilities:")) + '</span></div>' +
+      '<div class="agy-ctx-row"><span class="agy-ctx-lbl">' + esc(T("上下文窗口：", "Context window:")) + '</span><span class="agy-ctx-val">' + esc(ctxFormatted) + '</span></div>' +
+      '<div class="agy-ctx-row"><span class="agy-ctx-lbl">' + esc(T("最大限度。结论：", "Max output:")) + '</span><span class="agy-ctx-val">' + esc(maxOutputStr) + '</span></div>' +
+      '<div class="agy-ctx-row"><span class="agy-ctx-lbl">' + esc(T("规格：", "Capabilities:")) + '</span></div>' +
       '<div class="agy-ctx-chips">' +
-        '<span class="agy-ctx-chip' + (hasMode("image") ? ' on' : '') + '">' + (hasMode("image") ? '✓ ' : '✕ ') + esc(T("Картинки", "Images")) + '</span>' +
-        '<span class="agy-ctx-chip' + (hasMode("audio") ? ' on' : '') + '">' + (hasMode("audio") ? '✓ ' : '✕ ') + esc(T("Аудио", "Audio")) + '</span>' +
-        '<span class="agy-ctx-chip' + (hasMode("video") ? ' on' : '') + '">' + (hasMode("video") ? '✓ ' : '✕ ') + esc(T("Видео", "Video")) + '</span>' +
+        '<span class="agy-ctx-chip' + (hasMode("image") ? ' on' : '') + '">' + (hasMode("image") ? '✓ ' : '✕ ') + esc(T("图片", "Images")) + '</span>' +
+        '<span class="agy-ctx-chip' + (hasMode("audio") ? ' on' : '') + '">' + (hasMode("audio") ? '✓ ' : '✕ ') + esc(T("声音的", "Audio")) + '</span>' +
+        '<span class="agy-ctx-chip' + (hasMode("video") ? ' on' : '') + '">' + (hasMode("video") ? '✓ ' : '✕ ') + esc(T("视频", "Video")) + '</span>' +
         (info && info.reasoning ? '<span class="agy-ctx-chip purple">✓ Reasoning</span>' : '') +
-        '<span class="agy-ctx-chip blue">✓ ' + esc(T("Инструменты", "Tools")) + '</span>' +
-        (info && info.effort ? '<span class="agy-ctx-chip">' + esc(T("Мышление: ", "Effort: ") + info.effort) + '</span>' : '') +
+        '<span class="agy-ctx-chip blue">✓ ' + esc(T("工具", "Tools")) + '</span>' +
+        (info && info.effort ? '<span class="agy-ctx-chip">' + esc(T("思维：", "Effort: ") + info.effort) + '</span>' : '') +
       '</div>' +
-      '<div class="agy-ctx-row" style="margin-top:4px;"><span class="agy-ctx-lbl">' + esc(T("Источник:", "Source:")) + '</span><span class="agy-ctx-val" style="font-size:10.5px;opacity:.8;">' + esc(src) + '</span></div>' +
+      '<div class="agy-ctx-row" style="margin-top:4px;"><span class="agy-ctx-lbl">' + esc(T("来源：", "Source:")) + '</span><span class="agy-ctx-val" style="font-size:10.5px;opacity:.8;">' + esc(src) + '</span></div>' +
     '</div>' +
-    '<button type="button" class="agy-ctx-btn" data-act="providers">' + esc(T("Настройки", "Settings")) + '</button>';
+    '<button type="button" class="agy-ctx-btn" data-act="providers">' + esc(T("设置", "Settings")) + '</button>';
 
     ctxPop.innerHTML = h;
   }
@@ -841,7 +841,7 @@
         if (typeof window.__agyOpenSettings === "function") {
           window.__agyOpenSettings("Providers");
         } else {
-          var sBtn = document.querySelector("[data-testid='settings-button'], [aria-label*='Settings'], [aria-label*='Настройки']");
+          var sBtn = document.querySelector("[data-testid='设置按钮'], [aria-label*='设置'], [aria-label*='设置']");
           if (sBtn) sBtn.click();
           setTimeout(function () {
             var pItem = document.querySelector("[data-testid='settings-nav-item-Providers']");
@@ -881,7 +881,7 @@
 
   /* Buttons: toolbar group next to mic: [context circle] [shield] */
   function ensureButton() {
-    var plus = document.querySelector(BOX + " button[aria-label='Add context'], " + BOX + " button[aria-label='Добавить контекст']");
+    var plus = document.querySelector(BOX + " button[aria-label='Add context'], " + BOX + "按钮[aria-label='添加上下文']");
     var footer = plus && plus.closest("[class*='input-footer']");
     if (!footer) { if (pop && !document.querySelector(BOX)) close(); if (ctxPop && !document.querySelector(BOX)) closeCtx(); return; }
     var group = footer.lastElementChild;
@@ -895,8 +895,8 @@
       shieldBtn = document.createElement("button");
       shieldBtn.type = "button";
       shieldBtn.className = "agy-shield-btn";
-      shieldBtn.setAttribute("aria-label", T("Безопасность", "Security"));
-      shieldBtn.setAttribute("title", T("Безопасность и политики", "Security & policies"));
+      shieldBtn.setAttribute("aria-label", T("安全", "Security"));
+      shieldBtn.setAttribute("title", T("安全和政策", "Security & policies"));
       shieldBtn.setAttribute("aria-expanded", "false");
       shieldBtn.innerHTML = SVG;
       shieldBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
@@ -908,7 +908,7 @@
       ctxBtn = document.createElement("button");
       ctxBtn.type = "button";
       ctxBtn.className = "agy-ctx-circle-btn";
-      ctxBtn.setAttribute("aria-label", T("Контекст и данные модели", "Model context & capabilities"));
+      ctxBtn.setAttribute("aria-label", T("模型上下文和数据", "Model context & capabilities"));
       ctxBtn.setAttribute("aria-expanded", "false");
       ctxBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
       ctxBtn.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); toggleContext(ctxBtn); });
@@ -949,7 +949,7 @@
     }, true);
   }
 
-  /* --- Public API for the "Расширенные настройки" card (agy_2412_popups.js):
+  /* --- Public API for the "高级设置" card (agy_2412_popups.js):
      the card reads the same sections and writes through the same pick +
      mirrorPick pipeline as this shield popover. */
   window.__agyShieldState = function () {

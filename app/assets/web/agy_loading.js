@@ -24,7 +24,7 @@
   var T = function (ru, en) {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru" ? ru : en;
+        return window.__agyI18n.getLanguage() === "zh" ? ru : en;
       }
     } catch (e) {}
     return ru;
@@ -151,45 +151,45 @@
   ].join("");
 
   var TIPS = [
-    T("Свои провайдеры: любые модели через OpenAI-, Claude- или Gemini-совместимые API — в «Настройки › Провайдеры».",
+    T("自有服务商：通过 OpenAI、Claude 或 Gemini 兼容 API 的任何模型 - 在“设置 › 服务商”中。",
       "Custom providers: any model via OpenAI-, Claude- or Gemini-compatible APIs — in Settings › Providers."),
-    T("Уровень рассуждений (Reasoning) для кастомных моделей настраивается прямо в селекторе моделей.",
+    T("自定义模型的推理级别直接在模型选择器中配置。",
       "The reasoning level for custom models is set right in the model selector."),
-    T("Смена ядра не теряет черновик и вложения — они возвращаются в поле ввода.",
+    T("切换核心不会丢失草稿和附件——它们会回到输入框。",
       "Switching the core keeps your draft and attachments — they come back in the composer."),
-    T("Модели с окном 1M+ токенов могут разобрать всю кодовую базу проекта за один запрос.",
+    T("具有 1M+ 令牌窗口的模型可以在单个请求中解析整个项目代码库。",
       "Models with a 1M+ token window can read your whole project codebase in one request."),
-    T("Команда «/plan» переводит агента в режим планирования: сначала план, потом правки.",
+    T("“/plan”命令将智能体置于计划模式：首先计划，然后编辑。",
       "The “/plan” command switches the agent to planning mode: a plan first, then edits."),
-    T("«@» в поле ввода прикрепляет конкретный файл, папку или конфиг к запросу.",
+    T("输入字段中的“@”将特定文件、文件夹或配置附加到请求。",
       "“@” in the composer attaches a specific file, folder or config to the request."),
-    T("«/» вызывает слэш-команды: терминал, поиск, браузер или режим планирования.",
+    T("“/”调用斜杠命令：终端、搜索、浏览器或计划模式。",
       "“/” opens slash commands: terminal, search, browser or planning mode."),
-    T("Пути к файлам в ответах кликабельны — тап открывает папку или запускает установку APK.",
+    T("响应中文件的路径是可单击的 - 点击打开文件夹或开始 APK 安装。",
       "File paths in answers are clickable — a tap opens the folder or starts an APK install."),
-    T("Голосовой ввод понимает названия языков программирования и технические термины.",
+    T("语音输入可以理解编程语言名称和技术术语。",
       "Voice input understands programming language names and technical terms."),
-    T("Экспорт диалога: в меню трёх точек сессия сохраняется вместе с кодом в Markdown.",
+    T("导出对话：在三点菜单中，会话与 Markdown 中的代码一起保存。",
       "Export: from the three-dot menu the whole session is saved with code as Markdown."),
-    T("Кнопка робота вызывает субагентов — тестировщика, ревьюера, документатора и отладчика.",
+    T("机器人按钮调用子智能体 - 测试员、审阅员、文档员和调试员。",
       "The robot button invokes subagents — tester, reviewer, docs writer and debugger."),
-    T("Субагенты работают в изолированных фоновых потоках и не засоряют основной чат.",
+    T("子智能体在隔离的后台线程中工作，不会阻塞主聊天。",
       "Subagents work in isolated background streams and keep the main chat clean."),
-    T("Щит в поле ввода настраивает доступ к сети, песочницу и ограничения опасных команд.",
+    T("输入字段中的屏蔽配置网络访问、沙箱和危险命令的限制。",
       "The shield in the composer configures network access, sandbox and dangerous-command limits."),
-    T("Генерация и фоновые скрипты продолжают работать, даже если заблокировать экран.",
+    T("即使屏幕锁定，生成脚本和后台脚本也会继续运行。",
       "Generation and background scripts keep running even when the screen is locked."),
-    T("Демон agy-daemon следит за длительными задачами и экономит заряд в простое.",
+    T("agy-daemon 监视长时间运行的任务并在空闲时节省电量。",
       "The agy-daemon watches long-running tasks and saves battery while idle."),
-    T("С Shizuku агент сам собирает logcat, ставит APK и проверяет разрешения — без ПК.",
+    T("使用 Shizuku，智能体本身会收集 logcat、安装 APK 并检查权限 - 无需 PC。",
       "With Shizuku the agent collects logcat, installs APKs and checks permissions — no PC needed."),
-    T("В терминале доступен pkg: ставьте python, git, nodejs прямо в песочнице Android.",
+    T("Pkg 在终端中可用：直接在 Android 沙箱中安装 python、git、nodejs。",
       "The terminal has pkg: install python, git, nodejs right inside the Android sandbox."),
-    T("Логотип (Рысь, Сова, Волк, Медведь) и акцентный цвет выбираются в «Настройки › Внешний вид».",
+    T("徽标（山猫、猫头鹰、狼、熊）和强调色在“设置 › 外观”中选择。",
       "Logo (Lynx, Owl, Wolf, Bear) and accent colour are chosen in Settings › Appearance."),
-    T("Самовосстановление вернёт вас в последний проект, если сессия упадёт.",
+    T("如果会话崩溃，自我修复功能将使您返回到上一个项目。",
       "Self-recovery brings you back to the last project if a session crashes."),
-    T("Долгий тап по кодовому блоку копирует его целиком или отправляет в буфер.",
+    T("长按代码块会完全复制它或将其发送到缓冲区。",
       "Long-press a code block to copy it whole or send it to the clipboard.")
   ];
 
@@ -421,16 +421,16 @@
   }
 
   var STEPS_SWITCH = [
-    T("Остановка ядра", "Stopping the core"),
-    T("Чтение конфигурации", "Reading configuration"),
-    T("Запуск службы", "Starting the service"),
-    T("Подключение к ядру", "Connecting to the core"),
-    T("Подготовка чата", "Preparing the chat")
+    T("停止内核", "Stopping the core"),
+    T("读取配置", "Reading configuration"),
+    T("启动服务", "Starting the service"),
+    T("连接到内核", "Connecting to the core"),
+    T("聊天准备", "Preparing the chat")
   ];
   var STEPS_RETURN = [
-    T("Возврат в чат", "Restoring the chat"),
-    T("Подключение к ядру", "Connecting to the core"),
-    T("Готовлю поле ввода", "Preparing the composer")
+    T("返回聊天", "Restoring the chat"),
+    T("连接到内核", "Connecting to the core"),
+    T("准备输入字段", "Preparing the composer")
   ];
 
   var THEME_KEY = "__agyLoadTheme";
@@ -544,12 +544,12 @@
         '<div class="agy-load__bar"><div class="agy-load__fill"></div></div>' +
         '<div class="agy-load__row"><span class="agy-load__pct">0%</span>' +
         '<span class="agy-load__target"></span></div>' +
-        '<div class="agy-load__tip"><b>' + T("Совет", "Tip") + '</b><span></span></div>' +
-        '<div class="agy-load__foot"><span>' + T("Перезапуск ядра", "Core restart") + '</span>' +
+        '<div class="agy-load__tip"><b>' + T("提示", "Tip") + '</b><span></span></div>' +
+        '<div class="agy-load__foot"><span>' + T("重新启动内核", "Core restart") + '</span>' +
         '<span class="agy-load__version"></span></div>' +
       '</div>';
     var version = installedVersion();
-    if (version) box.querySelector(".agy-load__version").textContent = T("Версия", "Version") + " " + version;
+    if (version) box.querySelector(".agy-load__version").textContent = T("版本", "Version") + " " + version;
     return box;
   }
 
@@ -719,8 +719,8 @@
     // из documentElement в момент показа, пересчитывать ничего не нужно.
     if (targetEl) {
       targetEl.textContent = target
-        ? (T("Переключаю на ", "Switching to ") + target)
-        : (opts.label || T("Восстанавливаю сессию", "Restoring the session"));
+        ? (T("我切换到", "Switching to ") + target)
+        : (opts.label || T("恢复会话", "Restoring the session"));
     }
     cycleSteps(opts.mode === "return" ? STEPS_RETURN : STEPS_SWITCH, opts.mode === "return");
     // Две фазы одного рестарта, полоса идёт строго монотонно только вперёд:
@@ -764,7 +764,7 @@
     if (fillEl) fillEl.style.width = "100%";
     if (pctEl) pctEl.textContent = "100%";
     // не оставляем обрывок слова («Г») от печатной машинки
-    setStatusNow(T("Готово", "Done"));
+    setStatusNow(T("就绪", "Done"));
     setTimeout(function () { if (cb) cb(); }, 420);
   }
 
@@ -777,7 +777,7 @@
     clearTimeout(timers.guard);
     if (fillEl) fillEl.style.width = "100%";
     if (pctEl) pctEl.textContent = "100%";
-    setStatusNow(T("Готово", "Done"));
+    setStatusNow(T("就绪", "Done"));
     var node = el;
     el = null;
     // даём полосе доехать до конца, и только потом растворяем экран

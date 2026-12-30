@@ -39,18 +39,18 @@
   function getLang() {
     try {
       var ov = localStorage.getItem("agy_locale_override");
-      if (ov === "ru" || ov === "en") return ov;
+      if (ov === "zh" || ov === "en") return ov;
     } catch (_) {}
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
         var l = window.__agyI18n.getLanguage();
-        if (l === "ru" || l === "en") return l;
+        if (l === "zh" || l === "en") return l;
       }
     } catch (_) {}
-    return /^ru\b/i.test(navigator.language || "") ? "ru" : "en";
+    return !/^en\b/i.test(navigator.language || "") ? "zh" : "en";
   }
 
-  function isRu() { return getLang() === "ru"; }
+  function isRu() { return getLang() === "zh"; }
   function T(ru, en) { return isRu() ? ru : en; }
 
   function isEnabled() {
@@ -74,7 +74,7 @@
     var lang = getLang();
     var block = notice && notice[lang];
     if (!block || (!block.title && !block.body)) {
-      block = notice && (lang === "ru" ? notice.en : notice.ru);
+      block = notice && (lang === "zh" ? notice.en : notice.ru);
     }
     return {
       title: (block && block.title) ? String(block.title).trim() : "Leostryx",
@@ -169,8 +169,8 @@
       '</div>' +
       (text.body ? '<div style="line-height:1.4;opacity:.92;white-space:pre-wrap;">' + escapeHtml(text.body) + '</div>' : '') +
       '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
-        (notice.url ? '<a href="' + escapeHtml(notice.url) + '" target="_blank" rel="noopener" style="padding:6px 12px;border-radius:8px;background:' + color + ';color:#fff;text-decoration:none;font-weight:600;font-size:12px;">' + escapeHtml(T("Открыть", "Open")) + '</a>' : '') +
-        '<button type="button" data-dn-ok style="padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:rgba(148,163,184,.14);color:inherit;font-size:12px;font-weight:600;cursor:pointer;">' + escapeHtml(T("Понятно", "Got it")) + '</button>' +
+        (notice.url ? '<a href="' + escapeHtml(notice.url) + '" target="_blank" rel="noopener" style="padding:6px 12px;border-radius:8px;background:' + color + ';color:#fff;text-decoration:none;font-weight:600;font-size:12px;">' + escapeHtml(T("打开", "Open")) + '</a>' : '') +
+        '<button type="button" data-dn-ok style="padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:rgba(148,163,184,.14);color:inherit;font-size:12px;font-weight:600;cursor:pointer;">' + escapeHtml(T("知道了", "Got it")) + '</button>' +
       '</div>';
     var close = function (markDismissed) {
       if (markDismissed && notice.id) {
@@ -228,7 +228,7 @@
       .catch(function () { return null; });
   }
 
-  // Toggle now lives cleanly inside the "Уведомления и ответы из шторки" card (agy_2412_popups.js).
+  // Toggle now lives cleanly inside the "通知与通知栏回复" card (agy_2412_popups.js).
   function mountToggle() {
     var old = document.querySelector("#agy-notifications > #agy-dev-notice-toggle-row");
     if (old) old.remove();
@@ -250,13 +250,13 @@
       "border-radius:16px;padding:16px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px;";
     card.innerHTML =
       '<div style="font-size:15px;font-weight:600;color:var(--foreground,#eee);">' +
-        escapeHtml(T("Уведомления разработчика", "Developer notifications")) +
+        escapeHtml(T("开发者通知", "Developer notifications")) +
       '</div>' +
       '<div style="font-size:12.5px;line-height:1.45;color:#94a3b8;">' +
-        escapeHtml(T("Отправка коротких сообщений, поздравлений и предупреждений о багах прямо в шторку пользователей.", "Send short announcements, greetings and bug warnings straight to users' notification shade.")) +
+        escapeHtml(T("把短消息、祝贺和 bug 警告直接发送到用户的通知栏。", "Send short announcements, greetings and bug warnings straight to users' notification shade.")) +
       '</div>' +
       '<button type="button" data-dp-open style="width:100%;padding:10px 14px;border-radius:10px;border:0;background:#0b84ff;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;">' +
-        escapeHtml(T("Открыть панель рассылки", "Open broadcast panel")) +
+        escapeHtml(T("打开推送面板", "Open broadcast panel")) +
       '</button>';
     var btn = card.querySelector("[data-dp-open]");
     if (btn) btn.addEventListener("click", openDevPublisher);
@@ -285,32 +285,32 @@
     modal.innerHTML =
       '<div style="width:100%;max-width:440px;max-height:90vh;overflow:auto;background:var(--card,#111827);color:var(--foreground,#f8fafc);border:1px solid rgba(148,163,184,.28);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;">' +
-          '<div style="font-weight:700;font-size:15px;">' + escapeHtml(T("Уведомления разработчика", "Developer Broadcast")) + '</div>' +
+          '<div style="font-weight:700;font-size:15px;">' + escapeHtml(T("开发者通知", "Developer Broadcast")) + '</div>' +
           '<button type="button" data-dp-close style="background:none;border:0;color:inherit;font-size:18px;cursor:pointer;">✕</button>' +
         '</div>' +
         '<label style="font-size:12px;opacity:.85;">GitHub Token (contents: write)<input type="password" data-dp-pat value="' + escapeHtml(savedPat) + '" placeholder="ghp_..." style="' + fieldCss + 'margin-top:4px;"></label>' +
         '<div style="display:flex;gap:8px;">' +
-          '<label style="flex:1;font-size:12px;opacity:.85;">' + escapeHtml(T("Тип", "Level")) +
+          '<label style="flex:1;font-size:12px;opacity:.85;">' + escapeHtml(T("类型", "Level")) +
             '<select data-dp-level style="' + fieldCss + 'margin-top:4px;">' +
-              '<option value="info">' + escapeHtml(T("Информация", "Info")) + '</option>' +
-              '<option value="holiday">' + escapeHtml(T("Поздравление", "Holiday")) + '</option>' +
-              '<option value="critical">' + escapeHtml(T("Критический баг", "Critical bug")) + '</option>' +
+              '<option value="info">' + escapeHtml(T("信息", "Info")) + '</option>' +
+              '<option value="holiday">' + escapeHtml(T("祝贺", "Holiday")) + '</option>' +
+              '<option value="critical">' + escapeHtml(T("严重 bug", "Critical bug")) + '</option>' +
             '</select>' +
           '</label>' +
-          '<label style="flex:1;font-size:12px;opacity:.85;">maxBuild (0 = ' + escapeHtml(T("всем", "all")) + ')' +
+          '<label style="flex:1;font-size:12px;opacity:.85;">maxBuild (0 = ' + escapeHtml(T("所有人", "all")) + ')' +
             '<input type="number" data-dp-maxbuild value="0" min="0" style="' + fieldCss + 'margin-top:4px;">' +
           '</label>' +
         '</div>' +
-        '<label style="font-size:12px;opacity:.85;">' + escapeHtml(T("Заголовок (RU)", "Title (RU)")) + '<input type="text" data-dp-ru-t style="' + fieldCss + 'margin-top:4px;"></label>' +
-        '<label style="font-size:12px;opacity:.85;">' + escapeHtml(T("Текст (RU)", "Body (RU)")) + '<textarea rows="2" data-dp-ru-b style="' + fieldCss + 'margin-top:4px;"></textarea></label>' +
+        '<label style="font-size:12px;opacity:.85;">' + escapeHtml(T("标题 (RU)", "Title (RU)")) + '<input type="text" data-dp-ru-t style="' + fieldCss + 'margin-top:4px;"></label>' +
+        '<label style="font-size:12px;opacity:.85;">' + escapeHtml(T("文本 (RU)", "Body (RU)")) + '<textarea rows="2" data-dp-ru-b style="' + fieldCss + 'margin-top:4px;"></textarea></label>' +
         '<label style="font-size:12px;opacity:.85;">Title (EN)<input type="text" data-dp-en-t style="' + fieldCss + 'margin-top:4px;"></label>' +
         '<label style="font-size:12px;opacity:.85;">Body (EN)<textarea rows="2" data-dp-en-b style="' + fieldCss + 'margin-top:4px;"></textarea></label>' +
-        '<label style="font-size:12px;opacity:.85;">' + escapeHtml(T("Ссылка по тапу (необязательно)", "Link on tap (optional)")) + '<input type="url" data-dp-url placeholder="https://github.com/Leostrange/Leostryx/releases/latest" style="' + fieldCss + 'margin-top:4px;"></label>' +
+        '<label style="font-size:12px;opacity:.85;">' + escapeHtml(T("点击时打开的链接（可选）", "Link on tap (optional)")) + '<input type="url" data-dp-url placeholder="https://github.com/Leostrange/Leostryx/releases/latest" style="' + fieldCss + 'margin-top:4px;"></label>' +
         '<div data-dp-status style="font-size:12px;min-height:16px;opacity:.85;"></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">' +
-          '<button type="button" data-dp-test style="padding:8px 12px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:rgba(148,163,184,.14);color:inherit;font-size:12.5px;cursor:pointer;">' + escapeHtml(T("Тест", "Test")) + '</button>' +
-          '<button type="button" data-dp-clear style="padding:8px 12px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#fca5a5;font-size:12.5px;cursor:pointer;">' + escapeHtml(T("Снять активное", "Clear active")) + '</button>' +
-          '<button type="button" data-dp-send style="padding:8px 14px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;font-size:12.5px;cursor:pointer;">' + escapeHtml(T("Отправить", "Publish")) + '</button>' +
+          '<button type="button" data-dp-test style="padding:8px 12px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:rgba(148,163,184,.14);color:inherit;font-size:12.5px;cursor:pointer;">' + escapeHtml(T("测试", "Test")) + '</button>' +
+          '<button type="button" data-dp-clear style="padding:8px 12px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#fca5a5;font-size:12.5px;cursor:pointer;">' + escapeHtml(T("取消当前激活项", "Clear active")) + '</button>' +
+          '<button type="button" data-dp-send style="padding:8px 14px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;font-size:12.5px;cursor:pointer;">' + escapeHtml(T("发送", "Publish")) + '</button>' +
         '</div>' +
       '</div>';
 
@@ -320,9 +320,9 @@
 
     function pushNotice(payload, label) {
       var pat = val("[data-dp-pat]");
-      if (!pat) { setSt(T("Введите GitHub Token", "Enter GitHub Token"), "#fca5a5"); return; }
+      if (!pat) { setSt(T("请输入 GitHub Token", "Enter GitHub Token"), "#fca5a5"); return; }
       try { localStorage.setItem(K_PAT, pat); } catch (_) {}
-      setSt(T("Отправка…", "Publishing…"));
+      setSt(T("正在提交…", "Publishing…"));
       fetch(API_URL, {
         headers: {
           "Authorization": "Bearer " + pat,
@@ -357,10 +357,10 @@
               throw new Error("PUT HTTP " + r.status + (ej && ej.message ? ": " + ej.message : ""));
             });
           }
-          setSt(T("Опубликовано в notice.json!", "Published to notice.json!"), "#4ade80");
+          setSt(T("已发布到 notice.json！", "Published to notice.json!"), "#4ade80");
         })
         .catch(function (err) {
-          setSt(T("Ошибка: ", "Error: ") + (err && err.message ? err.message : err), "#fca5a5");
+          setSt(T("错误：", "Error: ") + (err && err.message ? err.message : err), "#fca5a5");
         });
     }
 
@@ -373,13 +373,13 @@
         level: val("[data-dp-level]") || "info",
         maxBuild: 0,
         url: val("[data-dp-url]"),
-        ru: { title: val("[data-dp-ru-t]") || "Тест Leostryx", body: val("[data-dp-ru-b]") || "Проверка уведомления разработчика" },
+        ru: { title: val("[data-dp-ru-t]") || "Leostryx 测试", body: val("[data-dp-ru-b]") || "开发者通知测试" },
         en: { title: val("[data-dp-en-t]") || "Leostryx Test", body: val("[data-dp-en-b]") || "Developer broadcast preview" }
       };
       var t = pickText(n);
       postToShade(t.title, t.body, n.id, n.url, n.level);
       showInAppBanner(n, t);
-      setSt(T("Локальный тест отправлен", "Local test sent"), "#4ade80");
+      setSt(T("本地测试已发送", "Local test sent"), "#4ade80");
     });
     modal.querySelector("[data-dp-clear]").addEventListener("click", function () {
       pushNotice({
@@ -402,7 +402,7 @@
         en: { title: val("[data-dp-en-t]"), body: val("[data-dp-en-b]") }
       };
       if (!payload.ru.title && !payload.en.title) {
-        setSt(T("Заполните заголовок хотя бы на одном языке", "Fill in at least one title"), "#fca5a5");
+        setSt(T("请至少用一种语言填写标题", "Fill in at least one title"), "#fca5a5");
         return;
       }
       pushNotice(payload, payload.id);

@@ -46,10 +46,10 @@
   function ruT() {
     try {
       if (window.__agyI18n && typeof window.__agyI18n.getLanguage === "function") {
-        return window.__agyI18n.getLanguage() === "ru";
+        return window.__agyI18n.getLanguage() === "zh";
       }
     } catch (e) {}
-    return /^ru\b/i.test(navigator.language || "");
+    return !/^en\b/i.test(navigator.language || "");
   }
   function T(r, e) { return ruT() ? r : e; }
   /* --- АВАРИЙНЫЙ KILL-SWITCH ---
@@ -276,12 +276,12 @@
       "background:rgba(0,0,0,.6);opacity:0;transition:opacity .25s ease;backdrop-filter:blur(2px);");
     var img = document.createElement("img");
     img.src = blobSrc || gifSrc(isErr);
-    img.alt = isErr ? T("Ошибка выполнения!", "Task failed!") : T("Задача выполнена!", "Task done!");
+    img.alt = isErr ? T("运行时错误！", "Task failed!") : T("任务完成！", "Task done!");
     img.setAttribute("style",
       "max-width:76vw;max-height:60vh;border-radius:18px;box-shadow:0 12px 48px rgba(0,0,0,.8);" +
       "transform:scale(.85);transition:transform .25s cubic-bezier(.2,1.4,.4,1);background:#1a1a1a;");
     var label = document.createElement("div");
-    label.textContent = isErr ? T("Ошибка выполнения ❌", "Task failed ❌") : T("Задача завершена! 🎉", "Task complete! 🎉");
+    label.textContent = isErr ? T("运行时错误❌", "Task failed ❌") : T("任务完成！ 🎉", "Task complete! 🎉");
     label.setAttribute("style",
       "margin-top:20px;color:#fff;" +
       "font:600 20px/1.3 system-ui,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none;");
@@ -384,12 +384,12 @@
 
     var img = document.createElement("img");
     img.src = dataUrl;
-    img.alt = isErr ? T("Ошибка выполнения!", "Task failed!") : T("Задача выполнена!", "Task done!");
+    img.alt = isErr ? T("运行时错误！", "Task failed!") : T("任务完成！", "Task done!");
     img.setAttribute("style",
       "max-width:260px;max-height:190px;border-radius:12px;object-fit:cover;display:block;background:#18181b;");
 
     var caption = document.createElement("div");
-    caption.textContent = isErr ? T("Ошибка выполнения ❌", "Task failed ❌") : T("Задача выполнена 🎉", "Task done 🎉");
+    caption.textContent = isErr ? T("运行时错误❌", "Task failed ❌") : T("任务完成🎉", "Task done 🎉");
     caption.setAttribute("style",
       "margin-top:6px;font:500 12px/1.3 system-ui,sans-serif;color:var(--text-secondary,#94a3b8);text-align:center;");
 
@@ -1091,8 +1091,8 @@
       "background:var(--background,transparent);color:var(--foreground,#eee);font:14px system-ui,sans-serif;");
 
     var okGifLabels = { michael: "😐 Nice", nice: "👏 DiCaprio", bateman: "😏 Bateman", deadpool: "🗡 Deadpool", jeremiah: "🤠 Jeremiah" };
-    var okSndLabels = { "app-done": "🔔 " + T("Стандартный", "Default"), chime: "🌀 Portal", pop: "🛎 Bell", excellent: "🏆 Excellent" };
-    var errGifLabels = { facepalm: "🤦 Facepalm", gosling: "❄️ Gosling", misha: "😐 " + T("Миша", "Misha"), dunk: "🏀 Dunk" };
+    var okSndLabels = { "app-done": "🔔 " + T("标准", "Default"), chime: "🌀 Portal", pop: "🛎 Bell", excellent: "🏆 Excellent" };
+    var errGifLabels = { facepalm: "🤦 Facepalm", gosling: "❄️ Gosling", misha: "😐 " + T("米沙", "Misha"), dunk: "🏀 Dunk" };
     var errSndLabels = { terminated: "🤖 Terminated", winxp: "🪟 WinXP", mgs: "❗ MGS", spongebob: "🎺 SpongeBob" };
 
     function gifGrid(map, labels, attr) {
@@ -1116,47 +1116,47 @@
         '<input id="' + idPrefix + '-file" type="file" accept="' + accept + '" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">' +
         '<span id="' + idPrefix + '-badge" style="display:none;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:12px;background:rgba(79,124,255,.15);border:1px solid var(--primary,#4f7cff)">' +
           '<span id="' + idPrefix + '-name" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>' +
-          '<button type="button" id="' + idPrefix + '-clear" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 2px;font-size:13px" title="' + T("Удалить", "Remove") + '">✕</button>' +
+          '<button type="button" id="' + idPrefix + '-clear" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 2px;font-size:13px" title="' + T("卸载", "Remove") + '">✕</button>' +
         '</span></div>';
     }
 
     box.innerHTML =
-      '<div style="font-weight:600;margin-bottom:8px">🎉 ' + T("Гифка и звук при завершении задачи", "GIF & sound on task completion") + '</div>' +
+      '<div style="font-weight:600;margin-bottom:8px">🎉 ' + T("完成任务时的 GIF 和声音", "GIF & sound on task completion") + '</div>' +
       '<label style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
-      '<input type="checkbox" id="agy-fd-on"> ' + T("Показывать гифку, когда приложение на экране", "Show the GIF while the app is on screen") + '</label>' +
+      '<input type="checkbox" id="agy-fd-on"> ' + T("当应用程序在屏幕上时显示 GIF", "Show the GIF while the app is on screen") + '</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px">' +
-      '<input type="checkbox" id="agy-fd-chat"> ' + T("Показывать гифку в чате (в переписке, а не на весь экран)", "Show the GIF inline in the chat (instead of full screen)") + '</label>' +
+      '<input type="checkbox" id="agy-fd-chat"> ' + T("在聊天中显示 GIF（通信方式，非全屏）", "Show the GIF inline in the chat (instead of full screen)") + '</label>' +
       '<div style="display:flex;gap:6px;margin-bottom:12px;padding:3px;border-radius:10px;background:var(--secondary,#222);border:1px solid var(--border,#444)">' +
-        '<button type="button" data-fun-tab="ok" style="flex:1;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600">✅ ' + T("При успехе", "On success") + '</button>' +
-        '<button type="button" data-fun-tab="err" style="flex:1;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600">❌ ' + T("При ошибке", "On error") + '</button>' +
+        '<button type="button" data-fun-tab="ok" style="flex:1;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600">✅ ' + T("如果成功", "On success") + '</button>' +
+        '<button type="button" data-fun-tab="err" style="flex:1;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600">❌ ' + T("如果有错误", "On error") + '</button>' +
       '</div>' +
       '<div data-fun-pane="ok">' +
         gifGrid(PRESETS, okGifLabels, "data-preset") +
-        pickerRow("agy-fd-gif", "image/gif,image/webp,image/png,image/jpeg", T("Выбрать гифку с устройства", "Choose GIF from device")) +
+        pickerRow("agy-fd-gif", "image/gif,image/webp,image/png,image/jpeg", T("从您的设备中选择一个 GIF", "Choose GIF from device")) +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-        '<input id="agy-fd-url" placeholder="' + T("Ссылка на свою гифку (https://...)", "Link to your own GIF (https://...)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
-        '<button type="button" id="agy-fd-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("ОК", "OK") + '</button></div>' +
-        '<div style="font-weight:600;margin:10px 0 8px">🔊 ' + T("Звук при успехе", "Success sound") + '</div>' +
+        '<input id="agy-fd-url" placeholder="' + T("链接到您的 GIF (https://...)", "Link to your own GIF (https://...)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
+        '<button type="button" id="agy-fd-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("确定", "OK") + '</button></div>' +
+        '<div style="font-weight:600;margin:10px 0 8px">🔊 ' + T("成功的声音", "Success sound") + '</div>' +
         soundGrid(SOUNDS, okSndLabels, "data-sound") +
-        pickerRow("agy-fd-sound", "audio/*,.mp3,.wav,.ogg,.m4a", T("Выбрать звук с устройства", "Choose sound from device")) +
+        pickerRow("agy-fd-sound", "audio/*,.mp3,.wav,.ogg,.m4a", T("从设备中选择声音", "Choose sound from device")) +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-        '<input id="agy-fd-sound-url" placeholder="' + T("Ссылка на свой звук (https://...mp3)", "Link to your own sound (https://...mp3)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
-        '<button type="button" id="agy-fd-sound-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("ОК", "OK") + '</button></div>' +
-        '<button type="button" id="agy-fd-test" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">▶ ' + T("Показать пример (успех)", "Preview (success)") + '</button>' +
+        '<input id="agy-fd-sound-url" placeholder="' + T("链接到您的声音 (https://...mp3)", "Link to your own sound (https://...mp3)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
+        '<button type="button" id="agy-fd-sound-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("确定", "OK") + '</button></div>' +
+        '<button type="button" id="agy-fd-test" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">▶ ' + T("树立榜样（成功）", "Preview (success)") + '</button>' +
       '</div>' +
       '<div data-fun-pane="err" style="display:none">' +
         gifGrid(ERR_PRESETS, errGifLabels, "data-err-preset") +
-        pickerRow("agy-fe-gif", "image/gif,image/webp,image/png,image/jpeg", T("Выбрать гифку ошибки с устройства", "Choose error GIF from device")) +
+        pickerRow("agy-fe-gif", "image/gif,image/webp,image/png,image/jpeg", T("从设备中选择错误 gif", "Choose error GIF from device")) +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-        '<input id="agy-fe-url" placeholder="' + T("Ссылка на гифку ошибки (https://...)", "Link to error GIF (https://...)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
-        '<button type="button" id="agy-fe-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("ОК", "OK") + '</button></div>' +
-        '<div style="font-weight:600;margin:10px 0 8px">🔊 ' + T("Звук при ошибке", "Error sound") + '</div>' +
+        '<input id="agy-fe-url" placeholder="' + T("错误动图的链接 (https://...)", "Link to error GIF (https://...)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
+        '<button type="button" id="agy-fe-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("确定", "OK") + '</button></div>' +
+        '<div style="font-weight:600;margin:10px 0 8px">🔊 ' + T("错误声音", "Error sound") + '</div>' +
         soundGrid(ERR_SOUNDS, errSndLabels, "data-err-sound") +
-        pickerRow("agy-fe-sound", "audio/*,.mp3,.wav,.ogg,.m4a", T("Выбрать звук ошибки с устройства", "Choose error sound from device")) +
+        pickerRow("agy-fe-sound", "audio/*,.mp3,.wav,.ogg,.m4a", T("从设备中选择错误声音", "Choose error sound from device")) +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-        '<input id="agy-fe-sound-url" placeholder="' + T("Ссылка на звук ошибки (https://...mp3)", "Link to error sound (https://...mp3)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
-        '<button type="button" id="agy-fe-sound-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("ОК", "OK") + '</button></div>' +
-        '<button type="button" id="agy-fe-test" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">▶ ' + T("Показать пример (ошибка)", "Preview (error)") + '</button>' +
+        '<input id="agy-fe-sound-url" placeholder="' + T("错误声音链接 (https://...mp3)", "Link to error sound (https://...mp3)") + '" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#444);background:var(--secondary,#1a1a1a);color:inherit">' +
+        '<button type="button" id="agy-fe-sound-apply" style="padding:8px 14px;border-radius:8px;border:none;background:var(--primary,#4f7cff);color:#fff;cursor:pointer">' + T("确定", "OK") + '</button></div>' +
+        '<button type="button" id="agy-fe-test" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">▶ ' + T("显示示例（错误）", "Preview (error)") + '</button>' +
       '</div>' +
       '<div id="agy-fd-status" style="margin-top:10px;font-size:12px;color:var(--muted-foreground,#888)"></div>';
 
@@ -1193,10 +1193,10 @@
       var enabled = notificationsEnabled();
       var unlocked = audioUnlocked;
       var parts = [];
-      parts.push(enabled ? T("показ включён", "enabled") : T("показ выключен", "disabled"));
-      parts.push(unlocked ? T("звук разблокирован", "sound unlocked")
-                          : T("звук ждёт касания", "sound waits for a tap"));
-      if (arm) parts.push(T("триггер взведён", "trigger armed"));
+      parts.push(enabled ? T("显示屏已打开", "enabled") : T("显示已关闭", "disabled"));
+      parts.push(unlocked ? T("声音解锁", "sound unlocked")
+                          : T("声音等待触摸", "sound waits for a tap"));
+      if (arm) parts.push(T("扳机已翘起", "trigger armed"));
       el.textContent = parts.join(" · ");
       el.style.color = enabled ? "var(--muted-foreground,#888)" : "var(--primary,#4f7cff)";
     }

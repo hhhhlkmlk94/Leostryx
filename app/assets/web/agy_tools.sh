@@ -21,13 +21,8 @@ if [ -z "$AGY_LANG" ]; then
     AGY_LANG="$(head -c 8 "$HOME/.agy_lang" 2>/dev/null || true)"
 fi
 case "$AGY_LANG" in
-    ru|en) ;;
-    *)
-        case "${LANG:-}" in
-            ru*|*_RU*) AGY_LANG="ru" ;;
-            *)         AGY_LANG="ru" ;;
-        esac
-        ;;
+    zh|en) ;;
+    *) AGY_LANG="zh" ;;
 esac
 export AGY_LANG
 
@@ -38,7 +33,7 @@ L() {
 
 op_setlang() {
     case "${ARG:-}" in
-        ru|en) printf '%s' "$ARG" > "$HOME/.agy_lang" 2>/dev/null || true ;;
+        zh|en) printf '%s' "$ARG" > "$HOME/.agy_lang" 2>/dev/null || true ;;
         *) : ;;
     esac
     say "@@LANG $AGY_LANG"
